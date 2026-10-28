@@ -1,0 +1,120 @@
+{
+  "$comment": "WMS agent team file ownership. Read by .claude/hooks/wms-scope-guard.cjs on every Edit/Write by a wms-* subagent. Paths are repo-relative globs, forward slashes, case-insensitive. ** = any depth, * = one path segment, {a,b} = either. Order of checks: protected -> agent deny -> agent allow -> createOnly. Change this file only by hand, with the user's approval.",
+
+  "protected": [
+    "**/.env",
+    "**/.env.local",
+    "**/.env.*.local",
+    "**/.env.production*",
+    "**/package.json",
+    "**/package-lock.json",
+    "**/node_modules/**",
+    ".git/**",
+    ".claude/settings*.json",
+    ".claude/launch.json",
+    ".claude/agents/**",
+    ".claude/hooks/**",
+    ".claude/skills/**",
+    ".claude/team/ownership.json",
+    ".claude/team/README.md",
+    ".claude/team/AUDIT.md",
+    "backend/src/common/feature-flags.ts",
+    "backend/prisma.config.ts",
+    "backend/nest-cli.json",
+    "backend/tsconfig*.json",
+    "backend/dist/**",
+    "frontend/next.config.ts",
+    "frontend/tsconfig.json",
+    "frontend/out/**",
+    "frontend/.next/**",
+    "mobile/app.json",
+    "**/Dockerfile",
+    "docker-compose.yml",
+    "*.ps1",
+    "*.bat",
+    "app/**",
+    "Requirement/**",
+    "print/**",
+    "raw data/**",
+    "build_vault.py"
+  ],
+
+  "createOnly": [
+    "database/schema/*.sql",
+    "backend/prisma/sql/*.sql"
+  ],
+
+  "agents": {
+    "wms-lead": {
+      "role": "Orchestrator. Plans and delegates; does not edit source.",
+      "allow": [".claude/team/reports/**"],
+      "deny": []
+    },
+    "wms-analyst": {
+      "role": "Read-only audit, impact analysis and review.",
+      "allow": [],
+      "deny": []
+    },
+    "wms-backend": {
+      "role": "NestJS platform + master-data modules (auth/RBAC, users, products, warehouse masters, reports, documents, data I/O, notifications, settings).",
+      "allow": [
+        "backend/src/app.module.ts",
+        "backend/src/app.controller.ts",
+        "backend/src/app.service.ts",
+        "backend/src/main.ts",
+        "backend/src/{auth,rbac,roles,users,settings,notifications,audit,reports,dashboard,documents,labels,dataio,warehouse,warehouse-master,warehouse-layout,products,approval,sla,realtime,config,prisma}/**",
+        "backend/src/common/{filters,interceptors}/**",
+        "backend/src/common/{validation,spreadsheet}.ts",
+        "backend/.env.example",
+        "docs/**"
+      ],
+      "deny": ["**/*.spec.ts", "**/*.int-spec.ts", "backend/test/**"]
+    },
+    "wms-stock": {
+      "role": "Stock-moving workflows: inbound, inventory, requests/approval reservation, outbound, returns, adjustments.",
+      "allow": [
+        "backend/src/{inventory,requests,fulfillment,fulfillment2,shipment,receiving,putaway,scan,transfer,adjustment,cycle-count,rma,rtv,doa,unused,scrap}/**",
+        "backend/src/common/{stock-state,inventory-metrics,shipped-unit-resolver,location.dto}.ts"
+      ],
+      "deny": ["**/*.spec.ts", "**/*.int-spec.ts", "backend/test/**"]
+    },
+    "wms-database": {
+      "role": "Prisma schema and additive SQL migrations. Writes files only; never runs them against a database.",
+      "allow": [
+        "backend/prisma/schema.prisma",
+        "backend/prisma/sql/**",
+        "backend/prisma/*.ts",
+        "database/schema/**"
+      ],
+      "deny": []
+    },
+    "wms-frontend": {
+      "role": "Next.js 16 web app: pages, components, API client, stores.",
+      "allow": [
+        "frontend/src/**",
+        "frontend/public/**"
+      ],
+      "deny": ["frontend/src/**/*.test.{ts,tsx}", "frontend/src/**/__tests__/**"]
+    },
+    "wms-mobile": {
+      "role": "Expo 56 / React Native handheld app.",
+      "allow": [
+        "mobile/app/**",
+        "mobile/src/**",
+        "mobile/assets/**"
+      ],
+      "deny": []
+    },
+    "wms-qa": {
+      "role": "Tests and verification. Owns every test file; never edits code under test.",
+      "allow": [
+        "backend/src/**/*.spec.ts",
+        "backend/test/**",
+        "frontend/src/**/*.test.{ts,tsx}",
+        "frontend/src/**/__tests__/**",
+        ".claude/team/reports/**"
+      ],
+      "deny": []
+    }
+  }
+}
