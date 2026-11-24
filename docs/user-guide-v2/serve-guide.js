@@ -5,7 +5,8 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 
-const ROOT = __dirname;
+// The guide is served by the app itself, from frontend/public/guide.
+const ROOT = path.resolve(__dirname, '..', '..', 'frontend', 'public', 'guide');
 const PORT = Number(process.env.PORT) || 4173;
 const TYPES = {
   '.html': 'text/html; charset=utf-8',

@@ -50,6 +50,8 @@ export const nav: Messages['nav'] = {
     notifications: 'การแจ้งเตือน',
     auditTrail: 'ประวัติการตรวจสอบ',
   },
+  userGuide: 'คู่มือการใช้งาน',
+  userGuideHint: 'เปิดคู่มือแบบทีละขั้นในแท็บใหม่',
   signOut: 'ออกจากระบบ',
   toggleMenu: 'เปิด/ปิดเมนู',
   language: 'ภาษา',

@@ -7,7 +7,7 @@ import {
   LogOut, Warehouse, ChevronRight, PackagePlus, MapPin, Truck,
   CheckCircle2, RefreshCw, AlertTriangle,
   Tag, Settings, BarChart3, ShieldCheck, Database, Bell, Trash2, ListTodo,
-  PackageCheck, Undo2, Building2, Handshake, ListChecks, GitBranch, BellRing, ClipboardList as PlanIcon, Boxes, BadgeCheck, ClipboardCheck, ArrowRightLeft, Box } from 'lucide-react';
+  PackageCheck, Undo2, Building2, Handshake, ListChecks, GitBranch, BellRing, ClipboardList as PlanIcon, Boxes, BadgeCheck, ClipboardCheck, ArrowRightLeft, Box, BookOpen, ExternalLink } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useAuthStore } from '@/store/auth.store';
 import { Button } from '@/components/ui/button';
@@ -126,7 +126,7 @@ export function Sidebar() {
   const pathname = usePathname();
   const router = useRouter();
   const { user, clearAuth } = useAuthStore();
-  const { m } = useT();
+  const { m, locale } = useT();
   // Defaults (hidden) apply until the setting is read, so hidden items never flash in.
   const moduleOn: Record<ModuleKey, boolean> = {
     warranty: useModuleVisible('warranty'),
@@ -191,6 +191,23 @@ export function Sidebar() {
           );
         })}
       </nav>
+
+      {/* The guide, pinned so it never scrolls out of reach.
+          A plain anchor on purpose: /guide is a static page shipped in
+          public/, not a route the Next router knows about. */}
+      <div className="border-t border-slate-200 px-3 py-2">
+        <a
+          href={`/guide/index.html?lang=${locale}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          title={m.nav.userGuideHint}
+          className="group flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900"
+        >
+          <BookOpen className="h-4 w-4 flex-shrink-0 text-slate-400 group-hover:text-slate-600" />
+          <span className="flex-1 min-w-0 leading-snug">{m.nav.userGuide}</span>
+          <ExternalLink className="h-3 w-3 flex-shrink-0 text-slate-300 group-hover:text-slate-500" aria-hidden="true" />
+        </a>
+      </div>
 
       {/* User section */}
       <div className="border-t border-slate-200 p-4">

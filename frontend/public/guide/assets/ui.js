@@ -379,8 +379,14 @@
   }
 
   function boot() {
+    // Opened from the WMS with ?lang=th|en|zh-CN: start in the app's language,
+    // so a reader who switched the system to Thai does not land on English.
+    // The app writes 'zh-CN'; the guide calls that language 'zh'.
+    var asked = (location.search.match(/[?&]lang=([A-Za-z-]+)/) || [])[1];
+    if (asked) asked = asked.toLowerCase() === 'zh-cn' ? 'zh' : asked.toLowerCase();
     var saved = readStr(LS_LANG);
-    if (saved && G.content[saved]) state.lang = saved;
+    if (asked && G.content[asked]) { state.lang = asked; writeStr(LS_LANG, asked); }
+    else if (saved && G.content[saved]) state.lang = saved;
 
     window.addEventListener('hashchange', onRoute);
 

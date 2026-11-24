@@ -50,6 +50,8 @@ export const nav: Messages['nav'] = {
     notifications: '通知',
     auditTrail: '审计记录',
   },
+  userGuide: '使用指南',
+  userGuideHint: '在新标签页中打开分步指南',
   signOut: '退出登录',
   toggleMenu: '切换菜单',
   language: '语言',

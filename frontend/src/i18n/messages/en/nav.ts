@@ -49,6 +49,9 @@ export const nav = {
     notifications: 'Notifications',
     auditTrail: 'Audit Trail',
   },
+  /** Pinned at the foot of the menu: the interactive guide, served from /guide. */
+  userGuide: 'User Guide',
+  userGuideHint: 'Opens the step-by-step guide in a new tab',
   signOut: 'Sign out',
   toggleMenu: 'Toggle menu',
   language: 'Language',
