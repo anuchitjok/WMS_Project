@@ -1,0 +1,37 @@
+1	getting-started	live	/login	เริ่มต้นใช้งานและการเข้าสู่ระบบ	8
+2	dashboard	live	/dashboard	แดชบอร์ด — ศูนย์ควบคุมปฏิบัติการ	8
+3	work-queue	live	/work-queue	คิวงาน	7
+4	reports	live	/reports	รายงาน	6
+5	notifications	live	/notifications	การแจ้งเตือน	5
+6	setup-checklist	live	/setup-checklist	รายการตั้งค่าระบบ	9
+7	company-profile	live	/company-profile	ข้อมูลบริษัท	5
+8	lists-codes	live	/system-master	รายการและรหัส — รหัสเหตุผล แผนก หน่วยนับ	6
+9	postal-codes	live	/postal-codes	รหัสไปรษณีย์ — ฐานข้อมูลที่อยู่ไปรษณีย์ไทย	6
+10	business-partners	live	/business-partners	คู่ค้าทางธุรกิจ — แบรนด์และผู้ขาย	5
+11	product-master	live	/products	ข้อมูลหลักสินค้า	10
+12	warehouse-master	live	/warehouse-master	ข้อมูลหลักคลังสินค้า — คลัง แร็ค และช่องเก็บ	9
+13	warehouse-operations	live	/warehouse-layout	ปฏิบัติการคลังสินค้าและมุมมอง 3 มิติ	8
+14	users	live	/users	ผู้ใช้งาน	9
+15	roles	live	/roles	บทบาทและสิทธิ์	7
+16	system-settings	live	/settings	ตั้งค่าระบบ	8
+17	approval-rules	live	/approval-rules	กฎการอนุมัติ	6
+18	notification-templates	live	/notification-templates	แม่แบบการแจ้งเตือน	6
+19	import-export	live	/data-io	นำเข้า / ส่งออก	8
+20	receiving	live	/receiving	รับสินค้าและตรวจรับ	14
+21	putaway	live	/putaway	จัดเก็บสินค้า	9
+22	inventory	readonly	/inventory	สต็อกสินค้า — มุมมองสต็อก	7
+23	relocation	live	/relocation	ย้ายตำแหน่งจัดเก็บ	12
+24	containers	live	/containers	กล่องเก็บของ — ที่วางที่เคลื่อนที่ได้	10
+25	audit	live	/audit	ประวัติการตรวจสอบ	6
+26	requests	live	/requests	ใบขอเบิก	13
+27	approvals	live	/approvals	พื้นที่อนุมัติ	8
+28	fulfillment	live	/outbound/fulfillment	กระดานจัดส่งสินค้า — จัดสรร จัดของ แพ็ก จัดส่ง	13
+29	handover	live	/handover	ส่งมอบ	7
+30	issued-items	live	/issued-items	สินค้าที่ฉันเบิกไป — การยืนยันการใช้งาน	8
+31	pending-returns	live	/returns	รอส่งคืน (มุมมองผู้ขอเบิก)	4
+32	returns-inbound	live	/warehouse/returns	รับคืนสินค้า — การตรวจรับขาเข้า	8
+33	doa	live	/doa	DOA / ชำรุด	7
+34	rtv	live	/rtv	เคส RTV — ส่งคืนผู้ขาย ของทดแทน ใบลดหนี้	9
+35	scrap	live	/scrap	จัดการของเสีย	10
+36	planning	live	/planning	วางแผนโครงการ	9
+37	switched-off	hidden	—	ฟีเจอร์ที่ถูกปิดและที่ยกเลิกแล้ว	6
