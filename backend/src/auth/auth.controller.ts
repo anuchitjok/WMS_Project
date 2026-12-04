@@ -56,7 +56,19 @@ export class AuthController {
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Get current effective permissions (live aggregation)' })
   getPermissions(@CurrentUser() user: any) {
-    return { roleKey: user.roleKey, roleKeys: user.roleKeys, permissions: user.permissions, warehouseIds: user.warehouseIds };
+    return {
+      roleKey: user.roleKey,
+      roleKeys: user.roleKeys,
+      permissions: user.permissions,
+      warehouseIds: user.warehouseIds,
+      // `role` and `rbacAssigned` are what auth/access.ts `hasAccess` decides on:
+      // a user with no DB role is still authorised by the legacy role enum. A
+      // client that sees only `permissions` would hide features from exactly
+      // those users, so both are published here. Additive — existing callers
+      // are unaffected.
+      role: user.role,
+      rbacAssigned: !!user.rbacAssigned,
+    };
   }
 
   @Post('change-password')
