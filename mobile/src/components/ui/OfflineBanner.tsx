@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { onlineManager } from '@tanstack/react-query';
 import { Colors } from '../../theme/colors';
+import { useT } from '../../i18n';
 import { useOutboxCounts } from '../../hooks/use-outbox';
 
 /**
@@ -15,6 +16,7 @@ import { useOutboxCounts } from '../../hooks/use-outbox';
  */
 export const OfflineBanner: React.FC = () => {
   const router = useRouter();
+  const { m, t } = useT();
   const online = onlineManager.isOnline();
   const { data } = useOutboxCounts();
   const pending = data?.pending ?? 0;
@@ -37,12 +39,12 @@ export const OfflineBanner: React.FC = () => {
       />
       <Text style={styles.text} numberOfLines={2}>
         {!online && pending
-          ? `No connection — ${pending} scan${pending === 1 ? '' : 's'} waiting on this device`
+          ? t(pending === 1 ? m.banner.offlineQueued : m.banner.offlineQueuedMany, { n: pending })
           : !online
-            ? 'No connection — scans will be saved here until there is one'
+            ? m.banner.offlineEmpty
             : failed
-              ? `${failed} scan${failed === 1 ? ' was' : 's were'} refused and need a look`
-              : `Sending ${pending} queued scan${pending === 1 ? '' : 's'}…`}
+              ? t(failed === 1 ? m.banner.refused : m.banner.refusedMany, { n: failed })
+              : t(pending === 1 ? m.banner.syncing : m.banner.syncingMany, { n: pending })}
       </Text>
       {pending || failed ? <Ionicons name="chevron-forward" size={16} color={Colors.text.muted} /> : null}
     </TouchableOpacity>

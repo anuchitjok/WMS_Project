@@ -9,6 +9,7 @@ import { authService } from '../src/services/auth.service';
 import { useScannerStore } from '../src/store/scanner.store';
 import { startConnectivityWatch } from '../src/lib/online';
 import { useAutoSync } from '../src/hooks/use-outbox';
+import { useLocaleStore } from '../src/i18n';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -46,6 +47,7 @@ function Shell() {
 export default function RootLayout() {
   const { setSession, setLoading } = useAuthStore();
   const loadPrefs = useScannerStore((s) => s.loadPrefs);
+  const loadLocale = useLocaleStore((s) => s.loadLocale);
 
   useEffect(() => {
     (async () => {
@@ -61,6 +63,9 @@ export default function RootLayout() {
     // Scanner preferences decide how the scan field behaves, so they are read
     // at boot rather than on the first scan.
     void loadPrefs();
+    // The saved language, for the same reason: the login screen should already
+    // be in the language this handset was last used in.
+    void loadLocale();
     // react-query has to be told about connectivity: without this it assumes
     // the device is always online and fails queries instead of pausing them.
     return startConnectivityWatch();

@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, TouchableOpacity, Modal, ActivityIndicator } fr
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors } from '../../theme/colors';
+import { useT } from '../../i18n';
 import { Button } from '../ui/Button';
 import { scanFeedback } from '../../lib/scan-feedback';
 import { useScannerStore } from '../../store/scanner.store';
@@ -25,6 +26,7 @@ export const CameraScanner: React.FC<{
   once?: boolean;
   hint?: string;
 }> = ({ visible, onClose, onScan, once = true, hint }) => {
+  const { m, t } = useT();
   const [permission, requestPermission] = useCameraPermissions();
   const [torch, setTorch] = useState(false);
   const [count, setCount] = useState(0);
@@ -57,13 +59,10 @@ export const CameraScanner: React.FC<{
         ) : !permission.granted ? (
           <View style={styles.centre}>
             <Ionicons name="camera-outline" size={56} color={Colors.text.muted} />
-            <Text style={styles.title}>Camera access is off</Text>
-            <Text style={styles.body}>
-              The camera is only used to read barcodes while this screen is open. Nothing is recorded or sent
-              anywhere.
-            </Text>
-            <Button label="Allow the camera" onPress={() => void requestPermission()} />
-            <Button label="Use the scanner instead" onPress={onClose} variant="ghost" />
+            <Text style={styles.title}>{m.scan.camera.title}</Text>
+            <Text style={styles.body}>{m.scan.camera.body}</Text>
+            <Button label={m.scan.camera.allow} onPress={() => void requestPermission()} />
+            <Button label={m.scan.camera.useScanner} onPress={onClose} variant="ghost" />
           </View>
         ) : (
           <CameraView
@@ -81,8 +80,8 @@ export const CameraScanner: React.FC<{
                 <View style={[styles.corner, styles.bl]} />
                 <View style={[styles.corner, styles.br]} />
               </View>
-              <Text style={styles.hint}>{hint ?? 'Hold the barcode inside the frame'}</Text>
-              {!once && count > 0 ? <Text style={styles.count}>{count} scanned</Text> : null}
+              <Text style={styles.hint}>{hint ?? m.scan.camera.aim}</Text>
+              {!once && count > 0 ? <Text style={styles.count}>{t(m.scan.camera.counted, { n: count })}</Text> : null}
             </View>
             <View style={styles.controls}>
               <TouchableOpacity
@@ -91,11 +90,11 @@ export const CameraScanner: React.FC<{
                 hitSlop={12}
               >
                 <Ionicons name={torch ? 'flash' : 'flash-outline'} size={26} color={torch ? Colors.bg : Colors.text.primary} />
-                <Text style={[styles.ctrlLabel, torch && { color: Colors.bg }]}>Light</Text>
+                <Text style={[styles.ctrlLabel, torch && { color: Colors.bg }]}>{m.scan.camera.light}</Text>
               </TouchableOpacity>
               <TouchableOpacity style={styles.ctrl} onPress={onClose} hitSlop={12}>
                 <Ionicons name="close" size={26} color={Colors.text.primary} />
-                <Text style={styles.ctrlLabel}>Close</Text>
+                <Text style={styles.ctrlLabel}>{m.scan.camera.close}</Text>
               </TouchableOpacity>
             </View>
           </CameraView>

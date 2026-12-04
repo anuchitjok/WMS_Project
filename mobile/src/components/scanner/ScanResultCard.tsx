@@ -2,6 +2,7 @@ import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors } from '../../theme/colors';
+import { useT } from '../../i18n';
 import { describeScan } from '../../services/scan.service';
 import type { ScanAttempt } from '../../hooks/use-scan';
 
@@ -19,7 +20,8 @@ export const ScanResultCard: React.FC<{
   attempt: ScanAttempt | undefined;
   pending?: boolean;
 }> = ({ attempt, pending }) => {
-  if (pending) return <Text style={styles.note}>Sending the scan…</Text>;
+  const { m } = useT();
+  if (pending) return <Text style={styles.note}>{m.scan.sending}</Text>;
   if (!attempt) return null;
 
   if (attempt.queued) {
@@ -27,12 +29,11 @@ export const ScanResultCard: React.FC<{
       <View style={[styles.card, styles.queued]}>
         <Ionicons name="cloud-offline-outline" size={22} color={Colors.info} />
         <View style={{ flex: 1 }}>
-          <Text style={styles.title}>Saved on the device — not sent yet</Text>
+          <Text style={styles.title}>{m.scan.queued.title}</Text>
           <Text style={styles.note}>
-            {attempt.reason === 'offline'
-              ? 'There is no connection, so the scan is waiting in the queue.'
-              : 'The server could not be reached, so the scan is waiting in the queue.'}
-            {' '}It will go up as soon as the device is back on the network. Nothing has changed in the WMS yet.
+            {attempt.reason === 'offline' ? m.scan.queued.offline : m.scan.queued.unreachable}
+            {' '}
+            {m.scan.queued.willGoUp}
           </Text>
         </View>
       </View>

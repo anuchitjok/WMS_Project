@@ -2,6 +2,7 @@ import React from 'react';
 import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors } from '../../theme/colors';
+import { getT, interpolate, useT } from '../../i18n';
 
 /**
  * The four states every data screen needs: loading, error, empty, content.
@@ -38,6 +39,7 @@ export const EmptyState: React.FC<{
 );
 
 export const ErrorState: React.FC<{ error: unknown; onRetry?: () => void }> = ({ error, onRetry }) => {
+  const { m } = useT();
   const { title, detail } = describeError(error);
   return (
     <View style={styles.centre}>
@@ -46,7 +48,7 @@ export const ErrorState: React.FC<{ error: unknown; onRetry?: () => void }> = ({
       <Text style={styles.muted}>{detail}</Text>
       {onRetry ? (
         <TouchableOpacity style={styles.btn} onPress={onRetry} activeOpacity={0.8}>
-          <Text style={styles.btnLabel}>TRY AGAIN</Text>
+          <Text style={styles.btnLabel}>{m.common.tryAgain}</Text>
         </TouchableOpacity>
       ) : null}
     </View>
@@ -55,38 +57,45 @@ export const ErrorState: React.FC<{ error: unknown; onRetry?: () => void }> = ({
 
 /** A failed refresh over content that is still usable. */
 export const InlineError: React.FC<{ error: unknown; onRetry?: () => void }> = ({ error, onRetry }) => {
+  const { m, t } = useT();
   const { title } = describeError(error);
   return (
     <View style={styles.inline}>
       <Ionicons name="warning-outline" size={16} color={Colors.warning} />
       <Text style={styles.inlineText} numberOfLines={2}>
-        {title} — showing saved data.
+        {t(m.errors.staleData, { title })}
       </Text>
       {onRetry ? (
         <TouchableOpacity onPress={onRetry} hitSlop={8}>
-          <Text style={styles.inlineAction}>RETRY</Text>
+          <Text style={styles.inlineAction}>{m.common.retry}</Text>
         </TouchableOpacity>
       ) : null}
     </View>
   );
 };
 
-export const OfflineState: React.FC<{ label?: string }> = ({ label }) => (
-  <View style={styles.centre}>
-    <Ionicons name="wifi-outline" size={56} color={Colors.warning} />
-    <Text style={styles.title}>No connection</Text>
-    <Text style={styles.muted}>{label ?? 'This will load when the device is back on the network.'}</Text>
-  </View>
-);
+export const OfflineState: React.FC<{ label?: string }> = ({ label }) => {
+  const { m } = useT();
+  return (
+    <View style={styles.centre}>
+      <Ionicons name="wifi-outline" size={56} color={Colors.warning} />
+      <Text style={styles.title}>{m.errors.offlineTitle}</Text>
+      <Text style={styles.muted}>{label ?? m.errors.offlineHint}</Text>
+    </View>
+  );
+};
 
 /** A locked screen, so the reason is the permission and not a wall of 403s. */
-export const NoAccessState: React.FC<{ what: string }> = ({ what }) => (
-  <View style={styles.centre}>
-    <Ionicons name="lock-closed-outline" size={56} color={Colors.text.muted} />
-    <Text style={styles.title}>Not permitted</Text>
-    <Text style={styles.muted}>Your account does not have access to {what}. Ask a supervisor if you need it.</Text>
-  </View>
-);
+export const NoAccessState: React.FC<{ what: string }> = ({ what }) => {
+  const { m, t } = useT();
+  return (
+    <View style={styles.centre}>
+      <Ionicons name="lock-closed-outline" size={56} color={Colors.text.muted} />
+      <Text style={styles.title}>{m.errors.noAccessTitle}</Text>
+      <Text style={styles.muted}>{t(m.errors.noAccessHint, { what })}</Text>
+    </View>
+  );
+};
 
 /**
  * Turn an axios error into something a worker can act on. The backend's own
@@ -94,6 +103,9 @@ export const NoAccessState: React.FC<{ what: string }> = ({ what }) => (
  * is retired — and the HTTP status only fills the gaps.
  */
 export function describeError(error: unknown): { title: string; detail: string } {
+  // Not a hook: error mappers are called from mutation callbacks and Alert
+  // handlers as well as from render, so the locale is read rather than observed.
+  const { m } = getT();
   const e = error as
     | { response?: { status?: number; data?: { message?: unknown } }; message?: string }
     | undefined;
@@ -101,31 +113,34 @@ export function describeError(error: unknown): { title: string; detail: string }
   const raw = e?.response?.data?.message;
   const fromServer = Array.isArray(raw) ? raw.join('\n') : typeof raw === 'string' ? raw : undefined;
 
-  if (!status) {
-    return {
-      title: 'Cannot reach the server',
-      detail: fromServer ?? 'Check the device network, then try again.',
-    };
-  }
+  // The backend's own message is preferred where there is one — it names the
+  // warehouse, the retired feature or the conflicting row — and is NOT
+  // translated: it comes from the server in the server's words.
+  const pick = (k: { title: string; detail: string }, params?: Record<string, string | number>) => ({
+    title: interpolate(k.title, params),
+    detail: fromServer ?? interpolate(k.detail, params),
+  });
+
+  if (!status) return pick(m.errors.unreachable);
   switch (status) {
     case 400:
-      return { title: 'The server rejected this', detail: fromServer ?? 'Some of the values sent are not valid.' };
+      return pick(m.errors.rejected);
     case 401:
-      return { title: 'Signed out', detail: fromServer ?? 'Sign in again to continue.' };
+      return pick(m.errors.signedOut);
     case 403:
-      return { title: 'Not permitted', detail: fromServer ?? 'Your account may not cover this warehouse.' };
+      return pick(m.errors.forbidden);
     case 404:
-      return { title: 'Not found', detail: fromServer ?? 'It may have been moved or removed.' };
+      return pick(m.errors.notFound);
     case 409:
-      return { title: 'Someone changed this first', detail: fromServer ?? 'Reload to see the current state.' };
+      return pick(m.errors.conflict);
     case 410:
       // @Retired endpoints answer this; the backend's message names the feature.
-      return { title: 'This feature is retired', detail: fromServer ?? 'Stock now changes through other workflows.' };
+      return pick(m.errors.retired);
     case 429:
-      return { title: 'Too many attempts', detail: fromServer ?? 'Wait a moment and try again.' };
+      return pick(m.errors.throttled);
     default:
-      if (status >= 500) return { title: 'The server had a problem', detail: fromServer ?? `HTTP ${status}.` };
-      return { title: `Request failed (${status})`, detail: fromServer ?? '' };
+      if (status >= 500) return pick(m.errors.server, { status });
+      return pick(m.errors.unknown, { status });
   }
 }
 

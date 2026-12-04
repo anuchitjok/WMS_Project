@@ -3,6 +3,7 @@ import { View, TextInput, TouchableOpacity, Text, StyleSheet } from 'react-nativ
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from 'expo-router';
 import { Colors } from '../../theme/colors';
+import { useT } from '../../i18n';
 import { CameraScanner } from './CameraScanner';
 import { useScannerStore } from '../../store/scanner.store';
 import { scanFeedback } from '../../lib/scan-feedback';
@@ -46,13 +47,14 @@ export const ScanInput: React.FC<ScanInputProps> = ({
   value,
   onChangeText,
   onScan,
-  placeholder = 'Scan, or type and press Enter',
+  placeholder,
   label,
   clearOnScan = true,
   autoFocus = true,
   hint,
   editable = true,
 }) => {
+  const { m, t } = useT();
   const ref = useRef<TextInput>(null);
   const [focused, setFocused] = useState(false);
   const [camera, setCamera] = useState(false);
@@ -110,7 +112,7 @@ export const ScanInput: React.FC<ScanInputProps> = ({
           style={styles.input}
           value={value}
           onChangeText={onChangeText}
-          placeholder={placeholder}
+          placeholder={placeholder ?? m.scan.placeholder}
           placeholderTextColor={Colors.text.muted}
           autoCapitalize="characters"
           autoCorrect={false}
@@ -131,19 +133,17 @@ export const ScanInput: React.FC<ScanInputProps> = ({
           style={styles.scanBtn}
           activeOpacity={0.75}
           disabled={!editable}
-          accessibilityLabel="Scan with the camera"
+          accessibilityLabel={m.scan.cameraAccessibility}
           hitSlop={8}
         >
           <Ionicons name="camera-outline" size={26} color={Colors.bg} />
         </TouchableOpacity>
       </View>
       {dropped ? (
-        <Text style={styles.dropped}>
-          {dropped} was already scanned a moment ago — ignored.
-        </Text>
+        <Text style={styles.dropped}>{t(m.scan.droppedRepeat, { code: dropped })}</Text>
       ) : (
         <Text style={styles.hint}>
-          {hint ?? (focused ? 'Ready — pull the trigger, or type and press Enter' : 'Tap the field to give the scanner focus')}
+          {hint ?? (focused ? m.scan.readyHint : m.scan.focusHint)}
         </Text>
       )}
 
@@ -151,7 +151,7 @@ export const ScanInput: React.FC<ScanInputProps> = ({
         visible={camera}
         onClose={() => setCamera(false)}
         onScan={(code) => submit(code)}
-        hint={label ? `Scan the ${label.toLowerCase()}` : undefined}
+        hint={label ? t(m.scan.cameraHint, { label: label.toLowerCase() }) : undefined}
       />
     </View>
   );
