@@ -12,18 +12,15 @@ const queryClient = new QueryClient({
 });
 
 export default function RootLayout() {
-  const { setUser, setLoading } = useAuthStore();
+  const { setSession, setLoading } = useAuthStore();
 
   useEffect(() => {
     (async () => {
       try {
-        const token = await authService.getStoredToken();
-        if (token) {
-          const user = await authService.getProfile();
-          setUser(user);
-        } else {
-          setLoading(false);
-        }
+        const session = await authService.restore();
+        // setSession(null) also clears isLoading, so the router stops waiting
+        // whether or not a session was restored.
+        setSession(session?.user ?? null, session?.permissions ?? null);
       } catch {
         setLoading(false);
       }

@@ -3,8 +3,9 @@ module.exports = function (api) {
   return {
     presets: ['babel-preset-expo'],
     plugins: [
-      'nativewind/babel',
-      'react-native-reanimated/plugin',
+      // Reanimated 4 moved its worklet transform into react-native-worklets.
+      // 'react-native-reanimated/plugin' is a deprecated shim for this.
+      'react-native-worklets/plugin',
       [
         'module-resolver',
         {

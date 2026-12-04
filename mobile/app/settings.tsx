@@ -9,7 +9,7 @@ import { Button } from '../src/components/ui/Button';
 
 export default function SettingsScreen() {
   const router = useRouter();
-  const { user } = useAuthStore();
+  const { user, auth } = useAuthStore();
   const [apiUrl, setApiUrl] = useState('http://localhost:3000');
   const [haptics, setHaptics] = useState(true);
   const [autoScan, setAutoScan] = useState(false);
@@ -134,7 +134,7 @@ export default function SettingsScreen() {
         <Text style={[styles.sectionTitle, { marginTop: 24 }]}>WAREHOUSE</Text>
         <View style={styles.card}>
           {[
-            { label: 'Assigned Warehouses', value: user?.warehouseIds?.join(', ') ?? 'WH-A' },
+            { label: 'Assigned Warehouses', value: auth?.warehouseIds?.length ? auth.warehouseIds.join(', ') : '—' },
             { label: 'Default Warehouse', value: 'WH-A' },
           ].map(row => (
             <View key={row.label} style={styles.infoRow}>

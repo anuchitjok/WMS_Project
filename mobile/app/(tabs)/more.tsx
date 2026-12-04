@@ -45,8 +45,7 @@ export default function MoreScreen() {
       {
         text: 'Sign Out', style: 'destructive', onPress: async () => {
           try {
-            const token = await authService.getStoredToken();
-            if (token) await authService.logout(token);
+            await authService.logout();
           } finally {
             logout();
             router.replace('/(auth)/login');
