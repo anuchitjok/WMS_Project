@@ -130,13 +130,9 @@ function DeclareTab() {
         label="STOCK BARCODE"
         value={scan}
         onChangeText={setScan}
-        onScan={() => setBarcode(scan.trim() || undefined)}
-      />
-      <Button
-        label="Look up"
-        onPress={() => setBarcode(scan.trim() || undefined)}
-        variant="secondary"
-        disabled={!scan.trim()}
+        onScan={(code) => { setScan(code); setBarcode(code); }}
+        clearOnScan={false}
+        hint="Scan the unit label — the item is looked up straight away"
       />
 
       {lookup.error ? <InlineError error={lookup.error} onRetry={lookup.refetch} /> : null}

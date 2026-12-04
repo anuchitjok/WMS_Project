@@ -19,6 +19,9 @@ import {
   EmptyState, ErrorState, InlineError, LoadingState, NoAccessState, describeError,
 } from '../src/components/ui/QueryStates';
 import { PICK_EXCEPTIONS, type PickException } from '../src/types/api';
+import { ScanInput } from '../src/components/scanner/ScanInput';
+import { useWorkflowScan } from '../src/hooks/use-scan';
+import { describeScan } from '../src/services/scan.service';
 import type { FulfillmentItem } from '../src/types/entities';
 
 /**
@@ -136,6 +139,9 @@ const PickTask: React.FC<{ id: string; onClose: () => void }> = ({ id, onClose }
         {exception.error ? <InlineError error={exception.error} /> : null}
         {advance.error ? <InlineError error={advance.error} /> : null}
 
+        <Text style={styles.sectionTitle}>SCAN TO PICK</Text>
+        <ScanPick taskId={id} />
+
         <Text style={styles.sectionTitle}>LINES</Text>
         {lines.map((line) => (
           <PickLine key={line.id} taskId={id} line={line} />
@@ -172,6 +178,58 @@ const PickTask: React.FC<{ id: string; onClose: () => void }> = ({ id, onClose }
         <Button label="REPORT A PROBLEM" variant="ghost" size="md" onPress={flag} loading={exception.isPending} />
       </ScrollView>
     </SafeAreaView>
+  );
+};
+
+/**
+ * Scanning a unit confirms the line that holds it.
+ *
+ * POST /scan workflow PICK finds the task line reserved for the scanned unit
+ * and confirms it in full through the same PickingService the board uses, so a
+ * scan and a tap cannot disagree. The server answers 200 with a result code
+ * even when it refuses — DUPLICATE for a unit already picked, ERROR when the
+ * unit is not reserved for this request — so the code is what is reported, not
+ * the absence of an exception.
+ */
+const ScanPick: React.FC<{ taskId: string }> = ({ taskId }) => {
+  const [code, setCode] = useState('');
+  const scan = useWorkflowScan('PICK');
+  const outcome = scan.data;
+  const shown = outcome ? describeScan(outcome.result ?? outcome.event?.result, outcome.message ?? outcome.event?.message) : null;
+
+  return (
+    <View style={{ gap: 4 }}>
+      <ScanInput
+        value={code}
+        onChangeText={setCode}
+        onScan={(raw) => scan.mutate({ rawValue: raw, context: { taskId } })}
+        label="UNIT LABEL OR SERIAL"
+        placeholder="Scan the unit, or type it and press Enter"
+        hint="Scanning a unit confirms its whole line — the product code alone will not do"
+      />
+      {scan.isPending ? <Text style={styles.note}>Sending the scan…</Text> : null}
+      {scan.error ? <InlineError error={scan.error} /> : null}
+      {shown && !scan.isPending ? (
+        <View
+          style={[
+            styles.scanResult,
+            shown.tone === 'good' && styles.scanGood,
+            shown.tone === 'warn' && styles.scanWarn,
+            shown.tone === 'bad' && styles.scanBad,
+          ]}
+        >
+          <Ionicons
+            name={shown.tone === 'good' ? 'checkmark-circle' : shown.tone === 'warn' ? 'alert-circle' : 'close-circle'}
+            size={22}
+            color={shown.tone === 'good' ? Colors.success : shown.tone === 'warn' ? Colors.warning : Colors.error}
+          />
+          <View style={{ flex: 1 }}>
+            <Text style={styles.scanTitle}>{shown.title}</Text>
+            {shown.detail ? <Text style={styles.note}>{shown.detail}</Text> : null}
+          </View>
+        </View>
+      ) : null}
+    </View>
   );
 };
 
@@ -259,6 +317,14 @@ const Meta: React.FC<{ icon: keyof typeof Ionicons.glyphMap; value: string }> = 
 );
 
 const styles = StyleSheet.create({
+  scanResult: {
+    flexDirection: 'row', gap: 10, alignItems: 'flex-start', borderRadius: 10,
+    borderWidth: 1, padding: 12, marginBottom: 6,
+  },
+  scanGood: { borderColor: 'rgba(34,197,94,0.35)', backgroundColor: 'rgba(34,197,94,0.08)' },
+  scanWarn: { borderColor: 'rgba(245,158,11,0.35)', backgroundColor: 'rgba(245,158,11,0.08)' },
+  scanBad: { borderColor: 'rgba(239,68,68,0.35)', backgroundColor: 'rgba(239,68,68,0.08)' },
+  scanTitle: { color: Colors.text.primary, fontSize: 14, fontWeight: '700' },
   safe: { flex: 1, backgroundColor: Colors.bg },
   header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 20, paddingTop: 16, paddingBottom: 12 },
   title: { color: Colors.text.primary, fontSize: 18, fontWeight: '800', letterSpacing: 1 },

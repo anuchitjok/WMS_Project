@@ -6,6 +6,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useAuthStore } from '../src/store/auth.store';
 import { authService } from '../src/services/auth.service';
+import { useScannerStore } from '../src/store/scanner.store';
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: 2, staleTime: 30_000 } },
@@ -13,6 +14,7 @@ const queryClient = new QueryClient({
 
 export default function RootLayout() {
   const { setSession, setLoading } = useAuthStore();
+  const loadPrefs = useScannerStore((s) => s.loadPrefs);
 
   useEffect(() => {
     (async () => {
@@ -25,6 +27,9 @@ export default function RootLayout() {
         setLoading(false);
       }
     })();
+    // Scanner preferences decide how the scan field behaves, so they are read
+    // at boot rather than on the first scan.
+    void loadPrefs();
   }, []);
 
   return (

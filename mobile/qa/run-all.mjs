@@ -49,6 +49,7 @@ const suites = [
   'integration-screens.mjs',
   'integration-rbac-and-writes.mjs',
   'integration-pr3.mjs',
+  'integration-scan.mjs',
 ];
 let failed = 0;
 for (const s of suites) {
