@@ -21,10 +21,14 @@ export const fulfillmentService = {
     return data as FulfillmentTask;
   },
 
-  /** Tasks waiting to be handed over. */
-  async handoverQueue() {
-    const { data } = await api.get('/fulfillment/handover-queue');
-    return data as FulfillmentTask[];
+  /**
+   * Tasks waiting to be handed over — READY_TO_SHIP and SHIPPED only
+   * (HandoverService.getHandoverQueue). The rows carry the requester and the
+   * delivery method, which the task itself has no FK to.
+   */
+  async handoverQueue(warehouseId?: string) {
+    const { data } = await api.get('/fulfillment/handover-queue', { params: { warehouseId } });
+    return data as HandoverTask[];
   },
 
   /** Where stock gets reserved in the running server — shown, not assumed. */
@@ -56,18 +60,55 @@ export const fulfillmentService = {
   },
 
   // ── Packing ───────────────────────────────────────────────────────────────
+  /** Idempotent: an existing session is returned rather than refused. */
   async startPacking(id: string) {
     const { data } = await api.post(`/fulfillment/${id}/packing/start`, {});
     return data as FulfillmentTask;
   },
 
-  async updatePacking(id: string, body: Record<string, unknown>) {
+  /** Carton count, weight and notes — packing is carton-level, not per line. */
+  async updatePacking(id: string, body: { cartonCount?: number; totalWeight?: number; notes?: string }) {
     const { data } = await api.patch(`/fulfillment/${id}/packing`, body);
     return data as FulfillmentTask;
   },
 
-  async completePacking(id: string, body: Record<string, unknown> = {}) {
-    const { data } = await api.post(`/fulfillment/${id}/packing/complete`, body);
-    return data as FulfillmentTask;
+  /**
+   * Finish packing → PACKED. The server refuses it while any line still holds
+   * stock that was never picked, and it takes no body.
+   */
+  async completePacking(id: string) {
+    const { data } = await api.post(`/fulfillment/${id}/packing/complete`, {});
+    return data as Record<string, unknown>;
+  },
+
+  // ── Handover ──────────────────────────────────────────────────────────────
+
+  /**
+   * Hand the goods to the requester. This CLOSES the task and, from
+   * READY_TO_SHIP, creates and dispatches the shipment — which is the goods
+   * issue, so stock leaves. Only READY_TO_SHIP, SHIPPED and DELIVERED tasks
+   * are accepted.
+   */
+  async issueToRma(id: string, receiver: string, rmaId?: string) {
+    const { data } = await api.post(`/fulfillment/${id}/handover/rma`, {
+      receiver,
+      ...(rmaId ? { rmaId } : {}),
+    });
+    return data as Record<string, unknown>;
   },
 };
+
+/** A handover-queue row: a task plus the lookups the queue adds. */
+export interface HandoverTask extends FulfillmentTask {
+  shipment?: {
+    id: string;
+    refNumber?: string | null;
+    carrier?: string | null;
+    trackingNumber?: string | null;
+    receiverName?: string | null;
+    shippedAt?: string | null;
+    deliveredAt?: string | null;
+  } | null;
+  requester?: { id: string; fullName?: string | null } | null;
+  deliveryMethod?: string | null;
+}

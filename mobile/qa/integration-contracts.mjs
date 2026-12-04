@@ -23,7 +23,11 @@ function record(name, ok, detail) {
 }
 
 // 1. login
-const login = await call('POST', '/auth/login', { username: 'admin', password: 'Admin@123' });
+// Reuse a token when the runner supplies one: /auth/login allows 5 per minute
+// per IP (Throttle in auth.controller.ts), which a full suite run would trip.
+const login = process.env.QA_TOKEN
+  ? { status: 200, data: { accessToken: process.env.QA_TOKEN } }
+  : await call('POST', '/auth/login', { username: 'admin', password: 'Admin@123' });
 token = login.data?.accessToken ?? '';
 record('login', login.status === 200 && !!token, `http=${login.status}`);
 
@@ -65,7 +69,16 @@ if (target) {
     const after = await call('GET', `/inventory/${target.id}`);
     record('stock row now sits in that slot', after.data?.slotId === slotId, `slotId=${after.data?.slotId}`);
   } else {
-    record('putaway confirm', false, 'no slot suggestion to confirm into');
+    // No suggestion is a real answer, not a failure: the envelope says why.
+    const skipped = sug.data?.skipped ?? {};
+    record('putaway: no suggestion, and the envelope names the reason',
+      sug.status === 200 && (skipped.full ?? 0) + (skipped.blocked ?? 0) + (skipped.tooSmall ?? 0) > 0,
+      `considered=${sug.data?.slotsConsidered} full=${skipped.full} blocked=${skipped.blocked} tooSmall=${skipped.tooSmall}`);
+    // And a made-up slot must still be refused, which is what the manual path hits.
+    const bogusSlot = await call('PATCH', `/putaway/${target.id}/confirm`, {
+      warehouseId: target.warehouseId, slotId: '__NO_SUCH_SLOT__',
+    });
+    record('putaway: a bogus slot is refused', bogusSlot.status >= 400, `http=${bogusSlot.status}`);
   }
 } else {
   record('putaway pending', false, 'nothing pending put-away in the seed');
@@ -80,9 +93,20 @@ if (toInspect) {
   }));
   const ins = await call('PATCH', `/receiving/${toInspect.id}/inspect`, { items });
   record('receiving inspect', ins.status === 200, `http=${ins.status} ref=${toInspect.refNumber}`);
-  const ver = await call('PATCH', `/receiving/${toInspect.id}/verify`, {});
-  record('receiving verify turns goods into stock', ver.status === 200 || ver.status === 201, `http=${ver.status}`);
-  if (ver.status >= 400) console.log('   detail:', JSON.stringify(ver.data).slice(0, 300));
+  // Inspect and verify are ALTERNATIVES — both complete the receipt — so verify
+  // has to run on a different receipt, and the inspected one must refuse it.
+  const refused = await call('PATCH', `/receiving/${toInspect.id}/verify`, {});
+  record('receiving: an inspected receipt refuses verify (409), it is not done twice',
+    refused.status === 409, `http=${refused.status}`);
+  const fresh = (rcv.data ?? []).find((r) => r.status === 'pending_inspection' && r.id !== toInspect.id);
+  if (fresh) {
+    const ver = await call('PATCH', `/receiving/${fresh.id}/verify`, {});
+    record('receiving verify turns goods into stock', ver.status === 200 || ver.status === 201,
+      `http=${ver.status} ref=${fresh.refNumber}`);
+    if (ver.status >= 400) console.log('   detail:', JSON.stringify(ver.data).slice(0, 300));
+  } else {
+    record('receiving verify', false, 'no second receipt awaiting inspection');
+  }
 } else {
   record('receiving inspect/verify', false, 'no receipt awaiting inspection');
 }
@@ -101,7 +125,21 @@ if (pickable) {
   const again = await call('PATCH', `/fulfillment/${pickable.id}/items/${line.id}/pick`, { qty: line.qtyRequested + 50 });
   record('over-pick is refused by the server', again.status >= 400, `http=${again.status}`);
 } else {
-  record('confirm pick', false, 'no task with an unpicked line');
+  // The demo seed leaves every PICKING task fully picked (and its stock already
+  // PICKED), so an open line cannot be reached from seed data alone. What IS
+  // reachable is the guard the picking screen leans on: a line that is already
+  // picked must be refused rather than picked twice.
+  const done = (ful.data ?? []).find(
+    (t) => t.status === 'PICKING' && (t.items ?? []).some((i) => i.qtyPicked >= i.qtyRequested),
+  );
+  if (done) {
+    const line = done.items.find((i) => i.qtyPicked >= i.qtyRequested);
+    const again = await call('PATCH', `/fulfillment/${done.id}/items/${line.id}/pick`, { qty: 1 });
+    record('picking: a line already picked is refused, never picked twice',
+      again.status === 409, `http=${again.status} ${JSON.stringify(again.data?.message ?? '').slice(0, 90)}`);
+  } else {
+    record('picking: no task to probe', false, 'seed has no PICKING task at all');
+  }
 }
 
 // 7. retired write paths really do answer 410
@@ -117,8 +155,21 @@ for (const [name, method, path, body] of [
 // 8. relocation — the live replacement for transfer — is reachable
 const rel = await call('GET', '/relocations');
 record('relocations list reachable', rel.status === 200, `http=${rel.status}`);
-const movable = await call('GET', '/relocations/movable');
-record('relocations movable reachable', movable.status === 200, `http=${movable.status}`);
+// movable needs warehouseId AND one of slotId / productId; without them it is a
+// 400, which is why relocation.service.ts refuses the call locally first.
+const movableBare = await call('GET', '/relocations/movable');
+record('relocations movable without a filter is 400', movableBare.status === 400, `http=${movableBare.status}`);
+const whs = await call('GET', '/warehouse-master/space-summary');
+const wh0 = (whs.data?.warehouses ?? [])[0];
+if (wh0) {
+  const prods = await call('GET', `/relocations/products?warehouseId=${wh0.warehouseId}`);
+  const p0 = (prods.data ?? [])[0];
+  const movable = await call('GET', `/relocations/movable?warehouseId=${wh0.warehouseId}&productId=${p0?.id}`);
+  record('relocations movable with warehouse + product is 200',
+    movable.status === 200 && Array.isArray(movable.data), `http=${movable.status} rows=${movable.data?.length}`);
+} else {
+  record('relocations movable', false, 'no warehouse in the seed');
+}
 
 const failed = results.filter((r) => !r.ok);
 console.log(`\n${results.length - failed.length}/${results.length} passed`);

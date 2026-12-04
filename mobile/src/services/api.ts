@@ -20,21 +20,24 @@ const API_PORT = 3001;
  * The backend mounts everything under the `api` global prefix (see
  * backend/src/main.ts), and listens on 3001; port 3000 is the Next.js frontend.
  */
-function resolveBaseUrl(): string {
+function resolveBaseUrl(): { url: string; source: string } {
   const fromEnv = process.env.EXPO_PUBLIC_API_URL;
-  if (fromEnv) return fromEnv.replace(/\/+$/, '');
+  if (fromEnv) return { url: fromEnv.replace(/\/+$/, ''), source: 'EXPO_PUBLIC_API_URL' };
 
   // "192.168.1.5:8081" while developing; undefined in a standalone build.
   const hostUri = Constants.expoConfig?.hostUri;
   const devHost = hostUri?.split(':')[0];
   if (devHost && devHost !== 'localhost' && devHost !== '127.0.0.1') {
-    return `http://${devHost}:${API_PORT}/api`;
+    return { url: `http://${devHost}:${API_PORT}/api`, source: 'Expo dev host' };
   }
 
-  return `http://localhost:${API_PORT}/api`;
+  return { url: `http://localhost:${API_PORT}/api`, source: 'localhost fallback' };
 }
 
-export const BASE_URL = resolveBaseUrl();
+const resolved = resolveBaseUrl();
+export const BASE_URL = resolved.url;
+/** Which of the three rules above produced BASE_URL — shown in Settings. */
+export const BASE_URL_SOURCE = resolved.source;
 
 export const api = axios.create({
   baseURL: BASE_URL,

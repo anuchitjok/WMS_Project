@@ -1,180 +1,383 @@
-import React, { useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, TextInput } from 'react-native';
+import React, { useMemo, useState } from 'react';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, TextInput, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { Colors } from '../src/theme/colors';
-import { ScanInput } from '../src/components/scanner/ScanInput';
+import { Badge } from '../src/components/ui/Badge';
 import { Button } from '../src/components/ui/Button';
+import { Meta, ScreenHeader, sharedStyles as S } from '../src/components/ui/ScreenBits';
+import { EmptyState, InlineError, LoadingState, NoAccessState } from '../src/components/ui/QueryStates';
+import { useAuthStore } from '../src/store/auth.store';
+import { useDebounced } from '../src/hooks/use-debounced';
+import {
+  useCreateRelocation,
+  useMovableProducts,
+  useMovableStock,
+  useRelocationDestinations,
+  useWarehouses,
+} from '../src/hooks/use-pr3';
+import type { DestinationSlot, MovableRow } from '../src/services/relocation.service';
 
-type Step = 1 | 2 | 3 | 4;
+/**
+ * Relocate stock — the live path that replaces Stock Transfer.
+ *
+ * POST /transfer answers 410 Gone. Stock moves between slots through a
+ * relocation request: this screen RAISES it. Nothing on the floor changes
+ * until an approver accepts the request and the mover completes it, so the
+ * screen says so rather than reporting a move.
+ */
+type Step = 'product' | 'row' | 'destination';
 
-const STEPS = ['Source', 'Item', 'Destination', 'Confirm'];
-
-export default function TransferScreen() {
+export default function RelocateScreen() {
   const router = useRouter();
-  const [step, setStep] = useState<Step>(1);
-  const [sourceScan, setSourceScan] = useState('');
-  const [itemScan, setItemScan] = useState('');
-  const [destScan, setDestScan] = useState('');
-  const [qty, setQty] = useState('1');
+  const can = useAuthStore((s) => s.can);
+  const allowed = can('relocationRequest');
 
-  const handleConfirm = () => {
-    router.back();
+  const warehouses = useWarehouses();
+  const [warehouseId, setWarehouseId] = useState<string | undefined>();
+  const activeWarehouse = warehouseId ?? warehouses.data?.[0]?.warehouseId;
+
+  const [step, setStep] = useState<Step>('product');
+  const [search, setSearch] = useState('');
+  const q = useDebounced(search, 350);
+  const [productId, setProductId] = useState<string | undefined>();
+  const [row, setRow] = useState<MovableRow | undefined>();
+  const [slot, setSlot] = useState<DestinationSlot | undefined>();
+  const [qty, setQty] = useState('');
+  const [reason, setReason] = useState('');
+
+  const products = useMovableProducts(activeWarehouse, q);
+  const rows = useMovableStock({ warehouseId: activeWarehouse, productId });
+  const destinations = useRelocationDestinations({ warehouseId: activeWarehouse, stockItemId: row?.id });
+  const create = useCreateRelocation();
+
+  const cap = slot?.maxMovable ?? row?.quantity ?? 0;
+  const qtyNum = Number(qty);
+  const qtyValid = Number.isInteger(qtyNum) && qtyNum > 0 && qtyNum <= cap;
+  const serialRow = !!row?.serialNumber;
+
+  const openSlots = useMemo(
+    () => (destinations.data?.slots ?? []).filter((s) => !s.unavailable),
+    [destinations.data],
+  );
+
+  if (!allowed) {
+    return (
+      <SafeAreaView style={S.safe} edges={['top']}>
+        <ScreenHeader title="RELOCATE STOCK" onBack={() => router.back()} />
+        <NoAccessState what="raise a relocation request" />
+      </SafeAreaView>
+    );
+  }
+
+  const submit = () => {
+    if (!activeWarehouse || !row || !slot) return;
+    const quantity = serialRow ? row.quantity : qtyNum;
+    Alert.alert(
+      'Raise relocation request?',
+      `${quantity} ${row.product?.unit ?? 'pcs'} of ${row.product?.code ?? 'stock'} from ` +
+        `${row.slot?.code ?? 'its slot'} to ${slot.code ?? 'the chosen slot'}.\n\n` +
+        'Nothing moves yet — an approver has to accept it first, then the move is confirmed.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Raise request',
+          onPress: () =>
+            create.mutate(
+              {
+                warehouseId: activeWarehouse,
+                reason: reason.trim() || undefined,
+                lines: [{ stockItemId: row.id, toSlotId: slot.slotId, quantity }],
+              },
+              {
+                onSuccess: (r) => {
+                  Alert.alert(
+                    'Request raised',
+                    `${r.refNumber ?? 'The request'} is waiting for approval. The stock has not moved yet.`,
+                    [{ text: 'OK', onPress: () => router.back() }],
+                  );
+                },
+              },
+            ),
+        },
+      ],
+    );
   };
 
   return (
-    <SafeAreaView style={styles.safe} edges={['top']}>
-      <View style={styles.header}>
-        <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
-          <Ionicons name="arrow-back" size={24} color={Colors.text.primary} />
-        </TouchableOpacity>
-        <Text style={styles.title}>TRANSFER</Text>
-        <Text style={styles.stepCount}>Step {step}/4</Text>
-      </View>
+    <SafeAreaView style={S.safe} edges={['top']}>
+      <ScreenHeader
+        title="RELOCATE STOCK"
+        subtitle={
+          step === 'product' ? 'Step 1 · choose the product' : step === 'row' ? 'Step 2 · choose the stock row' : 'Step 3 · choose the destination'
+        }
+        onBack={() => {
+          if (step === 'destination') { setStep('row'); setSlot(undefined); setQty(''); }
+          else if (step === 'row') { setStep('product'); setProductId(undefined); setRow(undefined); }
+          else router.back();
+        }}
+      />
 
-      <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
-        {/* Step Dots */}
-        <View style={styles.stepRow}>
-          {STEPS.map((label, idx) => {
-            const s = (idx + 1) as Step;
-            const isActive = step === s;
-            const isDone = step > s;
+      {warehouses.data && warehouses.data.length > 1 ? (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
+          {warehouses.data.map((w) => {
+            const on = w.warehouseId === activeWarehouse;
             return (
-              <React.Fragment key={label}>
-                <View style={styles.stepItem}>
-                  <View style={[styles.stepCircle, isActive && styles.stepCircleActive, isDone && styles.stepCircleDone]}>
-                    {isDone
-                      ? <Ionicons name="checkmark" size={12} color={Colors.bg} />
-                      : <Text style={[styles.stepNum, (isActive || isDone) && styles.stepNumActive]}>{s}</Text>
-                    }
-                  </View>
-                  <Text style={[styles.stepLabel, isActive && styles.stepLabelActive]}>{label}</Text>
-                </View>
-                {idx < STEPS.length - 1 && (
-                  <View style={[styles.stepConnector, step > s && styles.stepConnectorDone]} />
-                )}
-              </React.Fragment>
+              <TouchableOpacity
+                key={w.warehouseId}
+                style={[styles.chip, on && styles.chipOn]}
+                onPress={() => {
+                  setWarehouseId(w.warehouseId);
+                  setStep('product'); setProductId(undefined); setRow(undefined); setSlot(undefined);
+                }}
+              >
+                <Text style={[styles.chipText, on && styles.chipTextOn]}>{w.code}</Text>
+              </TouchableOpacity>
             );
           })}
-        </View>
+        </ScrollView>
+      ) : null}
 
-        {step === 1 && (
-          <View>
-            <Text style={styles.hint}>Scan the source location where the item currently resides.</Text>
-            <ScanInput value={sourceScan} onChangeText={setSourceScan} onScan={() => {}} label="SOURCE LOCATION" placeholder="Scan source location..." />
-          </View>
-        )}
-
-        {step === 2 && (
-          <View>
-            <View style={styles.summaryBox}>
-              <Text style={styles.summaryLabel}>From Location</Text>
-              <Text style={styles.summaryValue}>{sourceScan || 'A-01-B2'}</Text>
+      <ScrollView contentContainerStyle={S.detail} keyboardShouldPersistTaps="handled">
+        {step === 'product' ? (
+          <>
+            <View style={styles.searchBox}>
+              <Ionicons name="search" size={18} color={Colors.text.muted} />
+              <TextInput
+                style={styles.searchInput}
+                placeholder="Product code or name"
+                placeholderTextColor={Colors.text.muted}
+                value={search}
+                onChangeText={setSearch}
+                autoCorrect={false}
+              />
             </View>
-            <ScanInput value={itemScan} onChangeText={setItemScan} onScan={() => {}} label="ITEM BARCODE" placeholder="Scan item to transfer..." />
-            <View style={styles.qtyRow}>
-              <Text style={styles.qtyLabel}>QUANTITY</Text>
-              <View style={styles.qtyControl}>
-                <TouchableOpacity style={styles.qtyBtn} onPress={() => setQty(q => String(Math.max(1, parseInt(q) - 1)))}>
-                  <Ionicons name="remove" size={20} color={Colors.cyan} />
+            {products.error ? <InlineError error={products.error} onRetry={products.refetch} /> : null}
+            {products.data === undefined ? (
+              <LoadingState label="Loading movable stock" />
+            ) : products.data.length === 0 ? (
+              <EmptyState
+                icon="cube-outline"
+                title={q ? 'No match' : 'Nothing movable here'}
+                hint={
+                  q
+                    ? 'No product with movable stock matches that.'
+                    : 'Only stock that is on hand and not committed to a pick can be relocated.'
+                }
+              />
+            ) : (
+              products.data.map((p) => (
+                <TouchableOpacity
+                  key={p.id}
+                  style={S.card}
+                  onPress={() => { setProductId(p.id); setStep('row'); }}
+                >
+                  <View style={S.row}>
+                    <Text style={S.ref} numberOfLines={1}>{p.code}</Text>
+                    <Text style={S.qty}>{p.quantity} {p.unit ?? ''}</Text>
+                  </View>
+                  <Text style={S.name} numberOfLines={2}>{p.name}</Text>
+                  <View style={S.metaRow}>
+                    <Meta icon="layers-outline" value={`${p.rows} row${p.rows === 1 ? '' : 's'}`} />
+                    <Meta icon="location-outline" value={`${p.slots} slot${p.slots === 1 ? '' : 's'}`} />
+                  </View>
                 </TouchableOpacity>
-                <TextInput
-                  style={styles.qtyInput}
-                  value={qty}
-                  onChangeText={setQty}
-                  keyboardType="numeric"
-                  textAlign="center"
+              ))
+            )}
+          </>
+        ) : null}
+
+        {step === 'row' ? (
+          <>
+            {rows.error ? <InlineError error={rows.error} onRetry={rows.refetch} /> : null}
+            {rows.data === undefined ? (
+              <LoadingState label="Loading stock rows" />
+            ) : rows.data.length === 0 ? (
+              <EmptyState icon="layers-outline" title="No movable row" hint="This product has no stock that can be moved right now." />
+            ) : (
+              rows.data.map((r) => {
+                const blocked = !!r.openRelocation || !!r.countRef;
+                return (
+                  <TouchableOpacity
+                    key={r.id}
+                    style={[S.card, blocked && styles.blocked]}
+                    disabled={blocked}
+                    onPress={() => {
+                      setRow(r);
+                      setQty(r.serialNumber ? String(r.quantity) : String(r.quantity));
+                      setStep('destination');
+                    }}
+                  >
+                    <View style={S.row}>
+                      <Text style={S.ref} numberOfLines={1}>
+                        {r.slot?.rack?.code ? `${r.slot.rack.code} · ` : ''}{r.slot?.code ?? 'no slot'}
+                      </Text>
+                      <Text style={S.qty}>{r.quantity} {r.product?.unit ?? ''}</Text>
+                    </View>
+                    <View style={S.metaRow}>
+                      <Badge label={r.status.replace(/_/g, ' ')} variant="default" />
+                      {r.serialNumber ? <Meta icon="barcode-outline" value={r.serialNumber} /> : null}
+                      {r.batchNumber ? <Meta icon="pricetags-outline" value={r.batchNumber} /> : null}
+                    </View>
+                    {blocked ? (
+                      <Text style={styles.blockedText}>
+                        {r.openRelocation
+                          ? `Already on open relocation ${r.openRelocation}.`
+                          : `Locked by cycle count ${r.countRef}.`}
+                      </Text>
+                    ) : null}
+                  </TouchableOpacity>
+                );
+              })
+            )}
+          </>
+        ) : null}
+
+        {step === 'destination' && row ? (
+          <>
+            <View style={S.surface}>
+              <Text style={S.sectionTitle}>MOVING</Text>
+              <Text style={S.name}>{row.product?.code} · {row.product?.name}</Text>
+              <Meta icon="location-outline" value={`from ${row.slot?.code ?? 'no slot'}`} />
+            </View>
+
+            {destinations.error ? <InlineError error={destinations.error} onRetry={destinations.refetch} /> : null}
+            {destinations.data === undefined ? (
+              <LoadingState label="Looking for room" />
+            ) : openSlots.length === 0 ? (
+              <EmptyState
+                icon="alert-circle-outline"
+                title="No slot can take it"
+                hint={
+                  destinations.data.hidden
+                    ? `Every candidate was ruled out: ${Object.entries(destinations.data.hidden)
+                        .map(([k, v]) => `${v} ${k}`)
+                        .join(', ')}.`
+                    : 'No slot in this warehouse has room for this row.'
+                }
+              />
+            ) : (
+              <>
+                <Text style={S.sectionTitle}>DESTINATION</Text>
+                {openSlots.map((s) => {
+                  const on = s.slotId === slot?.slotId;
+                  return (
+                    <TouchableOpacity
+                      key={s.slotId}
+                      style={[S.card, on && styles.selected]}
+                      onPress={() => {
+                        setSlot(s);
+                        const max = s.maxMovable ?? row.quantity;
+                        setQty(String(Math.min(row.quantity, max)));
+                      }}
+                    >
+                      <View style={S.row}>
+                        <Text style={S.ref} numberOfLines={1}>
+                          {s.rackCode ? `${s.rackCode} · ` : ''}{s.code}
+                        </Text>
+                        {on ? <Ionicons name="checkmark-circle" size={22} color={Colors.cyan} /> : null}
+                      </View>
+                      <View style={S.metaRow}>
+                        <Meta
+                          icon="cube-outline"
+                          value={s.maxMovable == null ? 'no piece limit' : `takes up to ${s.maxMovable}`}
+                        />
+                        {s.atPlaceLimit ? <Meta icon="warning-outline" value="at place limit" /> : null}
+                      </View>
+                      {s.atPlaceLimit ? (
+                        <Text style={S.note}>
+                          The slot is at its row limit. The server allows it with a warning rather than refusing.
+                        </Text>
+                      ) : null}
+                    </TouchableOpacity>
+                  );
+                })}
+
+                {slot ? (
+                  <View style={S.surface}>
+                    <Text style={S.sectionTitle}>QUANTITY</Text>
+                    {serialRow ? (
+                      <Text style={S.note}>
+                        A serial-numbered row moves whole — {row.quantity} {row.product?.unit ?? 'pcs'}.
+                      </Text>
+                    ) : (
+                      <>
+                        <TextInput
+                          style={styles.qtyInput}
+                          value={qty}
+                          onChangeText={setQty}
+                          keyboardType="number-pad"
+                          placeholder="0"
+                          placeholderTextColor={Colors.text.muted}
+                        />
+                        <Text style={S.note}>
+                          1 to {cap} {row.product?.unit ?? 'pcs'}
+                          {cap < row.quantity ? ' — limited by the room left in that slot' : ''}.
+                          {!serialRow && qtyNum > 0 && qtyNum < row.quantity
+                            ? ' Part of the row moves; the rest stays where it is.'
+                            : ''}
+                        </Text>
+                      </>
+                    )}
+
+                    <Text style={S.sectionTitle}>REASON (OPTIONAL)</Text>
+                    <TextInput
+                      style={styles.reasonInput}
+                      value={reason}
+                      onChangeText={setReason}
+                      placeholder="Why the stock needs to move"
+                      placeholderTextColor={Colors.text.muted}
+                      multiline
+                    />
+                  </View>
+                ) : null}
+
+                {create.error ? <InlineError error={create.error} /> : null}
+
+                <Button
+                  label={create.isPending ? 'Raising request…' : 'Raise relocation request'}
+                  onPress={submit}
+                  size="lg"
+                  loading={create.isPending}
+                  disabled={!slot || (!serialRow && !qtyValid)}
                 />
-                <TouchableOpacity style={styles.qtyBtn} onPress={() => setQty(q => String(parseInt(q) + 1))}>
-                  <Ionicons name="add" size={20} color={Colors.cyan} />
-                </TouchableOpacity>
-              </View>
-            </View>
-          </View>
-        )}
-
-        {step === 3 && (
-          <View>
-            <View style={styles.summaryBox}>
-              <Text style={styles.summaryLabel}>Item</Text>
-              <Text style={styles.summaryValue}>{itemScan || 'SKU-HDD-001'}</Text>
-            </View>
-            <Text style={styles.hint}>Scan the destination location for this transfer.</Text>
-            <ScanInput value={destScan} onChangeText={setDestScan} onScan={() => {}} label="DESTINATION LOCATION" placeholder="Scan destination location..." />
-          </View>
-        )}
-
-        {step === 4 && (
-          <View style={styles.confirmCard}>
-            <Text style={styles.confirmTitle}>Confirm Transfer</Text>
-            {[
-              { label: 'From', value: sourceScan || 'A-01-B2', icon: 'location-outline', color: Colors.warning },
-              { label: 'Item', value: itemScan || 'SKU-HDD-001', icon: 'cube-outline', color: Colors.cyan },
-              { label: 'Qty', value: qty + ' pcs', icon: 'layers-outline', color: Colors.info },
-              { label: 'To', value: destScan || 'B-03-A1', icon: 'location', color: Colors.success },
-            ].map(row => (
-              <View key={row.label} style={styles.confirmRow}>
-                <View style={[styles.confirmIcon, { backgroundColor: `${row.color}15` }]}>
-                  <Ionicons name={row.icon as any} size={16} color={row.color} />
-                </View>
-                <View>
-                  <Text style={styles.confirmLabel}>{row.label}</Text>
-                  <Text style={styles.confirmValue}>{row.value}</Text>
-                </View>
-              </View>
-            ))}
-          </View>
-        )}
-
-        <View style={styles.btnRow}>
-          {step > 1 && (
-            <Button label="BACK" onPress={() => setStep(s => (s - 1) as Step)} variant="ghost" size="lg" style={{ flex: 1 }} />
-          )}
-          <Button
-            label={step < 4 ? 'NEXT' : 'CONFIRM TRANSFER'}
-            onPress={() => step < 4 ? setStep(s => (s + 1) as Step) : handleConfirm()}
-            size="lg"
-            style={{ flex: 2 }}
-          />
-        </View>
+                <Text style={S.note}>
+                  This raises a request only. The stock stays where it is until an approver accepts it and the
+                  move is confirmed.
+                </Text>
+              </>
+            )}
+          </>
+        ) : null}
       </ScrollView>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: Colors.bg },
-  header: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 20, paddingTop: 16, paddingBottom: 12 },
-  backBtn: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
-  title: { flex: 1, color: Colors.text.primary, fontSize: 18, fontWeight: '800', letterSpacing: 1 },
-  stepCount: { color: Colors.cyan, fontSize: 13, fontWeight: '700' },
-  scroll: { padding: 20 },
-  stepRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', marginBottom: 28 },
-  stepItem: { alignItems: 'center', gap: 4 },
-  stepCircle: { width: 28, height: 28, borderRadius: 14, backgroundColor: Colors.surface, borderWidth: 1, borderColor: Colors.border, alignItems: 'center', justifyContent: 'center' },
-  stepCircleActive: { backgroundColor: Colors.cyan, borderColor: Colors.cyan },
-  stepCircleDone: { backgroundColor: Colors.success, borderColor: Colors.success },
-  stepNum: { color: Colors.text.muted, fontSize: 12, fontWeight: '700' },
-  stepNumActive: { color: Colors.bg },
-  stepLabel: { color: Colors.text.muted, fontSize: 9, fontWeight: '600' },
-  stepLabelActive: { color: Colors.cyan },
-  stepConnector: { width: 28, height: 1, backgroundColor: Colors.border, marginBottom: 16 },
-  stepConnectorDone: { backgroundColor: Colors.success },
-  hint: { color: Colors.text.secondary, fontSize: 13, marginBottom: 20, lineHeight: 20 },
-  summaryBox: { backgroundColor: Colors.surface, borderRadius: 10, padding: 14, borderWidth: 1, borderColor: Colors.border, marginBottom: 16 },
-  summaryLabel: { color: Colors.text.muted, fontSize: 11, fontWeight: '600', letterSpacing: 0.5 },
-  summaryValue: { color: Colors.cyan, fontSize: 15, fontWeight: '700', marginTop: 4 },
-  qtyRow: { marginBottom: 16 },
-  qtyLabel: { color: Colors.text.secondary, fontSize: 12, fontWeight: '600', marginBottom: 10, letterSpacing: 0.5 },
-  qtyControl: { flexDirection: 'row', alignItems: 'center', backgroundColor: Colors.surface, borderRadius: 10, borderWidth: 1, borderColor: Colors.border, height: 56 },
-  qtyBtn: { width: 56, height: '100%', alignItems: 'center', justifyContent: 'center' },
-  qtyInput: { flex: 1, color: Colors.text.primary, fontSize: 22, fontWeight: '800' },
-  confirmCard: { backgroundColor: Colors.card, borderRadius: 12, padding: 20, borderWidth: 1, borderColor: Colors.border, marginBottom: 24, gap: 14 },
-  confirmTitle: { color: Colors.text.primary, fontSize: 17, fontWeight: '700', marginBottom: 4 },
-  confirmRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  confirmIcon: { width: 34, height: 34, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
-  confirmLabel: { color: Colors.text.muted, fontSize: 11, fontWeight: '600' },
-  confirmValue: { color: Colors.text.primary, fontSize: 14, fontWeight: '700', marginTop: 2 },
-  btnRow: { flexDirection: 'row', gap: 12 },
+  chips: { paddingHorizontal: 16, gap: 8, paddingBottom: 12 },
+  chip: {
+    paddingHorizontal: 14, paddingVertical: 8, borderRadius: 18,
+    borderWidth: 1, borderColor: Colors.border, backgroundColor: Colors.card,
+  },
+  chipOn: { borderColor: Colors.cyan, backgroundColor: 'rgba(0,229,255,0.12)' },
+  chipText: { color: Colors.text.secondary, fontSize: 12, fontWeight: '700' },
+  chipTextOn: { color: Colors.cyan },
+  searchBox: {
+    flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: Colors.card,
+    borderRadius: 12, borderWidth: 1, borderColor: Colors.border, paddingHorizontal: 14, height: 50,
+  },
+  searchInput: { flex: 1, color: Colors.text.primary, fontSize: 15 },
+  selected: { borderColor: Colors.cyan },
+  blocked: { opacity: 0.55 },
+  blockedText: { color: Colors.warning, fontSize: 12 },
+  qtyInput: {
+    backgroundColor: Colors.bg, borderRadius: 10, borderWidth: 1, borderColor: Colors.border,
+    color: Colors.text.primary, fontSize: 22, fontWeight: '800', textAlign: 'center', height: 56,
+  },
+  reasonInput: {
+    backgroundColor: Colors.bg, borderRadius: 10, borderWidth: 1, borderColor: Colors.border,
+    color: Colors.text.primary, fontSize: 14, padding: 12, minHeight: 72, textAlignVertical: 'top',
+  },
 });

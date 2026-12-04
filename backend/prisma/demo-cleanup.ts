@@ -51,6 +51,21 @@ export async function resetDemoData(prisma: PrismaClient) {
   if (reqIds.length) await d('request', () => prisma.withdrawalRequest.deleteMany({ where: { id: { in: reqIds } } }));
   if (recvIds.length) await d('receivingItem', () => prisma.goodsReceivingItem.deleteMany({ where: { receivingId: { in: recvIds } } }));
   if (recvIds.length) await d('receiving', () => prisma.goodsReceiving.deleteMany({ where: { id: { in: recvIds } } }));
+  // Relocation requests reference demo stock rows, so they have to go first or
+  // the stockItem delete below trips RelocationLine_stockItemId_fkey. Raising a
+  // relocation on demo stock (which the mobile Relocate screen does) used to
+  // make a reseed impossible.
+  if (stockIds.length) {
+    const relos = await prisma.relocationLine.findMany({
+      where: { stockItemId: { in: stockIds } },
+      select: { requestId: true },
+    });
+    const reloIds = [...new Set(relos.map((r) => r.requestId))];
+    if (reloIds.length) {
+      await d('relocationLine', () => prisma.relocationLine.deleteMany({ where: { requestId: { in: reloIds } } }));
+      await d('relocationRequest', () => prisma.relocationRequest.deleteMany({ where: { id: { in: reloIds } } }));
+    }
+  }
   await d('rtvCase', () => prisma.rTVCase.deleteMany({ where: { OR: [{ refNumber: { startsWith: 'DEMO-' } }, ...(stockIds.length ? [{ stockItemId: { in: stockIds } }] : [])] } }));
   if (stockIds.length) await d('stockItem', () => prisma.stockItem.deleteMany({ where: { id: { in: stockIds } } }));
   if (productIds.length) await d('product', () => prisma.product.deleteMany({ where: { id: { in: productIds } } }));

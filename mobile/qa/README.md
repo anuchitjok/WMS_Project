@@ -32,11 +32,34 @@ several connections and PGlite stalls.
 
 ## Running
 
+Run them through the runner, from `mobile/`:
+
 ```powershell
-node mobile/qa/integration-contracts.mjs
-node mobile/qa/integration-screens.mjs
-node mobile/qa/integration-rbac-and-writes.mjs
+node qa/run-all.mjs
 ```
+
+It signs in **once** as `admin` and once as `wm_manager` and passes the tokens
+down as `QA_TOKEN` / `QA_TOKEN_MANAGER`. That matters: `POST /auth/login` is
+throttled to 5 attempts a minute per IP (`@Throttle` in `auth.controller.ts`),
+so suites that each sign in for themselves cannot be run back to back — they
+start getting 429 and then 401 on everything, which looks like a broken app and
+is not. The runner also refuses any API URL that is not localhost.
+
+A single suite still runs on its own (`node qa/integration-pr3.mjs`); it signs
+in itself when no token is supplied.
+
+**Reseed before a run you intend to compare.** The suites consume seed data:
+they complete receipts, declare stock DOA, raise relocation requests and close
+tasks.
+
+```powershell
+cd ..ackend
+$env:x=1; # see .env.qa for DATABASE_URL / DIRECT_URL
+node -r ./pool1.qa.cjs node_modules/ts-node/dist/bin.js -r tsconfig-paths/register prisma/seed-demo.ts
+```
+
+Last clean run (4 Dec 2026, after a reseed): **96/96 assertions, 4/4 suites
+green** — 18 contracts, 23 screens, 15 RBAC, 40 PR 3.
 
 ## What they cover
 
@@ -48,6 +71,39 @@ node mobile/qa/integration-rbac-and-writes.mjs
 - `integration-rbac-and-writes.mjs` — warehouse scoping across two users, the
   receiving inspect/verify pair including the replay refusal, put-away slot
   validation, and that an undeclared request field is rejected.
+- `integration-pr3.mjs` — the PR 3 screens: the approval queue and its decision,
+  notifications, cycle count as history plus its retired writes, DOA declaration
+  and RTV, the relocation request (product → row → destination → raise), packing,
+  and handover including that a closed task refuses a second handover.
+
+## What the demo seed cannot reach
+
+Two things the suites deliberately assert *around*, because the seed cannot
+produce them — both are seed-data limits, not app defects:
+
+- **Picking an open line, end to end.** Every `PICKING` task in the demo seed
+  already has `qtyPicked == qtyRequested`, and its stock rows are already
+  `PICKED`. `PATCH .../advance` therefore answers 409 (`expected RESERVED or
+  PICKING`), so no task ever reaches `PICKED`. The suites assert the invariant
+  that *is* reachable: a pick lands once or is refused, never applied twice.
+- **Completing packing.** Because nothing reaches `PICKED`, `packing/start` is
+  refused on seed data, so the full start → cartons → complete chain cannot be
+  driven from a fresh seed. It was exercised against a task that had been moved
+  to `PACKING` by hand: start 201, carton count / weight saved 200, and
+  `complete` correctly refused with 409 *"3 line(s) have no confirmed pick"*.
+  The suite asserts the guard instead.
+
+Approving a request also cannot be driven through to allocation: every pending
+request in the seed has a stock shortage, so `approve` answers 400 with the
+shortfall named. The suite asserts that message rather than pretending it passed.
+
+## A backend fix this work required
+
+`prisma/demo-cleanup.ts` did not clear `RelocationLine` / `RelocationRequest`,
+so once any relocation had been raised against demo stock — which the Relocate
+screen does — reseeding failed with `RelocationLine_stockItemId_fkey`. The
+cleanup now removes those requests before the stock rows. Dev seed script only;
+nothing production touches it.
 
 Note on scope: `wm_manager` is assigned one warehouse and legitimately sees
 almost nothing in the demo seed (2 stock rows, 0 receipts) while `admin` sees

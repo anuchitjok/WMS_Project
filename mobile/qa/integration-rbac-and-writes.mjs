@@ -1,8 +1,17 @@
 const B = 'http://127.0.0.1:3001/api';
+/**
+ * /auth/login allows 5 attempts a minute per IP, so the runner mints both
+ * tokens once and passes them in; signing in here is only the fallback.
+ */
+const SUPPLIED = { admin: process.env.QA_TOKEN, wm_manager: process.env.QA_TOKEN_MANAGER };
 async function session(username, password) {
-  const r = await fetch(B + '/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username, password }) });
-  const j = await r.json();
-  const token = j.accessToken;
+  let token = SUPPLIED[username];
+  if (!token) {
+    const r = await fetch(B + '/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username, password }) });
+    const j = await r.json().catch(() => ({}));
+    token = j.accessToken;
+    if (!token) throw new Error(`login as ${username} failed: http=${r.status} ${JSON.stringify(j)}`);
+  }
   return async (method, path, body) => {
     const res = await fetch(B + path, {
       method, headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },

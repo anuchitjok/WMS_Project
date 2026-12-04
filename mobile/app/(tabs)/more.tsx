@@ -48,7 +48,7 @@ const MENU_SECTIONS: {
     title: 'SHIPPING',
     items: [
       { label: 'Packing', icon: 'cube-outline', route: '/packing', color: Colors.cyan, access: 'fulfillment' },
-      { label: 'Handover / POD', icon: 'paper-plane-outline', route: '/handover', color: Colors.teal, access: 'fulfillment' },
+      { label: 'Handover', icon: 'paper-plane-outline', route: '/handover', color: Colors.teal, access: 'fulfillment' },
       { label: 'Notifications', icon: 'notifications-outline', route: '/notifications', color: Colors.warning },
     ],
   },
