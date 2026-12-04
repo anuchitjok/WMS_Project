@@ -1,99 +1,308 @@
-import React, { useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
+import React, { useMemo, useState } from 'react';
+import {
+  View, Text, StyleSheet, FlatList, TouchableOpacity, RefreshControl, ScrollView, Alert,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { Colors } from '../src/theme/colors';
-import { ScanInput } from '../src/components/scanner/ScanInput';
 import { Badge } from '../src/components/ui/Badge';
+import { Button } from '../src/components/ui/Button';
+import { useAuthStore } from '../src/store/auth.store';
+import { useInspectReceiving, useReceiving, useReceivingList, useVerifyReceiving } from '../src/hooks/use-receiving';
+import { useRefresh } from '../src/hooks/use-refresh';
+import { qk } from '../src/lib/query-keys';
+import {
+  EmptyState, ErrorState, InlineError, LoadingState, NoAccessState, describeError,
+} from '../src/components/ui/QueryStates';
+import { INSPECTION_OUTCOMES, type InspectItem, type InspectionOutcome } from '../src/services/receiving.service';
+import type { Receiving } from '../src/types/entities';
 
-const PENDING_ASNS = [
-  { id: 'ASN-2026-0101', items: 48, supplier: 'TECH CORP', eta: '09:00' },
-  { id: 'ASN-2026-0102', items: 22, supplier: 'GLOBAL SUPPLY', eta: '11:30' },
-  { id: 'ASN-2026-0103', items: 105, supplier: 'EAST ASIA DIST', eta: '14:00' },
-];
-
+/**
+ * Goods receiving.
+ *
+ * Inspect and Verify are alternatives, not steps: both complete the receipt, so
+ * the backend answers 409 for whichever comes second. Verify accepts the lines
+ * as delivered; Inspect records a per-line outcome. The screen therefore offers
+ * one or the other, and says so.
+ */
 export default function ReceivingScreen() {
-  const router = useRouter();
-  const [asnInput, setAsnInput] = useState('');
+  const can = useAuthStore((s) => s.can);
+  const [openId, setOpenId] = useState<string | null>(null);
 
-  return (
-    <SafeAreaView style={styles.safe} edges={['top']}>
-      <View style={styles.header}>
-        <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
-          <Ionicons name="arrow-back" size={24} color={Colors.text.primary} />
-        </TouchableOpacity>
-        <Text style={styles.title}>RECEIVING</Text>
-        <Badge label="OPEN" variant="success" />
-      </View>
-      <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
-        <ScanInput
-          value={asnInput}
-          onChangeText={setAsnInput}
-          onScan={() => {}}
-          label="SCAN ASN / PO NUMBER"
-          placeholder="Scan or enter ASN..."
-        />
-
-        <View style={styles.statsRow}>
-          <View style={styles.statBox}>
-            <Text style={styles.statValue}>3</Text>
-            <Text style={styles.statLabel}>Pending ASN</Text>
-          </View>
-          <View style={[styles.statBox, { borderColor: `${Colors.success}30` }]}>
-            <Text style={[styles.statValue, { color: Colors.success }]}>175</Text>
-            <Text style={styles.statLabel}>Items Expected</Text>
-          </View>
-          <View style={[styles.statBox, { borderColor: `${Colors.warning}30` }]}>
-            <Text style={[styles.statValue, { color: Colors.warning }]}>2</Text>
-            <Text style={styles.statLabel}>Trucks Arriving</Text>
-          </View>
-        </View>
-
-        <Text style={styles.sectionTitle}>PENDING ASN QUEUE</Text>
-        {PENDING_ASNS.map(asn => (
-          <TouchableOpacity key={asn.id} style={styles.asnCard} activeOpacity={0.8}>
-            <View style={styles.asnLeft}>
-              <View style={[styles.asnIcon, { backgroundColor: `${Colors.teal}15` }]}>
-                <Ionicons name="download-outline" size={20} color={Colors.teal} />
-              </View>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.asnNo}>{asn.id}</Text>
-                <Text style={styles.asnSub}>{asn.items} items · {asn.supplier}</Text>
-                <View style={styles.etaRow}>
-                  <Ionicons name="time-outline" size={12} color={Colors.text.muted} />
-                  <Text style={styles.etaText}>ETA: {asn.eta}</Text>
-                </View>
-              </View>
-            </View>
-            <View style={styles.asnRight}>
-              <Badge label="PENDING" variant="warning" />
-              <Ionicons name="chevron-forward" size={18} color={Colors.text.muted} style={{ marginTop: 8 }} />
-            </View>
-          </TouchableOpacity>
-        ))}
-      </ScrollView>
-    </SafeAreaView>
+  if (!can('receiving')) {
+    return (
+      <SafeAreaView style={styles.safe} edges={['top']}>
+        <ScreenHeader title="GOODS RECEIVING" />
+        <NoAccessState what="goods receiving" />
+      </SafeAreaView>
+    );
+  }
+  return openId ? (
+    <ReceiptDetail id={openId} onClose={() => setOpenId(null)} />
+  ) : (
+    <ReceiptList onOpen={setOpenId} />
   );
 }
 
+// ── List ────────────────────────────────────────────────────────────────────
+
+const ReceiptList: React.FC<{ onOpen: (id: string) => void }> = ({ onOpen }) => {
+  const { data, error, fetchStatus, refetch } = useReceivingList();
+  const { refreshing, onRefresh } = useRefresh([qk.receiving.list(undefined)]);
+
+  // Awaiting-action receipts first: that is what a receiver came here to do.
+  const sorted = useMemo(() => {
+    if (!data) return [];
+    const open = (r: Receiving) => r.status !== 'completed' && r.status !== 'cancelled';
+    return [...data].sort((a, b) => Number(open(b)) - Number(open(a)));
+  }, [data]);
+
+  if (data === undefined) {
+    return (
+      <SafeAreaView style={styles.safe} edges={['top']}>
+        <ScreenHeader title="GOODS RECEIVING" />
+        {error ? (
+          <ErrorState error={error} onRetry={refetch} />
+        ) : fetchStatus === 'paused' ? (
+          <EmptyState icon="wifi-outline" title="No connection" hint="Receipts will load once the device is back online." />
+        ) : (
+          <LoadingState label="Loading receipts…" />
+        )}
+      </SafeAreaView>
+    );
+  }
+
+  return (
+    <SafeAreaView style={styles.safe} edges={['top']}>
+      <ScreenHeader title="GOODS RECEIVING" subtitle={`${sorted.length} receipts`} />
+      {error ? <InlineError error={error} onRetry={refetch} /> : null}
+      <FlatList
+        data={sorted}
+        keyExtractor={(r) => r.id}
+        contentContainerStyle={sorted.length ? styles.list : styles.listEmpty}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={Colors.cyan} />}
+        ListEmptyComponent={<EmptyState icon="download-outline" title="No receipts" hint="Nothing has been booked in for your warehouses." />}
+        renderItem={({ item }) => {
+          const done = item.status === 'completed' || item.status === 'cancelled';
+          return (
+            <TouchableOpacity style={styles.card} onPress={() => onOpen(item.id)} activeOpacity={0.8}>
+              <View style={styles.cardRow}>
+                <Text style={styles.ref} numberOfLines={1}>{item.refNumber}</Text>
+                <Badge
+                  label={item.status.replace(/_/g, ' ')}
+                  variant={done ? 'success' : 'warning'}
+                />
+              </View>
+              {item.sourceRef ? <Text style={styles.sub} numberOfLines={1}>{item.sourceRef}</Text> : null}
+              <View style={styles.metaRow}>
+                <Meta icon="list-outline" value={`${item.items?.length ?? 0} lines`} />
+                {item.poNumber ? <Meta icon="document-text-outline" value={item.poNumber} /> : null}
+              </View>
+            </TouchableOpacity>
+          );
+        }}
+      />
+    </SafeAreaView>
+  );
+};
+
+// ── Detail ──────────────────────────────────────────────────────────────────
+
+const ReceiptDetail: React.FC<{ id: string; onClose: () => void }> = ({ id, onClose }) => {
+  const router = useRouter();
+  const { data, error, refetch } = useReceiving(id);
+  const inspect = useInspectReceiving(id);
+  const verify = useVerifyReceiving(id);
+
+  /** Per-line inspection outcome, kept as a draft until it is sent. */
+  const [outcomes, setOutcomes] = useState<Record<string, InspectionOutcome>>({});
+  const [mode, setMode] = useState<'none' | 'inspect'>('none');
+
+  const busy = inspect.isPending || verify.isPending;
+  const closed = data?.status === 'completed' || data?.status === 'cancelled';
+
+  if (data === undefined) {
+    return (
+      <SafeAreaView style={styles.safe} edges={['top']}>
+        <ScreenHeader title="RECEIPT" onBack={onClose} />
+        {error ? <ErrorState error={error} onRetry={refetch} /> : <LoadingState />}
+      </SafeAreaView>
+    );
+  }
+
+  const lines = data.items ?? [];
+
+  const submitInspection = () => {
+    const items: InspectItem[] = lines.map((l) => ({
+      itemId: l.id,
+      inspectedQty: l.quantity,
+      inspectionOutcome: outcomes[l.id] ?? 'good',
+    }));
+    inspect.mutate(items, {
+      onSuccess: () => {
+        Alert.alert('Inspection recorded', `${items.length} ${items.length === 1 ? 'line' : 'lines'} inspected on ${data.refNumber}.`);
+        setMode('none');
+      },
+      // The draft stays on screen on failure so nothing has to be re-entered.
+      onError: (e) => {
+        const { title, detail } = describeError(e);
+        Alert.alert(title, detail);
+      },
+    });
+  };
+
+  const submitVerify = () => {
+    Alert.alert(
+      'Accept as delivered?',
+      `${data.refNumber} will be completed and its ${lines.length} ${lines.length === 1 ? 'line' : 'lines'} booked into stock. This cannot be done twice.`,
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Accept',
+          onPress: () =>
+            verify.mutate(undefined, {
+              onSuccess: () => Alert.alert('Receipt verified', `${data.refNumber} is now complete.`),
+              onError: (e) => {
+                const { title, detail } = describeError(e);
+                Alert.alert(title, detail);
+              },
+            }),
+        },
+      ],
+    );
+  };
+
+  return (
+    <SafeAreaView style={styles.safe} edges={['top']}>
+      <ScreenHeader title={data.refNumber} onBack={onClose} />
+      <ScrollView contentContainerStyle={styles.detail}>
+        <View style={styles.summary}>
+          <Badge label={data.status.replace(/_/g, ' ')} variant={closed ? 'success' : 'warning'} />
+          {data.sourceRef ? <Text style={styles.sub}>{data.sourceRef}</Text> : null}
+          {data.poNumber ? <Meta icon="document-text-outline" value={`PO ${data.poNumber}`} /> : null}
+          {data.awbNumber ? <Meta icon="airplane-outline" value={`AWB ${data.awbNumber}`} /> : null}
+        </View>
+
+        {(inspect.error || verify.error) && (
+          <InlineError error={inspect.error ?? verify.error} />
+        )}
+
+        <Text style={styles.sectionTitle}>LINES ({lines.length})</Text>
+        {lines.map((l) => (
+          <View key={l.id} style={styles.line}>
+            <View style={styles.cardRow}>
+              <Text style={styles.ref} numberOfLines={1}>{l.product?.code ?? l.productId}</Text>
+              <Text style={styles.qty}>{l.quantity}</Text>
+            </View>
+            <Text style={styles.name} numberOfLines={2}>{l.product?.name ?? ''}</Text>
+            {l.serialNumber ? <Meta icon="barcode-outline" value={l.serialNumber} /> : null}
+            {l.inspectionOutcome ? (
+              <Badge label={`inspected: ${l.inspectionOutcome}`} variant={l.inspectionOutcome === 'good' ? 'success' : 'warning'} />
+            ) : mode === 'inspect' ? (
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.outcomeRow}>
+                {INSPECTION_OUTCOMES.map((o) => {
+                  const on = (outcomes[l.id] ?? 'good') === o;
+                  return (
+                    <TouchableOpacity
+                      key={o}
+                      onPress={() => setOutcomes((prev) => ({ ...prev, [l.id]: o }))}
+                      style={[styles.outcome, on && styles.outcomeOn]}
+                      activeOpacity={0.8}
+                    >
+                      <Text style={[styles.outcomeLabel, on && styles.outcomeLabelOn]}>{o.replace(/_/g, ' ')}</Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </ScrollView>
+            ) : null}
+          </View>
+        ))}
+
+        {closed ? (
+          <Text style={styles.note}>
+            This receipt is {data.status}. Nothing further can be recorded against it.
+          </Text>
+        ) : (
+          <View style={styles.actions}>
+            <Text style={styles.note}>
+              Choose one: accept the delivery as it stands, or record a per-line inspection. Either one completes
+              the receipt, so the other is no longer possible afterwards.
+            </Text>
+            {mode === 'inspect' ? (
+              <>
+                <Button label="SUBMIT INSPECTION" onPress={submitInspection} loading={inspect.isPending} size="lg" />
+                <TouchableOpacity onPress={() => setMode('none')} disabled={busy} style={styles.linkBtn}>
+                  <Text style={styles.link}>Cancel inspection</Text>
+                </TouchableOpacity>
+              </>
+            ) : (
+              <>
+                <Button label="ACCEPT AS DELIVERED" onPress={submitVerify} loading={verify.isPending} size="lg" />
+                <TouchableOpacity onPress={() => setMode('inspect')} disabled={busy} style={styles.linkBtn}>
+                  <Text style={styles.link}>Record an inspection instead</Text>
+                </TouchableOpacity>
+              </>
+            )}
+          </View>
+        )}
+        <TouchableOpacity onPress={() => router.push('/doa-rtv')} style={styles.linkBtn}>
+          <Text style={styles.link}>Something is damaged or dead on arrival →</Text>
+        </TouchableOpacity>
+      </ScrollView>
+    </SafeAreaView>
+  );
+};
+
+// ── Bits ────────────────────────────────────────────────────────────────────
+
+const ScreenHeader: React.FC<{ title: string; subtitle?: string; onBack?: () => void }> = ({ title, subtitle, onBack }) => (
+  <View style={styles.header}>
+    {onBack ? (
+      <TouchableOpacity onPress={onBack} hitSlop={12} style={{ paddingRight: 12 }}>
+        <Ionicons name="chevron-back" size={26} color={Colors.text.primary} />
+      </TouchableOpacity>
+    ) : null}
+    <View style={{ flex: 1 }}>
+      <Text style={styles.title} numberOfLines={1}>{title}</Text>
+      {subtitle ? <Text style={styles.sub}>{subtitle}</Text> : null}
+    </View>
+  </View>
+);
+
+const Meta: React.FC<{ icon: keyof typeof Ionicons.glyphMap; value: string }> = ({ icon, value }) => (
+  <View style={styles.meta}>
+    <Ionicons name={icon} size={14} color={Colors.text.muted} />
+    <Text style={styles.metaText} numberOfLines={1}>{value}</Text>
+  </View>
+);
+
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: Colors.bg },
-  header: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 20, paddingTop: 16, paddingBottom: 12 },
-  backBtn: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
-  title: { flex: 1, color: Colors.text.primary, fontSize: 18, fontWeight: '800', letterSpacing: 1 },
-  scroll: { padding: 20 },
-  statsRow: { flexDirection: 'row', gap: 10, marginBottom: 24 },
-  statBox: { flex: 1, backgroundColor: Colors.card, borderRadius: 10, padding: 12, alignItems: 'center', borderWidth: 1, borderColor: `${Colors.cyan}30` },
-  statValue: { color: Colors.cyan, fontSize: 22, fontWeight: '800' },
-  statLabel: { color: Colors.text.muted, fontSize: 10, fontWeight: '600', marginTop: 2, textAlign: 'center' },
-  sectionTitle: { color: Colors.text.muted, fontSize: 11, fontWeight: '700', letterSpacing: 1, marginBottom: 12, marginTop: 8 },
-  asnCard: { flexDirection: 'row', alignItems: 'center', backgroundColor: Colors.card, borderRadius: 12, padding: 16, borderWidth: 1, borderColor: Colors.border, marginBottom: 10, gap: 12 },
-  asnLeft: { flex: 1, flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
-  asnIcon: { width: 40, height: 40, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
-  asnNo: { color: Colors.cyan, fontSize: 14, fontWeight: '700' },
-  asnSub: { color: Colors.text.secondary, fontSize: 12, marginTop: 3 },
-  etaRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 4 },
-  etaText: { color: Colors.text.muted, fontSize: 11 },
-  asnRight: { alignItems: 'flex-end' },
+  header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 20, paddingTop: 16, paddingBottom: 12 },
+  title: { color: Colors.text.primary, fontSize: 18, fontWeight: '800', letterSpacing: 1 },
+  sub: { color: Colors.text.secondary, fontSize: 13, marginTop: 2 },
+  list: { paddingHorizontal: 16, paddingBottom: 24, gap: 10 },
+  listEmpty: { flexGrow: 1 },
+  card: { backgroundColor: Colors.card, borderRadius: 12, padding: 14, borderWidth: 1, borderColor: Colors.border, gap: 7 },
+  cardRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
+  ref: { color: Colors.cyan, fontSize: 14, fontWeight: '700', flex: 1 },
+  qty: { color: Colors.text.primary, fontSize: 16, fontWeight: '800' },
+  name: { color: Colors.text.primary, fontSize: 14, lineHeight: 19 },
+  metaRow: { flexDirection: 'row', gap: 16, flexWrap: 'wrap' },
+  meta: { flexDirection: 'row', alignItems: 'center', gap: 5, flexShrink: 1 },
+  metaText: { color: Colors.text.secondary, fontSize: 12 },
+  detail: { paddingHorizontal: 16, paddingBottom: 40, gap: 12 },
+  summary: { backgroundColor: Colors.surface, borderRadius: 12, padding: 14, borderWidth: 1, borderColor: Colors.border, gap: 8, alignItems: 'flex-start' },
+  sectionTitle: { color: Colors.text.muted, fontSize: 11, fontWeight: '800', letterSpacing: 1.2, marginTop: 6 },
+  line: { backgroundColor: Colors.card, borderRadius: 12, padding: 14, borderWidth: 1, borderColor: Colors.border, gap: 7 },
+  outcomeRow: { gap: 8, paddingTop: 4 },
+  outcome: { paddingHorizontal: 12, height: 36, borderRadius: 18, justifyContent: 'center', backgroundColor: Colors.surface, borderWidth: 1, borderColor: Colors.border },
+  outcomeOn: { backgroundColor: 'rgba(0,229,255,0.12)', borderColor: 'rgba(0,229,255,0.4)' },
+  outcomeLabel: { color: Colors.text.secondary, fontSize: 12, fontWeight: '600' },
+  outcomeLabelOn: { color: Colors.cyan },
+  actions: { gap: 10, marginTop: 10 },
+  note: { color: Colors.text.secondary, fontSize: 12, lineHeight: 18 },
+  linkBtn: { paddingVertical: 10, alignItems: 'center' },
+  link: { color: Colors.cyan, fontSize: 13, fontWeight: '600' },
 });

@@ -1,196 +1,261 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
+import {
+  View, Text, StyleSheet, FlatList, TouchableOpacity, RefreshControl, ScrollView, Alert,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { useRouter } from 'expo-router';
 import { Colors } from '../src/theme/colors';
-import { ScanInput } from '../src/components/scanner/ScanInput';
+import { Badge } from '../src/components/ui/Badge';
 import { Button } from '../src/components/ui/Button';
+import { ScanInput } from '../src/components/scanner/ScanInput';
+import { useAuthStore } from '../src/store/auth.store';
+import { useConfirmPutaway, usePutawayPending, useSlotSuggestions } from '../src/hooks/use-putaway';
+import { useRefresh } from '../src/hooks/use-refresh';
+import { qk } from '../src/lib/query-keys';
+import {
+  EmptyState, ErrorState, InlineError, LoadingState, NoAccessState, describeError,
+} from '../src/components/ui/QueryStates';
+import { locationLabel, type StockItem } from '../src/types/entities';
 
-type Step = 1 | 2 | 3;
-
-const STEPS = ['Scan Item', 'Scan Location', 'Confirm'];
-
+/**
+ * Put-away: take stock that has been received and give it a home.
+ *
+ * The suggestion list can legitimately come back empty — every slot full, or
+ * blocked, or too small for the box. The screen shows that reason and still
+ * lets the worker scan a slot by hand, which is what happens on the floor when
+ * the system's picture of the racks is behind reality.
+ */
 export default function PutawayScreen() {
-  const router = useRouter();
-  const [itemScan, setItemScan] = useState('');
-  const [locationScan, setLocationScan] = useState('');
-  const [step, setStep] = useState<Step>(1);
+  const can = useAuthStore((s) => s.can);
+  const [selected, setSelected] = useState<StockItem | null>(null);
 
-  const canProceed = (step === 1 && itemScan.trim()) || (step === 2 && locationScan.trim()) || step === 3;
+  if (!can('putaway')) {
+    return (
+      <SafeAreaView style={styles.safe} edges={['top']}>
+        <Header title="PUT AWAY" />
+        <NoAccessState what="put-away" />
+      </SafeAreaView>
+    );
+  }
+  return selected ? (
+    <PutawayDetail item={selected} onClose={() => setSelected(null)} />
+  ) : (
+    <PendingList onPick={setSelected} />
+  );
+}
 
-  const handleConfirm = () => {
-    router.back();
+const PendingList: React.FC<{ onPick: (i: StockItem) => void }> = ({ onPick }) => {
+  const { data, error, fetchStatus, refetch } = usePutawayPending();
+  const { refreshing, onRefresh } = useRefresh([qk.putaway.pending()]);
+
+  if (data === undefined) {
+    return (
+      <SafeAreaView style={styles.safe} edges={['top']}>
+        <Header title="PUT AWAY" />
+        {error ? (
+          <ErrorState error={error} onRetry={refetch} />
+        ) : fetchStatus === 'paused' ? (
+          <EmptyState icon="wifi-outline" title="No connection" hint="The queue will load once the device is back online." />
+        ) : (
+          <LoadingState label="Loading the put-away queue…" />
+        )}
+      </SafeAreaView>
+    );
+  }
+
+  return (
+    <SafeAreaView style={styles.safe} edges={['top']}>
+      <Header title="PUT AWAY" subtitle={`${data.length} waiting`} />
+      {error ? <InlineError error={error} onRetry={refetch} /> : null}
+      <FlatList
+        data={data}
+        keyExtractor={(i) => i.id}
+        contentContainerStyle={data.length ? styles.list : styles.listEmpty}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={Colors.cyan} />}
+        ListEmptyComponent={
+          <EmptyState icon="checkmark-done-outline" title="Queue is clear" hint="Nothing is waiting to be put away." />
+        }
+        renderItem={({ item }) => (
+          <TouchableOpacity style={styles.card} onPress={() => onPick(item)} activeOpacity={0.8}>
+            <View style={styles.cardRow}>
+              <Text style={styles.ref} numberOfLines={1}>{item.product?.code ?? item.productId}</Text>
+              <Text style={styles.qty}>{item.quantity}</Text>
+            </View>
+            <Text style={styles.name} numberOfLines={2}>{item.product?.name ?? 'Unknown product'}</Text>
+            <View style={styles.metaRow}>
+              <Meta icon="location-outline" value={locationLabel(item)} />
+              {item.serialNumber ? <Meta icon="barcode-outline" value={item.serialNumber} /> : null}
+            </View>
+          </TouchableOpacity>
+        )}
+      />
+    </SafeAreaView>
+  );
+};
+
+const PutawayDetail: React.FC<{ item: StockItem; onClose: () => void }> = ({ item, onClose }) => {
+  const { data, error, refetch } = useSlotSuggestions(item.id, item.warehouseId);
+  const confirm = useConfirmPutaway();
+  const [manualSlot, setManualSlot] = useState('');
+
+  const commit = (slotId: string, rackId: string | null, label: string) => {
+    Alert.alert('Put away here?', `${item.product?.code ?? 'Stock'} × ${item.quantity} → ${label}`, [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Confirm',
+        onPress: () =>
+          confirm.mutate(
+            { stockItemId: item.id, location: { warehouseId: item.warehouseId, rackId, slotId } },
+            {
+              onSuccess: () => {
+                Alert.alert('Put away', `${item.product?.code ?? 'Stock'} is now in ${label}.`);
+                onClose();
+              },
+              onError: (e) => {
+                const { title, detail } = describeError(e);
+                Alert.alert(title, detail);
+              },
+            },
+          ),
+      },
+    ]);
   };
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
-      <View style={styles.header}>
-        <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
-          <Ionicons name="arrow-back" size={24} color={Colors.text.primary} />
-        </TouchableOpacity>
-        <Text style={styles.title}>PUTAWAY</Text>
-        <Text style={styles.stepCount}>Step {step}/3</Text>
-      </View>
+      <Header title={item.product?.code ?? 'PUT AWAY'} onBack={onClose} />
+      <ScrollView contentContainerStyle={styles.detail} keyboardShouldPersistTaps="handled">
+        <View style={styles.summary}>
+          <Text style={styles.name}>{item.product?.name ?? 'Unknown product'}</Text>
+          <View style={styles.metaRow}>
+            <Meta icon="layers-outline" value={`${item.quantity} ${item.product?.unit ?? 'pcs'}`} />
+            <Meta icon="location-outline" value={locationLabel(item)} />
+          </View>
+          {item.serialNumber ? <Meta icon="barcode-outline" value={item.serialNumber} /> : null}
+        </View>
 
-      <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
-        {/* Step Indicator */}
-        <View style={styles.stepRow}>
-          {STEPS.map((label, idx) => {
-            const s = (idx + 1) as Step;
-            const isActive = step === s;
-            const isDone = step > s;
+        {confirm.error ? <InlineError error={confirm.error} /> : null}
+
+        <Text style={styles.sectionTitle}>SUGGESTED SLOTS</Text>
+        {data === undefined ? (
+          error ? <ErrorState error={error} onRetry={refetch} /> : <LoadingState />
+        ) : data.suggestions.length ? (
+          data.suggestions.map((s) => {
+            const label = [s.warehouseCode, s.rackCode, s.slotCode].filter(Boolean).join(' / ');
             return (
-              <React.Fragment key={label}>
-                <View style={styles.stepItem}>
-                  <View style={[styles.stepCircle, isActive && styles.stepCircleActive, isDone && styles.stepCircleDone]}>
-                    {isDone
-                      ? <Ionicons name="checkmark" size={14} color={Colors.bg} />
-                      : <Text style={[styles.stepNum, (isActive || isDone) && styles.stepNumActive]}>{s}</Text>
-                    }
+              <TouchableOpacity
+                key={s.slotId}
+                style={styles.slot}
+                onPress={() => commit(s.slotId, s.rackId, label)}
+                activeOpacity={0.8}
+                disabled={confirm.isPending}
+              >
+                <View style={{ flex: 1, gap: 4 }}>
+                  <Text style={styles.slotCode}>{label}</Text>
+                  <View style={styles.metaRow}>
+                    {s.capacity != null ? <Meta icon="cube-outline" value={`${s.used ?? 0}/${s.capacity} used`} /> : null}
+                    {s.zone ? <Meta icon="map-outline" value={s.zone} /> : null}
                   </View>
-                  <Text style={[styles.stepLabel, isActive && styles.stepLabelActive]}>{label}</Text>
+                  {s.holdsSameProduct ? <Badge label="same product here" variant="cyan" /> : null}
                 </View>
-                {idx < STEPS.length - 1 && (
-                  <View style={[styles.stepConnector, step > s && styles.stepConnectorDone]} />
-                )}
-              </React.Fragment>
+                <Ionicons name="chevron-forward" size={22} color={Colors.text.muted} />
+              </TouchableOpacity>
             );
-          })}
-        </View>
-
-        {step === 1 && (
-          <View style={styles.stepContent}>
-            <Text style={styles.stepHint}>Scan or enter the barcode of the item to be put away.</Text>
-            <ScanInput
-              value={itemScan}
-              onChangeText={setItemScan}
-              onScan={() => {}}
-              label="ITEM BARCODE"
-              placeholder="Scan item barcode..."
-            />
-            {itemScan ? (
-              <View style={styles.scannedCard}>
-                <Ionicons name="cube-outline" size={20} color={Colors.cyan} />
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.scannedLabel}>Item Scanned</Text>
-                  <Text style={styles.scannedValue}>{itemScan}</Text>
-                </View>
-                <Ionicons name="checkmark-circle" size={20} color={Colors.success} />
-              </View>
-            ) : null}
+          })
+        ) : (
+          /* Empty is an answer, not a failure — say which answer it is. */
+          <View style={styles.reason}>
+            <Ionicons name="information-circle-outline" size={20} color={Colors.warning} />
+            <Text style={styles.reasonText}>
+              {data.slotsConsidered === 0
+                ? 'This warehouse has no active slots to suggest.'
+                : `None of the ${data.slotsConsidered} slots checked can take this: ${[
+                    data.skipped.full ? `${data.skipped.full} full` : null,
+                    data.skipped.blocked ? `${data.skipped.blocked} blocked` : null,
+                    data.skipped.tooSmall ? `${data.skipped.tooSmall} too small` : null,
+                  ]
+                    .filter(Boolean)
+                    .join(', ')}.`}
+              {!data.hasProductSize ? ' This product has no dimensions recorded, so volume was not checked.' : ''}
+            </Text>
           </View>
         )}
 
-        {step === 2 && (
-          <View style={styles.stepContent}>
-            <Text style={styles.stepHint}>Scan the destination location barcode.</Text>
-            <View style={styles.itemSummary}>
-              <Text style={styles.summaryLabel}>Item</Text>
-              <Text style={styles.summaryValue}>{itemScan}</Text>
-            </View>
-            <ScanInput
-              value={locationScan}
-              onChangeText={setLocationScan}
-              onScan={() => {}}
-              label="DESTINATION LOCATION"
-              placeholder="Scan location barcode..."
-            />
-            {locationScan ? (
-              <View style={styles.scannedCard}>
-                <Ionicons name="location-outline" size={20} color={Colors.teal} />
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.scannedLabel}>Location Scanned</Text>
-                  <Text style={styles.scannedValue}>{locationScan}</Text>
-                </View>
-                <Ionicons name="checkmark-circle" size={20} color={Colors.success} />
-              </View>
-            ) : null}
-          </View>
-        )}
-
-        {step === 3 && (
-          <View style={styles.confirmCard}>
-            <Text style={styles.confirmTitle}>Confirm Putaway</Text>
-            <View style={styles.confirmRow}>
-              <View style={styles.confirmIcon}>
-                <Ionicons name="cube-outline" size={18} color={Colors.cyan} />
-              </View>
-              <View>
-                <Text style={styles.confirmLabel}>Item</Text>
-                <Text style={styles.confirmValue}>{itemScan}</Text>
-              </View>
-            </View>
-            <View style={[styles.confirmRow, { marginTop: 12 }]}>
-              <View style={[styles.confirmIcon, { backgroundColor: `${Colors.teal}15` }]}>
-                <Ionicons name="location-outline" size={18} color={Colors.teal} />
-              </View>
-              <View>
-                <Text style={styles.confirmLabel}>Destination</Text>
-                <Text style={styles.confirmValue}>{locationScan}</Text>
-              </View>
-            </View>
-            <View style={styles.confirmDivider} />
-            <Text style={styles.confirmNote}>Once confirmed, stock will be moved to the new location in the system.</Text>
-          </View>
-        )}
-
-        <View style={styles.btnRow}>
-          {step > 1 && (
-            <Button
-              label="BACK"
-              onPress={() => setStep(s => (s - 1) as Step)}
-              variant="ghost"
-              size="lg"
-              style={{ flex: 1 }}
-            />
-          )}
-          <Button
-            label={step < 3 ? 'NEXT' : 'CONFIRM PUTAWAY'}
-            onPress={() => step < 3 ? setStep(s => (s + 1) as Step) : handleConfirm()}
-            size="lg"
-            style={{ flex: 2 }}
-            disabled={!canProceed}
-          />
-        </View>
+        <Text style={styles.sectionTitle}>OR SCAN A SLOT</Text>
+        <ScanInput
+          value={manualSlot}
+          onChangeText={setManualSlot}
+          onScan={() => {}}
+          label="SLOT ID"
+          placeholder="Scan or type the slot barcode…"
+        />
+        <Button
+          label="PUT AWAY HERE"
+          size="lg"
+          variant="secondary"
+          disabled={!manualSlot.trim() || confirm.isPending}
+          loading={confirm.isPending}
+          onPress={() => commit(manualSlot.trim(), null, manualSlot.trim())}
+        />
+        <Text style={styles.note}>
+          A scanned slot is checked by the server. If it is full, blocked or in another warehouse the move is
+          refused and nothing changes.
+        </Text>
       </ScrollView>
     </SafeAreaView>
   );
-}
+};
+
+const Header: React.FC<{ title: string; subtitle?: string; onBack?: () => void }> = ({ title, subtitle, onBack }) => (
+  <View style={styles.header}>
+    {onBack ? (
+      <TouchableOpacity onPress={onBack} hitSlop={12} style={{ paddingRight: 12 }}>
+        <Ionicons name="chevron-back" size={26} color={Colors.text.primary} />
+      </TouchableOpacity>
+    ) : null}
+    <View style={{ flex: 1 }}>
+      <Text style={styles.title} numberOfLines={1}>{title}</Text>
+      {subtitle ? <Text style={styles.sub}>{subtitle}</Text> : null}
+    </View>
+  </View>
+);
+
+const Meta: React.FC<{ icon: keyof typeof Ionicons.glyphMap; value: string }> = ({ icon, value }) => (
+  <View style={styles.meta}>
+    <Ionicons name={icon} size={14} color={Colors.text.muted} />
+    <Text style={styles.metaText} numberOfLines={1}>{value}</Text>
+  </View>
+);
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: Colors.bg },
-  header: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 20, paddingTop: 16, paddingBottom: 12 },
-  backBtn: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
-  title: { flex: 1, color: Colors.text.primary, fontSize: 18, fontWeight: '800', letterSpacing: 1 },
-  stepCount: { color: Colors.cyan, fontSize: 13, fontWeight: '700' },
-  scroll: { padding: 20 },
-  stepRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', marginBottom: 32 },
-  stepItem: { alignItems: 'center', gap: 6 },
-  stepCircle: { width: 32, height: 32, borderRadius: 16, backgroundColor: Colors.surface, borderWidth: 1, borderColor: Colors.border, alignItems: 'center', justifyContent: 'center' },
-  stepCircleActive: { backgroundColor: Colors.cyan, borderColor: Colors.cyan },
-  stepCircleDone: { backgroundColor: Colors.success, borderColor: Colors.success },
-  stepNum: { color: Colors.text.muted, fontSize: 13, fontWeight: '700' },
-  stepNumActive: { color: Colors.bg },
-  stepLabel: { color: Colors.text.muted, fontSize: 10, fontWeight: '600' },
-  stepLabelActive: { color: Colors.cyan },
-  stepConnector: { width: 40, height: 1, backgroundColor: Colors.border, marginBottom: 18 },
-  stepConnectorDone: { backgroundColor: Colors.success },
-  stepContent: { marginBottom: 24 },
-  stepHint: { color: Colors.text.secondary, fontSize: 13, marginBottom: 20, lineHeight: 20 },
-  scannedCard: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: 'rgba(0,229,255,0.05)', borderRadius: 10, padding: 14, borderWidth: 1, borderColor: 'rgba(0,229,255,0.2)', marginTop: 8 },
-  scannedLabel: { color: Colors.text.muted, fontSize: 11, fontWeight: '600' },
-  scannedValue: { color: Colors.text.primary, fontSize: 14, fontWeight: '700', marginTop: 2 },
-  itemSummary: { backgroundColor: Colors.surface, borderRadius: 10, padding: 14, borderWidth: 1, borderColor: Colors.border, marginBottom: 16 },
-  summaryLabel: { color: Colors.text.muted, fontSize: 11, fontWeight: '600', letterSpacing: 0.5 },
-  summaryValue: { color: Colors.cyan, fontSize: 15, fontWeight: '700', marginTop: 4 },
-  confirmCard: { backgroundColor: Colors.card, borderRadius: 12, padding: 20, borderWidth: 1, borderColor: Colors.border, marginBottom: 24 },
-  confirmTitle: { color: Colors.text.primary, fontSize: 17, fontWeight: '700', marginBottom: 16 },
-  confirmRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  confirmIcon: { width: 36, height: 36, borderRadius: 9, backgroundColor: `${Colors.cyan}15`, alignItems: 'center', justifyContent: 'center' },
-  confirmLabel: { color: Colors.text.muted, fontSize: 11, fontWeight: '600' },
-  confirmValue: { color: Colors.text.primary, fontSize: 15, fontWeight: '700', marginTop: 2 },
-  confirmDivider: { height: 1, backgroundColor: Colors.border, marginVertical: 16 },
-  confirmNote: { color: Colors.text.muted, fontSize: 12, lineHeight: 18 },
-  btnRow: { flexDirection: 'row', gap: 12 },
+  header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 20, paddingTop: 16, paddingBottom: 12 },
+  title: { color: Colors.text.primary, fontSize: 18, fontWeight: '800', letterSpacing: 1 },
+  sub: { color: Colors.text.secondary, fontSize: 13, marginTop: 2 },
+  list: { paddingHorizontal: 16, paddingBottom: 24, gap: 10 },
+  listEmpty: { flexGrow: 1 },
+  card: { backgroundColor: Colors.card, borderRadius: 12, padding: 14, borderWidth: 1, borderColor: Colors.border, gap: 7 },
+  cardRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
+  ref: { color: Colors.cyan, fontSize: 14, fontWeight: '700', flex: 1 },
+  qty: { color: Colors.text.primary, fontSize: 18, fontWeight: '800' },
+  name: { color: Colors.text.primary, fontSize: 15, fontWeight: '600', lineHeight: 20 },
+  metaRow: { flexDirection: 'row', gap: 16, flexWrap: 'wrap' },
+  meta: { flexDirection: 'row', alignItems: 'center', gap: 5, flexShrink: 1 },
+  metaText: { color: Colors.text.secondary, fontSize: 12 },
+  detail: { paddingHorizontal: 16, paddingBottom: 40, gap: 12 },
+  summary: { backgroundColor: Colors.surface, borderRadius: 12, padding: 14, borderWidth: 1, borderColor: Colors.border, gap: 8 },
+  sectionTitle: { color: Colors.text.muted, fontSize: 11, fontWeight: '800', letterSpacing: 1.2, marginTop: 6 },
+  slot: {
+    flexDirection: 'row', alignItems: 'center', gap: 10,
+    backgroundColor: Colors.card, borderRadius: 12, padding: 16,
+    borderWidth: 1, borderColor: Colors.border, minHeight: 72,
+  },
+  slotCode: { color: Colors.cyan, fontSize: 16, fontWeight: '700' },
+  reason: {
+    flexDirection: 'row', gap: 10, alignItems: 'flex-start',
+    backgroundColor: 'rgba(245,158,11,0.1)', borderColor: 'rgba(245,158,11,0.3)',
+    borderWidth: 1, borderRadius: 10, padding: 14,
+  },
+  reasonText: { color: Colors.text.secondary, fontSize: 13, lineHeight: 19, flex: 1 },
+  note: { color: Colors.text.muted, fontSize: 12, lineHeight: 18 },
 });

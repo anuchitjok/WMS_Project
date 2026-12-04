@@ -2,34 +2,53 @@ import React from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { useRouter } from 'expo-router';
+import { useRouter, type Href } from 'expo-router';
 import { Colors } from '../../src/theme/colors';
 import { useAuthStore } from '../../src/store/auth.store';
 import { authService } from '../../src/services/auth.service';
+import type { AccessKey } from '../../src/lib/access';
 
-const MENU_SECTIONS = [
+/**
+ * The menu, with the permission the backend checks for each entry. An item the
+ * signed-in user cannot use is left out rather than shown and then refused.
+ *
+ * `readOnly` marks a screen whose write path is retired (410 Gone): Cycle Count
+ * can only be looked at now, and the label says so instead of implying a
+ * worker can count something.
+ */
+const MENU_SECTIONS: {
+  title: string;
+  items: {
+    label: string;
+    icon: keyof typeof Ionicons.glyphMap;
+    route: Href;
+    color: string;
+    access?: AccessKey;
+    readOnly?: boolean;
+  }[];
+}[] = [
   {
     title: 'WAREHOUSE OPERATIONS',
     items: [
-      { label: 'Receiving', icon: 'download-outline', route: '/receiving', color: Colors.teal },
-      { label: 'Putaway', icon: 'archive-outline', route: '/putaway', color: Colors.blue },
-      { label: 'Picking', icon: 'hand-left-outline', route: '/picking', color: Colors.warning },
-      { label: 'Transfer', icon: 'swap-horizontal-outline', route: '/transfer', color: Colors.info },
+      { label: 'Receiving', icon: 'download-outline', route: '/receiving', color: Colors.teal, access: 'receiving' },
+      { label: 'Putaway', icon: 'archive-outline', route: '/putaway', color: Colors.blue, access: 'putaway' },
+      { label: 'Picking', icon: 'hand-left-outline', route: '/picking', color: Colors.warning, access: 'fulfillment' },
+      { label: 'Relocate stock', icon: 'swap-horizontal-outline', route: '/transfer', color: Colors.info, access: 'relocationRequest' },
     ],
   },
   {
     title: 'QUALITY & COMPLIANCE',
     items: [
-      { label: 'Cycle Count', icon: 'calculator-outline', route: '/cycle-count', color: Colors.cyan },
-      { label: 'DOA / RTV', icon: 'alert-circle-outline', route: '/doa-rtv', color: Colors.error },
-      { label: 'Approval Queue', icon: 'checkmark-circle-outline', route: '/approval', color: Colors.success },
+      { label: 'Cycle Count (view only)', icon: 'calculator-outline', route: '/cycle-count', color: Colors.cyan, access: 'cycleCount', readOnly: true },
+      { label: 'DOA / RTV', icon: 'alert-circle-outline', route: '/doa-rtv', color: Colors.error, access: 'doa' },
+      { label: 'Approval Queue', icon: 'checkmark-circle-outline', route: '/approval', color: Colors.success, access: 'approvalDecide' },
     ],
   },
   {
     title: 'SHIPPING',
     items: [
-      { label: 'Packing', icon: 'cube-outline', route: '/packing', color: Colors.cyan },
-      { label: 'Handover / POD', icon: 'paper-plane-outline', route: '/handover', color: Colors.teal },
+      { label: 'Packing', icon: 'cube-outline', route: '/packing', color: Colors.cyan, access: 'fulfillment' },
+      { label: 'Handover / POD', icon: 'paper-plane-outline', route: '/handover', color: Colors.teal, access: 'fulfillment' },
       { label: 'Notifications', icon: 'notifications-outline', route: '/notifications', color: Colors.warning },
     ],
   },
@@ -37,7 +56,7 @@ const MENU_SECTIONS = [
 
 export default function MoreScreen() {
   const router = useRouter();
-  const { user, logout } = useAuthStore();
+  const { user, auth, logout, can } = useAuthStore();
 
   const handleLogout = () => {
     Alert.alert('Sign Out', 'Are you sure you want to sign out?', [
@@ -63,38 +82,42 @@ export default function MoreScreen() {
         {/* User Card */}
         <View style={styles.userCard}>
           <View style={styles.avatar}>
-            <Text style={styles.avatarText}>{user?.username?.charAt(0).toUpperCase() ?? 'U'}</Text>
+            <Text style={styles.avatarText}>{(user?.fullName ?? user?.username ?? 'U').charAt(0).toUpperCase()}</Text>
           </View>
           <View style={{ flex: 1 }}>
-            <Text style={styles.userName}>{user?.username ?? 'Operator'}</Text>
-            <Text style={styles.userRole}>{user?.role ?? 'WAREHOUSE_OPERATOR'}</Text>
+            <Text style={styles.userName}>{user?.fullName ?? user?.username ?? 'Operator'}</Text>
+            <Text style={styles.userRole}>{auth?.roleKey ?? user?.role ?? '—'}</Text>
           </View>
           <TouchableOpacity onPress={() => router.push('/settings')}>
             <Ionicons name="settings-outline" size={22} color={Colors.text.muted} />
           </TouchableOpacity>
         </View>
 
-        {MENU_SECTIONS.map(section => (
-          <View key={section.title} style={styles.section}>
-            <Text style={styles.sectionTitle}>{section.title}</Text>
-            <View style={styles.sectionCard}>
-              {section.items.map((item, idx) => (
-                <TouchableOpacity
-                  key={item.label}
-                  style={[styles.menuItem, idx < section.items.length - 1 && styles.menuItemBorder]}
-                  onPress={() => router.push(item.route as any)}
-                  activeOpacity={0.7}
-                >
-                  <View style={[styles.menuIcon, { backgroundColor: `${item.color}15` }]}>
-                    <Ionicons name={item.icon as any} size={20} color={item.color} />
-                  </View>
-                  <Text style={styles.menuLabel}>{item.label}</Text>
-                  <Ionicons name="chevron-forward" size={18} color={Colors.text.muted} />
-                </TouchableOpacity>
-              ))}
+        {MENU_SECTIONS.map((section) => {
+          const items = section.items.filter((i) => !i.access || can(i.access));
+          if (!items.length) return null;
+          return (
+            <View key={section.title} style={styles.section}>
+              <Text style={styles.sectionTitle}>{section.title}</Text>
+              <View style={styles.sectionCard}>
+                {items.map((item, idx) => (
+                  <TouchableOpacity
+                    key={item.label}
+                    style={[styles.menuItem, idx < items.length - 1 && styles.menuItemBorder]}
+                    onPress={() => router.push(item.route)}
+                    activeOpacity={0.7}
+                  >
+                    <View style={[styles.menuIcon, { backgroundColor: `${item.color}15` }]}>
+                      <Ionicons name={item.icon} size={20} color={item.color} />
+                    </View>
+                    <Text style={styles.menuLabel}>{item.label}</Text>
+                    <Ionicons name="chevron-forward" size={18} color={Colors.text.muted} />
+                  </TouchableOpacity>
+                ))}
+              </View>
             </View>
-          </View>
-        ))}
+          );
+        })}
 
         <TouchableOpacity style={styles.logoutBtn} onPress={handleLogout} activeOpacity={0.8}>
           <Ionicons name="log-out-outline" size={20} color={Colors.error} />

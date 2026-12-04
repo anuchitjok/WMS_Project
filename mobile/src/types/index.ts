@@ -19,6 +19,10 @@ export interface AuthPermissions {
   roleKeys: string[];
   permissions: string[];
   warehouseIds: string[];
+  /** Legacy role enum — what authorises a user who holds no DB role. */
+  role: string | null;
+  /** True once the user holds any DB role; then permission codes alone decide. */
+  rbacAssigned: boolean;
 }
 
 export interface AuthTokens {

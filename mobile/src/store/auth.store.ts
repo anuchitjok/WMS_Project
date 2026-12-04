@@ -1,9 +1,10 @@
 import { create } from 'zustand';
+import { ACCESS, hasAccess, type AccessKey } from '../lib/access';
 import type { AuthPermissions, User } from '../types';
 
 interface AuthState {
   user: User | null;
-  /** Live permissions from GET /api/auth/permissions; null until loaded. */
+  /** Live authorisation from GET /api/auth/permissions; null until loaded. */
   auth: AuthPermissions | null;
   isAuthenticated: boolean;
   isLoading: boolean;
@@ -11,12 +12,13 @@ interface AuthState {
   setLoading: (loading: boolean) => void;
   logout: () => void;
   /**
-   * Whether the signed-in user holds a permission. The backend is the only
-   * authority — this gates what the UI offers so a user is not walked into a
-   * screen whose every call will 403.
+   * Whether the signed-in user may perform an operation, decided the same way
+   * the backend decides it (see src/lib/access.ts). The backend still guards
+   * every write — this only keeps the UI from offering what will 403.
    */
-  hasPermission: (permission: string) => boolean;
-  hasAnyPermission: (permissions: string[]) => boolean;
+  can: (key: AccessKey) => boolean;
+  /** Warehouses the user is scoped to; empty means unscoped (all). */
+  warehouseIds: () => string[];
 }
 
 export const useAuthStore = create<AuthState>((set, get) => ({
@@ -27,17 +29,26 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   setSession: (user, auth = null) =>
     set((s) => ({
       user,
-      // An explicit null clears, but omitting the argument keeps what is loaded.
+      // An explicit null clears; omitting the argument keeps what is loaded.
       auth: auth ?? (user ? s.auth : null),
       isAuthenticated: !!user,
       isLoading: false,
     })),
   setLoading: (isLoading) => set({ isLoading }),
   logout: () => set({ user: null, auth: null, isAuthenticated: false, isLoading: false }),
-  hasPermission: (permission) => {
-    const permissions = get().auth?.permissions;
-    if (!permissions) return false;
-    return permissions.includes('*') || permissions.includes(permission);
+  can: (key) => {
+    const auth = get().auth;
+    // Permissions not loaded yet: offer nothing rather than guess.
+    if (!auth) return false;
+    return hasAccess(
+      {
+        role: auth.role,
+        roleKey: auth.roleKey,
+        permissions: auth.permissions,
+        rbacAssigned: auth.rbacAssigned,
+      },
+      ACCESS[key],
+    );
   },
-  hasAnyPermission: (permissions) => permissions.some((p) => get().hasPermission(p)),
+  warehouseIds: () => get().auth?.warehouseIds ?? [],
 }));
