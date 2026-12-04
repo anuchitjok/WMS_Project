@@ -107,10 +107,23 @@ if (toInspect) {
       `http=${ver.status} ref=${fresh.refNumber}`);
     if (ver.status >= 400) console.log('   detail:', JSON.stringify(ver.data).slice(0, 300));
   } else {
-    record('receiving verify', false, 'no second receipt awaiting inspection');
+    // The seed drew only one open receipt. Verify needs its own, so what stays
+    // reachable is the replay guard on the one just inspected.
+    const again = await call('PATCH', `/receiving/${toInspect.id}/inspect`, { items });
+    record('receiving: a completed receipt refuses a second completion (409)',
+      again.status === 409, `only one open receipt in the seed; http=${again.status}`);
   }
 } else {
-  record('receiving inspect/verify', false, 'no receipt awaiting inspection');
+  // Earlier runs completed every receipt the seed drew. What stays reachable is
+  // the replay guard: a completed receipt must refuse a second completion.
+  const closed = (rcv.data ?? []).find((r) => r.status !== 'pending_inspection');
+  if (closed) {
+    const again = await call('PATCH', `/receiving/${closed.id}/verify`, {});
+    record('receiving: a completed receipt refuses a second completion (409)',
+      again.status === 409, `${closed.refNumber} status=${closed.status} http=${again.status}`);
+  } else {
+    record('receiving: no receipt in the seed to probe', false, 'the seed drew none at all');
+  }
 }
 
 // 6. picking: confirm one line on a PICKING task

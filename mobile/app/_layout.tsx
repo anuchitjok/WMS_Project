@@ -7,10 +7,41 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useAuthStore } from '../src/store/auth.store';
 import { authService } from '../src/services/auth.service';
 import { useScannerStore } from '../src/store/scanner.store';
+import { startConnectivityWatch } from '../src/lib/online';
+import { useAutoSync } from '../src/hooks/use-outbox';
 
 const queryClient = new QueryClient({
-  defaultOptions: { queries: { retry: 2, staleTime: 30_000 } },
+  defaultOptions: {
+    queries: {
+      retry: 2,
+      staleTime: 30_000,
+      // 'offlineFirst': serve what is cached and PAUSE rather than fail when
+      // there is no connection, so a screen shows "no connection" over its
+      // last known data instead of an error over nothing.
+      networkMode: 'offlineFirst',
+    },
+    mutations: {
+      // A write is never retried automatically. Sending the same change twice
+      // because an answer was slow is worse than telling the worker it failed;
+      // scans that must survive a dropped connection go through the outbox,
+      // which keeps one idempotency key per scan.
+      retry: false,
+      networkMode: 'online',
+    },
+  },
 });
+
+function Shell() {
+  // Drains the scan queue when the device comes back online or the app comes
+  // forward. Inside the provider, because it uses react-query.
+  useAutoSync();
+  return (
+    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: '#081120' } }}>
+      <Stack.Screen name="(auth)" />
+      <Stack.Screen name="(tabs)" />
+    </Stack>
+  );
+}
 
 export default function RootLayout() {
   const { setSession, setLoading } = useAuthStore();
@@ -30,6 +61,9 @@ export default function RootLayout() {
     // Scanner preferences decide how the scan field behaves, so they are read
     // at boot rather than on the first scan.
     void loadPrefs();
+    // react-query has to be told about connectivity: without this it assumes
+    // the device is always online and fails queries instead of pausing them.
+    return startConnectivityWatch();
   }, []);
 
   return (
@@ -37,10 +71,7 @@ export default function RootLayout() {
       <QueryClientProvider client={queryClient}>
         <SafeAreaProvider>
           <StatusBar style="light" />
-          <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: '#081120' } }}>
-            <Stack.Screen name="(auth)" />
-            <Stack.Screen name="(tabs)" />
-          </Stack>
+          <Shell />
         </SafeAreaProvider>
       </QueryClientProvider>
     </GestureHandlerRootView>

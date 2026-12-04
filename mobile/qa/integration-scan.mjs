@@ -172,6 +172,13 @@ ok('batch: replaying a queued scan is a duplicate, not a second scan',
   again.data?.duplicates === 1 && again.data?.applied === 0,
   `applied=${again.data?.applied} duplicates=${again.data?.duplicates}`);
 
+// The offline queue's whole safety argument: replaying a queued scan leaves
+// ONE event, so the work was applied exactly once.
+const once = await call('GET', '/scan/history?limit=100');
+ok('batch: a replayed scan left exactly one event — applied once, not twice',
+  (once.data ?? []).filter((e) => e.clientScanId === batchId).length === 1,
+  `events for that id = ${(once.data ?? []).filter((e) => e.clientScanId === batchId).length}`);
+
 const hist = await call('GET', '/scan/history?limit=10');
 ok('history: recent scans readable', hist.status === 200 && Array.isArray(hist.data) && hist.data.length > 0,
   `${hist.data?.length} events, newest=${hist.data?.[0]?.workflow}/${hist.data?.[0]?.result}`);
