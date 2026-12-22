@@ -210,7 +210,7 @@ P3–P6 all assume it exists.
 | P4.3 | Add breadcrumbs derived from the same nav definition, rendered by `PageHeader` | `page-header.tsx` + nav module | 1.5 d |
 | P4.4 | Add sidebar collapse to a 64px icon rail with tooltips and persisted state | `sidebar.tsx`, `(dashboard)/layout.tsx` | 1.5 d |
 | P4.5 | **Decide the global search** (see below) and implement or remove | `app-header.tsx` | 1.5–3 d |
-| P4.6 | Resolve the five unreachable routes — `/approval`, `/fulfillment`, `/fulfillment-v2`, `/rma-usage`, `/unused` — as keep / redirect / delete | 5 files | 0.5 d |
+| P4.6 | ~~Resolve the five unreachable routes~~ — **closed during P4, no change needed.** All five are documented backward-compatibility redirects (`router.replace` to the live page, with a visible "redirecting" state). They are not dead ends; they keep old bookmarks working. The audit was wrong to list them as an open question. | 5 files | 0 d |
 
 ### The global search decision — needs a product answer
 
@@ -312,7 +312,7 @@ These apply to every phase and should be checked at every review.
 |---|---|
 | **No database schema change** | No migration file in any PR of this programme |
 | **No API contract change** | Network calls diffed before/after on five representative pages per phase; no new endpoint, field or parameter except `skip`/`take` on endpoints that already accept them |
-| **No functionality removed** | Every route, action and permission that exists today still exists. The five unreachable routes (P4.6) are a product decision, logged, not a silent deletion. |
+| **No functionality removed** | Every route, action and permission that exists today still exists. The five "unreachable" routes turned out to be deliberate redirect aliases and were left untouched. |
 | **No production data touched** | Work happens on a branch, against a dev database |
 | **No new runtime dependency** | `package.json` dependency count does not increase; it *decreases* by one. Two dev-only lint plugins are the sole additions. |
 | **No deployment** | Out of scope for this programme |
@@ -395,7 +395,7 @@ These cannot be answered from the code and block or reshape specific tasks.
 |---|---|---|---|
 | 1 | **Global search** — remove, navigation palette, or real cross-entity search? | P4.5 | Navigation palette now; cross-entity search as a separate backend initiative |
 | 2 | **Dark mode** — remove, or schedule as designed work? | P6.6 | Remove now; it currently cannot ship |
-| 3 | **The five unreachable routes** (`/approval`, `/fulfillment`, `/fulfillment-v2`, `/rma-usage`, `/unused`) — keep, redirect or delete? | P4.6 | Redirect the aliases, delete `/unused` |
+| 3 | ~~The five unreachable routes~~ — **answered, closed.** They already redirect. No decision required. | P4.6 | — |
 | 4 | **Default density** — is 14px/40px right for the majority, or should the floor default to Comfortable? | P5.1 | Default for desk, Comfortable auto-selected on touch devices |
 | 5 | **Mobile table strategy** — card lists on all tables, or only the floor-operation pages? | P2.1 | Card lists everywhere; the component makes it free once built |
 | 6 | **Does the .NET migration change the UI timeline?** If the frontend is also being rewritten, P2–P6 should be specifications for the new build rather than changes to this one | all | Confirm before P2 — this is the single most expensive assumption in the roadmap |

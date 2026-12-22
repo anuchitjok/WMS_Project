@@ -255,3 +255,44 @@ codemod that guessed at them would produce wrong validation text. DOA is the
 reference; the remaining forms are named in the roadmap. I did not weaken the
 pattern to make the number look better.
 
+---
+## P4 — Navigation and information architecture ✅
+
+### What changed
+
+| Item | Detail |
+|---|---|
+| **The header search box did nothing** | It was an `<input type="search">` with no `onChange`, no handler and no results — an affordance that promised search and silently did nothing (audit F-04). It is now the trigger for the command palette, which is what it looked like it was |
+| `components/layout/command-palette.tsx` (new) | **Ctrl / Cmd + K** opens a palette over any page: type a page name in any of the three languages and press Enter. Full keyboard model — `combobox` + `listbox`, `aria-activedescendant`, Up/Down/Home/End, `aria-selected`. Ranked label-prefix → label → group → path, so "rec" finds Goods Receiving before anything merely filed under Warehouse. It respects the same role and module visibility rules as the sidebar. **It navigates only** — searching records would need a search endpoint, and the brief forbids API changes |
+| Active state fixed | `pathname === item.href` meant that on `/planning/project`, `/planning/templates`, `/planning/summary`, `/warehouse-layout/smart-3d` and any fulfilment detail route, **nothing in a 40-item sidebar was highlighted**. Now `pathname === href \|\| pathname.startsWith(href + '/')`, with the trailing slash so `/returns` cannot light up for `/warehouse/returns`. Also adds `aria-current="page"` |
+| Breadcrumbs | `PageHeader` derives a trail from the route and the nav model, so **no page had to pass anything** — all 54 inherit it. Rendered as `<nav aria-label>` + `<ol>` with `aria-current="page"` on the leaf, and suppressed when the trail would only repeat the title. Anchoring verified against every nested route |
+| `lib/nav.ts` (new) | The nav model moved out of the sidebar component so the sidebar, the palette and the breadcrumbs cannot disagree about what exists, who may see it or what it is called |
+| Collapsible rail | The sidebar was a fixed `w-64`. It now collapses to a 64px icon rail (labels move to `sr-only` + `title`, group headings become dividers), the choice is kept in `localStorage`, and the control is desktop-only |
+| i18n | `nav.commandTitle/Placeholder/Hint/Empty/Open`, `nav.breadcrumb`, `nav.collapseSidebar/expandSidebar` and a `nav.segments` map for breadcrumb leaves — en / th / zh-CN, 3,859 keys each |
+
+### Two roadmap items closed by reading the code rather than changing it
+
+- **The "five unreachable routes" are not a problem.** `/approval`, `/fulfillment`,
+  `/fulfillment-v2`, `/rma-usage` and `/unused` are each a documented
+  backward-compatibility stub that `router.replace`s to the live page and shows
+  a "redirecting" state while it does. They keep old bookmarks working. The
+  audit was wrong to raise them as an open question; **`WMS-UIUX-AUDIT.md` and
+  `WMS-UIUX-IMPROVEMENT-ROADMAP.md` have been corrected** rather than left to
+  stand.
+- **The 7 → 5 group merge was deliberately not done.** The groups mirror the
+  warehouse's own process steps (Overview, Master Data, Warehouse, Planning,
+  Requester, Use & Return, Admin), and the roadmap itself filed the merge as an
+  open decision for the product owner. Collapsing them is a change to how staff
+  are taught the system, not a styling fix, and the command palette removes the
+  pressure that made it look urgent. Left as an open decision, unchanged.
+
+### Verification
+
+| Check | Result |
+|---|---|
+| `npx tsc --noEmit` | **pass** |
+| `npm run build` | **pass** — 12.4s |
+| `npm run check:i18n` | **pass** — 3,859 strings, th 100%, zh-CN 100% |
+| Breadcrumb anchoring over every nested route | correct — `/returns` does not capture `/warehouse/returns` |
+| Routes with no sidebar highlight | **0** (was 5) |
+

@@ -4,8 +4,8 @@
 // White enterprise bar: search field, notification bell, user profile.
 // Presentational only — introduces no new workflow, route, or API call.
 
-import { Search } from 'lucide-react';
 import { NotificationBell } from './notification-bell';
+import { CommandPaletteTrigger } from './command-palette';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { useAuthStore } from '@/store/auth.store';
 import { LanguageSwitcher } from './language-switcher';
@@ -17,16 +17,10 @@ export function AppHeader() {
 
   return (
     <header className="sticky top-0 z-30 hidden lg:flex h-16 flex-shrink-0 items-center gap-4 border-b border-border bg-card/95 px-6 backdrop-blur supports-[backdrop-filter]:bg-card/80">
-      {/* Search */}
-      <div className="relative w-full max-w-md">
-        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-        <input
-          type="search"
-          placeholder={m.common.search.placeholder}
-          aria-label={m.common.actions.search}
-          className="h-10 w-full rounded-xl border border-border bg-background pl-9 pr-3 text-sm text-foreground-secondary placeholder:text-muted-foreground transition-colors outline-none focus-visible:ring-ring focus-visible:bg-card focus-visible:ring-2 focus-visible:ring-ring/20"
-        />
-      </div>
+      {/* Opens the command palette (Ctrl/Cmd + K). The box that used to sit
+          here was an input with no handler and no results — an affordance that
+          promised search and did nothing. */}
+      <CommandPaletteTrigger className="w-full max-w-md" />
 
       <div className="ml-auto flex items-center gap-2">
         <LanguageSwitcher />

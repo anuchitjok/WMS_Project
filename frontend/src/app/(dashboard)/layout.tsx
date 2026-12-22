@@ -7,6 +7,7 @@ import { NotificationBell } from '@/components/layout/notification-bell';
 import { useAuthStore } from '@/store/auth.store';
 import { Sidebar } from '@/components/layout/sidebar';
 import { AppHeader } from '@/components/layout/app-header';
+import { CommandPalette } from '@/components/layout/command-palette';
 import { cn } from '@/lib/utils';
 import { LanguageSwitcher } from '@/components/layout/language-switcher';
 import { useT } from '@/i18n';
@@ -96,6 +97,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         <div className="print:hidden"><AppHeader /></div>
 
         <main id="main-content" tabIndex={-1} className="flex-1 overflow-y-auto outline-none print:overflow-visible">{children}</main>
+
+        {/* Ctrl/Cmd + K from anywhere in the shell. */}
+        <CommandPalette />
 
         {/* WCAG 4.1.3 Status Messages — async outcomes are announced here. */}
         <div id="wms-live-region" role="status" aria-live="polite" aria-atomic="true" className="sr-only" />

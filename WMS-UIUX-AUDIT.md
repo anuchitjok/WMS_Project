@@ -721,7 +721,7 @@ sub-100ms acknowledgement of button presses relies on a single `active:translate
 
 | Row | Verdict |
 |---|---|
-| Discoverability — users can tell what to do | ✗ — dead search (F-04); 40 flat nav items; 5 unreachable routes |
+| Discoverability — users can tell what to do | ✗ — dead search (F-04); 40 flat nav items; no search of any kind |
 | Evaluation — users can tell what happened | ✗ — transient toasts as the only record (F-09) |
 | Error recovery | ✗ — disabled submit, no field diagnosis (F-10) |
 | Mapping — controls match the domain | ✓ — nav order mirrors the physical warehouse flow |
