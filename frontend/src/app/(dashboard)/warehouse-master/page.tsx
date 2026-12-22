@@ -11,7 +11,7 @@ import { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Building2, CheckCircle2, Grid3x3, Layers, Plus, RefreshCw, Warehouse as WhIcon } from 'lucide-react';
 import { toast } from 'sonner';
-import { warehouseMasterApi } from '@/lib/api';
+import { warehouseMasterApi, localizeError} from '@/lib/api';
 import { warehouseSpaceApi, type RackTypeMaster, type WarehouseSpaceSummary } from '@/lib/api-warehouse';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -97,7 +97,7 @@ function WarehouseMasterInner() {
       if (w.isActive) { await warehouseMasterApi.deactivateWarehouse(w.id); toast.success(f.warehouseDeactivated); }
       else { await warehouseMasterApi.activateWarehouse(w.id); toast.success(f.warehouseActivated); }
       await load();
-    } catch (err: any) { toast.error(err.message); }
+    } catch (err: any) { toast.error(localizeError(err)); }
   }
 
   const kpis = [

@@ -3,7 +3,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import { Users as UsersIcon, KeyRound, Power, Trash2, Pencil, Upload, Download, Building2, X } from 'lucide-react';
 import { toast } from 'sonner';
-import { usersApi, rolesApi, warehouseApi, userRolesApi } from '@/lib/api';
+import { usersApi, rolesApi, warehouseApi, userRolesApi, localizeError} from '@/lib/api';
 import { PageHeader } from '@/components/layout/page-header';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -107,7 +107,7 @@ export default function UsersPage() {
       toast.success(getT().m.users.toast.created); setCreateOpen(false);
       setForm(BLANK_USER_FORM);
       load();
-    } catch (e: any) { toast.error(e.message); }
+    } catch (e: any) { toast.error(localizeError(e)); }
   }
 
   async function saveEdit() {
@@ -124,19 +124,19 @@ export default function UsersPage() {
       });
       await usersApi.setWarehouses(editUser.id, editUser.warehouseIds);
       toast.success(newPassword ? getT().m.users.toast.savedPassword : getT().m.users.toast.saved); setEditUser(null); setEditUserBaseline(null); load();
-    } catch (e: any) { toast.error(e.message); }
+    } catch (e: any) { toast.error(localizeError(e)); }
   }
 
-  async function toggle(id: string) { try { await usersApi.toggle(id); load(); } catch (e: any) { toast.error(e.message); } }
+  async function toggle(id: string) { try { await usersApi.toggle(id); load(); } catch (e: any) { toast.error(localizeError(e)); } }
   async function reset(id: string) {
     try { const r = await usersApi.resetPassword(id); const T = getT(); toast.success(T.t(T.m.users.toast.tempPassword, { password: r.tempPassword }), { duration: 10000 }); }
-    catch (e: any) { toast.error(e.message); }
+    catch (e: any) { toast.error(localizeError(e)); }
   }
-  async function remove(id: string) { try { await usersApi.remove(id); toast.success(getT().m.users.toast.deleted); load(); } catch (e: any) { toast.error(e.message); } }
+  async function remove(id: string) { try { await usersApi.remove(id); toast.success(getT().m.users.toast.deleted); load(); } catch (e: any) { toast.error(localizeError(e)); } }
 
   async function doExport(format: 'xlsx' | 'csv') {
     try { await governanceApi.exportUsers(format); const T = getT(); toast.success(T.t(T.m.users.toast.exported, { file: `users.${format}` })); }
-    catch (e: any) { toast.error(e.message); }
+    catch (e: any) { toast.error(localizeError(e)); }
   }
   async function saveWarehouses() {
     if (!whUser) return;
@@ -144,7 +144,7 @@ export default function UsersPage() {
     try {
       await usersApi.setWarehouses(whUser.id, whUser.warehouseIds);
       toast.success(getT().m.users.toast.warehousesSaved); setWhUser(null); load();
-    } catch (e: any) { toast.error(e.message); } finally { setWhSaving(false); }
+    } catch (e: any) { toast.error(localizeError(e)); } finally { setWhSaving(false); }
   }
 
   async function openEdit(u: any) {
@@ -162,12 +162,12 @@ export default function UsersPage() {
       toast.success(getT().m.users.toast.roleAdded);
       setAssignments(await userRolesApi.list(editUser.id));
       setAddForm({ roleId: '', expiresAt: '' });
-    } catch (e: any) { toast.error(e.message); }
+    } catch (e: any) { toast.error(localizeError(e)); }
   }
   async function removeAssignment(aid: string) {
     if (!editUser) return;
     try { await userRolesApi.unassign(editUser.id, aid); setAssignments(await userRolesApi.list(editUser.id)); toast.success(getT().m.users.toast.roleRemoved); }
-    catch (e: any) { toast.error(e.message); }
+    catch (e: any) { toast.error(localizeError(e)); }
   }
   const { sort, toggle: toggleSort, sorted: sortedUsers } = useTableSort<any, 'name' | 'username' | 'role' | 'lastLogin' | 'status'>(users, {
     name: (u) => u.fullName ?? u.username,
@@ -272,7 +272,7 @@ export default function UsersPage() {
           <tbody className="divide-y divide-border">
             {loading ? [...Array(4)].map((_, i) => <tr key={i}>{[...Array(7)].map((_, j) => <td key={j} className="px-4 py-3"><Skeleton className="h-4" /></td>)}</tr>)
               : users.length === 0 ? (
-                <tr><td colSpan={7} className="px-4 py-10 text-center text-sm text-muted-foreground">{U.empty}</td></tr>
+                <tr><td colSpan={7} className="px-4 py-10 text-center text-muted-foreground">{U.empty}</td></tr>
               ) : sortedUsers.map((u: any) => {
                 const scope = warehouseScopeLabel(u, U, t);
                 return (

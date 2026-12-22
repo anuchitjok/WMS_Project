@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Search } from 'lucide-react';
 import { toast } from 'sonner';
-import { mrpApi, warehouseApi } from '@/lib/api';
+import { mrpApi, warehouseApi, localizeError} from '@/lib/api';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -39,7 +39,7 @@ export function MrpParameters() {
 
   const load = useCallback(async () => {
     try { setRes(await mrpApi.params({ search: search || undefined, missing: missingOnly || undefined, page, pageSize: 25 })); }
-    catch (e: any) { toast.error(e.message); }
+    catch (e: any) { toast.error(localizeError(e)); }
   }, [search, missingOnly, page]);
   useEffect(() => { const t = setTimeout(load, 250); return () => clearTimeout(t); }, [load]);
 
@@ -101,7 +101,7 @@ function MaterialDialog({ product, onClose }: { product: any; onClose: () => voi
     try {
       const [h, s] = await Promise.all([mrpApi.paramHistory(product.id), mrpApi.suppliers(product.id)]);
       setHist(h); setSuppliers(s);
-    } catch (e: any) { toast.error(e.message); }
+    } catch (e: any) { toast.error(localizeError(e)); }
   }, [product.id]);
   useEffect(() => { load(); warehouseApi.vendors().then(setVendors).catch(() => setVendors([])); }, [load]);
 
@@ -224,7 +224,7 @@ function MaterialDialog({ product, onClose }: { product: any; onClose: () => voi
                 <table className="w-full text-sm">
                   <thead className={THEAD}><tr className={THEAD_ROW}><th className={TH}>Applies to</th><th className={TH}>Effective</th><th className={TH}>Planning</th><th className={`${TH} text-right`}>Lead time</th><th className={`${TH} text-right`}>Safety</th><th className={`${TH} text-right`}>MOQ / mult.</th><th className={`${TH} text-right`}>Min / max</th>{canSeeCost && <th className={`${TH} text-right`}>Cost</th>}</tr></thead>
                   <tbody className="divide-y divide-border">
-                    {hist.rows.length === 0 ? <tr><td colSpan={8} className="px-4 py-6 text-center text-muted-foreground">No parameters yet</td></tr> : hist.rows.map((r: any) => (
+                    {hist.rows.length === 0 ? <tr><td colSpan={8} className="px-4 py-10 text-center text-muted-foreground">No parameters yet</td></tr> : hist.rows.map((r: any) => (
                       <tr key={r.id} className={r.effectiveTo && new Date(r.effectiveTo) <= new Date() ? 'text-muted-foreground' : ''}>
                         <td className={TD}>{whName(r.warehouseId)}</td>
                         <td className={TD}>{fmtDate(r.effectiveFrom)} → {r.effectiveTo ? fmtDate(r.effectiveTo) : 'open'}</td>
@@ -244,7 +244,7 @@ function MaterialDialog({ product, onClose }: { product: any; onClose: () => voi
               <table className="w-full text-sm">
                 <thead className={THEAD}><tr className={THEAD_ROW}><th className={TH}>Supplier</th><th className={TH}>Status</th><th className={`${TH} text-right`}>Lead time</th><th className={`${TH} text-right`}>MOQ / mult.</th>{canSeeCost && <th className={`${TH} text-right`}>Price</th>}<th className={TH} /></tr></thead>
                 <tbody className="divide-y divide-border">
-                  {suppliers.length === 0 ? <tr><td colSpan={6} className="px-4 py-6 text-center text-muted-foreground">No suppliers recorded for this material</td></tr> : suppliers.map((s) => (
+                  {suppliers.length === 0 ? <tr><td colSpan={6} className="px-4 py-10 text-center text-muted-foreground">No suppliers recorded for this material</td></tr> : suppliers.map((s) => (
                     <tr key={s.id}>
                       <td className={TD}>{s.vendor?.name ?? s.vendorId}{s.supplierPartNumber && <div className="text-xs text-muted-foreground">{s.supplierPartNumber}</div>}</td>
                       <td className={TD}><div className="flex gap-1">{s.isPreferred && <Pill tone="green">Preferred</Pill>}{s.isApproved ? <Pill>Approved</Pill> : <Pill tone="amber">Not approved</Pill>}{!s.isActive && <Pill>Inactive</Pill>}</div></td>

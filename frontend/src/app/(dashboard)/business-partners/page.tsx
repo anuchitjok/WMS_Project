@@ -3,7 +3,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import { Building2, Tag, Truck, Plus, Pencil, Power, Boxes, FolderTree } from 'lucide-react';
 import { toast } from 'sonner';
-import { warehouseApi } from '@/lib/api';
+import { warehouseApi, localizeError} from '@/lib/api';
 import { PageHeader } from '@/components/layout/page-header';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -87,17 +87,17 @@ function BrandTab() {
       // Code is auto-generated server-side (BR-####) — not entered by the user.
       await warehouseApi.createBrand({ name: form.name, contact: form.contact || undefined });
       toast.success(getT().m.partners.brand.created); setCreateOpen(false); setForm(BLANK_BRAND_FORM); load();
-    } catch (e: any) { toast.error(e.message); }
+    } catch (e: any) { toast.error(localizeError(e)); }
   }
   async function save() {
     try {
       await warehouseApi.updateBrand(edit.id, { name: edit.name, contact: edit.contact ?? '' });
       toast.success(getT().m.partners.brand.updated); setEdit(null); setEditBaseline(null); load();
-    } catch (e: any) { toast.error(e.message); }
+    } catch (e: any) { toast.error(localizeError(e)); }
   }
   async function toggle(b: any) {
     try { await warehouseApi.updateBrand(b.id, { isActive: !b.isActive }); load(); }
-    catch (e: any) { toast.error(e.message); }
+    catch (e: any) { toast.error(localizeError(e)); }
   }
 
   const createGuard = useDiscardGuard(hasUnsavedChanges(form, BLANK_BRAND_FORM), () => { setCreateOpen(false); setForm(BLANK_BRAND_FORM); });
@@ -205,7 +205,7 @@ function FamilyTab() {
         parentId: form.parentId || undefined,
       });
       toast.success(getT().m.partners.family.created); setCreateOpen(false); setForm(BLANK_FAMILY_FORM); load();
-    } catch (e: any) { toast.error(e.message); }
+    } catch (e: any) { toast.error(localizeError(e)); }
   }
   async function save() {
     try {
@@ -213,11 +213,11 @@ function FamilyTab() {
         name: edit.name, description: edit.description ?? '', parentId: edit.parentId || null,
       });
       toast.success(getT().m.partners.family.updated); setEdit(null); setEditBaseline(null); load();
-    } catch (e: any) { toast.error(e.message); }
+    } catch (e: any) { toast.error(localizeError(e)); }
   }
   async function toggle(f: any) {
     try { await warehouseApi.updateFamily(f.id, { isActive: !f.isActive }); load(); }
-    catch (e: any) { toast.error(e.message); }
+    catch (e: any) { toast.error(localizeError(e)); }
   }
 
   const createGuard = useDiscardGuard(hasUnsavedChanges(form, BLANK_FAMILY_FORM), () => { setCreateOpen(false); setForm(BLANK_FAMILY_FORM); });
@@ -343,17 +343,17 @@ function VendorTab() {
     try {
       await warehouseApi.createVendor({ code: form.code, name: form.name, contact: form.contact || undefined, email: form.email || undefined });
       toast.success(getT().m.partners.vendor.created); setCreateOpen(false); setForm(BLANK_VENDOR_FORM); load();
-    } catch (e: any) { toast.error(e.message); }
+    } catch (e: any) { toast.error(localizeError(e)); }
   }
   async function save() {
     try {
       await warehouseApi.updateVendor(edit.id, { name: edit.name, contact: edit.contact ?? '', email: edit.email ?? '' });
       toast.success(getT().m.partners.vendor.updated); setEdit(null); setEditBaseline(null); load();
-    } catch (e: any) { toast.error(e.message); }
+    } catch (e: any) { toast.error(localizeError(e)); }
   }
   async function toggle(v: any) {
     try { await warehouseApi.updateVendor(v.id, { isActive: !v.isActive }); load(); }
-    catch (e: any) { toast.error(e.message); }
+    catch (e: any) { toast.error(localizeError(e)); }
   }
 
   const createGuard = useDiscardGuard(hasUnsavedChanges(form, BLANK_VENDOR_FORM), () => { setCreateOpen(false); setForm(BLANK_VENDOR_FORM); });

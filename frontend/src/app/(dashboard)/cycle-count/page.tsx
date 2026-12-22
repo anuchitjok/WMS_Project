@@ -3,7 +3,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import { Calculator } from 'lucide-react';
 import { toast } from 'sonner';
-import { cycleCountApi } from '@/lib/api';
+import { cycleCountApi, localizeError} from '@/lib/api';
 import { PageHeader } from '@/components/layout/page-header';
 import { RetiredNotice } from '@/components/layout/retired-notice';
 import { Badge } from '@/components/ui/badge';
@@ -12,6 +12,8 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { formatDate } from '@/lib/utils';
 import { keyActivate } from '@/lib/a11y';
 import { statusClasses } from '@/lib/status';
+import { ConfirmDialog, useConfirm } from '@/components/ui/confirm-dialog';
+import { useT } from '@/i18n';
 
 const ACTIVE = ['OPEN', 'IN_PROGRESS', 'REVIEW'];
 
@@ -37,13 +39,14 @@ export default function CycleCountPage() {
   // answer 410. Cancel is kept: it is the audited way to end an old count and
   // release the stock rows it locks (no variance is applied).
   async function loadSession(id: string) {
-    try { setSelected(await cycleCountApi.get(id)); } catch (e: any) { toast.error(e.message); }
+    try { setSelected(await cycleCountApi.get(id)); } catch (e: any) { toast.error(localizeError(e)); }
   }
 
+  const { m } = useT();
+  const confirmCancel = useConfirm();
   async function cancelSession() {
-    if (!window.confirm('Cancel this count? Counted stock is unlocked and no variance is applied.')) return;
     try { await cycleCountApi.cancel(selected.id); toast.success('Count cancelled — stock unlocked'); setSelected(await cycleCountApi.get(selected.id)); load(); }
-    catch (e: any) { toast.error(e.message); }
+    catch (e: any) { toast.error(localizeError(e)); throw e; }
   }
 
   return (
@@ -95,7 +98,7 @@ export default function CycleCountPage() {
                   </p>
                 </div>
                 <div className="flex gap-2">
-                  {ACTIVE.includes(selected.status) && <Button size="sm" variant="outline" onClick={cancelSession}>Cancel count &amp; release stock</Button>}
+                  {ACTIVE.includes(selected.status) && <Button size="sm" variant="outline" onClick={() => confirmCancel.ask(cancelSession)}>Cancel count &amp; release stock</Button>}
                 </div>
               </div>
               <div className="overflow-x-auto max-h-[55vh] overflow-y-auto">
@@ -139,6 +142,17 @@ export default function CycleCountPage() {
           )}
         </div>
       </div>
+      <ConfirmDialog
+        open={confirmCancel.open}
+        busy={confirmCancel.busy}
+        onCancel={confirmCancel.cancel}
+        onConfirm={confirmCancel.confirm}
+        tone="danger"
+        title={m.common.confirm.cancelCount.title}
+        description={m.common.confirm.cancelCount.body}
+        confirmLabel={m.common.confirm.cancelCount.action}
+        cancelLabel={m.common.confirm.cancelCount.keep}
+      />
     </div>
   );
 }

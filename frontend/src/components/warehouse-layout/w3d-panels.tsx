@@ -451,7 +451,7 @@ export function LocationDetails({ wh, rack, slot, detail, detailState, age, ageS
         <DRow k={D.zone} v={rack?.zone || '—'} />
         <DRow k={D.rack} v={rack && onOpenRack ? (
           <button type="button" onClick={onOpenRack} title={m.layout3d.w3d.rackPanel.open}
-            className="font-mono text-info-foreground underline-offset-2 hover:underline">{rack.code}</button>
+            className="font-mono text-info-foreground underline-offset-2 hover:underline" aria-label={m.layout3d.w3d.rackPanel.open}>{rack.code}</button>
         ) : rack?.code ?? '—'} />
         <DRow k={D.level} v={pad2(slot.level)} />
         <DRow k={D.slot} v={pad2(slot.column)} />

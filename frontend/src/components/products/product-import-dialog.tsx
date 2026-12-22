@@ -12,6 +12,7 @@ import { cn } from '@/lib/utils';
 import { getT, useT } from '@/i18n';
 import { productImportApi, type ProductImportPreview, type ProductImportResult, type ProductImportRow } from '@/lib/api-products';
 import { TONE_SUBTLE } from '@/lib/status';
+import { localizeError } from '@/lib/api';
 
 const MAX_ROWS_SHOWN = 500;
 
@@ -48,7 +49,7 @@ export function ProductImportDialog({ open, onClose, onImported }: { open: boole
   async function runPreview(f: File, create: boolean) {
     setBusy('preview');
     try { setPreview(await productImportApi.preview(f, { createMissingBrands: create })); setReimport(false); }
-    catch (e: any) { toast.error(e.message); setPreview(null); }
+    catch (e: any) { toast.error(localizeError(e)); setPreview(null); }
     finally { setBusy(null); }
   }
 
@@ -66,7 +67,7 @@ export function ProductImportDialog({ open, onClose, onImported }: { open: boole
       const r = await productImportApi.commit(file, { createMissingBrands: createBrands, allowReimport: reimport });
       setResult(r); setPreview(null);
       onImported();
-    } catch (e: any) { toast.error(e.message); } finally { setBusy(null); }
+    } catch (e: any) { toast.error(localizeError(e)); } finally { setBusy(null); }
   }
 
   const s = preview?.summary;
@@ -91,7 +92,7 @@ export function ProductImportDialog({ open, onClose, onImported }: { open: boole
             <>
               <p className="text-sm text-foreground-secondary">{D.intro}</p>
               <div className="flex flex-wrap items-center gap-2">
-                <Button variant="outline" size="sm" className="gap-1.5" onClick={() => productImportApi.template().catch((e) => toast.error(e.message))}>
+                <Button variant="outline" size="sm" className="gap-1.5" onClick={() => productImportApi.template().catch((e) => toast.error(localizeError(e)))}>
                   <FileSpreadsheet className="w-4 h-4" /> {D.template}
                 </Button>
                 <Button size="sm" className="gap-1.5 bg-primary hover:bg-primary-hover text-white" onClick={() => fileRef.current?.click()} disabled={!!busy}>

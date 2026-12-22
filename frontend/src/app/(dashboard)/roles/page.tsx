@@ -7,7 +7,7 @@
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ShieldCheck, Save, Copy, Power, Trash2, Plus, Search, ChevronRight, ChevronsDownUp, ChevronsUpDown, Undo2 } from 'lucide-react';
 import { toast } from 'sonner';
-import { rolesApi } from '@/lib/api';
+import { rolesApi, localizeError} from '@/lib/api';
 import { PageHeader } from '@/components/layout/page-header';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -18,6 +18,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, Dialog
 import { getT, humanize, useT, type Messages } from '@/i18n';
 import { cn } from '@/lib/utils';
 import { Field } from '@/components/ui/field';
+import { ConfirmDialog, useConfirm } from '@/components/ui/confirm-dialog';
 
 type RolesMessages = Messages['roles'];
 interface Perm { id: string; code: string; module: string; action: string; description?: string | null }
@@ -137,26 +138,28 @@ export default function RolesPage() {
       setBaseline((prev) => ({ ...prev, [role.id]: new Set(matrix[role.id]) }));
       const T = getT();
       toast.success(T.t(T.m.roles.toast.saved, { role: role.name }));
-    } catch (e: any) { toast.error(e.message); } finally { setSavingRole(null); }
+    } catch (e: any) { toast.error(localizeError(e)); } finally { setSavingRole(null); }
   }
   async function createRole() {
     try { await rolesApi.create(newRole); toast.success(getT().m.roles.toast.roleCreated); setRoleOpen(false); setNewRole({ key: '', name: '', description: '' }); load(); }
-    catch (e: any) { toast.error(e.message); }
+    catch (e: any) { toast.error(localizeError(e)); }
   }
   async function createPerm() {
     try { await rolesApi.createPermission(newPerm); toast.success(getT().m.roles.toast.permissionCreated); setPermOpen(false); setNewPerm({ module: '', action: '', description: '' }); load(); }
-    catch (e: any) { toast.error(e.message); }
+    catch (e: any) { toast.error(localizeError(e)); }
   }
-  async function clone(id: string) {
-    const name = window.prompt(getT().m.roles.clonePrompt);
+  const [cloneTarget, setCloneTarget] = useState<string | null>(null);
+  const confirmClone = useConfirm();
+  async function clone(id: string, name?: string) {
     if (!name) return;
-    try { await rolesApi.clone(id, name); toast.success(getT().m.roles.toast.cloned); load(); } catch (e: any) { toast.error(e.message); }
+    try { await rolesApi.clone(id, name); toast.success(getT().m.roles.toast.cloned); setCloneTarget(null); load(); }
+    catch (e: any) { toast.error(localizeError(e)); throw e; }
   }
   async function toggleActive(id: string) {
-    try { await rolesApi.toggle(id); toast.success(getT().m.roles.toast.statusUpdated); load(); } catch (e: any) { toast.error(e.message); }
+    try { await rolesApi.toggle(id); toast.success(getT().m.roles.toast.statusUpdated); load(); } catch (e: any) { toast.error(localizeError(e)); }
   }
   async function removeRole(id: string) {
-    try { await rolesApi.remove(id); toast.success(getT().m.roles.toast.deleted); load(); } catch (e: any) { toast.error(e.message); }
+    try { await rolesApi.remove(id); toast.success(getT().m.roles.toast.deleted); load(); } catch (e: any) { toast.error(localizeError(e)); }
   }
 
   const total = permissions.length;
@@ -239,7 +242,7 @@ export default function RolesPage() {
                         {dirty && <Badge variant="outline" className="rounded-full text-[11px] bg-warning-subtle text-warning-foreground border-warning-border">{R.unsaved}</Badge>}
                       </div>
                       <div className="mt-1.5 flex justify-center gap-0.5">
-                        <button type="button" title={R.actions.clone} aria-label={R.actions.clone} onClick={() => clone(r.id)} className="p-1 rounded text-muted-foreground hover:bg-muted hover:text-foreground"><Copy className="h-3.5 w-3.5" /></button>
+                        <button type="button" title={R.actions.clone} aria-label={R.actions.clone} onClick={() => { setCloneTarget(r.id); confirmClone.ask((name) => clone(r.id, name)); }} className="p-1 rounded text-muted-foreground hover:bg-muted hover:text-foreground"><Copy className="h-3.5 w-3.5" /></button>
                         {!isSuper && <button type="button" title={R.actions.toggle} aria-label={R.actions.toggle} onClick={() => toggleActive(r.id)} className="p-1 rounded text-muted-foreground hover:bg-muted hover:text-foreground"><Power className="h-3.5 w-3.5" /></button>}
                         {!r.isSystem && <button type="button" title={R.actions.delete} aria-label={R.actions.delete} onClick={() => removeRole(r.id)} className="p-1 rounded text-danger-foreground hover:bg-danger-subtle hover:text-danger-foreground"><Trash2 className="h-3.5 w-3.5" /></button>}
                       </div>
@@ -250,7 +253,7 @@ export default function RolesPage() {
             </thead>
             <tbody>
               {groups.length === 0 && (
-                <tr><td colSpan={roles.length + 1} className="px-4 py-10 text-center text-sm text-muted-foreground">{t(R.noMatch, { query: query.trim() })}</td></tr>
+                <tr><td colSpan={roles.length + 1} className="px-4 py-10 text-center text-muted-foreground">{t(R.noMatch, { query: query.trim() })}</td></tr>
               )}
               {groups.map(([module, perms]) => {
                 const open = searching || !collapsed.has(module);
@@ -333,6 +336,17 @@ export default function RolesPage() {
         </div>
       )}
       <p className="text-xs text-muted-foreground">{R.footnote}</p>
+      <ConfirmDialog
+        open={confirmClone.open}
+        busy={confirmClone.busy}
+        onCancel={() => { confirmClone.cancel(); setCloneTarget(null); }}
+        onConfirm={confirmClone.confirm}
+        tone="info"
+        title={m.common.confirm.cloneRole.title}
+        description={m.common.confirm.cloneRole.body}
+        confirmLabel={m.common.confirm.cloneRole.action}
+        prompt={{ label: R.clonePrompt, required: true }}
+      />
     </div>
   );
 }

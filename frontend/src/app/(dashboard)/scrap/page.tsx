@@ -3,7 +3,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import { Trash2, Plus, X } from 'lucide-react';
 import { toast } from 'sonner';
-import { scrapApi } from '@/lib/api';
+import { scrapApi, localizeError} from '@/lib/api';
 import { PageHeader } from '@/components/layout/page-header';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -79,7 +79,7 @@ export default function ScrapPage() {
       await scrapApi.updateStatus(c.id, nextStatus);
       toast.success(t(S.toast.moved, { status: statusLabel(nextStatus) }));
       load();
-    } catch (e: any) { toast.error(e.message); }
+    } catch (e: any) { toast.error(localizeError(e)); }
   }
 
   async function confirmDispose() {
@@ -90,7 +90,7 @@ export default function ScrapPage() {
       toast.success(t(S.toast.disposed, { ref: disposeTarget.refNumber }));
       setDisposeTarget(null);
       load();
-    } catch (e: any) { toast.error(e.message); }
+    } catch (e: any) { toast.error(localizeError(e)); }
     finally { setDisposing(false); }
   }
 
@@ -108,7 +108,7 @@ export default function ScrapPage() {
       setForm({ reason: '', description: '', disposalMethod: '', quantity: 1 });
       setUnit(null);
       load();
-    } catch (e: any) { toast.error(e.message); }
+    } catch (e: any) { toast.error(localizeError(e)); }
     finally { setSubmitting(false); }
   }
 
@@ -232,7 +232,7 @@ export default function ScrapPage() {
                   <tr key={i}>{[...Array(8)].map((_, j) => <td key={j} className="px-4 py-3"><Skeleton className="h-4" /></td>)}</tr>
                 ))
               : rows.length === 0
-              ? <tr><td colSpan={8} className="px-4 py-12 text-center text-muted-foreground">{S.empty}</td></tr>
+              ? <tr><td colSpan={8} className="px-4 py-10 text-center text-muted-foreground">{S.empty}</td></tr>
               : sortedRows.map((c: any) => (
                   <tr key={c.id} className="hover:bg-muted">
                     <td className="px-4 py-3 font-mono text-xs font-semibold text-danger-foreground">{c.refNumber}</td>

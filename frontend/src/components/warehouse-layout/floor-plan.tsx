@@ -575,7 +575,7 @@ export function FloorPlan({ warehouseId, onPreview3D }: {
     } catch (e: any) {
       // A version clash means someone else saved while we were editing. Never
       // overwrite silently — tell the user and let them reload.
-      toast.error(e?.message ?? 'Save failed');
+      toast.error(localizeError(e) || 'Save failed');
     } finally {
       setSaving(false);
     }
@@ -653,7 +653,7 @@ export function FloorPlan({ warehouseId, onPreview3D }: {
       await load();
       setEditing(true);
     } catch (e: any) {
-      toast.error(e?.message ?? 'Could not create the floor plan');
+      toast.error(localizeError(e) || 'Could not create the floor plan');
     } finally {
       setCreating(false);
     }
@@ -734,7 +734,7 @@ export function FloorPlan({ warehouseId, onPreview3D }: {
       const updated = await layoutApi.unlink(soleSelected.id);
       toast.success('Unlinked. The WMS location itself is unchanged.');
       applyLinked(updated);
-    } catch (e: any) { toast.error(e?.message ?? 'Unlink failed'); }
+    } catch (e: any) { toast.error(localizeError(e) || 'Unlink failed'); }
   }, [soleSelected, applyLinked]);
 
   const generateBins = useCallback(async () => {
@@ -743,7 +743,7 @@ export function FloorPlan({ warehouseId, onPreview3D }: {
       const res = await layoutApi.generateBins(soleSelected.id);
       toast.success(`Drew ${res.created} bin${res.created === 1 ? '' : 's'}${res.skipped ? `, skipped ${res.skipped} already drawn` : ''}`);
       await load();
-    } catch (e: any) { toast.error(e?.message ?? 'Could not generate bins'); }
+    } catch (e: any) { toast.error(localizeError(e) || 'Could not generate bins'); }
   }, [soleSelected, load]);
 
   // ── Render ─────────────────────────────────────────────────────────────────

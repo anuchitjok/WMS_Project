@@ -91,7 +91,7 @@ export function NavPanel({ data, index, onOpenRack }: { data: SmartWarehouseData
                     {aOpen && (
                       <div className="ml-6 grid grid-cols-3 gap-1 py-1">
                         {racks.map((r) => (
-                          <button key={r.id} type="button" title={r.id} data-testid={`smart3d-nav-rack-${r.id}`}
+                          <button key={r.id} type="button" title={r.id} aria-label={r.id} data-testid={`smart3d-nav-rack-${r.id}`}
                             onClick={() => onOpenRack(r.id)}
                             className={cn('rounded border px-1 py-0.5 text-center font-mono text-[11px]',
                               selRackId === r.id ? 'border-primary bg-accent text-primary' : 'border-border text-foreground-secondary hover:border-border-strong hover:bg-muted')}>

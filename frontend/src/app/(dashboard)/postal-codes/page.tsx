@@ -7,7 +7,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Loader2, MapPin, Search } from 'lucide-react';
 import { toast } from 'sonner';
-import { thaiAddressApi, type ThaiTambon } from '@/lib/api';
+import { thaiAddressApi, type ThaiTambon, localizeError} from '@/lib/api';
 import { PageHeader } from '@/components/layout/page-header';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -32,7 +32,7 @@ export default function PostalCodesPage() {
     const id = setTimeout(() => {
       thaiAddressApi.search(text)
         .then((r) => { if (live) { setRes(r); setState('ready'); } })
-        .catch((e) => { if (live) { setState('error'); toast.error(e.message); } });
+        .catch((e) => { if (live) { setState('error'); toast.error(localizeError(e)); } });
     }, 250);
     return () => { live = false; clearTimeout(id); };
   }, [q]);

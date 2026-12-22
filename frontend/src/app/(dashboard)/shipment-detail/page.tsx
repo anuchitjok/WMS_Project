@@ -4,7 +4,7 @@ import { useEffect, useState, useCallback, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { Truck, CheckCircle2, Circle, Clock, Pencil, Printer } from 'lucide-react';
 import { toast } from 'sonner';
-import { fulfillmentApi, labelsApi } from '@/lib/api';
+import { fulfillmentApi, labelsApi, localizeError} from '@/lib/api';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { PageHeader } from '@/components/layout/page-header';
@@ -83,14 +83,14 @@ function ShipmentDetailInner() {
       toast.success(S.logisticsSaved);
       setEditing(false);
       load();
-    } catch (e: any) { toast.error(e.message); }
+    } catch (e: any) { toast.error(localizeError(e)); }
     finally { setBusy(false); }
   }
 
   async function printLabel() {
     if (!task?.shipment?.id) return;
     try { await labelsApi.logistics([task.shipment.id]); }
-    catch (e: any) { toast.error(e.message); }
+    catch (e: any) { toast.error(localizeError(e)); }
   }
 
   async function markDelivered() {
@@ -101,7 +101,7 @@ function ShipmentDetailInner() {
       });
       toast.success(S.delivered);
       load();
-    } catch (e: any) { toast.error(e.message); }
+    } catch (e: any) { toast.error(localizeError(e)); }
   }
 
   if (loading) return <div className="p-6"><Skeleton className="h-96 rounded-xl" /></div>;

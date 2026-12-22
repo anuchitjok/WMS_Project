@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { BookCheck, ClipboardList, Plus, Search } from 'lucide-react';
 import { toast } from 'sonner';
-import { planningApi, warehouseApi } from '@/lib/api';
+import { planningApi, warehouseApi, localizeError} from '@/lib/api';
 import { PageHeader } from '@/components/layout/page-header';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -28,7 +28,7 @@ export default function PlanningListPage() {
 
   const load = useCallback(async () => {
     setLoading(true);
-    try { setRows(await planningApi.list(filter)); } catch (e: any) { toast.error(e.message); } finally { setLoading(false); }
+    try { setRows(await planningApi.list(filter)); } catch (e: any) { toast.error(localizeError(e)); } finally { setLoading(false); }
   }, [filter]);
   useEffect(() => { load(); }, [load]);
   useEffect(() => { warehouseApi.list().then(setWarehouses).catch(() => setWarehouses([])); }, []);
@@ -85,7 +85,7 @@ export default function PlanningListPage() {
           </thead>
           <tbody className="divide-y divide-border">
             {loading ? [...Array(4)].map((_, i) => <tr key={i}><td colSpan={6} className="px-4 py-3"><Skeleton className="h-6" /></td></tr>)
-              : rows.length === 0 ? <tr><td colSpan={6} className="px-4 py-12 text-center text-muted-foreground">No projects yet. Create one to start planning.</td></tr>
+              : rows.length === 0 ? <tr><td colSpan={6} className="px-4 py-10 text-center text-muted-foreground">No projects yet. Create one to start planning.</td></tr>
               : rows.map((p) => (
                 <tr key={p.id} className="hover:bg-muted/60 cursor-pointer" onClick={() => router.push(`/planning/project?id=${p.id}`)} tabIndex={0} onKeyDown={keyActivate}>
                   <td className="px-4 py-3">
@@ -131,7 +131,7 @@ function CreateDialog({ open, onOpenChange, warehouses, onCreated }: { open: boo
       const p = await planningApi.create(dto);
       toast.success(`Project ${p.code} created`);
       onCreated(p.id);
-    } catch (e: any) { toast.error(e.message); } finally { setSaving(false); }
+    } catch (e: any) { toast.error(localizeError(e)); } finally { setSaving(false); }
   }
 
   return (

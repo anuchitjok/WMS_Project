@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Download, Search, Upload } from 'lucide-react';
 import { toast } from 'sonner';
-import { mrpApi } from '@/lib/api';
+import { mrpApi, localizeError} from '@/lib/api';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -23,7 +23,7 @@ export function MrpSupply() {
 
   const load = useCallback(async () => {
     try { setRes(await mrpApi.supply({ search: filters.search || undefined, status: filters.status || undefined, overdue: filters.overdue || undefined, page, pageSize: 25 })); }
-    catch (e: any) { toast.error(e.message); }
+    catch (e: any) { toast.error(localizeError(e)); }
   }, [filters, page]);
   useEffect(() => { const t = setTimeout(load, 250); return () => clearTimeout(t); }, [load]);
   useEffect(() => { mrpApi.supplyPerformance().then(setPerf).catch(() => setPerf([])); }, []);
@@ -44,7 +44,7 @@ export function MrpSupply() {
         </select>
         <label className="flex items-center gap-2 text-sm text-foreground-secondary"><input type="checkbox" checked={filters.overdue} onChange={(e) => { setFilters({ ...filters, overdue: e.target.checked }); setPage(1); }} /> Overdue only</label>
         <div className="ml-auto flex gap-2">
-          <Button variant="outline" onClick={() => mrpApi.supplyTemplate().catch((e) => toast.error(e.message))}><Download className="h-4 w-4 mr-1" />Template</Button>
+          <Button variant="outline" onClick={() => mrpApi.supplyTemplate().catch((e) => toast.error(localizeError(e)))}><Download className="h-4 w-4 mr-1" />Template</Button>
           <Button className="bg-primary hover:bg-primary-hover text-white" onClick={() => setImportOpen(true)}><Upload className="h-4 w-4 mr-1" />Import PO lines</Button>
         </div>
       </div>
@@ -79,7 +79,7 @@ export function MrpSupply() {
         <table className="w-full text-sm">
           <thead className={THEAD}><tr className={THEAD_ROW}><th className={TH}>Supplier</th><th className={`${TH} text-right`}>PO lines</th><th className={`${TH} text-right`}>Received</th><th className={`${TH} text-right`}>On time</th><th className={`${TH} text-right`}>Avg / max delay (days)</th><th className={`${TH} text-right`}>Avg actual lead time</th><th className={TH} /></tr></thead>
           <tbody className="divide-y divide-border">
-            {!perf ? <tr><td colSpan={7} className="px-4 py-3"><Skeleton className="h-6" /></td></tr> : perf.length === 0 ? <tr><td colSpan={7} className="px-4 py-6 text-center text-muted-foreground">No data yet</td></tr> : perf.map((p) => (
+            {!perf ? <tr><td colSpan={7} className="px-4 py-3"><Skeleton className="h-6" /></td></tr> : perf.length === 0 ? <tr><td colSpan={7} className="px-4 py-10 text-center text-muted-foreground">No data yet</td></tr> : perf.map((p) => (
               <tr key={p.vendor}>
                 <td className={TD}>{p.vendor}</td><td className={`${TD} text-right`}>{p.poLines}</td><td className={`${TD} text-right`}>{p.receivedLines}</td>
                 <td className={`${TD} text-right`}>{p.onTimePct == null ? '—' : `${p.onTimePct}%`}</td>
@@ -116,7 +116,7 @@ function ImportDialog({ open, onClose, onDone }: { open: boolean; onClose: () =>
       const r = await mrpApi.supplyCommit(file);
       toast.success(`Imported: ${r.created} new, ${r.updated} updated, ${r.skipped} skipped`);
       reset(); onDone();
-    } catch (e: any) { toast.error(e.message); } finally { setBusy(false); }
+    } catch (e: any) { toast.error(localizeError(e)); } finally { setBusy(false); }
   }
 
   return (

@@ -7,7 +7,7 @@ import { Grid3x3, Pencil, Power, PowerOff, Trash2, Wand2, CheckSquare, Square } 
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { warehouseMasterApi } from '@/lib/api';
+import { warehouseMasterApi, localizeError} from '@/lib/api';
 import { warehouseSpaceApi, type BulkDeleteSlotsResult, type GenerateSlotsResult, type SlotChanges } from '@/lib/api-warehouse';
 import { labelOf, useT } from '@/i18n';
 import { cn } from '@/lib/utils';
@@ -52,7 +52,7 @@ export function RackDetail({ rack, warehouse, canEditLayout, onEdit, onDelete, o
       await onChanged();
     } catch (err: any) {
       // 409: something still depends on this rack — show what the server says.
-      toast.error(err.message);
+      toast.error(localizeError(err));
     } finally { setBusyActive(false); }
   }
 
@@ -183,7 +183,7 @@ function GeneratePanel({ rack, onDone }: { rack: any; onDone: () => Promise<void
       const r = await warehouseSpaceApi.generateSlots(rack.id, lv, cl, isPreview);
       if (isPreview) setPreview(r);
       else { toast.success(t(g.created, { count: r.created })); setPreview(null); await onDone(); }
-    } catch (err: any) { toast.error(err.message); } finally { setBusy(false); }
+    } catch (err: any) { toast.error(localizeError(err)); } finally { setBusy(false); }
   }
 
   const shown = preview?.slots.slice(0, 60) ?? [];
@@ -376,7 +376,7 @@ function SlotEditor({ slot, canEdit, onSaved, onDeleted }: { slot: any; canEdit:
       });
       toast.success(sl.saved);
       await onSaved();
-    } catch (err: any) { toast.error(err.message); } finally { setBusy(false); }
+    } catch (err: any) { toast.error(localizeError(err)); } finally { setBusy(false); }
   }
 
   async function del() {
@@ -387,7 +387,7 @@ function SlotEditor({ slot, canEdit, onSaved, onDeleted }: { slot: any; canEdit:
       await warehouseMasterApi.deleteSlot(slot.id);
       toast.success(sl.deleted);
       await onDeleted();
-    } catch (err: any) { toast.error(err.message); } finally { setBusy(false); setConfirmDel(false); }
+    } catch (err: any) { toast.error(localizeError(err)); } finally { setBusy(false); setConfirmDel(false); }
   }
 
   return (
@@ -452,7 +452,7 @@ function BulkDelete({ ids, onDone }: { ids: string[]; onDone: () => Promise<void
   async function check() {
     setBusy(true);
     try { setPlan(await warehouseSpaceApi.bulkDeleteSlots(ids, true)); }
-    catch (err: any) { toast.error(err.message); } finally { setBusy(false); }
+    catch (err: any) { toast.error(localizeError(err)); } finally { setBusy(false); }
   }
   async function run() {
     if (!plan) return;
@@ -463,7 +463,7 @@ function BulkDelete({ ids, onDone }: { ids: string[]; onDone: () => Promise<void
       if (r.blocked.length) toast.warning(t(sl.bulkDeleteSkipped, { count: r.blocked.length }));
       setPlan(null);
       await onDone();
-    } catch (err: any) { toast.error(err.message); setPlan(null); } finally { setBusy(false); }
+    } catch (err: any) { toast.error(localizeError(err)); setPlan(null); } finally { setBusy(false); }
   }
   const codes = (list: { code: string }[]) => (
     <span className="mt-1 flex flex-wrap gap-1">
@@ -535,7 +535,7 @@ function BulkEditor({ ids, onSaved }: { ids: string[]; onSaved: () => Promise<vo
       setForm({ slotType: '', capacity: '', maxWeight: '', maxQuantity: '' });
       setSize({});
       await onSaved();
-    } catch (err: any) { toast.error(err.message); } finally { setBusy(false); }
+    } catch (err: any) { toast.error(localizeError(err)); } finally { setBusy(false); }
   }
 
   return (

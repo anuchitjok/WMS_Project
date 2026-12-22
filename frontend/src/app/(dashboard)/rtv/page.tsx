@@ -3,7 +3,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import { RotateCcw } from 'lucide-react';
 import { toast } from 'sonner';
-import { rtvApi } from '@/lib/api';
+import { rtvApi, localizeError} from '@/lib/api';
 import { PageHeader } from '@/components/layout/page-header';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -38,7 +38,7 @@ export default function RTVPage() {
   async function move(c: any, next: string, extra: { creditNoteRef?: string } = {}) {
     setBusy(c.id);
     try { await rtvApi.updateStatus(c.id, next, extra); toast.success(t(V.toast.moved, { ref: c.refNumber, status: label(next) })); setModal(null); load(); }
-    catch (e: any) { toast.error(e.message); }
+    catch (e: any) { toast.error(localizeError(e)); }
     finally { setBusy(null); }
   }
 
@@ -50,7 +50,7 @@ export default function RTVPage() {
       const res = await rtvApi.receiveReplacement(c.id, { serialNumber: form.serialNumber.trim() || undefined, notes: form.notes.trim() || undefined });
       toast.success(t(V.toast.replacementReceived, { ref: res.receiving?.refNumber ?? '' }));
       setModal(null); load();
-    } catch (e: any) { toast.error(e.message); }
+    } catch (e: any) { toast.error(localizeError(e)); }
     finally { setBusy(null); }
   }
 
@@ -110,7 +110,7 @@ export default function RTVPage() {
           </tr></thead>
           <tbody className="divide-y divide-border">
             {loading ? [...Array(4)].map((_, i) => <tr key={i}>{[...Array(6)].map((_, j) => <td key={j} className="px-4 py-3"><Skeleton className="h-4" /></td>)}</tr>)
-              : rows.length === 0 ? <tr><td colSpan={6} className="px-4 py-12 text-center text-muted-foreground">{V.empty}</td></tr>
+              : rows.length === 0 ? <tr><td colSpan={6} className="px-4 py-10 text-center text-muted-foreground">{V.empty}</td></tr>
               : rows.map((c) => (
                 <tr key={c.id} className="hover:bg-muted">
                   <td className="px-4 py-3 font-mono text-xs font-semibold text-info-foreground">{c.refNumber}</td>

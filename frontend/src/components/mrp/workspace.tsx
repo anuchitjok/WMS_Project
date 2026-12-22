@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ArrowDown, ArrowUp, Download, Search } from 'lucide-react';
 import { toast } from 'sonner';
-import { mrpApi } from '@/lib/api';
+import { mrpApi, localizeError} from '@/lib/api';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -41,7 +41,7 @@ export function MrpWorkspace({ runId, onRunChange }: { runId: string | null; onR
     mrpApi.runs().then((r) => {
       setRuns(r);
       if (!runId && r.length) onRunChange(r[0].id);
-    }).catch((e) => toast.error(e.message));
+    }).catch((e) => toast.error(localizeError(e)));
   }, [runId, onRunChange]);
 
   const load = useCallback(async () => {
@@ -49,7 +49,7 @@ export function MrpWorkspace({ runId, onRunChange }: { runId: string | null; onR
     setLoading(true);
     try {
       setRes(await mrpApi.lines(runId, { ...filters, actionOnly: filters.actionOnly || undefined, sort: sort.key, order: sort.order, page, pageSize: 25 }));
-    } catch (e: any) { toast.error(e.message); }
+    } catch (e: any) { toast.error(localizeError(e)); }
     finally { setLoading(false); }
   }, [runId, filters, sort, page]);
   useEffect(() => { load(); }, [load]);
@@ -60,7 +60,7 @@ export function MrpWorkspace({ runId, onRunChange }: { runId: string | null; onR
   const toggleSort = (key: string) => setSort((s) => (s.key === key ? { key, order: s.order === 'asc' ? 'desc' : 'asc' } : { key, order: key === 'sku' ? 'asc' : 'desc' }));
 
   async function openLine(l: any) {
-    try { setDetail(await mrpApi.line(runId!, l.id)); } catch (e: any) { toast.error(e.message); }
+    try { setDetail(await mrpApi.line(runId!, l.id)); } catch (e: any) { toast.error(localizeError(e)); }
   }
   async function exportCsv() {
     if (!run) return;

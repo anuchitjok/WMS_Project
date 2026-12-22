@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { LengthInput, LengthUnitPicker, useLengthUnit } from '@/components/ui/length-input';
 import { Skeleton } from '@/components/ui/skeleton';
-import { warehouseMasterApi } from '@/lib/api';
+import { warehouseMasterApi, localizeError} from '@/lib/api';
 import { warehouseSpaceApi, RACK_CATEGORIES, type RackCategory, type RackTypeMaster } from '@/lib/api-warehouse';
 import { formatLength, lengthUnitLabel } from '@/lib/length';
 import { useT } from '@/i18n';
@@ -168,7 +168,7 @@ export function WarehouseForm({ mode, data, onClose, onSaved }: { mode: 'create'
       else await warehouseSpaceApi.updateWarehouse(data.id, { name: form.name.trim(), location: form.location.trim() || null, ...sizes });
       toast.success(mode === 'create' ? w.warehouseCreated : w.warehouseUpdated);
       onSaved();
-    } catch (err: any) { toast.error(err.message); } finally { setBusy(false); }
+    } catch (err: any) { toast.error(localizeError(err)); } finally { setBusy(false); }
   }
 
   return (
@@ -282,7 +282,7 @@ export function RackForm({ mode, warehouseId, data, rackTypes, prefillTemplateId
       else await warehouseSpaceApi.updateRack(data.id, payload);
       toast.success(mode === 'create' ? w.rackCreated : w.rackUpdated);
       onSaved();
-    } catch (err: any) { toast.error(err.message); } finally { setBusy(false); }
+    } catch (err: any) { toast.error(localizeError(err)); } finally { setBusy(false); }
   }
 
   return (
@@ -437,7 +437,7 @@ export function DeleteRackDialog({ id, code, onClose, onDeleted }: { id: string;
       toast.success(r?.slotsDeleted ? t(d.deletedWithSlots, { count: r.slotsDeleted }) : d.deleted);
       onDeleted();
     }
-    catch (err: any) { if (err?.status === 409) setConflict(err.message); toast.error(err.message); }
+    catch (err: any) { if (err?.status === 409) setConflict(err.message); toast.error(localizeError(err)); }
     finally { setBusy(false); }
   }
 
@@ -448,7 +448,7 @@ export function DeleteRackDialog({ id, code, onClose, onDeleted }: { id: string;
       await warehouseSpaceApi.deactivateRack(id);
       toast.success(m.warehouseMaster.form.rackDeactivated);
       onDeleted(); // closes this dialog and reloads the structure
-    } catch (err: any) { toast.error(err.message); } finally { setBusy(false); }
+    } catch (err: any) { toast.error(localizeError(err)); } finally { setBusy(false); }
   }
   return (
     <ModalWrap title={t(d.title, { code })} onClose={onClose}>

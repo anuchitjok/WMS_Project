@@ -3,7 +3,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import { CheckCircle2, X } from 'lucide-react';
 import { toast } from 'sonner';
-import { fulfillmentApi } from '@/lib/api';
+import { fulfillmentApi, localizeError} from '@/lib/api';
 import { PageHeader } from '@/components/layout/page-header';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -46,7 +46,7 @@ export default function HandoverPage() {
       toast.success(H.done);
       setConfirmTarget(null);
       load();
-    } catch (e: any) { toast.error(e.message); } finally { setBusy(false); }
+    } catch (e: any) { toast.error(localizeError(e)); } finally { setBusy(false); }
   }
 
   return (
@@ -63,7 +63,7 @@ export default function HandoverPage() {
           </tr></thead>
           <tbody className="divide-y divide-border">
             {loading ? [...Array(3)].map((_, i) => <tr key={i}>{[...Array(5)].map((_, j) => <td key={j} className="px-4 py-3"><Skeleton className="h-4" /></td>)}</tr>)
-              : rows.length === 0 ? <tr><td colSpan={5} className="px-4 py-12 text-center text-muted-foreground">{H.empty}</td></tr>
+              : rows.length === 0 ? <tr><td colSpan={5} className="px-4 py-10 text-center text-muted-foreground">{H.empty}</td></tr>
               : rows.map((r) => (
                 <tr key={r.id} className="hover:bg-muted">
                   <td className="px-4 py-3 font-mono text-xs">

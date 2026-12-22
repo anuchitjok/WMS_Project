@@ -3,12 +3,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { BadgeCheck, ImageOff, Trash2, Upload } from 'lucide-react';
 import { toast } from 'sonner';
-import { companyApi } from '@/lib/api';
+import { companyApi, localizeError} from '@/lib/api';
 import { PageHeader } from '@/components/layout/page-header';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Field, Section, TextInput } from '@/components/planning/shared';
 import { useT } from '@/i18n';
+import { ConfirmDialog, useConfirm } from '@/components/ui/confirm-dialog';
 
 const MAX_BYTES = 1024 * 1024;
 const FIELDS = ['legalName', 'displayName', 'address', 'phone', 'email', 'website', 'taxId', 'defaultTerms'] as const;
@@ -43,9 +44,11 @@ export default function CompanyProfilePage() {
       setP(prof);
       setForm(Object.fromEntries(FIELDS.map((k) => [k, prof[k] ?? ''])) as Form);
       setLogo(lg.dataUrl);
-    } catch (e: any) { toast.error(e.message); }
+    } catch (e: any) { toast.error(localizeError(e)); }
   }, []);
   useEffect(() => { load(); }, [load]);
+
+  const confirmRemove = useConfirm();
 
   if (!p || !form) return <div className="p-6"><Skeleton className="h-96" /></div>;
   const ro = !p.canEdit;
@@ -55,7 +58,7 @@ export default function CompanyProfilePage() {
   async function save() {
     setBusy(true);
     try { const r = await companyApi.update({ ...form, version: p.version }); setP(r); toast.success('Company profile saved'); }
-    catch (e: any) { toast.error(e.message); } finally { setBusy(false); }
+    catch (e: any) { toast.error(localizeError(e)); } finally { setBusy(false); }
   }
 
   async function pick(file: File | undefined) {
@@ -67,20 +70,19 @@ export default function CompanyProfilePage() {
       if (Math.max(width, height) < 150 || Math.min(width, height) < 32) {
         toast.error(`The logo is too small (${width} × ${height} px) — use at least 150 px on the long side`); return;
       }
-    } catch (e: any) { toast.error(e.message); return; }
+    } catch (e: any) { toast.error(localizeError(e)); return; }
     setBusy(true);
     try {
       const r = await companyApi.uploadLogo(file, p.version);
       setP(r); setLogo((await companyApi.logo()).dataUrl);
       toast.success(p.hasLogo ? 'Logo replaced' : 'Logo uploaded');
-    } catch (e: any) { toast.error(e.message); } finally { setBusy(false); if (fileRef.current) fileRef.current.value = ''; }
+    } catch (e: any) { toast.error(localizeError(e)); } finally { setBusy(false); if (fileRef.current) fileRef.current.value = ''; }
   }
 
   async function remove() {
-    if (!window.confirm('Remove the official logo? Customer documents will show no logo until a new one is uploaded.')) return;
     setBusy(true);
     try { const r = await companyApi.removeLogo(p.version); setP(r); setLogo(null); toast.success('Logo removed'); }
-    catch (e: any) { toast.error(e.message); } finally { setBusy(false); }
+    catch (e: any) { toast.error(localizeError(e)); throw e; } finally { setBusy(false); }
   }
 
   const name = form.displayName || form.legalName;
@@ -110,7 +112,7 @@ export default function CompanyProfilePage() {
               <div className="flex flex-wrap gap-2">
                 <input ref={fileRef} type="file" accept="image/png,image/jpeg" className="hidden" aria-label={m.common.a11y.logoFile} onChange={(e) => pick(e.target.files?.[0])} />
                 <Button variant="outline" disabled={busy} onClick={() => fileRef.current?.click()}><Upload className="h-4 w-4 mr-1.5" />{p.hasLogo ? 'Replace logo' : 'Upload logo'}</Button>
-                {p.hasLogo && <Button variant="outline" disabled={busy} onClick={remove}><Trash2 className="h-4 w-4 mr-1.5" />Remove</Button>}
+                {p.hasLogo && <Button variant="outline" disabled={busy} onClick={() => confirmRemove.ask(remove)}><Trash2 className="h-4 w-4 mr-1.5" />Remove</Button>}
               </div>
             )}
           </div>
@@ -156,6 +158,16 @@ export default function CompanyProfilePage() {
           </div>
         )}
       </Section>
+      <ConfirmDialog
+        open={confirmRemove.open}
+        busy={confirmRemove.busy}
+        onCancel={confirmRemove.cancel}
+        onConfirm={confirmRemove.confirm}
+        tone="danger"
+        title={m.common.confirm.removeLogo.title}
+        description={m.common.confirm.removeLogo.body}
+        confirmLabel={m.common.confirm.removeLogo.action}
+      />
     </div>
   );
 }

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Search } from 'lucide-react';
 import { toast } from 'sonner';
-import { warehouseApi, warrantyApi } from '@/lib/api';
+import { warehouseApi, warrantyApi, localizeError} from '@/lib/api';
 import { useAuthStore } from '@/store/auth.store';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -46,7 +46,7 @@ export function WarrantyLookup() {
     if (!serial.trim()) return;
     setBusy(true);
     try { setRes(await warrantyApi.lookup({ serial: serial.trim(), asOf: asOf || undefined })); }
-    catch (e: any) { toast.error(e.message); } finally { setBusy(false); }
+    catch (e: any) { toast.error(localizeError(e)); } finally { setBusy(false); }
   }
 
   return (
@@ -127,7 +127,7 @@ export function WarrantyRules() {
   const [vendors, setVendors] = useState<any[]>([]);
 
   const load = useCallback(() => {
-    warrantyApi.rules({ status: status || undefined, search: search || undefined }).then(setRules).catch((e) => toast.error(e.message));
+    warrantyApi.rules({ status: status || undefined, search: search || undefined }).then(setRules).catch((e) => toast.error(localizeError(e)));
   }, [status, search]);
   useEffect(() => { const t = setTimeout(load, 250); return () => clearTimeout(t); }, [load]);
   useEffect(() => {
@@ -200,7 +200,7 @@ export function WarrantyRules() {
                       {r.status === 'DRAFT' && r.createdById !== user?.id && <Button size="sm" variant="outline" className="h-7 mr-1" onClick={() => act(() => warrantyApi.activate(r.id), 'Rule activated')}>Activate</Button>}
                       {r.status === 'ACTIVE' && <Button size="sm" variant="outline" className="h-7 mr-1" onClick={() => act(() => warrantyApi.newVersion(r.id), 'Draft of the next version created')}>New version</Button>}
                       {r.status === 'ACTIVE' && <Button size="sm" variant="outline" className="h-7 mr-1" onClick={() => act(() => warrantyApi.deactivate(r.id), 'Rule deactivated')}>Deactivate</Button>}
-                      <Button size="sm" variant="outline" className="h-7" onClick={() => warrantyApi.versions(r.ruleCode).then(setVersions).catch((e) => toast.error(e.message))}>History</Button>
+                      <Button size="sm" variant="outline" className="h-7" onClick={() => warrantyApi.versions(r.ruleCode).then(setVersions).catch((e) => toast.error(localizeError(e)))}>History</Button>
                     </td>
                   </tr>
                 ))}
@@ -280,7 +280,7 @@ export function WarrantyHistory() {
     try {
       const [h, d] = await Promise.all([warrantyApi.history({ serial: s }), warrantyApi.dates(s)]);
       setRows(h); setDates(d);
-    } catch (e: any) { toast.error(e.message); }
+    } catch (e: any) { toast.error(localizeError(e)); }
   }, [serial]);
 
   async function saveDate() {
@@ -303,7 +303,7 @@ export function WarrantyHistory() {
             <table className="w-full text-sm">
               <thead className={THEAD}><tr className={THEAD_ROW}><th className={TH}>Type</th><th className={TH}>Date</th><th className={TH}>Reference</th><th className={TH}>Source</th><th className={TH}>Updated</th></tr></thead>
               <tbody className="divide-y divide-border">
-                {dates.length === 0 ? <tr><td colSpan={5} className="px-4 py-6 text-center text-muted-foreground">None recorded</td></tr> : dates.map((d) => (
+                {dates.length === 0 ? <tr><td colSpan={5} className="px-4 py-10 text-center text-muted-foreground">None recorded</td></tr> : dates.map((d) => (
                   <tr key={d.id}><td className={TD}>{BASIS_LABEL[d.dateType] ?? d.dateType}</td><td className={TD}>{fmtDate(d.date)}</td><td className={TD}>{d.reference ?? '—'}</td><td className={TD}>{d.source ?? '—'}</td><td className={`${TD} text-xs`}>{new Date(d.updatedAt).toLocaleString()}</td></tr>
                 ))}
               </tbody>
@@ -313,7 +313,7 @@ export function WarrantyHistory() {
             <table className="w-full text-sm">
               <thead className={THEAD}><tr className={THEAD_ROW}><th className={TH}>Checked</th><th className={TH}>As of</th><th className={TH}>Result</th><th className={TH}>Rule</th><th className={TH}>Start → expiry</th><th className={TH}>Context</th><th className={TH}>By</th></tr></thead>
               <tbody className="divide-y divide-border">
-                {rows.length === 0 ? <tr><td colSpan={7} className="px-4 py-6 text-center text-muted-foreground">No checks for this serial</td></tr> : rows.map((h) => (
+                {rows.length === 0 ? <tr><td colSpan={7} className="px-4 py-10 text-center text-muted-foreground">No checks for this serial</td></tr> : rows.map((h) => (
                   <tr key={h.id}>
                     <td className={`${TD} text-xs`}>{new Date(h.createdAt).toLocaleString()}</td>
                     <td className={TD}>{fmtDate(h.asOf)}</td>

@@ -9,7 +9,7 @@ import {
   Info, PauseCircle, PlayCircle, Ban, CircleDot, Zap, GripVertical,
 } from 'lucide-react';
 import { toast } from 'sonner';
-import { productsApi, warehouseApi, labelsApi } from '@/lib/api';
+import { productsApi, warehouseApi, labelsApi, localizeError} from '@/lib/api';
 import { canWriteProducts } from '@/lib/api-products';
 import { useAuthStore } from '@/store/auth.store';
 import { Badge } from '@/components/ui/badge';
@@ -57,7 +57,7 @@ function downloadAuthed(url: string, name: string) {
   fetch(url, { headers: token ? { Authorization: `Bearer ${token}` } : {} })
     .then((r) => r.blob())
     .then((b) => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; a.click(); })
-    .catch((e) => toast.error(e.message));
+    .catch((e) => toast.error(localizeError(e)));
 }
 
 function ProductStatusBadge({ status }: { status?: string }) {
@@ -389,7 +389,7 @@ function ProductDetailDrawer({ productId, canWrite, onClose, onEdit }: { product
             </Button>
           )}
           <Button size="sm" variant="outline" className="gap-1.5 text-xs" aria-label={m.common.actions.print}
-            onClick={async () => { try { await labelsApi.product([productId]); toast.success(getT().m.products.toast.labelPdf); } catch (e: any) { toast.error(e.message); } }}>
+            onClick={async () => { try { await labelsApi.product([productId]); toast.success(getT().m.products.toast.labelPdf); } catch (e: any) { toast.error(localizeError(e)); } }}>
             <Printer className="w-3.5 h-3.5" />
           </Button>
           <Button size="sm" variant="outline" className="flex-1 gap-1.5 text-xs"
@@ -646,7 +646,7 @@ function EnterpriseMasterTab({ brands, warehouses, canWrite, userId, onBrandCrea
       });
       setRows(res.data ?? []);
       setTotal(res.total ?? 0);
-    } catch (e: any) { toast.error(e.message); } finally { setLoading(false); }
+    } catch (e: any) { toast.error(localizeError(e)); } finally { setLoading(false); }
   }, [search, whFilter, brandFilter, typeFilter, statusFilter, productStatusFilter, categoryFilter, serialOnly, page]);
 
   useEffect(() => { loadKpi(); }, [loadKpi]);
@@ -659,7 +659,7 @@ function EnterpriseMasterTab({ brands, warehouses, canWrite, userId, onBrandCrea
       const T = getT().m.products.toast;
       toast.success(newStatus === 'ACTIVE' ? T.activated : newStatus === 'INACTIVE' ? T.deactivated : T.discontinued);
       load(); loadKpi();
-    } catch (e: any) { toast.error(e.message); }
+    } catch (e: any) { toast.error(localizeError(e)); }
   }
 
   function openEdit(product: any) {
@@ -785,7 +785,7 @@ function EnterpriseMasterTab({ brands, warehouses, canWrite, userId, onBrandCrea
                     </tr>
                   ))
                 : rows.length === 0
-                ? <tr><td colSpan={colCount} className="px-4 py-12 text-center text-muted-foreground">{P.empty}</td></tr>
+                ? <tr><td colSpan={colCount} className="px-4 py-10 text-center text-muted-foreground">{P.empty}</td></tr>
                 : rows.map((row) => (
                     <EnterpriseRow
                       key={row.id}
@@ -857,7 +857,7 @@ function StockRegisterTab({ warehouses, brands, canWrite }: { warehouses: any[];
   const load = useCallback(async () => {
     setLoading(true);
     try { setRows(await productsApi.stockRegister({ search: search || undefined, warehouseId: whFilter || undefined, brandId: brandFilter || undefined, productType: typeFilter || undefined })); }
-    catch (e: any) { toast.error(e.message); }
+    catch (e: any) { toast.error(localizeError(e)); }
     finally { setLoading(false); }
   }, [search, whFilter, brandFilter, typeFilter]);
   useEffect(() => { load(); }, [load]);
@@ -880,7 +880,7 @@ function StockRegisterTab({ warehouses, brands, canWrite }: { warehouses: any[];
       const { m: mm, t: tt } = getT();
       toast.success(tt(mm.products.register.imported, { created: r.created, updated: r.updated }));
       load();
-    } catch (e: any) { toast.error(e.message); } finally { setImporting(false); if (fileRef.current) fileRef.current.value = ''; }
+    } catch (e: any) { toast.error(localizeError(e)); } finally { setImporting(false); if (fileRef.current) fileRef.current.value = ''; }
   }
 
   const C = R.cols;
@@ -966,7 +966,7 @@ function StockRegisterTab({ warehouses, brands, canWrite }: { warehouses: any[];
             </thead>
             <tbody className="divide-y divide-border">
               {loading ? [...Array(8)].map((_, i) => <tr key={i}>{COLS.map((_, j) => <td key={j} className="px-3 py-2"><Skeleton className="h-3.5" /></td>)}</tr>)
-                : rows.length === 0 ? <tr><td colSpan={COLS.length} className="px-4 py-12 text-center text-muted-foreground">{R.empty}</td></tr>
+                : rows.length === 0 ? <tr><td colSpan={COLS.length} className="px-4 py-10 text-center text-muted-foreground">{R.empty}</td></tr>
                 : rows.map((r, i) => (
                   <tr key={r.id} onClick={() => setSelected(r)}
                     className={cn('cursor-pointer transition-colors', i % 2 === 1 ? 'bg-background/60' : 'bg-card', selected?.id === r.id ? 'bg-accent ring-1 ring-inset ring-ring' : 'hover:bg-accent/40')} tabIndex={0} onKeyDown={keyActivate}>

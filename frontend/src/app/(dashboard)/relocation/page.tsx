@@ -8,7 +8,7 @@ import { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { AlertTriangle, ArrowRight, ArrowRightLeft, Loader2, Plus, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
-import { relocationApi, warehouseMasterApi, type RelocationDestination, type RelocationProduct } from '@/lib/api';
+import { relocationApi, warehouseMasterApi, type RelocationDestination, type RelocationProduct, localizeError} from '@/lib/api';
 import { PageHeader } from '@/components/layout/page-header';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -181,7 +181,7 @@ function CreateDialog({ initial, onClose, onDone }: { initial: { warehouseId?: s
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState(false);
 
-  useEffect(() => { warehouseMasterApi.tree().then(setTree).catch((e) => { toast.error(e.message); setTree([]); }); }, []);
+  useEffect(() => { warehouseMasterApi.tree().then(setTree).catch((e) => { toast.error(localizeError(e)); setTree([]); }); }, []);
 
   // The search runs on the server, so a warehouse with thousands of codes still
   // answers; a short wait keeps it to one call per thought, not per keystroke.
@@ -192,7 +192,7 @@ function CreateDialog({ initial, onClose, onDone }: { initial: { warehouseId?: s
     const id = setTimeout(() => {
       relocationApi.products(whId, pnQuery.trim() || undefined)
         .then((rows) => live && setPns({ state: 'ready', rows }))
-        .catch((e) => { if (live) { setPns({ state: 'error', rows: [] }); toast.error(e.message); } });
+        .catch((e) => { if (live) { setPns({ state: 'error', rows: [] }); toast.error(localizeError(e)); } });
     }, 250);
     return () => { live = false; clearTimeout(id); };
   }, [whId, by, pnQuery]);
@@ -245,7 +245,7 @@ function CreateDialog({ initial, onClose, onDone }: { initial: { warehouseId?: s
     setMovable({ state: 'loading', rows: [] });
     relocationApi.movable(whId, by === 'product' ? { productId: source } : { slotId: source })
       .then((rows) => live && setMovable({ state: 'ready', rows }))
-      .catch((e) => { if (live) { setMovable({ state: 'error', rows: [] }); toast.error(e.message); } });
+      .catch((e) => { if (live) { setMovable({ state: 'error', rows: [] }); toast.error(localizeError(e)); } });
     return () => { live = false; };
   }, [whId, by, source]);
 
@@ -257,7 +257,7 @@ function CreateDialog({ initial, onClose, onDone }: { initial: { warehouseId?: s
     setDest({ state: 'loading', slots: [], hidden: 0 });
     relocationApi.destinations(whId, rowId)
       .then((d) => live && setDest({ state: 'ready', slots: d.slots, hidden: d.hidden }))
-      .catch((e) => { if (live) { setDest({ state: 'error', slots: [], hidden: 0 }); toast.error(e.message); } });
+      .catch((e) => { if (live) { setDest({ state: 'error', slots: [], hidden: 0 }); toast.error(localizeError(e)); } });
     return () => { live = false; };
   }, [whId, rowId]);
 
@@ -292,7 +292,7 @@ function CreateDialog({ initial, onClose, onDone }: { initial: { warehouseId?: s
       });
       toast.success(t(m.relocation.toast.created, { ref: r.refNumber }));
       onDone();
-    } catch (e: any) { toast.error(e.message); }
+    } catch (e: any) { toast.error(localizeError(e)); }
     finally { setBusy(false); }
   }
 
@@ -502,7 +502,7 @@ function DetailDialog({ id, onClose, onChanged }: { id: string; onClose: () => v
   const [rejectReason, setRejectReason] = useState('');
   const [busy, setBusy] = useState(false);
 
-  const load = useCallback(() => relocationApi.get(id).then(setR).catch((e) => { toast.error(e.message); onClose(); }), [id, onClose]);
+  const load = useCallback(() => relocationApi.get(id).then(setR).catch((e) => { toast.error(localizeError(e)); onClose(); }), [id, onClose]);
   useEffect(() => { load(); }, [load]);
 
   const role = user?.role ?? '';
@@ -521,7 +521,7 @@ function DetailDialog({ id, onClose, onChanged }: { id: string; onClose: () => v
       setMode('view'); setRejectReason('');
       onChanged();
       await load();
-    } catch (e: any) { toast.error(e.message); }
+    } catch (e: any) { toast.error(localizeError(e)); }
     finally { setBusy(false); }
   }
 

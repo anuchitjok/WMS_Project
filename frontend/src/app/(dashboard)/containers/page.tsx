@@ -169,7 +169,7 @@ export default function ContainersPage() {
             {loading ? [...Array(4)].map((_, i) => (
               <tr key={i}>{[...Array(7)].map((_, j) => <td key={j} className="px-4 py-3"><Skeleton className="h-4" /></td>)}</tr>
             )) : shown.length === 0 ? (
-              <tr><td colSpan={7} className="px-4 py-12 text-center text-muted-foreground">{C.empty}</td></tr>
+              <tr><td colSpan={7} className="px-4 py-10 text-center text-muted-foreground">{C.empty}</td></tr>
             ) : shown.map((r) => (
               <tr key={r.id} className="hover:bg-muted">
                 <td className="px-4 py-3 font-mono font-medium text-foreground">{r.code}</td>

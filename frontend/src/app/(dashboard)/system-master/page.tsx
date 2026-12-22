@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ListChecks, Plus } from 'lucide-react';
 import { toast } from 'sonner';
-import { masterDataApi } from '@/lib/api';
+import { masterDataApi, localizeError} from '@/lib/api';
 import { PageHeader } from '@/components/layout/page-header';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -30,7 +30,7 @@ export default function SystemMasterPage() {
       setRows(tab === 'reasons' ? await masterDataApi.reasonCodes(undefined, true)
         : tab === 'departments' ? await masterDataApi.departments(true)
         : await masterDataApi.uoms(true));
-    } catch (e: any) { toast.error(e.message); }
+    } catch (e: any) { toast.error(localizeError(e)); }
     finally { setLoading(false); }
   }, [tab]);
   useEffect(() => { load(); }, [load]);
@@ -43,7 +43,7 @@ export default function SystemMasterPage() {
       toast.success('Added');
       setForm((f) => ({ ...f, code: '', name: '' }));
       load();
-    } catch (e: any) { toast.error(e.message); }
+    } catch (e: any) { toast.error(localizeError(e)); }
   }
 
   async function toggle(row: any) {
@@ -53,7 +53,7 @@ export default function SystemMasterPage() {
       else if (tab === 'departments') await masterDataApi.updateDepartment(row.id, dto);
       else await masterDataApi.updateUom(row.id, dto);
       load();
-    } catch (e: any) { toast.error(e.message); }
+    } catch (e: any) { toast.error(localizeError(e)); }
   }
 
   async function rename(row: any, value: string) {
@@ -66,7 +66,7 @@ export default function SystemMasterPage() {
       else await masterDataApi.updateUom(row.id, { name: text });
       toast.success('Saved');
       load();
-    } catch (e: any) { toast.error(e.message); }
+    } catch (e: any) { toast.error(localizeError(e)); }
   }
 
   const current = TABS.find((t) => t.key === tab)!;

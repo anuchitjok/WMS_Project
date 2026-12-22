@@ -7,7 +7,7 @@ import {
   BookCheck, ChevronRight, ClipboardList, Copy, FileText, GitCompare, History as History_, LayoutDashboard, Pencil, Play, Save, ShieldCheck, SlidersHorizontal, type LucideIcon,
 } from 'lucide-react';
 import { toast } from 'sonner';
-import { planningApi, productsApi, warehouseApi } from '@/lib/api';
+import { planningApi, productsApi, warehouseApi, localizeError} from '@/lib/api';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -54,7 +54,7 @@ function Workspace() {
       setDraft(data.scenarios.find((s: any) => s.id === sid)?.inputs ?? null);
       setDirty(false);
       return data;
-    } catch (e: any) { toast.error(e.message); } finally { setLoading(false); }
+    } catch (e: any) { toast.error(localizeError(e)); } finally { setLoading(false); }
   }, [id]);
 
   useEffect(() => { load(); }, [load]);
@@ -72,7 +72,7 @@ function Workspace() {
     const latest = scenarioRuns[0];
     if (!latest) { setRun(null); return; }
     if (run?.id === latest.id) return;
-    planningApi.run(id, latest.id).then(setRun).catch((e) => toast.error(e.message));
+    planningApi.run(id, latest.id).then(setRun).catch((e) => toast.error(localizeError(e)));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [scenarioRuns, id]);
 
@@ -95,7 +95,7 @@ function Workspace() {
       await load(scenario.id);
       toast.success('Scenario saved');
       return true;
-    } catch (e: any) { toast.error(e.message); return false; } finally { setBusy(false); }
+    } catch (e: any) { toast.error(localizeError(e)); return false; } finally { setBusy(false); }
   }
 
   /** `stay` keeps the user on the current view (the Workflow tab shows the new run in place). */
@@ -108,12 +108,12 @@ function Workspace() {
       await load(scenarioId);
       if (!stay) setMode('dashboard');
       toast.success(`Run #${r.runNumber} calculated`);
-    } catch (e: any) { toast.error(e.message); } finally { setBusy(false); }
+    } catch (e: any) { toast.error(localizeError(e)); } finally { setBusy(false); }
   }
 
   async function act(fn: () => Promise<any>, msg: string) {
     setBusy(true);
-    try { await fn(); toast.success(msg); setDialog(null); await load(scenarioId); } catch (e: any) { toast.error(e.message); } finally { setBusy(false); }
+    try { await fn(); toast.success(msg); setDialog(null); await load(scenarioId); } catch (e: any) { toast.error(localizeError(e)); } finally { setBusy(false); }
   }
 
   if (!id) return <div className="p-6 text-muted-foreground">No project selected. <Link className="text-primary" href="/planning">Back to projects</Link></div>;
@@ -307,7 +307,7 @@ function ProjectInfo({ p, warehouses, readOnly, onSaved }: { p: any; warehouses:
   const set = (k: string, v: any) => setF((x: any) => ({ ...x, [k]: v }));
   async function save() {
     setSaving(true);
-    try { await planningApi.update(p.id, { ...f, version: p.version }); toast.success('Project saved'); onSaved(); } catch (e: any) { toast.error(e.message); } finally { setSaving(false); }
+    try { await planningApi.update(p.id, { ...f, version: p.version }); toast.success('Project saved'); onSaved(); } catch (e: any) { toast.error(localizeError(e)); } finally { setSaving(false); }
   }
   return (
     <Section title="Project information" action={!readOnly && <Button size="sm" className="bg-primary hover:bg-primary-hover text-white" disabled={saving} onClick={save}>Save project</Button>}>
@@ -349,7 +349,7 @@ function ProposalEditor({ p, readOnly, onSaved }: { p: any; readOnly: boolean; o
   async function save() {
     setSaving(true);
     try { await planningApi.update(p.id, { proposal: f, version: p.version }); toast.success('Proposal wording saved'); onSaved(); }
-    catch (e: any) { toast.error(e.message); } finally { setSaving(false); }
+    catch (e: any) { toast.error(localizeError(e)); } finally { setSaving(false); }
   }
   return (
     <Section title="Customer proposal wording"
@@ -373,7 +373,7 @@ function Compare({ p }: { p: any }) {
   const [rows, setRows] = useState<any[]>([]);
   useEffect(() => {
     if (!sel.length) { setRows([]); return; }
-    planningApi.compare(p.id, sel).then(setRows).catch((e) => toast.error(e.message));
+    planningApi.compare(p.id, sel).then(setRows).catch((e) => toast.error(localizeError(e)));
   }, [p.id, sel]);
   const metrics: [string, (r: any) => React.ReactNode][] = [
     ['Status', (r) => <RunStatusPill status={r.overallStatus} />],
@@ -446,12 +446,12 @@ function History({ p, userName, onOpen }: { p: any; userName: (id?: string | nul
                   {verify[r.id] && <span className={cn('text-xs mr-2', verify[r.id].resultMatches && verify[r.id].inputsIntact ? 'text-primary' : 'text-warning-foreground')}>
                     {verify[r.id].resultMatches && verify[r.id].inputsIntact ? 'Reproduced exactly' : verify[r.id].sameEngine ? 'Differs' : 'Older engine version'}
                   </span>}
-                  <Button size="sm" variant="ghost" className="h-7" onClick={() => planningApi.verify(p.id, r.id).then((v) => setVerify((x) => ({ ...x, [r.id]: v }))).catch((e) => toast.error(e.message))}>Verify</Button>
+                  <Button size="sm" variant="ghost" className="h-7" onClick={() => planningApi.verify(p.id, r.id).then((v) => setVerify((x) => ({ ...x, [r.id]: v }))).catch((e) => toast.error(localizeError(e)))}>Verify</Button>
                   <Button size="sm" variant="outline" className="h-7" onClick={() => onOpen(r.id)}>Open</Button>
                 </td>
               </tr>
             ))}
-            {!p.runs.length && <tr><td colSpan={7} className="px-3 py-8 text-center text-muted-foreground">No calculations yet.</td></tr>}
+            {!p.runs.length && <tr><td colSpan={7} className="px-3 py-10 text-center text-muted-foreground">No calculations yet.</td></tr>}
           </tbody>
         </table>
       </div>
@@ -485,7 +485,7 @@ function SaveTemplateDialog({ p, run, onClose }: { p: any; run: any; onClose: ()
       const dto: any = { runId: run.id, name: form.name.trim(), projectType: p.projectType };
       for (const k of ['description', 'basis', 'replacesId'] as const) if (form[k].trim()) dto[k] = form[k].trim();
       setSaved(await planningApi.createTemplate(dto));
-    } catch (e: any) { toast.error(e.message); } finally { setBusy(false); }
+    } catch (e: any) { toast.error(localizeError(e)); } finally { setBusy(false); }
   }
   return (
     <Dialog open onOpenChange={(v) => !v && onClose()}>

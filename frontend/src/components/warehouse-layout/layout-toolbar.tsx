@@ -78,7 +78,7 @@ export function LayoutToolbar({
           className={cn('flex items-center gap-1.5 h-8 px-2.5 rounded-md border text-xs font-medium transition-colors',
             snapEnabled
               ? 'border-success-border bg-accent text-primary'
-              : 'border-border text-muted-foreground hover:bg-muted')}>
+              : 'border-border text-muted-foreground hover:bg-muted')} aria-label={snapEnabled ? F.snap.on : F.snap.off}>
           <Grid3x3 className="h-3.5 w-3.5" /> {F.snap.label}
         </button>
 

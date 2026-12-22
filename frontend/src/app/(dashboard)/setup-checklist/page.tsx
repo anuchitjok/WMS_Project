@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ClipboardCheck, ArrowRight, RefreshCw } from 'lucide-react';
 import { toast } from 'sonner';
-import { settingsApi, type SetupStep, type SetupStepStatus } from '@/lib/api';
+import { settingsApi, type SetupStep, type SetupStepStatus, localizeError} from '@/lib/api';
 import { PageHeader } from '@/components/layout/page-header';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -34,7 +34,7 @@ export default function SetupChecklistPage() {
   const load = useCallback(async () => {
     setLoading(true);
     try { setData(await settingsApi.setupChecklist()); }
-    catch (e: any) { toast.error(e.message); }
+    catch (e: any) { toast.error(localizeError(e)); }
     finally { setLoading(false); }
   }, []);
 

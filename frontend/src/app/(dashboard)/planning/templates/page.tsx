@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, BookCheck, ShieldCheck } from 'lucide-react';
 import { toast } from 'sonner';
-import { planningApi } from '@/lib/api';
+import { planningApi, localizeError} from '@/lib/api';
 import { PageHeader } from '@/components/layout/page-header';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -34,7 +34,7 @@ export default function CompanyTemplatesPage() {
   const [openId, setOpenId] = useState<string | null>(null);
 
   const load = useCallback(async () => {
-    try { setData(await planningApi.companyTemplates(status || undefined)); } catch (e: any) { toast.error(e.message); }
+    try { setData(await planningApi.companyTemplates(status || undefined)); } catch (e: any) { toast.error(localizeError(e)); }
   }, [status]);
   useEffect(() => { load(); }, [load]);
 
@@ -95,11 +95,11 @@ function TemplateDialog({ id, perms, onClose, onChanged }: { id: string; perms: 
   const [basis, setBasis] = useState('');
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
-  useEffect(() => { planningApi.companyTemplate(id).then((x) => { setT(x); setBasis(x.basis ?? ''); }).catch((e) => toast.error(e.message)); }, [id]);
+  useEffect(() => { planningApi.companyTemplate(id).then((x) => { setT(x); setBasis(x.basis ?? ''); }).catch((e) => toast.error(localizeError(e))); }, [id]);
 
   async function act(fn: () => Promise<any>, msg: string, close = false) {
     setBusy(true);
-    try { const r = await fn(); toast.success(msg); onChanged(); if (close) onClose(); else setT(r); } catch (e: any) { toast.error(e.message); } finally { setBusy(false); }
+    try { const r = await fn(); toast.success(msg); onChanged(); if (close) onClose(); else setT(r); } catch (e: any) { toast.error(localizeError(e)); } finally { setBusy(false); }
   }
 
   const own = t?.createdById === perms.userId;

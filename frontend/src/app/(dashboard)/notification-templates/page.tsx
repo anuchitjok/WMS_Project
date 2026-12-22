@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { BellRing, AlertTriangle, CheckCircle2 } from 'lucide-react';
 import { toast } from 'sonner';
-import { notificationTemplatesApi } from '@/lib/api';
+import { notificationTemplatesApi, localizeError} from '@/lib/api';
 import { PageHeader } from '@/components/layout/page-header';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -13,6 +13,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Field } from '@/components/ui/field';
+import { ConfirmDialog, useConfirm } from '@/components/ui/confirm-dialog';
+import { useT } from '@/i18n';
 
 const typeLabel = (t: string) => t.split('_').map((w) => w[0] + w.slice(1).toLowerCase()).join(' ');
 
@@ -30,7 +32,7 @@ export default function NotificationTemplatesPage() {
     try {
       const [t, s] = await Promise.all([notificationTemplatesApi.list(), notificationTemplatesApi.deliveryStatus().catch(() => null)]);
       setRows(t); setStatus(s);
-    } catch (e: any) { toast.error(e.message); }
+    } catch (e: any) { toast.error(localizeError(e)); }
     finally { setLoading(false); }
   }, []);
   useEffect(() => { load(); }, [load]);
@@ -56,10 +58,12 @@ export default function NotificationTemplatesPage() {
     } catch (e: any) { setErrors(e.message.split(', ')); }
   }
 
+  const { m, t } = useT();
+  const [resetTarget, setResetTarget] = useState<string | null>(null);
+  const confirmReset = useConfirm();
   async function reset(type: string) {
-    if (!window.confirm(`Restore the built-in wording for ${typeLabel(type)}?`)) return;
-    try { await notificationTemplatesApi.reset(type); toast.success('Back to default'); load(); }
-    catch (e: any) { toast.error(e.message); }
+    try { await notificationTemplatesApi.reset(type); toast.success('Back to default'); setResetTarget(null); load(); }
+    catch (e: any) { toast.error(localizeError(e)); throw e; }
   }
 
   const email = status?.email;
@@ -104,7 +108,7 @@ export default function NotificationTemplatesPage() {
                   </td>
                   <td className="px-4 py-3 text-right whitespace-nowrap">
                     <Button size="sm" variant="outline" className="h-7 mr-2" onClick={() => edit(r)}>Edit</Button>
-                    {r.custom && <Button size="sm" variant="outline" className="h-7" onClick={() => reset(r.type)}>Reset</Button>}
+                    {r.custom && <Button size="sm" variant="outline" className="h-7" onClick={() => { setResetTarget(r.type); confirmReset.ask(() => reset(r.type)); }}>Reset</Button>}
                   </td>
                 </tr>
               ))}
@@ -141,6 +145,16 @@ export default function NotificationTemplatesPage() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      <ConfirmDialog
+        open={confirmReset.open}
+        busy={confirmReset.busy}
+        onCancel={() => { confirmReset.cancel(); setResetTarget(null); }}
+        onConfirm={confirmReset.confirm}
+        tone="danger"
+        title={m.common.confirm.resetTemplate.title}
+        description={t(m.common.confirm.resetTemplate.body, { name: resetTarget ? typeLabel(resetTarget) : '' })}
+        confirmLabel={m.common.confirm.resetTemplate.action}
+      />
     </div>
   );
 }

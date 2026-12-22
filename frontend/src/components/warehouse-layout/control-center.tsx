@@ -13,7 +13,7 @@ import {
   Pencil, Ban, ScanLine, History, Printer, RotateCcw, AlertTriangle,
 } from 'lucide-react';
 import { toast } from 'sonner';
-import { warehouseApi } from '@/lib/api';
+import { warehouseApi, localizeError} from '@/lib/api';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -495,7 +495,7 @@ export function ControlCenter({ wh, loading, onReload, focus }: {
           const { m: gm, t: gt } = getT();
           toast.success(gt(next === 'BLOCKED' ? gm.layout3d.cc.slotBlocked : gm.layout3d.cc.slotUnblocked, { code: s.code }));
           await refreshAfterChange(s.id);
-        } catch (e: any) { toast.error(e.message); }
+        } catch (e: any) { toast.error(localizeError(e)); }
         break;
       }
     }

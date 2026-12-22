@@ -10,7 +10,7 @@ import {
   CheckCircle2, Layers, BoxSelect, ShipWheel, LayoutGrid, Inbox, Hash,
 } from 'lucide-react';
 import { toast } from 'sonner';
-import { fulfillmentApi, documentsApi } from '@/lib/api';
+import { fulfillmentApi, documentsApi, localizeError} from '@/lib/api';
 import { RequestQrButton } from '@/components/documents/request-qr-dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -720,14 +720,14 @@ export default function FulfillmentBoardPage() {
 
   async function advance(id: string) {
     try { await fulfillmentApi.advance(id); toast.success(F.toast.advanced); load(); }
-    catch (e: any) { toast.error(e.message); }
+    catch (e: any) { toast.error(localizeError(e)); }
   }
 
   async function handleException(id: string, status: string, reason: string) {
     try {
       await fulfillmentApi.setException(id, status, reason);
       toast.success(t(F.toast.exception, { status: labelOf(m.status.fulfillment, status) })); setExceptionTaskId(null); load();
-    } catch (e: any) { toast.error(e.message); }
+    } catch (e: any) { toast.error(localizeError(e)); }
   }
 
   async function confirmPack() {
@@ -741,7 +741,7 @@ export default function FulfillmentBoardPage() {
       });
       await fulfillmentApi.completePacking(packTask.id);
       toast.success(F.toast.packed); setPackTask(null); setPackForm(BLANK_PACK_FORM); load();
-    } catch (e: any) { toast.error(e.message); }
+    } catch (e: any) { toast.error(localizeError(e)); }
   }
 
   async function confirmShip() {
@@ -750,7 +750,7 @@ export default function FulfillmentBoardPage() {
       const sh = await fulfillmentApi.createShipment(shipTask.id, shipForm);
       await fulfillmentApi.confirmDispatch(sh.id);
       toast.success(F.toast.dispatched); setShipTask(null); setShipForm(BLANK_SHIP_FORM); load();
-    } catch (e: any) { toast.error(e.message); }
+    } catch (e: any) { toast.error(localizeError(e)); }
   }
 
   async function allocateRequest(req: any) {
@@ -758,7 +758,7 @@ export default function FulfillmentBoardPage() {
     try {
       await fulfillmentApi.allocate(req.id);
       toast.success(t(F.toast.allocated, { ref: req.refNumber })); load();
-    } catch (e: any) { toast.error(e.message); load(); }
+    } catch (e: any) { toast.error(localizeError(e)); load(); }
     finally { setAllocatingId(null); }
   }
 

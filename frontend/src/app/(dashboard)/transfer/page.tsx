@@ -37,7 +37,7 @@ export default function TransferPage() {
           </tr></thead>
           <tbody className="divide-y divide-border">
             {loading ? [...Array(3)].map((_, i) => <tr key={i}>{[...Array(6)].map((_, j) => <td key={j} className="px-4 py-3"><Skeleton className="h-4" /></td>)}</tr>)
-              : rows.length === 0 ? <tr><td colSpan={6} className="px-4 py-12 text-center text-muted-foreground">No transfer history</td></tr>
+              : rows.length === 0 ? <tr><td colSpan={6} className="px-4 py-10 text-center text-muted-foreground">No transfer history</td></tr>
               : rows.map((t) => (
                 <tr key={t.id}>
                   <td className="px-4 py-3 font-mono text-xs font-semibold text-primary">{t.refNumber}</td>

@@ -109,7 +109,7 @@ function SortableRow({ col, hidden, onToggle }: { col: ColumnDef; hidden: boolea
         {...listeners}
         className="text-muted-foreground hover:text-muted-foreground cursor-grab active:cursor-grabbing flex-shrink-0"
         title="Drag to reorder"
-      >
+       aria-label="Drag to reorder">
         <GripVertical className="w-3.5 h-3.5" />
       </button>
       <label className={cn('flex items-center gap-2 flex-1 select-none', col.locked ? 'cursor-not-allowed text-muted-foreground' : 'cursor-pointer text-foreground-secondary')}>

@@ -174,4 +174,39 @@ export const common = {
     selectAll: 'Select all rows on this page',
     rowsSelected: '{count} selected',
   },
+  /** Copy for <ConfirmDialog>, replacing the five native window.confirm calls. */
+  confirm: {
+    removeLogo: {
+      title: 'Remove the official logo?',
+      body: 'Customer documents will show no logo until a new one is uploaded. You can upload a replacement at any time.',
+      action: 'Remove logo',
+    },
+    cancelCount: {
+      title: 'Cancel this count?',
+      body: 'Counted stock is unlocked and no variance is applied. The session stays in the history as cancelled.',
+      action: 'Cancel count',
+      keep: 'Keep counting',
+    },
+    resetTemplate: {
+      title: 'Restore the built-in wording?',
+      body: 'Your edits to “{name}” are replaced by the wording shipped with the system. This cannot be undone.',
+      action: 'Restore wording',
+    },
+    cloneRole: {
+      title: 'Duplicate this role',
+      body: 'The new role starts with the same permissions. You can change them afterwards.',
+      action: 'Create copy',
+    },
+    archiveAudit: {
+      title: 'Archive old audit entries?',
+      body: 'Moves {count} operational entries older than {days} days to the archive. Security entries are kept. Archived entries stay readable but leave the main list.',
+      action: 'Archive entries',
+    },
+  },
+  /** Validation, shared by every form (design system §3.3). */
+  validation: {
+    summaryTitle: 'Check these fields before saving',
+    required: 'This is required.',
+    chooseOne: 'Choose one.',
+  },
 };

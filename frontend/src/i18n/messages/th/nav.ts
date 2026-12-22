@@ -76,6 +76,10 @@ export const nav: Messages['nav'] = {
     goDashboard: 'ไปที่แดชบอร์ด',
     criticalTitle: 'เกิดข้อผิดพลาด',
     criticalBody: 'เกิดข้อผิดพลาดร้ายแรง กรุณาลองอีกครั้ง หากยังพบปัญหา โปรดติดต่อผู้ดูแลระบบ',
+    detailsToggle: 'รายละเอียดทางเทคนิค',
+    notFoundTitle: 'ไม่พบหน้านี้',
+    notFoundBody: 'หน้าที่คุณเรียกไม่มีอยู่ หรือคุณไม่มีสิทธิ์เข้าถึง',
+    loadingPage: 'กำลังโหลดหน้า…',
   },
   retired: {
     title: '{feature} ถูกยกเลิกการใช้งานแล้ว',

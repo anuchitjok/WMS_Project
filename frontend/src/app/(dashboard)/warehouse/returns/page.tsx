@@ -9,7 +9,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import { RefreshCw, X, AlertTriangle } from 'lucide-react';
 import { toast } from 'sonner';
-import { unusedApi } from '@/lib/api';
+import { unusedApi, localizeError} from '@/lib/api';
 import { PageHeader } from '@/components/layout/page-header';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -42,13 +42,13 @@ export default function WarehouseReturnsPage() {
   async function ret(id: string) {
     setBusyId(id);
     try { await unusedApi.returnToStock(id, unitsFor(id)); toast.success(W.toastReceived); setPicked((p) => ({ ...p, [id]: [] })); load(); }
-    catch (e: any) { toast.error(e.message); } finally { setBusyId(null); }
+    catch (e: any) { toast.error(localizeError(e)); } finally { setBusyId(null); }
   }
   async function confirmDoa() {
     if (!doaTarget) return;
     setBusyId(doaTarget.id);
     try { await unusedApi.markDoa(doaTarget.id, unitsFor(doaTarget.id)); toast.success(W.toastDoa); setPicked((p) => ({ ...p, [doaTarget.id]: [] })); setDoaTarget(null); load(); }
-    catch (e: any) { toast.error(e.message); } finally { setBusyId(null); }
+    catch (e: any) { toast.error(localizeError(e)); } finally { setBusyId(null); }
   }
 
   return (
@@ -64,7 +64,7 @@ export default function WarehouseReturnsPage() {
           </tr></thead>
           <tbody className="divide-y divide-border">
             {loading ? [...Array(3)].map((_, i) => <tr key={i}>{[...Array(4)].map((_, j) => <td key={j} className="px-4 py-3"><Skeleton className="h-4" /></td>)}</tr>)
-              : rows.length === 0 ? <tr><td colSpan={4} className="px-4 py-12 text-center text-muted-foreground">{W.empty}</td></tr>
+              : rows.length === 0 ? <tr><td colSpan={4} className="px-4 py-10 text-center text-muted-foreground">{W.empty}</td></tr>
               : rows.map((r) => (
                 <tr key={r.id} className="hover:bg-muted">
                   <td className="px-4 py-3 font-mono text-xs font-semibold text-primary">{r.refNumber}</td>

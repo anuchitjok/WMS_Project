@@ -213,3 +213,45 @@ The table now covers 113 status values instead of 40, with no duplicate keys.
 - 42 `local-status-colour-map` warnings remain, most of them inside the 13
   components the audit verified as dead; those are deleted in P6.
 
+---
+## P3 — Forms and feedback ✅
+
+### What changed
+
+| Item | Detail |
+|---|---|
+| `components/ui/confirm-dialog.tsx` (new) | `ConfirmDialog` + `useConfirm`. Replaces **all 5** native dialogs: `window.confirm` in company-profile, cycle-count, notification-templates and settings, and the `window.prompt` in roles (which the audit's own grep had missed — the guard found it). A native dialog cannot be translated, is painted by the browser, and can only state one line; each of these now says what the action does and whether it can be undone, and the confirm button names the action rather than saying OK |
+| `components/ui/banner.tsx` (new) | Persistent in-page feedback. `danger` / `warning` announce themselves (`role="alert"`); quieter tones are polite so an informational banner on mount does not interrupt a screen reader |
+| `components/ui/empty-state.tsx` (new) | One empty / no-result placeholder with an icon, a title, a line of guidance and an action slot |
+| `FieldErrorSummary` wired | The validation contract from the design system, demonstrated on the DOA declare form: submit is **never disabled**, problems are listed on submit, the summary takes focus and each entry jumps to its field |
+| **163 error toasts fixed** | `lib/api.ts` already exported `localizeError()` "for toasts" — and 143 call sites bypassed it, printing the raw thrown message ("Failed to fetch", a Nest stack message). Every `toast.error(e.message)` now goes through it. Raw-message toasts: **143 → 0** |
+| Error boundary | `(dashboard)/error.tsx` rendered `error.message` as the body. It now shows a sentence the user can act on, with the raw message and digest behind a "Technical details" disclosure for a support screenshot |
+| `(dashboard)/loading.tsx` (new) | The audit found **no** `loading.tsx`: navigation left the old screen in place with no sign of progress. This is a page-shaped skeleton (header, toolbar, table), so the layout does not jump when content arrives |
+| `app/not-found.tsx` (new) | A 404 inside the app instead of the browser's. Confirmed against `node_modules/next/dist/docs` that neither file is on the static-export unsupported list; `/_not-found` is in the build output |
+| DOA load failure | A failed load used to toast and vanish, leaving an empty table that read as "no DOA items". It now keeps the reason on screen with Retry, via `DataTable`'s `error` / `onRetry` |
+| Icon buttons | 5 `<button title="…">` with no accessible name now carry `aria-label` |
+| Empty rows | 41 empty-table rows had four different vertical paddings (`py-6` / `py-8` / `py-10` / `py-12`); all now use one measure |
+| data-io bulk result | The import result panel and the "already imported" warning now use `Banner` + `StatusBadge` instead of four hand-written badge styles |
+| i18n | `common.confirm` (5 dialogs), `common.validation`, `common.table`, `common.pagination` additions and `nav.errorBoundary` additions — **en / th / zh-CN**, 3,844 keys each |
+
+### Verification
+
+| Check | Result |
+|---|---|
+| `npx tsc --noEmit` | **pass** |
+| `npm run build` | **pass** — 11.8s, `/_not-found` emitted |
+| `npm run check:i18n` | **pass** — 3,844 strings, th 100%, zh-CN 100% |
+| `check:design` → `native-confirm` | **pass** (was 5) |
+| `check:design` → `hardcoded-dialog-copy` | **pass** (was 4) |
+| `toast.error(e.message)` occurrences | **0** (was 143) |
+| `window.confirm` / `prompt` / `alert` in app code | **0** (was 5) |
+
+### Honest limitation
+
+**63 of 64 forms still disable their submit button until the required fields
+are filled.** The contract is implemented and demonstrated, but applying it is
+per-form work: each needs its own list of problems and its own messages, and a
+codemod that guessed at them would produce wrong validation text. DOA is the
+reference; the remaining forms are named in the roadmap. I did not weaken the
+pattern to make the number look better.
+

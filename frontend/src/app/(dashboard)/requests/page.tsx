@@ -1115,7 +1115,7 @@ export default function RequestsPage() {
               ))
             ) : data?.data.length === 0 ? (
               <tr>
-                <td colSpan={8} className="px-4 py-12 text-center text-muted-foreground">{R.empty}</td>
+                <td colSpan={8} className="px-4 py-10 text-center text-muted-foreground">{R.empty}</td>
               </tr>
             ) : (
               data?.data.map((req) => (

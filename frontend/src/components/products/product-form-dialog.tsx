@@ -6,7 +6,7 @@
 import { useEffect, useState } from 'react';
 import { ChevronDown, ChevronRight } from 'lucide-react';
 import { toast } from 'sonner';
-import { masterDataApi, productsApi, warehouseApi } from '@/lib/api';
+import { masterDataApi, productsApi, warehouseApi, localizeError} from '@/lib/api';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -145,7 +145,7 @@ export function ProductFormDialog({ open, product, brands, onBrandCreated, onClo
         toast.success(mm.products.toast.created);
       }
       onSaved();
-    } catch (e: any) { toast.error(e.message); } finally { setBusy(false); }
+    } catch (e: any) { toast.error(localizeError(e)); } finally { setBusy(false); }
   }
 
   const numInput = (k: keyof Form, extra?: string) => (

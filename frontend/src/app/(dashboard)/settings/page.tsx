@@ -4,7 +4,7 @@ import { useEffect, useState, useCallback } from 'react';
 import Link from 'next/link';
 import { Settings as SettingsIcon, Archive, Info } from 'lucide-react';
 import { toast } from 'sonner';
-import { settingsApi } from '@/lib/api';
+import { settingsApi, localizeError} from '@/lib/api';
 import { PageHeader } from '@/components/layout/page-header';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -12,6 +12,8 @@ import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { formatDate } from '@/lib/utils';
 import { ModuleSettingsCard, HIDDEN_MODULES_KEY } from '@/components/layout/module-settings-card';
+import { ConfirmDialog, useConfirm } from '@/components/ui/confirm-dialog';
+import { useT } from '@/i18n';
 
 // What is actually in force, so nobody mistakes a stored value for an active rule.
 const STATE_LABEL: Record<string, { text: string; cls: string }> = {
@@ -48,18 +50,19 @@ export default function SettingsPage() {
 
   async function save(key: string, value: string) {
     try { await settingsApi.update(key, value); toast.success('Setting updated'); load(); }
-    catch (e: any) { toast.error(e.message); }
+    catch (e: any) { toast.error(localizeError(e)); }
   }
 
+  const { m, t } = useT();
+  const confirmArchive = useConfirm();
   async function archive() {
     if (!preview?.eligible) return;
-    if (!window.confirm(`Move ${preview.eligible} operational audit entries older than ${preview.retentionDays} days to the archive? Security entries are kept.`)) return;
     setArchiving(true);
     try {
       const r = await settingsApi.retentionArchive();
       toast.success(`${r.moved} entries archived${r.moreRemaining ? ' — more remain, run again' : ''}`);
       loadPreview();
-    } catch (e: any) { toast.error(e.message); }
+    } catch (e: any) { toast.error(localizeError(e)); throw e; }
     finally { setArchiving(false); }
   }
 
@@ -145,7 +148,7 @@ export default function SettingsPage() {
               </p>
             </div>
           </div>
-          <Button size="sm" variant="outline" disabled={!preview?.eligible || archiving} onClick={archive}>
+          <Button size="sm" variant="outline" disabled={!preview?.eligible || archiving} onClick={() => confirmArchive.ask(archive)}>
             {archiving ? 'Archiving…' : 'Archive eligible entries'}
           </Button>
         </div>
@@ -162,6 +165,19 @@ export default function SettingsPage() {
           ) : <Skeleton className="h-10" />}
         </div>
       </div>
+      <ConfirmDialog
+        open={confirmArchive.open}
+        busy={confirmArchive.busy || archiving}
+        onCancel={confirmArchive.cancel}
+        onConfirm={confirmArchive.confirm}
+        tone="warning"
+        title={m.common.confirm.archiveAudit.title}
+        description={t(m.common.confirm.archiveAudit.body, {
+          count: String(preview?.eligible ?? 0),
+          days: String(preview?.retentionDays ?? 0),
+        })}
+        confirmLabel={m.common.confirm.archiveAudit.action}
+      />
     </div>
   );
 }

@@ -3,7 +3,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import { MapPin, CheckCircle2, AlertTriangle } from 'lucide-react';
 import { toast } from 'sonner';
-import { putawayApi, warehouseApi, type PutawaySuggestion, type PutawaySuggestions } from '@/lib/api';
+import { putawayApi, warehouseApi, type PutawaySuggestion, type PutawaySuggestions, localizeError} from '@/lib/api';
 import { PageHeader } from '@/components/layout/page-header';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -87,7 +87,7 @@ export default function PutawayPage() {
     try {
       const res = await putawayApi.fitCheck(loc.slotId, { length: +box.length, width: +box.width, height: +box.height });
       setFit(res);
-    } catch (e: any) { toast.error(e.message); } finally { setChecking(false); }
+    } catch (e: any) { toast.error(localizeError(e)); } finally { setChecking(false); }
   }
 
   async function doConfirm() {
@@ -98,7 +98,7 @@ export default function PutawayPage() {
       toast.success(P.done);
       setTarget(null);
       load();
-    } catch (e: any) { toast.error(e.message); } finally { setConfirming(false); }
+    } catch (e: any) { toast.error(localizeError(e)); } finally { setConfirming(false); }
   }
 
   const hasBoxInput = box.length !== '' && box.width !== '' && box.height !== '';
@@ -119,7 +119,7 @@ export default function PutawayPage() {
           </tr></thead>
           <tbody className="divide-y divide-border">
             {loading ? [...Array(4)].map((_, i) => <tr key={i}>{[...Array(6)].map((_, j) => <td key={j} className="px-4 py-3"><Skeleton className="h-4" /></td>)}</tr>)
-              : rows.length === 0 ? <tr><td colSpan={6} className="px-4 py-12 text-center text-muted-foreground">{P.empty}</td></tr>
+              : rows.length === 0 ? <tr><td colSpan={6} className="px-4 py-10 text-center text-muted-foreground">{P.empty}</td></tr>
               : rows.map((i) => (
                 <tr key={i.id} className="hover:bg-muted">
                   <td className="px-4 py-3 font-mono text-xs">{i.serialNumber ?? i.batchNumber ?? i.id.slice(-8)}</td>

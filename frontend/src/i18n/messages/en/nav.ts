@@ -75,6 +75,10 @@ export const nav = {
     goDashboard: 'Go to Dashboard',
     criticalTitle: 'Something went wrong',
     criticalBody: 'A critical error occurred. Please try again. If the problem persists, contact your administrator.',
+    detailsToggle: 'Technical details',
+    notFoundTitle: 'Page not found',
+    notFoundBody: 'The page you asked for does not exist, or you do not have access to it.',
+    loadingPage: 'Loading the page…',
   },
   retired: {
     title: '{feature} is retired.',

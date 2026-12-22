@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { GitBranch, Plus, Trash2, ArrowUp, ArrowDown, Info } from 'lucide-react';
 import { toast } from 'sonner';
-import { approvalApi, rolesApi } from '@/lib/api';
+import { approvalApi, rolesApi, localizeError} from '@/lib/api';
 import { PageHeader } from '@/components/layout/page-header';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -36,7 +36,7 @@ export default function ApprovalRulesPage() {
       const [r, ro, meta] = await Promise.all([approvalApi.rules(), rolesApi.list(), approvalApi.rulesMeta().catch(() => null)]);
       setRules(r); setRoles(ro.filter((x: any) => x.isActive !== false));
       if (meta?.entityTypes?.length) setEntityTypes(meta.entityTypes);
-    } catch (e: any) { toast.error(e.message); }
+    } catch (e: any) { toast.error(localizeError(e)); }
     finally { setLoading(false); }
   }, []);
   useEffect(() => { load(); }, [load]);
@@ -84,7 +84,7 @@ export default function ApprovalRulesPage() {
 
   async function toggle(rule: any) {
     try { await approvalApi.setRuleActive(rule.id, !rule.isActive); toast.success(rule.isActive ? 'Rule disabled' : 'Rule enabled'); load(); }
-    catch (e: any) { toast.error(e.message); }
+    catch (e: any) { toast.error(localizeError(e)); }
   }
 
   const roleName = (key: string) => roles.find((r) => r.key === key)?.name ?? key;

@@ -509,7 +509,7 @@ export default function InventoryPage() {
                 {loading
                   ? [...Array(10)].map((_, i) => <tr key={i} className="border-b border-border">{[...Array(colSpan)].map((_, j) => <td key={j} className="px-3 py-2.5"><Skeleton className="h-3.5" /></td>)}</tr>)
                   : data.length === 0
-                  ? <tr><td colSpan={colSpan} className="px-4 py-12 text-center text-muted-foreground">{I.empty}</td></tr>
+                  ? <tr><td colSpan={colSpan} className="px-4 py-10 text-center text-muted-foreground">{I.empty}</td></tr>
                   : data.map((item) => (
                       <InventoryRow key={item.id} item={item} isSelected={selectedId === item.id} onSelect={() => setSelectedId(selectedId === item.id ? null : item.id)} visibleColumns={visibleColumns} colSpan={colSpan} />
                     ))}

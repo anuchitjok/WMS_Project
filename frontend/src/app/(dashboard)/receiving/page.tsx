@@ -10,7 +10,7 @@ import {
 import { useAuthStore } from '@/store/auth.store';
 import type { UserRole } from '@/types';
 import { toast } from 'sonner';
-import { receivingApi, warehouseApi, type ReceivingImportPreview } from '@/lib/api';
+import { receivingApi, warehouseApi, type ReceivingImportPreview, localizeError} from '@/lib/api';
 import { StatTile } from '@/components/ui/stat-tile';
 import { ReceivingStatusBadge } from '@/components/receiving/receiving-status-badge';
 import { InspectionWorkspace } from '@/components/receiving/inspection-workspace';
@@ -328,13 +328,13 @@ function ImportReceivingDialog({ warehouses, onCreated }: { warehouses: any[]; o
       setPreview(p);
       toast.success(t(I.fileRead, { valid: p.summary.valid, total: p.summary.total }));
     } catch (e: any) {
-      toast.error(e.message); setFile(null); setPreview(null);
+      toast.error(localizeError(e)); setFile(null); setPreview(null);
     } finally { setBusy(false); }
   }
 
   async function downloadTemplate() {
     try { await receivingApi.importTemplate(); toast.success(I.templateDownloaded); }
-    catch (e: any) { toast.error(e.message); }
+    catch (e: any) { toast.error(localizeError(e)); }
   }
 
   async function confirm() {
@@ -347,7 +347,7 @@ function ImportReceivingDialog({ warehouses, onCreated }: { warehouses: any[]; o
       handleOpen(false);
       onCreated();
     } catch (e: any) {
-      toast.error(e.message);
+      toast.error(localizeError(e));
     } finally { setBusy(false); }
   }
 
@@ -540,7 +540,7 @@ function ReverseReceiptDialog({ gr, onDone }: { gr: any; onDone: () => void }) {
       setOpen(false); setReason('');
       onDone();
     } catch (e: any) {
-      toast.error(e.message);
+      toast.error(localizeError(e));
     } finally { setBusy(false); }
   }
 
@@ -685,7 +685,7 @@ function ReceiveDialog({ products, warehouses, brands, vendors, onCreated }: {
       handleOpen(false);
       onCreated();
     } catch (e: any) {
-      toast.error(e.message);
+      toast.error(localizeError(e));
     } finally {
       setBusy(false);
     }

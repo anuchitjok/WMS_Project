@@ -668,7 +668,7 @@ export function Warehouse3D({ warehouses, wh: whTree, onSelectWarehouse, loading
               <CameraPresets active={preset} onPick={pickPreset} top={overlayTop}>
                 {canArrange && !arr && (
                   <button type="button" onClick={startArrange} title={W.arrange.startTitle}
-                    className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-lg bg-card/95 px-2.5 text-sm font-medium text-foreground-secondary shadow-md ring-1 ring-border hover:bg-card sm:px-3">
+                    className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-lg bg-card/95 px-2.5 text-sm font-medium text-foreground-secondary shadow-md ring-1 ring-border hover:bg-card sm:px-3" aria-label={W.arrange.startTitle}>
                     <Move className="h-4 w-4" /> {W.arrange.start}
                   </button>
                 )}

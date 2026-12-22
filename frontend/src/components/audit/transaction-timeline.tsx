@@ -4,7 +4,7 @@
 import { useState } from 'react';
 import { Search } from 'lucide-react';
 import { toast } from 'sonner';
-import { auditApi, type TimelineResponse } from '@/lib/api';
+import { auditApi, type TimelineResponse, localizeError} from '@/lib/api';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -26,7 +26,7 @@ export function TransactionTimeline({ humanAction }: { humanAction: (a: string) 
     if (ref.trim().length < 3) { toast.error('Enter at least 3 characters'); return; }
     setLoading(true);
     try { setData(await auditApi.timeline(ref.trim())); }
-    catch (err: any) { toast.error(err.message ?? 'Search failed'); setData(null); }
+    catch (err: any) { toast.error(localizeError(err) || 'Search failed'); setData(null); }
     finally { setLoading(false); }
   }
 

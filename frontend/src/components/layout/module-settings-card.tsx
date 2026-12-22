@@ -5,7 +5,7 @@
 import { useEffect, useState } from 'react';
 import { LayoutGrid } from 'lucide-react';
 import { toast } from 'sonner';
-import { settingsApi } from '@/lib/api';
+import { settingsApi, localizeError} from '@/lib/api';
 import { MODULE_KEYS, isModuleVisibleDefault, refreshModuleVisibility, type ModuleKey } from '@/lib/feature-flags';
 import { getT, useT } from '@/i18n';
 import { Button } from '@/components/ui/button';
@@ -41,7 +41,7 @@ export function ModuleSettingsCard({ row, onSaved }: { row: any; onSaved: () => 
       toast.success(getT().m.nav.modules.saved);
       await refreshModuleVisibility();
       onSaved();
-    } catch (e: any) { toast.error(e.message); } finally { setSaving(false); }
+    } catch (e: any) { toast.error(localizeError(e)); } finally { setSaving(false); }
   }
 
   return (

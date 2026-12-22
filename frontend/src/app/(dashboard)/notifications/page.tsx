@@ -4,7 +4,7 @@ import { useEffect, useState, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { Bell, CheckCheck } from 'lucide-react';
 import { toast } from 'sonner';
-import { notifApi } from '@/lib/api';
+import { notifApi, localizeError} from '@/lib/api';
 import { PageHeader } from '@/components/layout/page-header';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -39,7 +39,7 @@ export default function NotificationsPage() {
   }, [page]);
   useEffect(() => { load(); }, [load]);
 
-  async function readAll() { try { await notifApi.markAllRead(); toast.success(N.allMarked); load(); } catch (e: any) { toast.error(e.message); } }
+  async function readAll() { try { await notifApi.markAllRead(); toast.success(N.allMarked); load(); } catch (e: any) { toast.error(localizeError(e)); } }
   async function read(n: any) {
     await notifApi.markRead(n.id).catch(() => {}); load();
     const dest = TYPE_ROUTES[n.type];

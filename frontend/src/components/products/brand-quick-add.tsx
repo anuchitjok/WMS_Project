@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { Plus, X } from 'lucide-react';
 import { toast } from 'sonner';
-import { warehouseApi } from '@/lib/api';
+import { warehouseApi, localizeError} from '@/lib/api';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -31,7 +31,7 @@ export function BrandQuickAdd({ onCreated }: { onCreated: (brand: { id: string; 
       toast.success(t(mm.products.toast.brandCreated, { name: b.name }));
       onCreated(b);
       setOpen(false); setCode(''); setName('');
-    } catch (e: any) { toast.error(e.message); } finally { setBusy(false); }
+    } catch (e: any) { toast.error(localizeError(e)); } finally { setBusy(false); }
   }
 
   if (!open) {

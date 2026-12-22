@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { AlertTriangle, CalendarClock, ClipboardList, PackageX, Play, ShieldAlert, TrendingDown, Truck } from 'lucide-react';
 import { toast } from 'sonner';
-import { mrpApi } from '@/lib/api';
+import { mrpApi, localizeError} from '@/lib/api';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { StatTile } from '@/components/ui/stat-tile';
@@ -17,7 +17,7 @@ export function MrpOverview({ onOpenRun }: { onOpenRun: (runId: string) => void 
 
   const load = useCallback(async () => {
     setLoading(true);
-    try { setData(await mrpApi.dashboard()); } catch (e: any) { toast.error(e.message); } finally { setLoading(false); }
+    try { setData(await mrpApi.dashboard()); } catch (e: any) { toast.error(localizeError(e)); } finally { setLoading(false); }
   }, []);
   useEffect(() => { load(); }, [load]);
 
@@ -108,7 +108,7 @@ export function MrpOverview({ onOpenRun }: { onOpenRun: (runId: string) => void 
             <table className="w-full text-sm">
               <thead className={THEAD}><tr className={THEAD_ROW}><th className={TH}>SKU</th><th className={TH}>Description</th><th className={`${TH} text-right`}>Available</th><th className={`${TH} text-right`}>Suggested</th><th className={TH}>Order by</th><th className={TH}>Status</th></tr></thead>
               <tbody className="divide-y divide-border">
-                {data.urgent.length === 0 ? <tr><td colSpan={6} className="px-4 py-6 text-center text-muted-foreground">Nothing to order now</td></tr> : data.urgent.map((l: any) => (
+                {data.urgent.length === 0 ? <tr><td colSpan={6} className="px-4 py-10 text-center text-muted-foreground">Nothing to order now</td></tr> : data.urgent.map((l: any) => (
                   <tr key={l.id}><td className={`${TD} font-mono`}>{l.sku}</td><td className={TD}>{l.description}</td><td className={`${TD} text-right`}>{fmtQty(l.available)}</td><td className={`${TD} text-right font-semibold`}>{fmtQty(l.suggestedQty)}</td><td className={TD}>{fmtDate(l.suggestedOrderDate)}</td><td className={TD}><StatusPill status={l.planningStatus} /></td></tr>
                 ))}
               </tbody>
@@ -123,7 +123,7 @@ export function MrpOverview({ onOpenRun }: { onOpenRun: (runId: string) => void 
           <tbody className="divide-y divide-border">
             {data?.overduePo?.length ? data.overduePo.map((o: any) => (
               <tr key={o.id}><td className={`${TD} font-mono`}>{o.poNumber} / {o.lineNumber}</td><td className={`${TD} font-mono`}>{o.sku}</td><td className={TD}>{o.vendorName ?? '—'}</td><td className={TD}>{fmtDate(o.expectedDate)}</td><td className={`${TD} text-right`}>{fmtQty(o.outstanding)}</td></tr>
-            )) : <tr><td colSpan={5} className="px-4 py-6 text-center text-muted-foreground">No overdue PO lines</td></tr>}
+            )) : <tr><td colSpan={5} className="px-4 py-10 text-center text-muted-foreground">No overdue PO lines</td></tr>}
           </tbody>
         </table>
       </Section>

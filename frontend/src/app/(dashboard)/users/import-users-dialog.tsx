@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
 import { keyActivate } from '@/lib/a11y';
+import { localizeError } from '@/lib/api';
 
 interface PreviewRow { rowNumber: number; data: Record<string, any>; errors: string[]; notes?: string[]; valid: boolean }
 interface Preview {
@@ -44,7 +45,7 @@ export function ImportUsersDialog({ open, onOpenChange, onImported }: { open: bo
       const p: Preview = await governanceApi.previewUsers(f);
       setPreview(p);
       toast.success(T.t(T.m.dataio.toast.read, { valid: p.summary.valid, total: p.summary.total }));
-    } catch (e: any) { toast.error(e.message); setFile(null); }
+    } catch (e: any) { toast.error(localizeError(e)); setFile(null); }
     finally { setBusy(false); if (inputRef.current) inputRef.current.value = ''; }
   }
 
@@ -57,13 +58,13 @@ export function ImportUsersDialog({ open, onOpenChange, onImported }: { open: bo
       const T = getT();
       toast.success(T.t(T.m.dataio.toast.imported, { inserted: r.inserted, batch: r.batch, skipped: r.skipped }));
       onImported();
-    } catch (e: any) { toast.error(e.message); }
+    } catch (e: any) { toast.error(localizeError(e)); }
     finally { setBusy(false); }
   }
 
   async function template() {
     try { await governanceApi.usersTemplate(); toast.success(getT().m.dataio.toast.template); }
-    catch (e: any) { toast.error(e.message); }
+    catch (e: any) { toast.error(localizeError(e)); }
   }
 
   return (

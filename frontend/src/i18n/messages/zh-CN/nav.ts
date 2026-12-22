@@ -76,6 +76,10 @@ export const nav: Messages['nav'] = {
     goDashboard: '前往仪表板',
     criticalTitle: '出现错误',
     criticalBody: '发生严重错误，请重试。如果问题仍然存在，请联系管理员。',
+    detailsToggle: '技术详情',
+    notFoundTitle: '找不到页面',
+    notFoundBody: '你要访问的页面不存在，或者你没有访问权限。',
+    loadingPage: '正在加载页面…',
   },
   retired: {
     title: '{feature} 已停用。',

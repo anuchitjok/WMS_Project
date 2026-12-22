@@ -26,6 +26,7 @@ import type { RackData } from '../warehouse-layout/occupancy';
 import { Field, ModalWrap, selectClass } from './shared';
 import { SizeWarnings } from './forms';
 import { rackSizeWarnings, warehouseSizeWarnings } from './size-rules';
+import { localizeError } from '@/lib/api';
 
 const ZONE_RE = /^[A-Za-z0-9][A-Za-z0-9-]*$/;
 const MAX_ZONES = 26, MAX_PER_ZONE = 99, MAX_RACKS = 500;
@@ -121,7 +122,7 @@ export function SetupWizard({ warehouse: initial, rackTypes, isAdmin, onClose, o
           await warehouseSpaceApi.updateWarehouse(warehouse.id, patch);
           toast.success(m.warehouseMaster.form.warehouseUpdated);
           setWarehouse({ ...warehouse, ...patch });
-        } catch (err: any) { toast.error(err.message); return; } finally { setBusy(false); }
+        } catch (err: any) { toast.error(localizeError(err)); return; } finally { setBusy(false); }
       }
       return setStep(2);
     }
@@ -130,7 +131,7 @@ export function SetupWizard({ warehouse: initial, rackTypes, isAdmin, onClose, o
       if (!zonesOk) return;
       setBusy(true);
       try { setPlan(await warehouseSpaceApi.setupRacks(warehouse.id, { ...body(), preview: true })); setStep(4); }
-      catch (err: any) { toast.error(err.message); } finally { setBusy(false); }
+      catch (err: any) { toast.error(localizeError(err)); } finally { setBusy(false); }
     }
   }
 
@@ -140,7 +141,7 @@ export function SetupWizard({ warehouse: initial, rackTypes, isAdmin, onClose, o
       const r = await warehouseSpaceApi.setupRacks(warehouse.id, body());
       toast.success(t(wz.created, { racks: r.created, slots: fmt.number(r.totalSlots) }));
       await onDone();
-    } catch (err: any) { toast.error(err.message); } finally { setBusy(false); }
+    } catch (err: any) { toast.error(localizeError(err)); } finally { setBusy(false); }
   }
 
   const steps = [wz.step1, wz.step2, wz.step3, wz.step4];

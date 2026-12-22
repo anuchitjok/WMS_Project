@@ -74,7 +74,7 @@ export default function WorkQueuePage() {
           </tr></thead>
           <tbody className="divide-y divide-border">
             {loading ? [...Array(5)].map((_, i) => <tr key={i}>{[...Array(6)].map((_, j) => <td key={j} className="px-4 py-3"><Skeleton className="h-4" /></td>)}</tr>)
-              : shown.length === 0 ? <tr><td colSpan={6} className="px-4 py-12 text-center text-muted-foreground">{stage ? t(W.nothingIn, { stage: stageLabel(stage) }) : W.nothing}</td></tr>
+              : shown.length === 0 ? <tr><td colSpan={6} className="px-4 py-10 text-center text-muted-foreground">{stage ? t(W.nothingIn, { stage: stageLabel(stage) }) : W.nothing}</td></tr>
               : shown.map((i, idx) => {
                 const w = waited(i.waitingSince, now, W, t);
                 return (

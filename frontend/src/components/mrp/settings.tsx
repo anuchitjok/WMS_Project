@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
-import { mrpApi } from '@/lib/api';
+import { mrpApi, localizeError} from '@/lib/api';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Field, Note, SELECT, Section, isForbidden } from './shared';
@@ -18,7 +18,7 @@ export function MrpSettings() {
   const [errors, setErrors] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
 
-  const load = () => mrpApi.config().then((r) => { setCfg(structuredClone(r.config)); setMeta(r); }).catch((e) => toast.error(e.message));
+  const load = () => mrpApi.config().then((r) => { setCfg(structuredClone(r.config)); setMeta(r); }).catch((e) => toast.error(localizeError(e)));
   useEffect(() => { load(); }, []);
 
   if (!cfg) return <Skeleton className="h-96" />;

@@ -8,7 +8,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import { PackageCheck } from 'lucide-react';
 import { toast } from 'sonner';
-import { rmaApi, type IssuedUnitRow } from '@/lib/api';
+import { rmaApi, type IssuedUnitRow, localizeError} from '@/lib/api';
 import { PageHeader } from '@/components/layout/page-header';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -52,7 +52,7 @@ export default function IssuedItemsPage() {
   async function setUsage(id: string, usage: string) {
     setBusyId(id);
     try { await rmaApi.confirmUsage(id, usage); toast.success(t(I.toastConfirmed, { usage: usageLabel(usage) })); load(); }
-    catch (e: any) { toast.error(e.message); }
+    catch (e: any) { toast.error(localizeError(e)); }
     finally { setBusyId(null); }
   }
 
@@ -61,7 +61,7 @@ export default function IssuedItemsPage() {
       const res = await rmaApi.units(req.id);
       setChoice({});
       setSplit({ req, units: res.units });
-    } catch (e: any) { toast.error(e.message); }
+    } catch (e: any) { toast.error(localizeError(e)); }
   }
 
   async function saveSplit() {
@@ -73,7 +73,7 @@ export default function IssuedItemsPage() {
       await rmaApi.confirmUnits(split.req.id, units);
       toast.success(t(I.toastRecorded, { count: units.length }));
       setSplit(null); load();
-    } catch (e: any) { toast.error(e.message); }
+    } catch (e: any) { toast.error(localizeError(e)); }
     finally { setBusyId(null); }
   }
 
@@ -95,7 +95,7 @@ export default function IssuedItemsPage() {
           <tbody className="divide-y divide-border">
             {loading ? [...Array(3)].map((_, i) => <tr key={i}>{[...Array(5)].map((_, j) => <td key={j} className="px-4 py-3"><Skeleton className="h-4" /></td>)}</tr>)
               : rows.length === 0 ? (
-                <tr><td colSpan={5} className="px-4 py-12 text-center">
+                <tr><td colSpan={5} className="px-4 py-10 text-center text-muted-foreground">
                   <p className="text-muted-foreground">{scope === 'own' ? I.emptyOwn : scope === 'all' ? I.emptyAll : I.empty}</p>
                   {scope === 'own' && (
                     <p className="mx-auto mt-1 max-w-md text-xs text-muted-foreground">

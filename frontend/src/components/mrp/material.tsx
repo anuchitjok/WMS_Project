@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
-import { mrpApi } from '@/lib/api';
+import { mrpApi, localizeError} from '@/lib/api';
 import { useAuthStore } from '@/store/auth.store';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -53,7 +53,7 @@ function UsageView({ productId, warehouseId }: { productId: string; warehouseId:
   const [data, setData] = useState<any>(null);
   useEffect(() => {
     setData(null);
-    mrpApi.usage(productId, { warehouseId: warehouseId || undefined, granularity }).then(setData).catch((e) => toast.error(e.message));
+    mrpApi.usage(productId, { warehouseId: warehouseId || undefined, granularity }).then(setData).catch((e) => toast.error(localizeError(e)));
   }, [productId, warehouseId, granularity]);
   if (!data) return <Skeleton className="h-64" />;
   const s = data.stats;
@@ -106,7 +106,7 @@ function UsageView({ productId, warehouseId }: { productId: string; warehouseId:
           <table className="w-full text-sm">
             <thead className={`${THEAD} sticky top-0`}><tr className={THEAD_ROW}><th className={TH}>Date</th><th className={TH}>Type</th><th className={`${TH} text-right`}>Qty</th><th className={TH}>Reference</th></tr></thead>
             <tbody className="divide-y divide-border">
-              {data.sources.length === 0 ? <tr><td colSpan={4} className="px-4 py-6 text-center text-muted-foreground">No usage transactions in this window</td></tr> : data.sources.map((e: any, i: number) => (
+              {data.sources.length === 0 ? <tr><td colSpan={4} className="px-4 py-10 text-center text-muted-foreground">No usage transactions in this window</td></tr> : data.sources.map((e: any, i: number) => (
                 <tr key={i}><td className={TD}>{fmtDate(e.date)}</td><td className={TD}>{e.kind === 'ISSUE' ? 'Goods issue' : e.kind === 'RETURN' ? 'Unused return' : 'Confirmed usage'}</td><td className={`${TD} text-right`}>{fmtQty(e.qty)}</td><td className={`${TD} font-mono text-xs`}>{e.ref ?? '—'}</td></tr>
               ))}
             </tbody>
@@ -124,7 +124,7 @@ function ForecastView({ productId, warehouseId }: { productId: string; warehouse
   const [decide, setDecide] = useState<{ o: any; approve: boolean; note: string } | null>(null);
 
   const load = useCallback(() => {
-    mrpApi.forecast(productId, warehouseId || undefined).then(setData).catch((e) => toast.error(e.message));
+    mrpApi.forecast(productId, warehouseId || undefined).then(setData).catch((e) => toast.error(localizeError(e)));
   }, [productId, warehouseId]);
   useEffect(() => { setData(null); load(); }, [load]);
 
@@ -141,7 +141,7 @@ function ForecastView({ productId, warehouseId }: { productId: string; warehouse
     catch (e: any) { toast.error(isForbidden(e) ? 'You cannot decide this override' : e.message); }
   }
   async function cancel(o: any) {
-    try { await mrpApi.cancelOverride(o.id); toast.success('Override cancelled'); load(); } catch (e: any) { toast.error(e.message); }
+    try { await mrpApi.cancelOverride(o.id); toast.success('Override cancelled'); load(); } catch (e: any) { toast.error(localizeError(e)); }
   }
 
   if (!data) return <Skeleton className="h-64" />;
@@ -193,7 +193,7 @@ function ForecastView({ productId, warehouseId }: { productId: string; warehouse
         <table className="w-full text-sm">
           <thead className={THEAD}><tr className={THEAD_ROW}><th className={TH}>Period</th><th className={TH}>Mode</th><th className={`${TH} text-right`}>Qty</th><th className={`${TH} text-right`}>Statistical then</th><th className={TH}>Reason</th><th className={TH}>Status</th><th className={TH} /></tr></thead>
           <tbody className="divide-y divide-border">
-            {data.overrides.length === 0 ? <tr><td colSpan={7} className="px-4 py-6 text-center text-muted-foreground">No overrides</td></tr> : data.overrides.map((o: any) => (
+            {data.overrides.length === 0 ? <tr><td colSpan={7} className="px-4 py-10 text-center text-muted-foreground">No overrides</td></tr> : data.overrides.map((o: any) => (
               <tr key={o.id}>
                 <td className={TD}>{fmtDate(o.periodStart)}</td>
                 <td className={TD}>{o.mode === 'REPLACE' ? 'Replace' : 'Add'}</td>
@@ -274,7 +274,7 @@ function LivePlan({ productId, warehouseId }: { productId: string; warehouseId: 
   const [data, setData] = useState<any>(null);
   useEffect(() => {
     setData(null);
-    mrpApi.preview(productId, warehouseId || undefined).then(setData).catch((e) => toast.error(e.message));
+    mrpApi.preview(productId, warehouseId || undefined).then(setData).catch((e) => toast.error(localizeError(e)));
   }, [productId, warehouseId]);
   if (!data) return <Skeleton className="h-64" />;
   return (

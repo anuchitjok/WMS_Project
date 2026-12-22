@@ -16,6 +16,7 @@ import { cn } from '@/lib/utils';
 import { Field, ModalWrap, Pill, isPos } from './shared';
 import { AutoNameField, SizeWarnings, suggestName } from './forms';
 import { rackSizeWarnings } from './size-rules';
+import { localizeError } from '@/lib/api';
 
 export function RackTypesTab({ rackTypes, loading, isAdmin, onChanged }: { rackTypes: RackTypeMaster[]; loading: boolean; isAdmin: boolean; onChanged: () => void }) {
   const { m, fmt } = useT();
@@ -27,7 +28,7 @@ export function RackTypesTab({ rackTypes, loading, isAdmin, onChanged }: { rackT
 
   async function toggle(r: RackTypeMaster) {
     try { await warehouseSpaceApi.updateRackType(r.id, { isActive: !r.isActive }); toast.success(rt.updated); onChanged(); }
-    catch (err: any) { toast.error(err.message); }
+    catch (err: any) { toast.error(localizeError(err)); }
   }
 
   return (
@@ -149,7 +150,7 @@ function RackTypeForm({ mode, data, onClose, onSaved }: { mode: 'create' | 'edit
     } catch (err: any) {
       // 409 = this code is already taken. Keep the server's own words.
       if (err?.status === 409) setCodeError(err.message);
-      toast.error(err.message);
+      toast.error(localizeError(err));
     } finally { setBusy(false); }
   }
 

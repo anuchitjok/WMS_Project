@@ -172,4 +172,37 @@ export const common: Messages['common'] = {
     selectAll: '选择本页所有行',
     rowsSelected: '已选择 {count} 项',
   },
+  confirm: {
+    removeLogo: {
+      title: '要删除正式标识吗？',
+      body: '在上传新标识之前，客户文档将不显示任何标识。你随时可以上传替换。',
+      action: '删除标识',
+    },
+    cancelCount: {
+      title: '要取消本次盘点吗？',
+      body: '已盘点的库存将被解锁，且不会应用任何差异。该记录仍会保留在历史中并标记为已取消。',
+      action: '取消盘点',
+      keep: '继续盘点',
+    },
+    resetTemplate: {
+      title: '要恢复内置文案吗？',
+      body: '你对“{name}”所做的修改将被系统自带的文案替换。此操作无法撤销。',
+      action: '恢复文案',
+    },
+    cloneRole: {
+      title: '复制此角色',
+      body: '新角色将沿用相同的权限，之后可以修改。',
+      action: '创建副本',
+    },
+    archiveAudit: {
+      title: '要归档旧的审计记录吗？',
+      body: '将 {count} 条超过 {days} 天的运营记录移入归档。安全类记录会保留。归档后的记录仍可查阅，但不再出现在主列表中。',
+      action: '归档记录',
+    },
+  },
+  validation: {
+    summaryTitle: '保存前请检查以下字段',
+    required: '此项为必填。',
+    chooseOne: '请选择一项。',
+  },
 };

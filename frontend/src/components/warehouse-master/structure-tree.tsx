@@ -12,6 +12,7 @@ import { useT } from '@/i18n';
 import { cn } from '@/lib/utils';
 import { warehouseSpaceApi, type DeletedRecord, type DeletedRecordsResponse, type WarehouseSpaceSummary } from '@/lib/api-warehouse';
 import { rackCategoryOf } from './shared';
+import { localizeError } from '@/lib/api';
 
 export type Selection = { type: 'warehouse'; id: string } | { type: 'rack'; id: string; warehouseId: string } | null;
 
@@ -124,7 +125,7 @@ function DeletedSection({ canRestore, onRestored }: { canRestore: boolean; onRes
       else window.location.reload();
     } catch (err: any) {
       // 409: something still depends on it — the server says what.
-      toast.error(err.message);
+      toast.error(localizeError(err));
     } finally { setBusyKey(null); }
   }
 

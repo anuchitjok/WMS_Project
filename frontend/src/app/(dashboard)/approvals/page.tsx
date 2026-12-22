@@ -97,7 +97,7 @@ export default function ApprovalsWorkspacePage() {
       toast.success(A.toast.approved);
       setDetailId(null);
       load();
-    } catch (e: any) { toast.error(e.message); } finally { setBusyId(null); }
+    } catch (e: any) { toast.error(localizeError(e)); } finally { setBusyId(null); }
   }
 
   async function confirmReject() {
@@ -112,7 +112,7 @@ export default function ApprovalsWorkspacePage() {
       setRejectReason('');
       setDetailId(null);
       load();
-    } catch (e: any) { toast.error(e.message); } finally { setBusyId(null); }
+    } catch (e: any) { toast.error(localizeError(e)); } finally { setBusyId(null); }
   }
 
   async function confirmBulk() {
@@ -128,7 +128,7 @@ export default function ApprovalsWorkspacePage() {
       setSelected(new Set());
       setBulkResult(res);
       load();
-    } catch (e: any) { toast.error(e.message); } finally { setBulkBusy(false); }
+    } catch (e: any) { toast.error(localizeError(e)); } finally { setBulkBusy(false); }
   }
 
   // Requests approved at a step that still waits on a later approval step.
@@ -179,7 +179,7 @@ export default function ApprovalsWorkspacePage() {
             </tr></thead>
             <tbody className="divide-y divide-border">
               {loading && rows.length === 0 ? [...Array(4)].map((_, i) => <tr key={i}>{[...Array(8)].map((_, j) => <td key={j} className="px-4 py-3"><Skeleton className="h-4" /></td>)}</tr>)
-                : rows.length === 0 ? <tr><td colSpan={8} className="px-4 py-12 text-center text-muted-foreground">{A.empty}</td></tr>
+                : rows.length === 0 ? <tr><td colSpan={8} className="px-4 py-10 text-center text-muted-foreground">{A.empty}</td></tr>
                 : rows.map((r) => (
                   <tr key={r.id} className={selected.has(r.id) ? 'bg-accent/40' : 'hover:bg-muted'}>
                     <td className="px-4 py-3">

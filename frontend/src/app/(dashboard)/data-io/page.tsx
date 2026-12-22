@@ -3,10 +3,12 @@
 import { useState, useCallback, useRef } from 'react';
 import { Database, Download, Upload, FileSpreadsheet, CheckCircle2, AlertTriangle, FileDown } from 'lucide-react';
 import { toast } from 'sonner';
-import { dataioApi } from '@/lib/api';
+import { dataioApi, localizeError} from '@/lib/api';
 import { PageHeader } from '@/components/layout/page-header';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { Banner } from '@/components/ui/banner';
+import { StatusBadge } from '@/components/ui/status-badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
 import { getT, labelOf, useT } from '@/i18n';
@@ -54,7 +56,7 @@ export default function DataIOPage() {
       const T = getT();
       toast.success(T.t(T.m.dataio.toast.read, { valid: p.summary.valid, total: p.summary.total }));
     } catch (e: any) {
-      toast.error(e.message); setFile(null);
+      toast.error(localizeError(e)); setFile(null);
     } finally { setBusy(false); setTimeout(() => setProgress(0), 600); }
   }, [importType]);
 
@@ -66,18 +68,18 @@ export default function DataIOPage() {
       setProgress(100); setResult(r); setPreview(null); setReimport(false);
       toast.success(t(D.toast.imported, { inserted: r.inserted, batch: r.batch, skipped: r.skipped }));
     } catch (e: any) {
-      toast.error(e.message);
+      toast.error(localizeError(e));
     } finally { setBusy(false); setTimeout(() => setProgress(0), 600); }
   }
 
   async function downloadTemplate() {
     try { await dataioApi.downloadTemplate(importType); toast.success(D.toast.template); }
-    catch (e: any) { toast.error(e.message); }
+    catch (e: any) { toast.error(localizeError(e)); }
   }
 
   async function doExport(type: string, format: 'xlsx' | 'csv') {
     try { await dataioApi.export(type, format); toast.success(t(D.toast.exported, { file: `${type}.${format}` })); }
-    catch (e: any) { toast.error(e.message); }
+    catch (e: any) { toast.error(localizeError(e)); }
   }
 
   return (
@@ -151,7 +153,7 @@ export default function DataIOPage() {
                 </Button>
               </div>
               {preview.alreadyImported && (
-                <div className="rounded-lg border border-warning-border bg-warning-subtle p-3 text-sm text-warning-foreground" data-testid="already-imported">
+                <Banner tone="warning" data-testid="already-imported">
                   <p className="font-medium">
                     {D.already}
                     {preview.alreadyImported.batch ? t(D.alreadyAs, { batch: preview.alreadyImported.batch }) : ''}
@@ -163,7 +165,7 @@ export default function DataIOPage() {
                     <input type="checkbox" checked={reimport} onChange={(e) => setReimport(e.target.checked)} id="confirm-reimport" />
                     {D.alreadyConfirm}
                   </label>
-                </div>
+                </Banner>
               )}
               <div className="bg-card rounded-xl border border-border shadow-sm overflow-auto max-h-[480px]">
                 <table className="w-full text-xs">
@@ -199,25 +201,24 @@ export default function DataIOPage() {
 
           {/* Result summary */}
           {result && (
-            <div className="bg-accent border border-success-border rounded-xl p-5">
-              <div className="flex items-center gap-2 mb-2">
-                <CheckCircle2 className="h-5 w-5 text-primary" />
-                <h3 className="font-semibold text-primary">{D.complete}</h3>
-              </div>
-              <div className="flex gap-3 text-sm">
-                {result.batch && <Badge className="bg-muted text-foreground-secondary" variant="outline">{t(D.batch, { batch: result.batch })}</Badge>}
-                <Badge className="bg-accent text-primary" variant="outline">{t(D.imported, { count: fmt.number(result.inserted) })}</Badge>
-                {result.skipped > 0 && <Badge className="bg-warning-subtle text-warning-foreground" variant="outline">{t(D.skipped, { count: fmt.number(result.skipped) })}</Badge>}
+            <Banner
+              tone={result.skipped > 0 ? 'warning' : 'success'}
+              title={D.complete}
+              actions={<Button variant="outline" size="sm" onClick={reset}>{D.importNew}</Button>}
+            >
+              <div className="flex flex-wrap gap-2">
+                {result.batch ? <StatusBadge status="batch" overrides={{ batch: 'neutral' }} label={t(D.batch, { batch: result.batch })} /> : null}
+                <StatusBadge status="COMPLETED" label={t(D.imported, { count: fmt.number(result.inserted) })} />
+                {result.skipped > 0 ? <StatusBadge status="PENDING" label={t(D.skipped, { count: fmt.number(result.skipped) })} /> : null}
               </div>
               {result.skippedRows?.length > 0 && (
-                <div className="mt-3 text-xs text-foreground-secondary space-y-1">
+                <div className="mt-2 space-y-1 text-xs">
                   {result.skippedRows.slice(0, 10).map((s: any) => (
                     <p key={s.rowNumber}>{t(D.row, { row: s.rowNumber, errors: s.errors.join('; ') })}</p>
                   ))}
                 </div>
               )}
-              <Button variant="outline" size="sm" className="mt-3" onClick={reset}>{D.importNew}</Button>
-            </div>
+            </Banner>
           )}
         </div>
       )}

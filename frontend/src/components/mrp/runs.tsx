@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { CheckCircle2, GitCompare, XCircle } from 'lucide-react';
 import { toast } from 'sonner';
-import { mrpApi } from '@/lib/api';
+import { mrpApi, localizeError} from '@/lib/api';
 import { Button } from '@/components/ui/button';
 import { Note, Pill, SELECT, Section, TD, TH, THEAD, THEAD_ROW, fmtDate, fmtQty } from './shared';
 
@@ -20,15 +20,15 @@ export function MrpRuns({ onOpenRun }: { onOpenRun: (id: string) => void }) {
     mrpApi.runs().then((r) => {
       setRuns(r);
       if (r.length >= 2) { setTarget(r[0].id); setBase(r[1].id); }
-    }).catch((e) => toast.error(e.message));
+    }).catch((e) => toast.error(localizeError(e)));
   }, []);
 
   async function compare() {
     if (!base || !target || base === target) { toast.error('Pick two different runs'); return; }
-    try { setCmp(await mrpApi.compare(base, target)); } catch (e: any) { toast.error(e.message); }
+    try { setCmp(await mrpApi.compare(base, target)); } catch (e: any) { toast.error(localizeError(e)); }
   }
   async function check(id: string) {
-    try { const v = await mrpApi.verify(id); setVerify((m) => ({ ...m, [id]: v })); } catch (e: any) { toast.error(e.message); }
+    try { const v = await mrpApi.verify(id); setVerify((m) => ({ ...m, [id]: v })); } catch (e: any) { toast.error(localizeError(e)); }
   }
 
   return (
@@ -90,7 +90,7 @@ export function MrpRuns({ onOpenRun }: { onOpenRun: (id: string) => void }) {
               <table className="w-full text-sm">
                 <thead className={THEAD}><tr className={THEAD_ROW}><th className={TH}>SKU</th><th className={TH}>Change</th><th className={TH}>Fields</th><th className={`${TH} text-right`}>Suggested (base → new)</th><th className={TH}>Exceptions added / cleared</th></tr></thead>
                 <tbody className="divide-y divide-border">
-                  {cmp.changes.length === 0 ? <tr><td colSpan={5} className="px-4 py-6 text-center text-muted-foreground">No differences</td></tr> : cmp.changes.map((c: any, i: number) => (
+                  {cmp.changes.length === 0 ? <tr><td colSpan={5} className="px-4 py-10 text-center text-muted-foreground">No differences</td></tr> : cmp.changes.map((c: any, i: number) => (
                     <tr key={i}>
                       <td className={TD}><span className="font-mono">{c.sku}</span><div className="text-xs text-muted-foreground">{c.description}</div></td>
                       <td className={TD}><Pill tone={c.change === 'CHANGED' ? 'amber' : 'slate'}>{c.change.toLowerCase()}</Pill></td>

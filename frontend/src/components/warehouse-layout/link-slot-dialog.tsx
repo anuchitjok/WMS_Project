@@ -8,7 +8,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Search, Link2, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
-import { warehouseApi, layoutApi, type LayoutObject } from '@/lib/api';
+import { warehouseApi, layoutApi, type LayoutObject, localizeError} from '@/lib/api';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
@@ -77,7 +77,7 @@ export function LinkSlotDialog({ open, object, warehouseId, takenSlotIds, onClos
       onLinked(updated);
       onClose();
     } catch (e: any) {
-      toast.error(e?.message ?? 'Link failed');
+      toast.error(localizeError(e) || 'Link failed');
     } finally {
       setSaving(false);
     }

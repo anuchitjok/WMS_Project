@@ -8,7 +8,7 @@ import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { LengthInput, LengthUnitPicker, useLengthUnit } from '@/components/ui/length-input';
-import { productsApi } from '@/lib/api';
+import { productsApi, localizeError} from '@/lib/api';
 import { formatLength } from '@/lib/length';
 import { warehouseSpaceApi, type SimulateInput, type SimulationResult, type WarehouseSpaceSummary } from '@/lib/api-warehouse';
 import { getT, useT } from '@/i18n';
@@ -73,7 +73,7 @@ export function SpaceSimulator({ warehouses }: { warehouses: WarehouseSpaceSumma
     }
     setBusy(true);
     try { setResult(await warehouseSpaceApi.simulate(input)); }
-    catch (err: any) { toast.error(err.message); } finally { setBusy(false); }
+    catch (err: any) { toast.error(localizeError(err)); } finally { setBusy(false); }
   }
 
   return (
