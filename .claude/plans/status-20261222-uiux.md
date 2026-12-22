@@ -1,7 +1,7 @@
 # CHECKPOINT — WMS UI/UX Transformation (P0–P6)
 
-**Paused:** 22 December 2026, at the user's request.
-**Resume on:** the user saying "resume".
+**Paused:** 22 December 2026 — **resumed and completed the same day.**
+**Status:** P0-P6 complete, final report written. Awaiting the decision on pushing.
 
 ---
 
@@ -59,15 +59,10 @@ What is left is the final report only — no further code changes are planned.
 
 ---
 
-## WHAT IS LEFT ON RESUME
+## WHAT IS LEFT
 
-1. **Write the final report** — the twelve deliverables the brief asked for:
-   executive summary; before/after comparisons; modified routes and
-   components; design system documentation; skills used; test results; build
-   and lint results; accessibility results; remaining limitations; known
-   issues; git change summary; completion percentage.
-   Everything needed is already measured and recorded in `IMPLEMENTATION-LOG.md`
-   (one section per phase) and in the table above.
+1. ~~Write the final report~~ — **done**: `WMS-UIUX-COMPLETION-REPORT.md`,
+   all twelve deliverables, every figure re-verified before it was written.
 2. **Ask whether to push** `claude/wms-uiux-audit-c94e39` and open a PR.
    The user was asked and had not answered when work paused.
    **Standing rule: never push or merge to master. `gh` is absent — hand the
