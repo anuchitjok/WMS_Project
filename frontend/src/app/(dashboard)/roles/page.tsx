@@ -241,9 +241,9 @@ export default function RolesPage() {
                         {dirty && <Badge variant="outline" className="rounded-full text-xs bg-warning-subtle text-warning-foreground border-warning-border">{R.unsaved}</Badge>}
                       </div>
                       <div className="mt-1.5 flex justify-center gap-0.5">
-                        <button type="button" title={R.actions.clone} aria-label={R.actions.clone} onClick={() => confirmClone.ask((name) => clone(r.id, name))} className="p-1 rounded text-muted-foreground hover:bg-muted hover:text-foreground"><Copy className="h-3.5 w-3.5" /></button>
-                        {!isSuper && <button type="button" title={R.actions.toggle} aria-label={R.actions.toggle} onClick={() => toggleActive(r.id)} className="p-1 rounded text-muted-foreground hover:bg-muted hover:text-foreground"><Power className="h-3.5 w-3.5" /></button>}
-                        {!r.isSystem && <button type="button" title={R.actions.delete} aria-label={R.actions.delete} onClick={() => removeRole(r.id)} className="p-1 rounded text-danger-foreground hover:bg-danger-subtle hover:text-danger-foreground"><Trash2 className="h-3.5 w-3.5" /></button>}
+                        <button type="button" title={R.actions.clone} aria-label={R.actions.clone} onClick={() => confirmClone.ask((name) => clone(r.id, name))} className="min-h-6 min-w-6 inline-flex items-center justify-center rounded p-1 text-muted-foreground hover:bg-muted hover:text-foreground"><Copy className="h-3.5 w-3.5" /></button>
+                        {!isSuper && <button type="button" title={R.actions.toggle} aria-label={R.actions.toggle} onClick={() => toggleActive(r.id)} className="min-h-6 min-w-6 inline-flex items-center justify-center rounded p-1 text-muted-foreground hover:bg-muted hover:text-foreground"><Power className="h-3.5 w-3.5" /></button>}
+                        {!r.isSystem && <button type="button" title={R.actions.delete} aria-label={R.actions.delete} onClick={() => removeRole(r.id)} className="min-h-6 min-w-6 inline-flex items-center justify-center rounded p-1 text-danger-foreground hover:bg-danger-subtle hover:text-danger-foreground"><Trash2 className="h-3.5 w-3.5" /></button>}
                       </div>
                     </th>
                   );

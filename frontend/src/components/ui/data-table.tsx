@@ -148,7 +148,9 @@ export function DataTable<T>({
                         <button
                           type="button"
                           onClick={header.column.getToggleSortingHandler()}
-                          className="-mx-1 inline-flex h-6 items-center gap-1 rounded-md px-1 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                          // relative: contains the absolutely positioned sr-only label
+                          // below, which would otherwise widen the whole page.
+                          className="relative -mx-1 inline-flex h-6 items-center gap-1 rounded-md px-1 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         >
                           {flexRender(header.column.columnDef.header, header.getContext())}
                           {dir === 'asc' ? (

@@ -558,12 +558,12 @@ function EnterpriseRow({ row, cols, isSelected, canWrite, onSelect, onEdit, onSt
             {canWrite && (
               <>
                 <button onClick={(e) => { e.stopPropagation(); onEdit(); }}
-                  className="p-1 rounded hover:bg-muted text-muted-foreground hover:text-foreground-secondary" title={R.edit} aria-label={R.edit}>
+                  className="min-h-6 min-w-6 inline-flex items-center justify-center rounded p-1 hover:bg-muted text-muted-foreground hover:text-foreground-secondary" title={R.edit} aria-label={R.edit}>
                   <Pencil className="w-3.5 h-3.5" />
                 </button>
                 {row.productStatus === 'ACTIVE' && (
                   <button onClick={(e) => { e.stopPropagation(); onStatusChange('INACTIVE'); }}
-                    className="p-1 rounded hover:bg-warning-subtle text-muted-foreground hover:text-warning-foreground" title={R.deactivate} aria-label={R.deactivate}>
+                    className="min-h-6 min-w-6 inline-flex items-center justify-center rounded p-1 hover:bg-warning-subtle text-muted-foreground hover:text-warning-foreground" title={R.deactivate} aria-label={R.deactivate}>
                     <PauseCircle className="w-3.5 h-3.5" />
                   </button>
                 )}
@@ -716,8 +716,8 @@ function EnterpriseMasterTab({ brands, warehouses, canWrite, userId, onBrandCrea
         <Button variant="outline" size="sm" className={cn('h-8 gap-1.5 text-xs', showFilters && 'bg-accent border-success-border text-primary')} onClick={() => setShowFilters((v) => !v)} aria-expanded={showFilters}>
           <Filter className="w-3.5 h-3.5" /> {P.toolbar.filters} {showFilters ? <ChevronDown className="w-3 h-3" /> : <ChevronRight className="w-3 h-3" />}
         </Button>
-        <label className="flex items-center gap-1.5 text-xs cursor-pointer" title={P.toolbar.serialOnlyHint}>
-          <input type="checkbox" checked={serialOnly} onChange={(e) => setSerialOnly(e.target.checked)} className="accent-primary" />
+        <label className="inline-flex min-h-6 items-center gap-1.5 text-xs cursor-pointer" title={P.toolbar.serialOnlyHint}>
+          <input type="checkbox" checked={serialOnly} onChange={(e) => setSerialOnly(e.target.checked)} className="size-4 accent-primary" />
           {P.toolbar.serialOnly}
         </label>
         <div className="ml-auto flex flex-wrap items-center gap-2">

@@ -115,7 +115,7 @@ export default function SettingsPage() {
                       <div className="flex items-center justify-between mt-1.5">
                         <p className="text-xs text-muted-foreground">{s.accepts}</p>
                         {s.canDisable && !s.options && s.state !== 'disabled' && (
-                          <button className="text-xs text-muted-foreground hover:text-foreground underline-offset-2 hover:underline" onClick={() => save(s.key, 'disabled')}>Turn off</button>
+                          <button className="-my-1 inline-flex min-h-6 items-center rounded px-1 -mx-1 text-xs text-muted-foreground hover:text-foreground underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" onClick={() => save(s.key, 'disabled')}>Turn off</button>
                         )}
                       </div>
                     </>
@@ -124,7 +124,7 @@ export default function SettingsPage() {
                       <Info className="h-3.5 w-3.5 mt-px shrink-0" />
                       <span>
                         {s.value && <b className="text-foreground-secondary">{s.value}</b>}{s.value ? ' · ' : ''}{s.accepts}
-                        {LINKS[s.key] && <> · <Link className="text-primary hover:underline" href={LINKS[s.key].href}>{LINKS[s.key].label}</Link></>}
+                        {LINKS[s.key] && <> · <Link className="-my-1 inline-flex min-h-6 items-center rounded px-1 -mx-1 text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" href={LINKS[s.key].href}>{LINKS[s.key].label}</Link></>}
                       </span>
                     </div>
                   )}

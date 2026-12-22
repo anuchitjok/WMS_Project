@@ -42,7 +42,10 @@ function ShipmentDetailInner() {
   const st = (s: string) => labelOf(m.status.fulfillment, s);
 
   const load = useCallback(async () => {
-    if (!taskId) return;
+    // Without an id there is nothing to wait for. Clearing `loading` here is
+    // what lets the "not found" message below render: it starts true, so an
+    // early return used to leave the skeleton up forever.
+    if (!taskId) { setLoading(false); return; }
     setLoading(true);
     try { setTask(await fulfillmentApi.get(taskId)); } finally { setLoading(false); }
   }, [taskId]);

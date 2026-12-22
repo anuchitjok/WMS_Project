@@ -91,7 +91,9 @@ export function SortableTh<K extends string>({
         type="button"
         onClick={() => onSort(sortKey)}
         className={cn(
-          '-mx-1 inline-flex h-6 max-w-full items-center gap-1 rounded-md px-1 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+          // relative: the sr-only label below is absolutely positioned. Without a
+          // positioned ancestor it escapes the table's scroller and widens the page.
+          'relative -mx-1 inline-flex h-6 max-w-full items-center gap-1 rounded-md px-1 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
           align === 'right' && 'flex-row-reverse',
         )}
       >
