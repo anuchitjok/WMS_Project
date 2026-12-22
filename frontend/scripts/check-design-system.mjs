@@ -81,6 +81,43 @@ const RULES = [
   },
 ];
 
+// A CSS @import of a package is invisible to any scan that reads JS/TS imports.
+// Removing `shadcn` on the strength of "0 imports" passed every local check and
+// broke the CI build, because globals.css imports its stylesheet and node_modules
+// still held the package locally. A fresh install is the only thing that fails.
+// This rule makes that a build failure here instead.
+const declared = (() => {
+  try {
+    const pkg = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'package.json'), 'utf8'));
+    return new Set([...Object.keys(pkg.dependencies ?? {}), ...Object.keys(pkg.devDependencies ?? {})]);
+  } catch {
+    return null;
+  }
+})();
+
+const cssImportProblems = [];
+if (declared) {
+  const cssFiles = [];
+  (function walkCss(d) {
+    for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+      const p2 = path.join(d, e.name);
+      if (e.isDirectory()) walkCss(p2);
+      else if (e.name.endsWith('.css')) cssFiles.push(p2);
+    }
+  })(SRC);
+  for (const file of cssFiles) {
+    const rel = path.relative(SRC, file).replace(/\\/g, '/');
+    fs.readFileSync(file, 'utf8').split('\n').forEach((line, i) => {
+      const m = /@import\s+["']([^"']+)["']/.exec(line);
+      if (!m) return;
+      const spec = m[1];
+      if (spec.startsWith('.') || spec.startsWith('/') || spec.startsWith('url(')) return;
+      const name = spec.startsWith('@') ? spec.split('/').slice(0, 2).join('/') : spec.split('/')[0];
+      if (!declared.has(name)) cssImportProblems.push({ rel, line: i + 1, spec, name });
+    });
+  }
+}
+
 const results = [];
 for (const file of files) {
   const rel = path.relative(SRC, file).replace(/\\/g, '/');
@@ -114,7 +151,12 @@ for (const [id, list] of byRule(warns)) {
   console.log(`        ${list.length} occurrence(s)`);
 }
 
-if (errors.length === 0) {
+for (const p of cssImportProblems) {
+  console.log(`\n  error css-import-not-declared — ${p.rel}:${p.line} imports "${p.spec}" but "${p.name}" is not in package.json.`);
+  console.log('        It builds here only because node_modules still has it; a clean install will fail.');
+}
+
+if (errors.length === 0 && cssImportProblems.length === 0) {
   console.log(`\n  design-system check passed — ${files.length} files, 0 errors${warns.length ? `, ${warns.length} warning(s)` : ''}\n`);
   process.exit(0);
 }
@@ -124,5 +166,5 @@ for (const [id, list] of byRule(errors)) {
   for (const r of list.slice(0, 20)) console.error(`         src/${r.rel}:${r.line}  ${r.match}`);
   if (list.length > 20) console.error(`         … and ${list.length - 20} more`);
 }
-console.error(`\n  design-system check FAILED — ${errors.length} error(s) in ${files.length} files\n`);
+console.error(`\n  design-system check FAILED — ${errors.length + cssImportProblems.length} error(s) in ${files.length} files\n`);
 process.exit(1);
