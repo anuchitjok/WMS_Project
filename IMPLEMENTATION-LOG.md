@@ -157,3 +157,59 @@ matched the safe pattern. Blocks holding one label and **several** controls
 (e.g. the length/width/height triple) were deliberately skipped — a single
 generated id cannot serve three inputs. Those are handled per-form in P3.
 
+---
+## P2 — Table system ✅
+
+### What changed
+
+| Item | Detail |
+|---|---|
+| One header treatment | `.table-head` in `globals.css` is now the single definition. The audit found **15 distinct `<thead>` class signatures**; a codemod pointed all 70 of them at it, and a second pass stripped the **300 per-cell overrides** (`bg-background`, `text-[11px]`, `font-semibold`, `text-muted-foreground`…) that were painting over the header style from inside. Distinct signatures: **15 → 1** (plus `sticky` and `border` modifiers) |
+| `components/ui/data-table.tsx` (new) | `DataTable` on `@tanstack/react-table` — a dependency the audit found imported by zero files. Sortable headers with `aria-sort` and a real `<button>`, pagination, skeleton loading, separate "no rows" and "no matching rows" empty states, an error state with Retry, keyboard-activatable rows. Exports `TablePagination` separately so a table can adopt the pager before the whole component |
+| `components/ui/sortable-th.tsx` (new) | `useTableSort` + `SortableTh` for the hand-rolled tables: same affordance, same `aria-sort`, no rewrite needed. Sorts a copy, never the caller's array; blank values always sort last in both directions |
+| `components/ui/status-badge.tsx` (new) | `StatusBadge` / `StatusDot` reading the tone table. The label text is always rendered, so colour never carries the meaning alone (WCAG 1.4.1) |
+| Status colour unified | `STOCK_STATUS_COLORS`, `REQUEST_STATUS_COLORS` and `REQUEST_STAGE_COLORS` in `lib/utils.ts` (40 entries, 14 importers) now read from `lib/status.ts`, as do the maps in cycle-count, relocation, scrap, products, the control tower activity table, warehouse-master slots, MRP pills and the product import dialog |
+| Real inconsistencies fixed | Products was the only screen painting `RESERVED` amber and `PICKING` blue; cycle-count the only one painting `IN_PROGRESS` amber and `CANCELLED` red. All now match the rest of the system |
+| Sorting added | **6 tables** gained interactive sorting: Users (5 columns), Business Partners / brands (5), Relocation (5), Scrap (7), plus DOA via DataTable. Before: 2 of 61 tables could be sorted, and neither showed which column was sorted |
+| DOA migrated | `app/(dashboard)/doa/page.tsx` is the reference `DataTable` implementation — columns declared once, `StatusBadge` for status, sorting and empty state for free |
+| Guard | Two new rules: `unstyled-table-header` (error) and `local-status-colour-map` (warn) |
+
+### A tone decision that changed the design system
+
+`lib/status.ts` as first written put every in-flight state (`RESERVED`, `PICKING`,
+`PACKED`, `SHIPPED`, `SUBMITTED`, `IN_FULFILLMENT`…) on the `info` tone. Wiring
+the shared maps to it revealed what that meant in practice: **seven blue chips
+down one column**, which reads as seven kinds of alert and is the opposite of
+the stated direction. The in-flight group is now `neutral`, and `info` is
+reserved for domain tags that are not pipeline states at all.
+
+After that correction the derived maps reproduce the previous, carefully chosen
+colours **exactly** — verified key by key: **0 of 27 tone assignments differ**.
+The table now covers 113 status values instead of 40, with no duplicate keys.
+
+### Verification
+
+| Check | Result |
+|---|---|
+| `npx tsc --noEmit` | **pass** |
+| `npm run build` | **pass** — 14.6s, 54 routes |
+| `npm run check:i18n` | **pass** — 3,821 strings, th 100%, zh-CN 100% |
+| `npm run check:design` → `unstyled-table-header` | **pass** |
+| Tone parity against the previous hand-written maps | **0 of 27 differ** |
+| Distinct `<thead>` signatures | **1** canonical (was 15) |
+
+### Honest limitations
+
+- **Sorting is client-side, and that is a ceiling, not a choice.** `lib/api`
+  exposes no sort parameter and the brief forbids changing API contracts, so
+  Inventory, Products and Requests — which page on the server (`page` / `LIMIT`)
+  — were deliberately **left unsorted**: sorting only the rows already fetched
+  would quietly lie about where a record sits in the full list. Adding
+  `sortBy`/`sortDir` to those list endpoints is the follow-up.
+- **55 of 61 tables still own their markup.** They now share the header, the
+  status colours and the row states, but not the component. Migrating the
+  five 1,000-line pages (Requests, Receiving, Products, Inventory, Fulfilment)
+  is a refactor of its own and was not attempted here.
+- 42 `local-status-colour-map` warnings remain, most of them inside the 13
+  components the audit verified as dead; those are deleted in P6.
+

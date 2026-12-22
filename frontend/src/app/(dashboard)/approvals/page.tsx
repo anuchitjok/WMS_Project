@@ -157,7 +157,7 @@ export default function ApprovalsWorkspacePage() {
       <div className="bg-card rounded-xl border border-border shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
-            <thead><tr className="border-b border-border bg-background">
+            <thead className="table-head"><tr className="border-b border-border">
               <th className="w-10 px-4 py-3">
                 <input
                   type="checkbox"

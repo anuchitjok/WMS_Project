@@ -202,12 +202,12 @@ function ShipmentDetailInner() {
       <div className="bg-card rounded-xl border border-border shadow-sm">
         <div className="px-4 py-3 border-b border-border"><h3 className="font-semibold text-foreground">{t(S.items, { count: task.items?.length ?? 0 })}</h3></div>
         <table className="w-full text-sm">
-          <thead><tr className="bg-background border-b border-border">
-            <th className="text-left px-4 py-2 font-medium text-foreground-secondary">{S.col.product}</th>
-            <th className="text-left px-4 py-2 font-medium text-foreground-secondary">{S.col.location}</th>
-            <th className="text-left px-4 py-2 font-medium text-foreground-secondary">{S.col.req}</th>
-            <th className="text-left px-4 py-2 font-medium text-foreground-secondary">{S.col.picked}</th>
-            <th className="text-left px-4 py-2 font-medium text-foreground-secondary">{S.col.status}</th>
+          <thead className="table-head"><tr className="border-b border-border">
+            <th className="text-left px-4 py-2">{S.col.product}</th>
+            <th className="text-left px-4 py-2">{S.col.location}</th>
+            <th className="text-left px-4 py-2">{S.col.req}</th>
+            <th className="text-left px-4 py-2">{S.col.picked}</th>
+            <th className="text-left px-4 py-2">{S.col.status}</th>
           </tr></thead>
           <tbody className="divide-y divide-border">
             {task.items?.map((it: any) => (

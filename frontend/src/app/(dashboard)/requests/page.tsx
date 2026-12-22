@@ -979,12 +979,12 @@ export default function RequestsPage() {
                 </p>
                 <div className="rounded-lg border border-border overflow-hidden">
                   <table className="w-full text-sm">
-                    <thead>
-                      <tr className="bg-background border-b border-border">
-                        <th className="text-left px-3 py-2 text-xs font-medium text-muted-foreground">{R.sku}</th>
-                        <th className="text-left px-3 py-2 text-xs font-medium text-muted-foreground">{R.product}</th>
-                        <th className="text-right px-3 py-2 text-xs font-medium text-muted-foreground">{R.qtyRequested}</th>
-                        <th className="text-right px-3 py-2 text-xs font-medium text-muted-foreground">{R.qtyApproved}</th>
+                    <thead className="table-head">
+                      <tr className="border-b border-border">
+                        <th className="text-left px-3 py-2">{R.sku}</th>
+                        <th className="text-left px-3 py-2">{R.product}</th>
+                        <th className="text-right px-3 py-2">{R.qtyRequested}</th>
+                        <th className="text-right px-3 py-2">{R.qtyApproved}</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-border">
@@ -1092,16 +1092,16 @@ export default function RequestsPage() {
       <div className="bg-card rounded-xl border border-border shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
         <table className="w-full text-sm">
-          <thead>
-            <tr className="border-b border-border bg-background">
-              <th className="text-left px-4 py-3 font-medium text-foreground-secondary">{R.table.ref}</th>
-              <th className="text-left px-4 py-3 font-medium text-foreground-secondary">{R.table.createdBy}</th>
-              <th className="text-left px-4 py-3 font-medium text-foreground-secondary">{R.table.rmaCase}</th>
-              <th className="text-left px-4 py-3 font-medium text-foreground-secondary">{R.deliveryCol}</th>
-              <th className="text-left px-4 py-3 font-medium text-foreground-secondary">{R.table.status}</th>
-              <th className="text-left px-4 py-3 font-medium text-foreground-secondary">{R.table.items}</th>
-              <th className="text-left px-4 py-3 font-medium text-foreground-secondary">{R.table.created}</th>
-              <th className="text-left px-4 py-3 font-medium text-foreground-secondary">{R.table.actions}</th>
+          <thead className="table-head">
+            <tr className="border-b border-border">
+              <th className="text-left px-4 py-3">{R.table.ref}</th>
+              <th className="text-left px-4 py-3">{R.table.createdBy}</th>
+              <th className="text-left px-4 py-3">{R.table.rmaCase}</th>
+              <th className="text-left px-4 py-3">{R.deliveryCol}</th>
+              <th className="text-left px-4 py-3">{R.table.status}</th>
+              <th className="text-left px-4 py-3">{R.table.items}</th>
+              <th className="text-left px-4 py-3">{R.table.created}</th>
+              <th className="text-left px-4 py-3">{R.table.actions}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border">

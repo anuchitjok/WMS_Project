@@ -490,19 +490,19 @@ function StageTable({ stages, selected, onSelect, readOnly, ops, onMove, onRemov
   return (
     <div className="overflow-x-auto rounded-lg border border-border">
       <table className="w-full min-w-[1000px] text-xs">
-        <thead className="bg-background text-muted-foreground">
+        <thead className="table-head">
           <tr className="text-left">
-            <th className="px-2 py-2 font-medium w-8">#</th>
-            <th className="px-2 py-2 font-medium min-w-[150px]">Stage</th>
-            <th className="px-2 py-2 font-medium">After</th>
-            <th className="px-2 py-2 font-medium w-28">Time / unit <span className="text-danger-foreground">*</span></th>
-            <th className="px-2 py-2 font-medium w-24">Stations <span className="text-danger-foreground">*</span></th>
-            <th className="px-2 py-2 font-medium w-24">Ops / station</th>
-            <th className="px-2 py-2 font-medium w-28">Source</th>
-            <th className="px-2 py-2 font-medium w-20">Yield %</th>
-            <th className="px-2 py-2 font-medium w-20">Rework %</th>
-            <th className="px-2 py-2 font-medium w-24">Result</th>
-            <th className="px-2 py-2 font-medium w-28" />
+            <th className="px-2 py-2 w-8">#</th>
+            <th className="px-2 py-2 min-w-[150px]">Stage</th>
+            <th className="px-2 py-2">After</th>
+            <th className="px-2 py-2 w-28">Time / unit <span className="text-danger-foreground">*</span></th>
+            <th className="px-2 py-2 w-24">Stations <span className="text-danger-foreground">*</span></th>
+            <th className="px-2 py-2 w-24">Ops / station</th>
+            <th className="px-2 py-2 w-28">Source</th>
+            <th className="px-2 py-2 w-20">Yield %</th>
+            <th className="px-2 py-2 w-20">Rework %</th>
+            <th className="px-2 py-2 w-24">Result</th>
+            <th className="px-2 py-2 w-28" />
           </tr>
         </thead>
         <tbody className="divide-y divide-border">

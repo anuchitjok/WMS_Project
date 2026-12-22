@@ -109,13 +109,13 @@ export function RequestDetailDrawer({
                 <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-2">{t(D.items, { count: items.length })}</p>
                 <div className="rounded-lg border border-border overflow-x-auto">
                   <table className="w-full text-sm">
-                    <thead>
-                      <tr className="bg-background border-b border-border">
-                        <th className="text-left px-3 py-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">{D.sku}</th>
-                        <th className="text-left px-3 py-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">{D.description}</th>
-                        <th className="text-left px-3 py-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">{D.brand}</th>
-                        <th className="text-right px-3 py-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">{D.qty}</th>
-                        <th className="text-right px-3 py-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">{D.available}</th>
+                    <thead className="table-head">
+                      <tr className="border-b border-border">
+                        <th className="text-left px-3 py-2">{D.sku}</th>
+                        <th className="text-left px-3 py-2">{D.description}</th>
+                        <th className="text-left px-3 py-2">{D.brand}</th>
+                        <th className="text-right px-3 py-2">{D.qty}</th>
+                        <th className="text-right px-3 py-2">{D.available}</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-border">

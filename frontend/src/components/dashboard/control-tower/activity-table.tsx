@@ -13,6 +13,7 @@ import { useT } from '@/i18n';
 import type { ActivityEvent } from '@/lib/api';
 import { EmptyNote, Panel } from './panel';
 import { keyActivate } from '@/lib/a11y';
+import { statusClasses } from '@/lib/status';
 
 const FILTERS = ['ALL', 'RECEIVING', 'PUTAWAY', 'FULFILLMENT', 'SHIPMENT', 'APPROVAL', 'RMA'] as const;
 type Filter = (typeof FILTERS)[number];
@@ -34,10 +35,10 @@ function resultOf(action: string): Result {
   return 'success';
 }
 const RESULT_CLS: Record<Result, string> = {
-  success: 'bg-accent text-primary',
-  rejected: 'bg-danger-subtle text-danger-foreground',
-  exception: 'bg-warning-subtle text-warning-foreground',
-  cancelled: 'bg-muted text-foreground-secondary',
+  success: statusClasses('COMPLETED'),
+  rejected: statusClasses('REJECTED'),
+  exception: statusClasses('AT_RISK'),
+  cancelled: statusClasses('CANCELLED'),
 };
 
 export function ActivityTable({ events, loading }: { events: ActivityEvent[] | null; loading: boolean }) {
@@ -85,13 +86,13 @@ export function ActivityTable({ events, loading }: { events: ActivityEvent[] | n
       ) : (
         <div className="-mx-1 max-h-[380px] overflow-auto">
           <table className="w-full min-w-[560px] text-sm">
-            <thead className="sticky top-0 z-[1] bg-background text-[11px] uppercase tracking-wide text-muted-foreground">
+            <thead className="sticky top-0 z-10 table-head">
               <tr>
-                <th className="rounded-l-md px-2 py-2 text-left font-semibold">{A.time}</th>
-                <th className="px-2 py-2 text-left font-semibold">{A.reference}</th>
-                <th className="px-2 py-2 text-left font-semibold">{A.activity}</th>
-                <th className="px-2 py-2 text-left font-semibold">{A.user}</th>
-                <th className="rounded-r-md px-2 py-2 text-center font-semibold">{A.status}</th>
+                <th className="rounded-l-md px-2 py-2 text-left">{A.time}</th>
+                <th className="px-2 py-2 text-left">{A.reference}</th>
+                <th className="px-2 py-2 text-left">{A.activity}</th>
+                <th className="px-2 py-2 text-left">{A.user}</th>
+                <th className="rounded-r-md px-2 py-2 text-center">{A.status}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">

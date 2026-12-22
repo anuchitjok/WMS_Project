@@ -27,13 +27,13 @@ export default function TransferPage() {
       <RetiredNotice feature="Stock Transfer" />
       <div className="bg-card rounded-xl border border-border shadow-sm overflow-x-auto">
         <table className="w-full text-sm">
-          <thead><tr className="border-b border-border bg-background">
-            <th className="text-left px-4 py-3 font-medium text-foreground-secondary">Transfer No.</th>
-            <th className="text-left px-4 py-3 font-medium text-foreground-secondary">Item</th>
-            <th className="text-left px-4 py-3 font-medium text-foreground-secondary">From → To</th>
-            <th className="text-left px-4 py-3 font-medium text-foreground-secondary">Qty</th>
-            <th className="text-left px-4 py-3 font-medium text-foreground-secondary">Status</th>
-            <th className="text-left px-4 py-3 font-medium text-foreground-secondary">Created</th>
+          <thead className="table-head"><tr className="border-b border-border">
+            <th className="text-left px-4 py-3">Transfer No.</th>
+            <th className="text-left px-4 py-3">Item</th>
+            <th className="text-left px-4 py-3">From → To</th>
+            <th className="text-left px-4 py-3">Qty</th>
+            <th className="text-left px-4 py-3">Status</th>
+            <th className="text-left px-4 py-3">Created</th>
           </tr></thead>
           <tbody className="divide-y divide-border">
             {loading ? [...Array(3)].map((_, i) => <tr key={i}>{[...Array(6)].map((_, j) => <td key={j} className="px-4 py-3"><Skeleton className="h-4" /></td>)}</tr>)

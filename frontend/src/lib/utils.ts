@@ -2,6 +2,7 @@ import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 import type { StockStatus, RequestStatus, RequestStage } from '@/types';
 import { currentLocale, makeFormatters } from '@/i18n';
+import { statusClasses } from '@/lib/status';
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -23,45 +24,47 @@ export function hasUnsavedChanges(current: unknown, baseline: unknown): boolean 
   return JSON.stringify(current) !== JSON.stringify(baseline);
 }
 
-// Calm, restrained palette — neutral slate for normal pipeline stages,
-// green for good outcomes, amber for "needs attention", red for problems.
-// Colour carries real meaning here rather than decorating every distinct status.
+// Status colour is decided in one place: lib/status.ts maps every status value
+// in the system to one of five tones. These three maps are kept only because
+// 14 call sites import them; they now read straight from that table, so a
+// status cannot be green on one screen and amber on the next.
+// Prefer <StatusBadge status={…} label={…}/> in new code.
 export const STOCK_STATUS_COLORS: Record<StockStatus, string> = {
-  AVAILABLE: 'bg-accent text-primary',
-  RESERVED: 'bg-muted text-foreground-secondary',
-  PICKING: 'bg-muted text-foreground-secondary',
-  PICKED: 'bg-muted text-foreground-secondary',
-  PACKED: 'bg-muted text-foreground-secondary',
-  READY_FOR_PICKUP: 'bg-muted text-foreground-secondary',
-  SHIPPED: 'bg-muted text-foreground-secondary',
-  PENDING_RECEIVING: 'bg-muted text-foreground-secondary',
-  PENDING_INSPECTION: 'bg-warning-subtle text-warning-foreground',
-  ISSUED_TO_RMA: 'bg-muted text-foreground-secondary',
-  CONSUMED: 'bg-muted text-foreground-secondary',
-  RETURNED_UNUSED: 'bg-muted text-foreground-secondary',
-  QUARANTINE: 'bg-danger-subtle text-danger-foreground',
-  DAMAGED: 'bg-danger-subtle text-danger-foreground',
-  DOA: 'bg-danger-subtle text-danger-foreground',
-  RTV_PENDING: 'bg-warning-subtle text-warning-foreground',
-  RTV_SHIPPED: 'bg-warning-subtle text-warning-foreground',
-  CLOSED: 'bg-muted text-foreground-secondary',
-  CANCELLED: 'bg-muted text-muted-foreground',
+  AVAILABLE: statusClasses('AVAILABLE'),
+  RESERVED: statusClasses('RESERVED'),
+  PICKING: statusClasses('PICKING'),
+  PICKED: statusClasses('PICKED'),
+  PACKED: statusClasses('PACKED'),
+  READY_FOR_PICKUP: statusClasses('READY_FOR_PICKUP'),
+  SHIPPED: statusClasses('SHIPPED'),
+  PENDING_RECEIVING: statusClasses('PENDING_RECEIVING'),
+  PENDING_INSPECTION: statusClasses('PENDING_INSPECTION'),
+  ISSUED_TO_RMA: statusClasses('ISSUED_TO_RMA'),
+  CONSUMED: statusClasses('CONSUMED'),
+  RETURNED_UNUSED: statusClasses('RETURNED_UNUSED'),
+  QUARANTINE: statusClasses('QUARANTINE'),
+  DAMAGED: statusClasses('DAMAGED'),
+  DOA: statusClasses('DOA'),
+  RTV_PENDING: statusClasses('RTV_PENDING'),
+  RTV_SHIPPED: statusClasses('RTV_SHIPPED'),
+  CLOSED: statusClasses('CLOSED'),
+  CANCELLED: statusClasses('CANCELLED'),
 };
 
 export const REQUEST_STATUS_COLORS: Record<RequestStatus, string> = {
-  DRAFT: 'bg-muted text-foreground-secondary',
-  SUBMITTED: 'bg-muted text-foreground-secondary',
-  PENDING_APPROVAL: 'bg-warning-subtle text-warning-foreground',
-  APPROVED: 'bg-accent text-primary',
-  REJECTED: 'bg-danger-subtle text-danger-foreground',
-  PICKING: 'bg-muted text-foreground-secondary',
-  PICKED: 'bg-muted text-foreground-secondary',
-  PACKED: 'bg-muted text-foreground-secondary',
-  READY_FOR_PICKUP: 'bg-muted text-foreground-secondary',
-  SHIPPED: 'bg-muted text-foreground-secondary',
-  ISSUED_TO_RMA: 'bg-muted text-foreground-secondary',
-  COMPLETED: 'bg-accent text-primary',
-  CANCELLED: 'bg-muted text-muted-foreground',
+  DRAFT: statusClasses('DRAFT'),
+  SUBMITTED: statusClasses('SUBMITTED'),
+  PENDING_APPROVAL: statusClasses('PENDING_APPROVAL'),
+  APPROVED: statusClasses('APPROVED'),
+  REJECTED: statusClasses('REJECTED'),
+  PICKING: statusClasses('PICKING'),
+  PICKED: statusClasses('PICKED'),
+  PACKED: statusClasses('PACKED'),
+  READY_FOR_PICKUP: statusClasses('READY_FOR_PICKUP'),
+  SHIPPED: statusClasses('SHIPPED'),
+  ISSUED_TO_RMA: statusClasses('ISSUED_TO_RMA'),
+  COMPLETED: statusClasses('COMPLETED'),
+  CANCELLED: statusClasses('CANCELLED'),
 };
 
 /** English labels — prefer labelOf(m.status.stage, stage) in components so the label follows the language. */
@@ -77,13 +80,13 @@ export const REQUEST_STAGE_LABELS: Record<RequestStage, string> = {
 };
 
 export const REQUEST_STAGE_COLORS: Record<RequestStage, string> = {
-  DRAFT: 'bg-muted text-foreground-secondary',
-  PENDING_APPROVAL: 'bg-warning-subtle text-warning-foreground',
-  APPROVED: 'bg-accent text-primary',
-  IN_FULFILLMENT: 'bg-muted text-foreground-secondary',
-  ISSUED: 'bg-muted text-foreground-secondary',
-  CLOSED: 'bg-accent text-primary',
-  REJECTED: 'bg-danger-subtle text-danger-foreground',
-  CANCELLED: 'bg-muted text-muted-foreground',
+  DRAFT: statusClasses('DRAFT'),
+  PENDING_APPROVAL: statusClasses('PENDING_APPROVAL'),
+  APPROVED: statusClasses('APPROVED'),
+  IN_FULFILLMENT: statusClasses('IN_FULFILLMENT'),
+  ISSUED: statusClasses('ISSUED'),
+  CLOSED: statusClasses('CLOSED'),
+  REJECTED: statusClasses('REJECTED'),
+  CANCELLED: statusClasses('CANCELLED'),
 };
 

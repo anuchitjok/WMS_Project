@@ -48,11 +48,11 @@ export function WarehousePerformance({
           <p className="mb-1.5 mt-4 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">{W.stock}</p>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
-              <thead className="text-[11px] uppercase tracking-wide text-muted-foreground">
+              <thead className="table-head">
                 <tr>
-                  <th className="py-1.5 pr-2 text-left font-semibold">{W.warehouse}</th>
-                  <th className="px-2 py-1.5 text-right font-semibold">{W.availableUnits}</th>
-                  <th className="px-2 py-1.5 text-right font-semibold">{W.totalUnits}</th>
+                  <th className="py-1.5 pr-2 text-left">{W.warehouse}</th>
+                  <th className="px-2 py-1.5 text-right">{W.availableUnits}</th>
+                  <th className="px-2 py-1.5 text-right">{W.totalUnits}</th>
                   <th className="w-[35%] py-1.5 pl-2" />
                 </tr>
               </thead>

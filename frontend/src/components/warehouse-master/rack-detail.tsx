@@ -247,10 +247,10 @@ function SlotGrid({ rack, slots, selected, onPick }: { rack: any; slots: any[]; 
   return (
     <div className="mt-3 overflow-x-auto">
       <table className="border-separate border-spacing-1">
-        <thead>
+        <thead className="table-head">
           <tr>
             <th />
-            {cols.map((c) => <th key={c} className="text-xs font-medium text-muted-foreground px-1">{t(wm.rack.column, { n: c })}</th>)}
+            {cols.map((c) => <th key={c} className="px-1">{t(wm.rack.column, { n: c })}</th>)}
           </tr>
         </thead>
         <tbody>
@@ -310,14 +310,14 @@ function AllSlotsList({ slots, selected, onPick }: { slots: any[]; selected: str
       <summary className="cursor-pointer text-sm text-foreground-secondary hover:text-foreground">{wm.rack.allSlots}</summary>
       <div className="mt-2 overflow-x-auto rounded-lg border border-border">
         <table className="w-full text-sm">
-          <thead className="bg-background text-xs uppercase text-muted-foreground">
+          <thead className="table-head">
             <tr>
-              <th className="text-left font-medium px-3 py-2">{wm.detail.code}</th>
-              <th className="text-left font-medium px-3 py-2">{wm.slot.position}</th>
-              <th className="text-left font-medium px-3 py-2">{wm.slot.type}</th>
-              <th className="text-left font-medium px-3 py-2">{wm.slot.status}</th>
-              <th className="text-right font-medium px-3 py-2">{wm.slot.capacity}</th>
-              <th className="text-right font-medium px-3 py-2">{wm.slot.stock}</th>
+              <th className="text-left px-3 py-2">{wm.detail.code}</th>
+              <th className="text-left px-3 py-2">{wm.slot.position}</th>
+              <th className="text-left px-3 py-2">{wm.slot.type}</th>
+              <th className="text-left px-3 py-2">{wm.slot.status}</th>
+              <th className="text-right px-3 py-2">{wm.slot.capacity}</th>
+              <th className="text-right px-3 py-2">{wm.slot.stock}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border">

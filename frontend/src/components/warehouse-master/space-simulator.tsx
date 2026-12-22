@@ -272,14 +272,14 @@ function SimulationResultView({ result }: { result: SimulationResult }) {
       {result.mode === 'ITEMS' && result.lines.length > 0 && (
         <div className="mt-4 overflow-x-auto">
           <table className="w-full text-sm">
-            <thead className="bg-background text-xs uppercase text-muted-foreground">
+            <thead className="table-head">
               <tr>
-                <th className="text-left font-medium px-5 py-2">{s.lineCol}</th>
-                <th className="text-right font-medium px-3 py-2">{s.quantity}</th>
-                <th className="text-right font-medium px-3 py-2">{s.perPallet}</th>
-                <th className="text-right font-medium px-3 py-2">{s.requiredPallets}</th>
-                <th className="text-right font-medium px-3 py-2">{s.requiredSlots}</th>
-                <th className="text-right font-medium px-5 py-2">{s.requiredArea}</th>
+                <th className="text-left px-5 py-2">{s.lineCol}</th>
+                <th className="text-right px-3 py-2">{s.quantity}</th>
+                <th className="text-right px-3 py-2">{s.perPallet}</th>
+                <th className="text-right px-3 py-2">{s.requiredPallets}</th>
+                <th className="text-right px-3 py-2">{s.requiredSlots}</th>
+                <th className="text-right px-5 py-2">{s.requiredArea}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
@@ -305,12 +305,12 @@ function SimulationResultView({ result }: { result: SimulationResult }) {
       <div className="mt-4 overflow-x-auto">
         {result.warehouses.length === 0 ? <p className="px-5 pb-5 text-sm text-muted-foreground">{s.noWarehouses}</p> : (
           <table className="w-full text-sm">
-            <thead className="bg-background text-xs uppercase text-muted-foreground">
+            <thead className="table-head">
               <tr>
-                <th className="text-left font-medium px-5 py-2">{s.whCol}</th>
-                {showArea && <><th className="text-right font-medium px-3 py-2">{s.freeArea}</th><th className="text-right font-medium px-3 py-2">{s.freeAfter}</th></>}
-                {showSlots && <><th className="text-right font-medium px-3 py-2">{s.emptySlots}</th><th className="text-right font-medium px-3 py-2">{s.emptyAfter}</th></>}
-                <th className="text-left font-medium px-5 py-2">{m.common.fields.status}</th>
+                <th className="text-left px-5 py-2">{s.whCol}</th>
+                {showArea && <><th className="text-right px-3 py-2">{s.freeArea}</th><th className="text-right px-3 py-2">{s.freeAfter}</th></>}
+                {showSlots && <><th className="text-right px-3 py-2">{s.emptySlots}</th><th className="text-right px-3 py-2">{s.emptyAfter}</th></>}
+                <th className="text-left px-5 py-2">{m.common.fields.status}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">

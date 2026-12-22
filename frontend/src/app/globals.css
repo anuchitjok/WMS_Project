@@ -264,6 +264,25 @@
   }
 }
 
+@layer components {
+  /* The one table-header treatment (design system §3.4). 61 hand-rolled tables
+     carried 15 different header styles; they all point here now. */
+  .table-head {
+    background-color: var(--muted);
+    text-align: left;
+    font-size: var(--text-xs);
+    line-height: 1rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.025em;
+    color: var(--foreground-secondary);
+  }
+  .table-head :is(th) {
+    font-weight: inherit;
+    color: inherit;
+  }
+}
+
 @layer utilities {
   /* Density-driven sizing, used by the shared primitives. */
   .h-control { height: var(--control-h); }

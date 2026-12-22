@@ -73,14 +73,14 @@ export default function PlanningListPage() {
 
       <div className="bg-card rounded-xl border border-border shadow-sm overflow-x-auto">
         <table className="w-full text-sm min-w-[860px]">
-          <thead className="bg-background border-b border-border">
-            <tr className="text-left text-xs uppercase text-muted-foreground">
-              <th className="px-4 py-3 font-medium">Project</th>
-              <th className="px-4 py-3 font-medium">Type</th>
-              <th className="px-4 py-3 font-medium">Warehouse</th>
-              <th className="px-4 py-3 font-medium">Dates</th>
-              <th className="px-4 py-3 font-medium">Plan status</th>
-              <th className="px-4 py-3 font-medium">Latest calculation</th>
+          <thead className="table-head border-b border-border">
+            <tr className="text-left">
+              <th className="px-4 py-3">Project</th>
+              <th className="px-4 py-3">Type</th>
+              <th className="px-4 py-3">Warehouse</th>
+              <th className="px-4 py-3">Dates</th>
+              <th className="px-4 py-3">Plan status</th>
+              <th className="px-4 py-3">Latest calculation</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border">

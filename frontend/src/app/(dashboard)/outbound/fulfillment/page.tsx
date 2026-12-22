@@ -531,20 +531,20 @@ function ActionQueueTable({
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
-              <thead>
-                <tr className="bg-background border-b border-border">
+              <thead className="table-head">
+                <tr className="border-b border-border">
                   <SortTh label={F.col.requestTime} field="time" current={sortField} asc={sortAsc} onSort={onSort} className="w-[110px]" />
-                  <th className="px-3 py-2.5 text-left text-[11px] font-semibold text-muted-foreground uppercase tracking-wide w-[130px]">{F.col.orderNo}</th>
-                  <th className="px-3 py-2.5 text-left text-[11px] font-semibold text-muted-foreground uppercase tracking-wide w-[120px]">{F.col.status}</th>
+                  <th className="px-3 py-2.5 text-left w-[130px]">{F.col.orderNo}</th>
+                  <th className="px-3 py-2.5 text-left w-[120px]">{F.col.status}</th>
                   <SortTh label={F.col.sla} field="sla"  current={sortField} asc={sortAsc} onSort={onSort} className="w-[72px]" />
-                  <th className="px-3 py-2.5 text-center text-[11px] font-semibold text-muted-foreground uppercase tracking-wide w-[56px]">{F.col.items}</th>
-                  <th className="px-3 py-2.5 text-left text-[11px] font-semibold text-muted-foreground uppercase tracking-wide w-[96px]">
+                  <th className="px-3 py-2.5 text-center w-[56px]">{F.col.items}</th>
+                  <th className="px-3 py-2.5 text-left w-[96px]">
                     {ownerColHeader(selectedLane, F)}
                   </th>
-                  <th className="px-3 py-2.5 text-left text-[11px] font-semibold text-muted-foreground uppercase tracking-wide w-[140px]">
+                  <th className="px-3 py-2.5 text-left w-[140px]">
                     {extraColHeader(selectedLane, F)}
                   </th>
-                  <th className="px-3 py-2.5 text-left text-[11px] font-semibold text-muted-foreground uppercase tracking-wide">{F.col.action}</th>
+                  <th className="px-3 py-2.5 text-left">{F.col.action}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">

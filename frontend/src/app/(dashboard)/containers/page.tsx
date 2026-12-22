@@ -154,15 +154,15 @@ export default function ContainersPage() {
 
       <div className="overflow-x-auto rounded-xl border border-border bg-card shadow-sm">
         <table className="w-full text-sm">
-          <thead className="bg-background text-left text-foreground-secondary">
+          <thead className="table-head">
             <tr>
-              <th className="px-4 py-3 font-medium">{C.code}</th>
-              <th className="px-4 py-3 font-medium">{C.name}</th>
-              <th className="px-4 py-3 font-medium">{C.kind}</th>
-              <th className="px-4 py-3 font-medium">{C.place}</th>
-              <th className="px-4 py-3 text-right font-medium">{C.contents}</th>
-              <th className="px-4 py-3 font-medium">{C.status}</th>
-              <th className="px-4 py-3 font-medium" />
+              <th className="px-4 py-3">{C.code}</th>
+              <th className="px-4 py-3">{C.name}</th>
+              <th className="px-4 py-3">{C.kind}</th>
+              <th className="px-4 py-3">{C.place}</th>
+              <th className="px-4 py-3 text-right">{C.contents}</th>
+              <th className="px-4 py-3">{C.status}</th>
+              <th className="px-4 py-3" />
             </tr>
           </thead>
           <tbody className="divide-y divide-border">

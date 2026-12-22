@@ -280,12 +280,12 @@ export function OfferableSpace({ rows, canOpenSimulator }: { rows: WarehouseSpac
       {rows.length === 0 ? <EmptyNote>{S.empty}</EmptyNote> : (
         <div className="-mx-4 overflow-x-auto sm:mx-0">
           <table className="w-full min-w-[420px] text-sm">
-            <thead>
-              <tr className="bg-background text-left text-xs uppercase tracking-wide text-muted-foreground">
-                <th className="px-3 py-2 font-medium">{M.warehouse}</th>
-                <th className="px-3 py-2 text-right font-medium">{M.freeArea}</th>
-                <th className="px-3 py-2 text-right font-medium">{M.emptySlots}</th>
-                <th className="px-3 py-2 text-right font-medium">{M.used}</th>
+            <thead className="table-head">
+              <tr className="text-left">
+                <th className="px-3 py-2">{M.warehouse}</th>
+                <th className="px-3 py-2 text-right">{M.freeArea}</th>
+                <th className="px-3 py-2 text-right">{M.emptySlots}</th>
+                <th className="px-3 py-2 text-right">{M.used}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">

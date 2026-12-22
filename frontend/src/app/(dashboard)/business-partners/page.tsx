@@ -16,6 +16,7 @@ import { useDiscardGuard } from '@/hooks/use-discard-guard';
 import { cn, hasUnsavedChanges } from '@/lib/utils';
 import { getT, useT } from '@/i18n';
 import { Field } from '@/components/ui/field';
+import { SortableTh, useTableSort } from '@/components/ui/sortable-th';
 
 const BLANK_BRAND_FORM = { name: '', contact: '' };
 const BLANK_VENDOR_FORM = { code: '', name: '', contact: '', email: '' };
@@ -67,6 +68,13 @@ function BrandTab() {
   const [edit, setEdit] = useState<any>(null);
   const [editBaseline, setEditBaseline] = useState<any>(null); // snapshot at open-time, for the unsaved-changes guard
   const [form, setForm] = useState(BLANK_BRAND_FORM);
+  const { sort, toggle: toggleSort, sorted: sortedRows } = useTableSort<any, 'code' | 'name' | 'contact' | 'products' | 'status'>(rows, {
+    code: (b) => b.code,
+    name: (b) => b.name,
+    contact: (b) => b.contact,
+    products: (b) => b._count?.products ?? 0,
+    status: (b) => (b.isActive ? 0 : 1),
+  });
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -115,18 +123,18 @@ function BrandTab() {
 
       <div className="bg-card rounded-xl border border-border shadow-sm overflow-x-auto">
         <table className="w-full text-sm">
-          <thead><tr className="border-b border-border bg-background text-xs uppercase tracking-wide">
-            <th className="text-left px-4 py-3 font-semibold text-muted-foreground">{B.cols.code}</th>
-            <th className="text-left px-4 py-3 font-semibold text-muted-foreground">{B.cols.name}</th>
-            <th className="text-left px-4 py-3 font-semibold text-muted-foreground">{B.cols.contact}</th>
-            <th className="text-center px-4 py-3 font-semibold text-muted-foreground">{B.cols.products}</th>
-            <th className="text-left px-4 py-3 font-semibold text-muted-foreground">{B.cols.status}</th>
-            <th className="text-left px-4 py-3 font-semibold text-muted-foreground">{B.cols.actions}</th>
+          <thead className="table-head"><tr className="border-b border-border">
+            <SortableTh sortKey="code" sort={sort} onSort={toggleSort} className="px-4 py-3">{B.cols.code}</SortableTh>
+            <SortableTh sortKey="name" sort={sort} onSort={toggleSort} className="px-4 py-3">{B.cols.name}</SortableTh>
+            <SortableTh sortKey="contact" sort={sort} onSort={toggleSort} className="px-4 py-3">{B.cols.contact}</SortableTh>
+            <SortableTh sortKey="products" sort={sort} onSort={toggleSort} align="center" className="px-4 py-3">{B.cols.products}</SortableTh>
+            <SortableTh sortKey="status" sort={sort} onSort={toggleSort} className="px-4 py-3">{B.cols.status}</SortableTh>
+            <th className="text-left px-4 py-3">{B.cols.actions}</th>
           </tr></thead>
           <tbody className="divide-y divide-border">
             {loading ? [...Array(4)].map((_, i) => <tr key={i}>{[...Array(6)].map((_, j) => <td key={j} className="px-4 py-3"><Skeleton className="h-4" /></td>)}</tr>)
               : rows.length === 0 ? <tr><td colSpan={6} className="px-4 py-10 text-center text-muted-foreground">{B.brand.empty}</td></tr>
-              : rows.map((b) => (
+              : sortedRows.map((b: any) => (
                 <tr key={b.id} className="hover:bg-muted">
                   <td className="px-4 py-3 font-mono text-xs font-bold text-primary">{b.code}</td>
                   <td className="px-4 py-3 font-medium text-foreground">{b.name}</td>
@@ -251,14 +259,14 @@ function FamilyTab() {
 
       <div className="bg-card rounded-xl border border-border shadow-sm overflow-x-auto">
         <table className="w-full text-sm">
-          <thead><tr className="border-b border-border bg-background text-xs uppercase tracking-wide">
-            <th className="text-left px-4 py-3 font-semibold text-muted-foreground">{B.cols.code}</th>
-            <th className="text-left px-4 py-3 font-semibold text-muted-foreground">{B.cols.name}</th>
-            <th className="text-left px-4 py-3 font-semibold text-muted-foreground">{F.parent}</th>
-            <th className="text-center px-4 py-3 font-semibold text-muted-foreground">{B.cols.products}</th>
-            <th className="text-center px-4 py-3 font-semibold text-muted-foreground">{F.subGroups}</th>
-            <th className="text-left px-4 py-3 font-semibold text-muted-foreground">{B.cols.status}</th>
-            <th className="text-left px-4 py-3 font-semibold text-muted-foreground">{B.cols.actions}</th>
+          <thead className="table-head"><tr className="border-b border-border">
+            <th className="text-left px-4 py-3">{B.cols.code}</th>
+            <th className="text-left px-4 py-3">{B.cols.name}</th>
+            <th className="text-left px-4 py-3">{F.parent}</th>
+            <th className="text-center px-4 py-3">{B.cols.products}</th>
+            <th className="text-center px-4 py-3">{F.subGroups}</th>
+            <th className="text-left px-4 py-3">{B.cols.status}</th>
+            <th className="text-left px-4 py-3">{B.cols.actions}</th>
           </tr></thead>
           <tbody className="divide-y divide-border">
             {loading ? [...Array(4)].map((_, i) => <tr key={i}>{[...Array(7)].map((_, j) => <td key={j} className="px-4 py-3"><Skeleton className="h-4" /></td>)}</tr>)
@@ -372,14 +380,14 @@ function VendorTab() {
 
       <div className="bg-card rounded-xl border border-border shadow-sm overflow-x-auto">
         <table className="w-full text-sm">
-          <thead><tr className="border-b border-border bg-background text-xs uppercase tracking-wide">
-            <th className="text-left px-4 py-3 font-semibold text-muted-foreground">{B.cols.code}</th>
-            <th className="text-left px-4 py-3 font-semibold text-muted-foreground">{B.cols.name}</th>
-            <th className="text-left px-4 py-3 font-semibold text-muted-foreground">{B.cols.contact}</th>
-            <th className="text-left px-4 py-3 font-semibold text-muted-foreground">{B.cols.email}</th>
-            <th className="text-center px-4 py-3 font-semibold text-muted-foreground">{B.cols.rtvCases}</th>
-            <th className="text-left px-4 py-3 font-semibold text-muted-foreground">{B.cols.status}</th>
-            <th className="text-left px-4 py-3 font-semibold text-muted-foreground">{B.cols.actions}</th>
+          <thead className="table-head"><tr className="border-b border-border">
+            <th className="text-left px-4 py-3">{B.cols.code}</th>
+            <th className="text-left px-4 py-3">{B.cols.name}</th>
+            <th className="text-left px-4 py-3">{B.cols.contact}</th>
+            <th className="text-left px-4 py-3">{B.cols.email}</th>
+            <th className="text-center px-4 py-3">{B.cols.rtvCases}</th>
+            <th className="text-left px-4 py-3">{B.cols.status}</th>
+            <th className="text-left px-4 py-3">{B.cols.actions}</th>
           </tr></thead>
           <tbody className="divide-y divide-border">
             {loading ? [...Array(4)].map((_, i) => <tr key={i}>{[...Array(7)].map((_, j) => <td key={j} className="px-4 py-3"><Skeleton className="h-4" /></td>)}</tr>)
@@ -446,14 +454,14 @@ function RollupTab() {
       <p className="text-xs text-muted-foreground">{B.rollup.intro}</p>
       <div className="bg-card rounded-xl border border-border shadow-sm overflow-x-auto">
         <table className="w-full text-sm">
-          <thead><tr className="border-b border-border bg-background text-xs uppercase tracking-wide">
-            <th className="text-left px-4 py-3 font-semibold text-muted-foreground">{B.cols.brand}</th>
-            <th className="text-center px-4 py-3 font-semibold text-muted-foreground">{B.cols.skus}</th>
-            <th className="text-center px-4 py-3 font-semibold text-muted-foreground">{B.cols.totalQty}</th>
-            <th className="text-center px-4 py-3 font-semibold text-muted-foreground">{B.cols.available}</th>
-            <th className="text-center px-4 py-3 font-semibold text-muted-foreground">{B.cols.reserved}</th>
-            <th className="text-center px-4 py-3 font-semibold text-muted-foreground">{B.cols.rtvPending}</th>
-            <th className="text-right px-4 py-3 font-semibold text-muted-foreground">{B.cols.value}</th>
+          <thead className="table-head"><tr className="border-b border-border">
+            <th className="text-left px-4 py-3">{B.cols.brand}</th>
+            <th className="text-center px-4 py-3">{B.cols.skus}</th>
+            <th className="text-center px-4 py-3">{B.cols.totalQty}</th>
+            <th className="text-center px-4 py-3">{B.cols.available}</th>
+            <th className="text-center px-4 py-3">{B.cols.reserved}</th>
+            <th className="text-center px-4 py-3">{B.cols.rtvPending}</th>
+            <th className="text-right px-4 py-3">{B.cols.value}</th>
           </tr></thead>
           <tbody className="divide-y divide-border">
             {loading ? [...Array(4)].map((_, i) => <tr key={i}>{[...Array(7)].map((_, j) => <td key={j} className="px-4 py-3"><Skeleton className="h-4" /></td>)}</tr>)

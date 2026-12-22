@@ -109,13 +109,13 @@ export default function PutawayPage() {
       <PageHeader title={P.title} subtitle={P.subtitle} icon={MapPin} />
       <div className="bg-card rounded-xl border border-border shadow-sm overflow-hidden">
         <table className="w-full text-sm">
-          <thead><tr className="border-b border-border bg-background">
-            <th className="text-left px-4 py-3 font-medium text-foreground-secondary">{P.table.stockItem}</th>
-            <th className="text-left px-4 py-3 font-medium text-foreground-secondary">{P.table.product}</th>
-            <th className="text-left px-4 py-3 font-medium text-foreground-secondary">{P.table.qty}</th>
-            <th className="text-left px-4 py-3 font-medium text-foreground-secondary">{P.table.suggested}</th>
-            <th className="text-left px-4 py-3 font-medium text-foreground-secondary">{P.table.status}</th>
-            <th className="text-left px-4 py-3 font-medium text-foreground-secondary">{P.table.action}</th>
+          <thead className="table-head"><tr className="border-b border-border">
+            <th className="text-left px-4 py-3">{P.table.stockItem}</th>
+            <th className="text-left px-4 py-3">{P.table.product}</th>
+            <th className="text-left px-4 py-3">{P.table.qty}</th>
+            <th className="text-left px-4 py-3">{P.table.suggested}</th>
+            <th className="text-left px-4 py-3">{P.table.status}</th>
+            <th className="text-left px-4 py-3">{P.table.action}</th>
           </tr></thead>
           <tbody className="divide-y divide-border">
             {loading ? [...Array(4)].map((_, i) => <tr key={i}>{[...Array(6)].map((_, j) => <td key={j} className="px-4 py-3"><Skeleton className="h-4" /></td>)}</tr>)

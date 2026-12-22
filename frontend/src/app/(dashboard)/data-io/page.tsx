@@ -167,12 +167,12 @@ export default function DataIOPage() {
               )}
               <div className="bg-card rounded-xl border border-border shadow-sm overflow-auto max-h-[480px]">
                 <table className="w-full text-xs">
-                  <thead className="sticky top-0">
-                    <tr className="bg-background border-b border-border">
-                      <th className="text-left px-3 py-2 font-medium text-foreground-secondary">#</th>
-                      <th className="text-left px-3 py-2 font-medium text-foreground-secondary">{D.col.status}</th>
-                      {preview.columns.map((c) => <th key={c} className="text-left px-3 py-2 font-medium text-foreground-secondary">{c}</th>)}
-                      <th className="text-left px-3 py-2 font-medium text-foreground-secondary">{D.col.errors}</th>
+                  <thead className="sticky top-0 z-10 table-head">
+                    <tr className="border-b border-border">
+                      <th className="text-left px-3 py-2">#</th>
+                      <th className="text-left px-3 py-2">{D.col.status}</th>
+                      {preview.columns.map((c) => <th key={c} className="text-left px-3 py-2">{c}</th>)}
+                      <th className="text-left px-3 py-2">{D.col.errors}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border">

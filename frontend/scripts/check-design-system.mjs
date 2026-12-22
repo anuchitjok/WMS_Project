@@ -39,6 +39,22 @@ const RULES = [
     level: 'error',
   },
   {
+    id: 'unstyled-table-header',
+    re: /<thead(?![^>]*(?:table-head|THEAD))[^>]*>/g,
+    message:
+      'Table header must carry the one header treatment: className="table-head" (globals.css) or the THEAD constant.',
+    level: 'error',
+    allow: (rel) => rel.startsWith('components/ui/'),
+  },
+  {
+    id: 'local-status-colour-map',
+    re: /^\s*[A-Za-z_]+:\s*'[^']*\b(?:bg|text)-(?:accent|primary|danger|warning|info|success)[-\w]*\s+[^']*',?\s*$/gm,
+    message:
+      'Status colour belongs in lib/status.ts. Use statusClasses(value) or <StatusBadge>, not a per-file map.',
+    level: 'warn',
+    allow: (rel) => rel === 'lib/status.ts' || rel.startsWith('components/ui/'),
+  },
+  {
     id: 'arbitrary-font-size',
     re: /\btext-\[\d+px\]/g,
     message: 'Arbitrary font size. Use the type scale: text-xs | text-sm | text-base | text-lg | text-xl | text-2xl.',

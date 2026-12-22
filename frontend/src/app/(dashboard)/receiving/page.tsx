@@ -481,12 +481,12 @@ function ImportReceivingDialog({ warehouses, onCreated }: { warehouses: any[]; o
               {/* The file's own columns scroll inside this box, so a wide file never widens the dialog. */}
               <div className="max-w-full overflow-auto rounded-lg border border-border max-h-[320px]">
                 <table className="w-full text-xs">
-                  <thead className="sticky top-0">
-                    <tr className="bg-background border-b border-border">
-                      <th className="text-left px-2 py-1.5 font-medium text-foreground-secondary">#</th>
-                      <th className="text-left px-2 py-1.5 font-medium text-foreground-secondary">{I.colStatus}</th>
-                      {preview.columns.map((c) => <th key={c} className="text-left px-2 py-1.5 font-medium text-foreground-secondary">{c}</th>)}
-                      <th className="text-left px-2 py-1.5 font-medium text-foreground-secondary">{I.colErrors}</th>
+                  <thead className="sticky top-0 z-10 table-head">
+                    <tr className="border-b border-border">
+                      <th className="text-left px-2 py-1.5">#</th>
+                      <th className="text-left px-2 py-1.5">{I.colStatus}</th>
+                      {preview.columns.map((c) => <th key={c} className="text-left px-2 py-1.5">{c}</th>)}
+                      <th className="text-left px-2 py-1.5">{I.colErrors}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border">
@@ -1098,14 +1098,14 @@ export default function ReceivingPage() {
       {tab === 'all' && (
         <div className="bg-card rounded-xl border border-border shadow-sm overflow-hidden">
           <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b border-border bg-background">
-                <th className="text-left px-4 py-3 font-medium text-foreground-secondary">{RV.table.grNo}</th>
-                <th className="text-left px-4 py-3 font-medium text-foreground-secondary">{RV.table.source}</th>
-                <th className="text-left px-4 py-3 font-medium text-foreground-secondary">{RV.table.items}</th>
-                <th className="text-left px-4 py-3 font-medium text-foreground-secondary">{RV.table.outcomes}</th>
-                <th className="text-left px-4 py-3 font-medium text-foreground-secondary">{RV.table.status}</th>
-                <th className="text-left px-4 py-3 font-medium text-foreground-secondary">{RV.table.received}</th>
+            <thead className="table-head">
+              <tr className="border-b border-border">
+                <th className="text-left px-4 py-3">{RV.table.grNo}</th>
+                <th className="text-left px-4 py-3">{RV.table.source}</th>
+                <th className="text-left px-4 py-3">{RV.table.items}</th>
+                <th className="text-left px-4 py-3">{RV.table.outcomes}</th>
+                <th className="text-left px-4 py-3">{RV.table.status}</th>
+                <th className="text-left px-4 py-3">{RV.table.received}</th>
                 {canReverse && <th className="px-4 py-3" />}
               </tr>
             </thead>

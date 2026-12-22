@@ -51,15 +51,15 @@ export function RackTypesTab({ rackTypes, loading, isAdmin, onChanged }: { rackT
       {loading ? <div className="p-5"><Skeleton className="h-32" /></div> : rows.length === 0 ? <p className="px-5 pb-6 text-sm text-muted-foreground">{rt.empty}</p> : (
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
-            <thead className="bg-background text-xs uppercase text-muted-foreground">
+            <thead className="table-head">
               <tr>
-                <th className="text-left font-medium px-5 py-2">{rt.code}</th>
-                <th className="text-left font-medium px-3 py-2">{rt.category}</th>
-                <th className="text-left font-medium px-3 py-2">{rt.size}</th>
-                <th className="text-left font-medium px-3 py-2">{rt.grid}</th>
-                <th className="text-right font-medium px-3 py-2">{rt.slotCapacity}</th>
-                <th className="text-right font-medium px-3 py-2">{rt.racksUsing}</th>
-                <th className="text-left font-medium px-3 py-2">{rt.status}</th>
+                <th className="text-left px-5 py-2">{rt.code}</th>
+                <th className="text-left px-3 py-2">{rt.category}</th>
+                <th className="text-left px-3 py-2">{rt.size}</th>
+                <th className="text-left px-3 py-2">{rt.grid}</th>
+                <th className="text-right px-3 py-2">{rt.slotCapacity}</th>
+                <th className="text-right px-3 py-2">{rt.racksUsing}</th>
+                <th className="text-left px-3 py-2">{rt.status}</th>
                 {isAdmin && <th className="px-5 py-2" />}
               </tr>
             </thead>

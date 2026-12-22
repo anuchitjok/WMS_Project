@@ -113,10 +113,10 @@ export function OperationsTrend({
       ) : (
         <div className="max-h-[300px] overflow-auto rounded-lg border border-border">
           <table className="w-full text-sm">
-            <thead className="sticky top-0 bg-background text-[11px] uppercase tracking-wide text-muted-foreground">
+            <thead className="sticky top-0 z-10 table-head">
               <tr>
-                <th className="px-3 py-2 text-left font-semibold">{T.period}</th>
-                {series.map((s) => <th key={s.key} className="px-3 py-2 text-right font-semibold">{s.label}</th>)}
+                <th className="px-3 py-2 text-left">{T.period}</th>
+                {series.map((s) => <th key={s.key} className="px-3 py-2 text-right">{s.label}</th>)}
               </tr>
             </thead>
             <tbody className="divide-y divide-border">

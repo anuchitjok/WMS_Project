@@ -21,6 +21,7 @@ import { governanceApi, type UsersCapabilities } from '@/lib/api-governance';
 import { useAuthStore } from '@/store/auth.store';
 import { ImportUsersDialog } from './import-users-dialog';
 import { Field } from '@/components/ui/field';
+import { SortableTh, useTableSort } from '@/components/ui/sortable-th';
 
 const ENUM_ROLES = ['SYSTEM_ADMIN', 'WAREHOUSE_MANAGER', 'WAREHOUSE_SUPERVISOR', 'WAREHOUSE_STAFF', 'REQUESTER', 'DEPT_APPROVER', 'RTV_OFFICER', 'AUDITOR'];
 
@@ -168,6 +169,14 @@ export default function UsersPage() {
     try { await userRolesApi.unassign(editUser.id, aid); setAssignments(await userRolesApi.list(editUser.id)); toast.success(getT().m.users.toast.roleRemoved); }
     catch (e: any) { toast.error(e.message); }
   }
+  const { sort, toggle: toggleSort, sorted: sortedUsers } = useTableSort<any, 'name' | 'username' | 'role' | 'lastLogin' | 'status'>(users, {
+    name: (u) => u.fullName ?? u.username,
+    username: (u) => u.username,
+    role: (u) => u.role,
+    lastLogin: (u) => (u.lastLoginAt ? new Date(u.lastLoginAt).getTime() : null),
+    status: (u) => (u.isActive ? 0 : 1),
+  });
+
   function toggleWh(list: string[], id: string) { return list.includes(id) ? list.filter((x) => x !== id) : [...list, id]; }
 
   const createGuard = useDiscardGuard(hasUnsavedChanges(form, BLANK_USER_FORM), () => { setCreateOpen(false); setForm(BLANK_USER_FORM); });
@@ -251,20 +260,20 @@ export default function UsersPage() {
 
       <div className="bg-card rounded-xl border border-border shadow-sm overflow-x-auto">
         <table className="w-full text-sm">
-          <thead><tr className="border-b border-border bg-background text-xs uppercase tracking-wide text-muted-foreground">
-            <th className="text-left px-4 py-3 font-medium">{U.cols.name}</th>
-            <th className="text-left px-4 py-3 font-medium">{U.cols.username}</th>
-            <th className="text-left px-4 py-3 font-medium">{U.cols.role}</th>
-            <th className="text-left px-4 py-3 font-medium">{U.cols.warehouses}</th>
-            <th className="text-left px-4 py-3 font-medium">{U.cols.lastLogin}</th>
-            <th className="text-left px-4 py-3 font-medium">{U.cols.status}</th>
-            <th className="text-left px-4 py-3 font-medium">{U.cols.actions}</th>
+          <thead className="table-head"><tr className="border-b border-border">
+            <SortableTh sortKey="name" sort={sort} onSort={toggleSort} className="px-4 py-3">{U.cols.name}</SortableTh>
+            <SortableTh sortKey="username" sort={sort} onSort={toggleSort} className="px-4 py-3">{U.cols.username}</SortableTh>
+            <SortableTh sortKey="role" sort={sort} onSort={toggleSort} className="px-4 py-3">{U.cols.role}</SortableTh>
+            <th className="text-left px-4 py-3">{U.cols.warehouses}</th>
+            <SortableTh sortKey="lastLogin" sort={sort} onSort={toggleSort} className="px-4 py-3">{U.cols.lastLogin}</SortableTh>
+            <SortableTh sortKey="status" sort={sort} onSort={toggleSort} className="px-4 py-3">{U.cols.status}</SortableTh>
+            <th className="text-left px-4 py-3">{U.cols.actions}</th>
           </tr></thead>
           <tbody className="divide-y divide-border">
             {loading ? [...Array(4)].map((_, i) => <tr key={i}>{[...Array(7)].map((_, j) => <td key={j} className="px-4 py-3"><Skeleton className="h-4" /></td>)}</tr>)
               : users.length === 0 ? (
                 <tr><td colSpan={7} className="px-4 py-10 text-center text-sm text-muted-foreground">{U.empty}</td></tr>
-              ) : users.map((u) => {
+              ) : sortedUsers.map((u: any) => {
                 const scope = warehouseScopeLabel(u, U, t);
                 return (
                   <tr key={u.id} className="hover:bg-muted">

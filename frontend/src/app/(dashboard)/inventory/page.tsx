@@ -489,20 +489,20 @@ export default function InventoryPage() {
         <div className="flex-1 min-h-[320px] bg-card border border-border rounded-xl shadow-sm overflow-hidden flex flex-col">
           <div className="overflow-auto flex-1">
             <table className="w-full text-xs min-w-[1500px]">
-              <thead className="sticky top-0 z-10">
+              <thead className="sticky top-0 z-10 table-head">
                 <tr>
-                  <th className="bg-muted border-b border-border w-8" />
+                  <th className="border-b border-border w-8" />
                   {bands.map((b, i) => (
                     <th key={i} colSpan={b.count} className={cn('text-center text-[10px] font-bold py-2 uppercase tracking-widest bg-muted border-b border-r border-border', GROUP_ACCENT[b.group as GroupKey])}>{I.groups[b.group as GroupKey]}</th>
                   ))}
-                  <th className="bg-muted border-b border-border" />
+                  <th className="border-b border-border" />
                 </tr>
-                <tr className="bg-background">
-                  <th className="w-8 bg-background border-b border-border" />
+                <tr>
+                  <th className="w-8 border-b border-border" />
                   {visibleColumns.map((col) => (
-                    <th key={col.key} className="text-left px-3 py-2.5 font-semibold text-[11px] uppercase tracking-wide whitespace-nowrap text-muted-foreground border-b border-r border-border">{col.label}</th>
+                    <th key={col.key} className="text-left px-3 py-2.5 whitespace-nowrap border-b border-r border-border">{col.label}</th>
                   ))}
-                  <th className="px-3 py-2.5 bg-background border-b border-border w-16 text-center text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">{I.cols.actions}</th>
+                  <th className="px-3 py-2.5 border-b border-border w-16 text-center">{I.cols.actions}</th>
                 </tr>
               </thead>
               <tbody>

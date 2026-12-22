@@ -160,7 +160,7 @@ function RisksView({ r }: { r: any }) {
           {!!r.whatIfs?.length && (
             <Section title="Alternatives to consider" hint="Each re-runs the calculation with one change. Nothing is applied — create a scenario to adopt one.">
               <table className="w-full text-sm">
-                <thead><tr className="text-left text-xs text-muted-foreground"><th className="pb-2 font-medium">Change</th><th className="pb-2 font-medium">Finish</th><th className="pb-2 font-medium">People</th></tr></thead>
+                <thead className="table-head"><tr className="text-left"><th className="pb-2">Change</th><th className="pb-2">Finish</th><th className="pb-2">People</th></tr></thead>
                 <tbody className="divide-y divide-border">
                   {r.whatIfs.map((w: any) => (
                     <tr key={w.key}>
@@ -298,8 +298,8 @@ function WorkflowView({ r }: { r: any }) {
       <Section title="Stage throughput" hint="Click a row to see the formulas.">
         <div className="overflow-x-auto">
           <table className="w-full text-sm min-w-[900px]">
-            <thead className="bg-background"><tr className="text-left text-xs uppercase text-muted-foreground">
-              {['Stage', 'Input', 'Rework', 'Scrap', 'Min/unit', 'Capacity/day', 'Duration (h)', 'Start', 'Finish', 'Start bound by', 'Queue est.'].map((h) => <th key={h} className="px-3 py-2.5 font-medium">{h}</th>)}
+            <thead className="table-head"><tr className="text-left">
+              {['Stage', 'Input', 'Rework', 'Scrap', 'Min/unit', 'Capacity/day', 'Duration (h)', 'Start', 'Finish', 'Start bound by', 'Queue est.'].map((h) => <th key={h} className="px-3 py-2.5">{h}</th>)}
             </tr></thead>
             <tbody className="divide-y divide-border">
               {r.stages.map((s: any) => (
@@ -350,7 +350,7 @@ function ManpowerView({ r, cur }: { r: any; cur: string }) {
       <div className="grid lg:grid-cols-2 gap-4">
         <Section title="Workload by stage">
           <table className="w-full text-sm">
-            <thead><tr className="text-left text-xs uppercase text-muted-foreground"><th className="pb-2 font-medium">Stage</th><th className="pb-2 font-medium">Skill</th><th className="pb-2 font-medium">Hours</th><th className="pb-2 font-medium">Share</th><th className="pb-2 font-medium">Crew/shift</th>{r.cost && <th className="pb-2 font-medium">Labour</th>}</tr></thead>
+            <thead className="table-head"><tr className="text-left"><th className="pb-2">Stage</th><th className="pb-2">Skill</th><th className="pb-2">Hours</th><th className="pb-2">Share</th><th className="pb-2">Crew/shift</th>{r.cost && <th className="pb-2">Labour</th>}</tr></thead>
             <tbody className="divide-y divide-border">
               {m.byStage.map((s: any) => (
                 <tr key={s.key}>
@@ -365,7 +365,7 @@ function ManpowerView({ r, cur }: { r: any; cur: string }) {
         </Section>
         <Section title="By skill and shift">
           <table className="w-full text-sm">
-            <thead><tr className="text-left text-xs uppercase text-muted-foreground"><th className="pb-2 font-medium">Skill</th><th className="pb-2 font-medium">Hours</th><th className="pb-2 font-medium">Peak crew/shift</th><th className="pb-2 font-medium">Headcount</th></tr></thead>
+            <thead className="table-head"><tr className="text-left"><th className="pb-2">Skill</th><th className="pb-2">Hours</th><th className="pb-2">Peak crew/shift</th><th className="pb-2">Headcount</th></tr></thead>
             <tbody className="divide-y divide-border">
               {m.bySkill.map((s: any) => <tr key={s.skill}><td className="py-2">{s.skill}</td><td className="py-2">{fmt(s.laborHours)}</td><td className="py-2">{s.peakCrewPerShift}</td><td className="py-2">{s.headcount}</td></tr>)}
             </tbody>
@@ -493,7 +493,7 @@ function CostView({ r }: { r: any }) {
       </Section>
       <Section title="Cost by stage">
         <table className="w-full text-sm">
-          <thead><tr className="text-left text-xs uppercase text-muted-foreground"><th className="pb-2 font-medium">Stage</th><th className="pb-2 font-medium text-right">Labour</th><th className="pb-2 font-medium text-right">Material</th></tr></thead>
+          <thead className="table-head"><tr className="text-left"><th className="pb-2">Stage</th><th className="pb-2 text-right">Labour</th><th className="pb-2 text-right">Material</th></tr></thead>
           <tbody className="divide-y divide-border">
             {c.byStage.map((s: any) => <tr key={s.key}><td className="py-2">{s.name}</td><td className="py-2 text-right">{money(s.labor, c.currency)}</td><td className="py-2 text-right">{money(s.material, c.currency)}</td></tr>)}
           </tbody>

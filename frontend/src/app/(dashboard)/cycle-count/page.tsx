@@ -11,14 +11,16 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { formatDate } from '@/lib/utils';
 import { keyActivate } from '@/lib/a11y';
+import { statusClasses } from '@/lib/status';
 
 const ACTIVE = ['OPEN', 'IN_PROGRESS', 'REVIEW'];
 
-const STATUS_COLORS: Record<string, string> = {
-  OPEN: 'bg-muted text-foreground-secondary', IN_PROGRESS: 'bg-warning-subtle text-warning-foreground',
-  REVIEW: 'bg-warning-subtle text-warning-foreground', APPROVED: 'bg-accent text-primary',
-  CLOSED: 'bg-border text-foreground-secondary', CANCELLED: 'bg-danger-subtle text-danger-foreground',
-};
+// Tones come from the one status table (lib/status.ts). This screen used to
+// call IN_PROGRESS amber and CANCELLED red while every other screen called
+// them neutral.
+const STATUS_COLORS: Record<string, string> = Object.fromEntries(
+  ['OPEN', 'IN_PROGRESS', 'REVIEW', 'APPROVED', 'CLOSED', 'CANCELLED'].map((s) => [s, statusClasses(s)]),
+);
 
 export default function CycleCountPage() {
   const [sessions, setSessions] = useState<any[]>([]);
@@ -98,13 +100,13 @@ export default function CycleCountPage() {
               </div>
               <div className="overflow-x-auto max-h-[55vh] overflow-y-auto">
                 <table className="w-full text-sm">
-                  <thead className="sticky top-0 bg-background">
+                  <thead className="sticky top-0 z-10 table-head">
                     <tr className="border-b border-border">
-                      <th className="text-left px-3 py-2 font-medium text-foreground-secondary">Product</th>
-                      <th className="text-left px-3 py-2 font-medium text-foreground-secondary">Location</th>
-                      <th className="text-center px-3 py-2 font-medium text-foreground-secondary">Expected</th>
-                      <th className="text-center px-3 py-2 font-medium text-foreground-secondary">Counted</th>
-                      <th className="text-center px-3 py-2 font-medium text-foreground-secondary">Variance</th>
+                      <th className="text-left px-3 py-2">Product</th>
+                      <th className="text-left px-3 py-2">Location</th>
+                      <th className="text-center px-3 py-2">Expected</th>
+                      <th className="text-center px-3 py-2">Counted</th>
+                      <th className="text-center px-3 py-2">Variance</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border">

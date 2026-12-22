@@ -118,12 +118,12 @@ export function ImportUsersDialog({ open, onOpenChange, onImported }: { open: bo
               )}
               <div className="rounded-xl border border-border overflow-auto max-h-[360px]">
                 <table className="w-full text-sm">
-                  <thead className="sticky top-0 bg-background">
-                    <tr className="border-b border-border text-xs uppercase text-muted-foreground">
-                      <th className="text-left px-3 py-2 font-medium">#</th>
-                      <th className="text-left px-3 py-2 font-medium">{D.col.status}</th>
-                      {preview.columns.map((c) => <th key={c} className="text-left px-3 py-2 font-medium normal-case">{c}</th>)}
-                      <th className="text-left px-3 py-2 font-medium">{D.col.errors}</th>
+                  <thead className="sticky top-0 z-10 table-head">
+                    <tr className="border-b border-border">
+                      <th className="text-left px-3 py-2">#</th>
+                      <th className="text-left px-3 py-2">{D.col.status}</th>
+                      {preview.columns.map((c) => <th key={c} className="text-left px-3 py-2">{c}</th>)}
+                      <th className="text-left px-3 py-2">{D.col.errors}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border">

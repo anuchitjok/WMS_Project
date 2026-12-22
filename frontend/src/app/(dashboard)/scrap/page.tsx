@@ -13,6 +13,8 @@ import { ReasonCodeField, reasonFilled, type ReasonValue } from '@/components/re
 import { StockPicker, type PickedStock } from '@/components/inventory/stock-picker';
 import { labelOf, useT } from '@/i18n';
 import { keyActivate } from '@/lib/a11y';
+import { statusClasses } from '@/lib/status';
+import { SortableTh, useTableSort } from '@/components/ui/sortable-th';
 
 // Same list the server accepts (stock-state ON_HAND_UNCOMMITTED).
 const SCRAPPABLE = ['AVAILABLE', 'QUARANTINE', 'DAMAGED', 'DOA', 'RTV_PENDING', 'RETURNED_UNUSED'];
@@ -22,13 +24,9 @@ const SCRAP_FLOW: Record<string, string[]> = {
   APPROVED: ['DISPOSED', 'CANCELLED'],
 };
 
-const STATUS_COLOR: Record<string, string> = {
-  PENDING_REVIEW: 'bg-warning-subtle text-warning-foreground',
-  APPROVED: 'bg-accent text-primary',
-  DISPOSED: 'bg-muted text-foreground-secondary',
-  REJECTED: 'bg-danger-subtle text-danger-foreground',
-  CANCELLED: 'bg-muted text-muted-foreground',
-};
+const STATUS_COLOR: Record<string, string> = Object.fromEntries(
+  ['PENDING_REVIEW', 'APPROVED', 'DISPOSED', 'REJECTED', 'CANCELLED'].map((s) => [s, statusClasses(s)]),
+);
 
 const DISPOSAL_OPTIONS = ['Destroy', 'Shred', 'Recycle', 'Donate', 'Other'];
 
@@ -52,6 +50,16 @@ export default function ScrapPage() {
   const statusLabel = (s: string) => labelOf(m.status.scrap, s);
   const disposalLabel = (d: string) => (S.disposal as Record<string, string>)[d] ?? d;
   const stockNote = (s: string) => (S.stockNote as Record<string, string>)[s];
+
+  const { sort, toggle: toggleSort, sorted: sortedRows } = useTableSort<any, 'ref' | 'product' | 'reason' | 'disposal' | 'qty' | 'requestedBy' | 'status'>(rows, {
+    ref: (c) => c.refNumber,
+    product: (c) => c.stockItem?.product?.name,
+    reason: (c) => c.reason,
+    disposal: (c) => (c.disposalMethod ? disposalLabel(c.disposalMethod) : null),
+    qty: (c) => Number(c.quantity ?? 0),
+    requestedBy: (c) => c.requestedBy?.fullName,
+    status: (c) => c.status,
+  }, { key: 'ref', dir: 'desc' });
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -206,16 +214,16 @@ export default function ScrapPage() {
       {/* Table */}
       <div className="bg-card rounded-xl border border-border shadow-sm overflow-hidden">
         <table className="w-full text-sm">
-          <thead>
-            <tr className="border-b border-border bg-background">
-              <th className="text-left px-4 py-3 font-medium text-foreground-secondary">{S.col.ref}</th>
-              <th className="text-left px-4 py-3 font-medium text-foreground-secondary">{S.col.product}</th>
-              <th className="text-left px-4 py-3 font-medium text-foreground-secondary">{S.col.reason}</th>
-              <th className="text-left px-4 py-3 font-medium text-foreground-secondary">{S.col.disposal}</th>
-              <th className="text-left px-4 py-3 font-medium text-foreground-secondary">{S.col.qty}</th>
-              <th className="text-left px-4 py-3 font-medium text-foreground-secondary">{S.col.requestedBy}</th>
-              <th className="text-left px-4 py-3 font-medium text-foreground-secondary">{S.col.status}</th>
-              <th className="text-left px-4 py-3 font-medium text-foreground-secondary">{S.col.actions}</th>
+          <thead className="table-head">
+            <tr className="border-b border-border">
+              <SortableTh sortKey="ref" sort={sort} onSort={toggleSort} className="px-4 py-3">{S.col.ref}</SortableTh>
+              <SortableTh sortKey="product" sort={sort} onSort={toggleSort} className="px-4 py-3">{S.col.product}</SortableTh>
+              <SortableTh sortKey="reason" sort={sort} onSort={toggleSort} className="px-4 py-3">{S.col.reason}</SortableTh>
+              <SortableTh sortKey="disposal" sort={sort} onSort={toggleSort} className="px-4 py-3">{S.col.disposal}</SortableTh>
+              <SortableTh sortKey="qty" sort={sort} onSort={toggleSort} className="px-4 py-3">{S.col.qty}</SortableTh>
+              <SortableTh sortKey="requestedBy" sort={sort} onSort={toggleSort} className="px-4 py-3">{S.col.requestedBy}</SortableTh>
+              <SortableTh sortKey="status" sort={sort} onSort={toggleSort} className="px-4 py-3">{S.col.status}</SortableTh>
+              <th className="text-left px-4 py-3">{S.col.actions}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
@@ -225,7 +233,7 @@ export default function ScrapPage() {
                 ))
               : rows.length === 0
               ? <tr><td colSpan={8} className="px-4 py-12 text-center text-muted-foreground">{S.empty}</td></tr>
-              : rows.map((c) => (
+              : sortedRows.map((c: any) => (
                   <tr key={c.id} className="hover:bg-muted">
                     <td className="px-4 py-3 font-mono text-xs font-semibold text-danger-foreground">{c.refNumber}</td>
                     <td className="px-4 py-3">

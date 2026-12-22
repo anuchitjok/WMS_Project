@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { Search } from 'lucide-react';
 import { productsApi, warehouseApi } from '@/lib/api';
 import { cn } from '@/lib/utils';
+import { TONE_SUBTLE, TONE_BORDER } from '@/lib/status';
 
 // Small building blocks shared by the MRP and warranty screens.
 
@@ -18,12 +19,14 @@ export const fmtDate = (d: string | Date | null | undefined) => (d ? String(type
 export const fmtPct = (n: number | null | undefined) => (n === null || n === undefined ? '—' : `${(n * 100).toFixed(1)}%`);
 
 type Tone = 'green' | 'amber' | 'red' | 'slate' | 'blue';
+// Colour-named tones kept for the existing call sites; the classes come from
+// the system tone table so a change there reaches MRP too.
 const TONE: Record<Tone, string> = {
-  green: 'bg-accent text-primary border-success-border',
-  amber: 'bg-warning-subtle text-warning-foreground border-warning-border',
-  red: 'bg-danger-subtle text-danger-foreground border-danger-border',
-  slate: 'bg-muted text-foreground-secondary border-border',
-  blue: 'bg-info-subtle text-info-foreground border-info-border',
+  green: cn(TONE_SUBTLE.success, TONE_BORDER.success),
+  amber: cn(TONE_SUBTLE.warning, TONE_BORDER.warning),
+  red: cn(TONE_SUBTLE.danger, TONE_BORDER.danger),
+  slate: cn(TONE_SUBTLE.neutral, TONE_BORDER.neutral),
+  blue: cn(TONE_SUBTLE.info, TONE_BORDER.info),
 };
 
 export function Pill({ tone = 'slate', children, title }: { tone?: Tone; children: React.ReactNode; title?: string }) {
@@ -101,8 +104,8 @@ export function Note({ children, tone = 'slate' }: { children: React.ReactNode; 
 
 export const TH = 'px-4 py-3 font-medium';
 export const TD = 'px-4 py-3';
-export const THEAD = 'bg-background border-b border-border';
-export const THEAD_ROW = 'text-left text-xs uppercase text-muted-foreground';
+export const THEAD = 'table-head border-b border-border';
+export const THEAD_ROW = '';
 export const SELECT = 'h-9 rounded-md border border-border bg-card px-3 text-sm';
 
 export function Field({ label, children, hint, className }: { label: string; children: React.ReactNode; hint?: string; className?: string }) {

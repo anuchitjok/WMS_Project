@@ -100,12 +100,12 @@ export default function SystemMasterPage() {
 
       <div className="bg-card rounded-xl border border-border shadow-sm overflow-hidden">
         <table className="w-full text-sm">
-          <thead className="bg-background border-b border-border">
-            <tr className="text-left text-xs uppercase text-muted-foreground">
-              {tab === 'reasons' && <th className="px-4 py-3 font-medium">Category</th>}
-              <th className="px-4 py-3 font-medium">Code</th>
-              <th className="px-4 py-3 font-medium">{tab === 'reasons' ? 'Description' : 'Name'}</th>
-              <th className="px-4 py-3 font-medium">Status</th>
+          <thead className="table-head border-b border-border">
+            <tr className="text-left">
+              {tab === 'reasons' && <th className="px-4 py-3">Category</th>}
+              <th className="px-4 py-3">Code</th>
+              <th className="px-4 py-3">{tab === 'reasons' ? 'Description' : 'Name'}</th>
+              <th className="px-4 py-3">Status</th>
               <th className="px-4 py-3" />
             </tr>
           </thead>

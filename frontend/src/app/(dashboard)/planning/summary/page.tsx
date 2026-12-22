@@ -217,14 +217,14 @@ function Summary() {
           <SectionTitle>Work plan</SectionTitle>
           <div className="overflow-x-auto print:overflow-visible">
           <table className="w-full text-sm mt-2 border-collapse">
-            <thead>
-              <tr className="text-left text-xs text-muted-foreground border-b border-border bg-background">
-                <th className="py-2 px-2 font-medium w-8">#</th>
-                <th className="py-2 pr-3 font-medium">Step</th>
-                <th className="py-2 pr-3 font-medium whitespace-nowrap">Start</th>
-                <th className="py-2 pr-3 font-medium whitespace-nowrap">Finish</th>
-                <th className="py-2 pr-3 font-medium text-right whitespace-nowrap">Days</th>
-                <th className="hidden sm:table-cell print:table-cell py-2 pr-2 font-medium w-[30%]">Timeline</th>
+            <thead className="table-head">
+              <tr className="text-left border-b border-border">
+                <th className="py-2 px-2 w-8">#</th>
+                <th className="py-2 pr-3">Step</th>
+                <th className="py-2 pr-3 whitespace-nowrap">Start</th>
+                <th className="py-2 pr-3 whitespace-nowrap">Finish</th>
+                <th className="py-2 pr-3 text-right whitespace-nowrap">Days</th>
+                <th className="hidden sm:table-cell print:table-cell py-2 pr-2 w-[30%]">Timeline</th>
               </tr>
             </thead>
             <tbody>

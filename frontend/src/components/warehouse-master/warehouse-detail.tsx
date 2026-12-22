@@ -129,12 +129,12 @@ export function WarehouseDetail({ warehouse, space, rackTypes, isAdmin, canEditL
         {(w.racks ?? []).length === 0 ? <p className="px-5 pb-5 text-sm text-muted-foreground">{wm.warehouse.noRacks}</p> : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
-              <thead className="bg-background text-xs uppercase text-muted-foreground">
+              <thead className="table-head">
                 <tr>
-                  <th className="text-left font-medium px-5 py-2">{wm.warehouse.rackCode}</th>
-                  <th className="text-left font-medium px-3 py-2">{wm.warehouse.rackCategory}</th>
-                  <th className="text-left font-medium px-3 py-2">{wm.warehouse.rackSize}</th>
-                  <th className="text-right font-medium px-5 py-2">{wm.warehouse.rackSlots}</th>
+                  <th className="text-left px-5 py-2">{wm.warehouse.rackCode}</th>
+                  <th className="text-left px-3 py-2">{wm.warehouse.rackCategory}</th>
+                  <th className="text-left px-3 py-2">{wm.warehouse.rackSize}</th>
+                  <th className="text-right px-5 py-2">{wm.warehouse.rackSlots}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">

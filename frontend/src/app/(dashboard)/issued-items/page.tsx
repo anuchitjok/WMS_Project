@@ -85,12 +85,12 @@ export default function IssuedItemsPage() {
       <PageHeader title={I.title} subtitle={I.subtitle} icon={PackageCheck} />
       <div className="bg-card rounded-xl border border-border shadow-sm overflow-hidden">
         <table className="w-full text-sm">
-          <thead><tr className="border-b border-border bg-background">
-            <th className="text-left px-4 py-3 font-medium text-foreground-secondary">{RT.col.request}</th>
-            <th className="text-left px-4 py-3 font-medium text-foreground-secondary">{RT.col.rma}</th>
-            <th className="text-left px-4 py-3 font-medium text-foreground-secondary">{RT.col.items}</th>
-            <th className="text-left px-4 py-3 font-medium text-foreground-secondary">{RT.col.status}</th>
-            <th className="text-left px-4 py-3 font-medium text-foreground-secondary">{RT.col.usageAction}</th>
+          <thead className="table-head"><tr className="border-b border-border">
+            <th className="text-left px-4 py-3">{RT.col.request}</th>
+            <th className="text-left px-4 py-3">{RT.col.rma}</th>
+            <th className="text-left px-4 py-3">{RT.col.items}</th>
+            <th className="text-left px-4 py-3">{RT.col.status}</th>
+            <th className="text-left px-4 py-3">{RT.col.usageAction}</th>
           </tr></thead>
           <tbody className="divide-y divide-border">
             {loading ? [...Array(3)].map((_, i) => <tr key={i}>{[...Array(5)].map((_, j) => <td key={j} className="px-4 py-3"><Skeleton className="h-4" /></td>)}</tr>)
@@ -145,11 +145,11 @@ export default function IssuedItemsPage() {
           </p>
           <div className="max-h-[50vh] overflow-y-auto rounded-lg border border-border">
             <table className="w-full text-sm">
-              <thead><tr className="border-b border-border bg-background">
-                <th className="text-left px-3 py-2 font-medium text-foreground-secondary">{RT.col.product}</th>
-                <th className="text-left px-3 py-2 font-medium text-foreground-secondary">{RT.col.serialBatch}</th>
-                <th className="text-left px-3 py-2 font-medium text-foreground-secondary">{RT.col.qty}</th>
-                <th className="text-left px-3 py-2 font-medium text-foreground-secondary">{RT.col.whatHappened}</th>
+              <thead className="table-head"><tr className="border-b border-border">
+                <th className="text-left px-3 py-2">{RT.col.product}</th>
+                <th className="text-left px-3 py-2">{RT.col.serialBatch}</th>
+                <th className="text-left px-3 py-2">{RT.col.qty}</th>
+                <th className="text-left px-3 py-2">{RT.col.whatHappened}</th>
               </tr></thead>
               <tbody className="divide-y divide-border">
                 {split?.units.map((u) => (

@@ -11,6 +11,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { cn } from '@/lib/utils';
 import { getT, useT } from '@/i18n';
 import { productImportApi, type ProductImportPreview, type ProductImportResult, type ProductImportRow } from '@/lib/api-products';
+import { TONE_SUBTLE } from '@/lib/status';
 
 const MAX_ROWS_SHOWN = 500;
 
@@ -22,10 +23,10 @@ function rowResult(r: ProductImportRow): RowResult {
   return 'error';
 }
 const RESULT_PILL: Record<RowResult, string> = {
-  ready: 'bg-accent text-primary',
-  skipped: 'bg-warning-subtle text-warning-foreground',
-  duplicate: 'bg-danger-subtle text-danger-foreground',
-  error: 'bg-danger-subtle text-danger-foreground',
+  ready: TONE_SUBTLE.success,
+  skipped: TONE_SUBTLE.warning,
+  duplicate: TONE_SUBTLE.warning,
+  error: TONE_SUBTLE.danger,
 };
 
 export function ProductImportDialog({ open, onClose, onImported }: { open: boolean; onClose: () => void; onImported: () => void }) {
@@ -132,10 +133,10 @@ export function ProductImportDialog({ open, onClose, onImported }: { open: boole
                   )}
                   <div className="overflow-x-auto rounded-lg border border-border">
                     <table className="w-full text-sm">
-                      <thead>
-                        <tr className="bg-background text-xs uppercase tracking-wide text-muted-foreground">
+                      <thead className="table-head">
+                        <tr>
                           {[D.col.row, D.col.sku, D.col.brand, D.col.description, D.col.result, D.col.messages].map((h) => (
-                            <th key={h} className="text-left font-semibold px-3 py-2 whitespace-nowrap">{h}</th>
+                            <th key={h} className="text-left px-3 py-2 whitespace-nowrap">{h}</th>
                           ))}
                         </tr>
                       </thead>

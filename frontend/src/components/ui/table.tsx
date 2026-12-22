@@ -4,6 +4,15 @@ import * as React from "react"
 
 import { cn } from "@/lib/utils"
 
+/**
+ * The one table-header treatment (design system §3.4): a sunken surface with
+ * 12px semibold micro-caps. The audit found 15 different `<thead>` class
+ * signatures across 61 hand-rolled tables; exporting the string lets a table
+ * that has not yet moved to <DataTable> still look like the rest of the system.
+ */
+export const TABLE_HEAD_CLASS =
+  "table-head"
+
 function Table({ className, ...props }: React.ComponentProps<"table">) {
   return (
     <div
@@ -23,7 +32,7 @@ function TableHeader({ className, ...props }: React.ComponentProps<"thead">) {
   return (
     <thead
       data-slot="table-header"
-      className={cn("bg-muted [&_tr]:border-b", className)}
+      className={cn(TABLE_HEAD_CLASS, "[&_tr]:border-b", className)}
       {...props}
     />
   )
@@ -70,7 +79,7 @@ function TableHead({ className, ...props }: React.ComponentProps<"th">) {
     <th
       data-slot="table-head"
       className={cn(
-        "h-10 px-2 text-left align-middle font-medium whitespace-nowrap text-foreground [&:has([role=checkbox])]:pr-0",
+        "h-9 px-2 text-left align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0",
         className
       )}
       {...props}

@@ -220,9 +220,9 @@ export default function RolesPage() {
       {loading ? <Skeleton className="h-96 rounded-xl" /> : (
         <div className="bg-card rounded-xl border border-border shadow-sm overflow-auto max-h-[calc(100vh-15rem)] min-h-[320px]">
           <table className="w-full text-sm border-separate border-spacing-0">
-            <thead>
+            <thead className="table-head">
               <tr>
-                <th className="sticky top-0 left-0 z-30 bg-background border-b border-r border-border text-left px-4 py-3 min-w-[240px] sm:min-w-[320px] text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                <th className="sticky top-0 left-0 z-30 border-b border-r border-border text-left px-4 py-3 min-w-[240px] sm:min-w-[320px]">
                   {R.permission}
                 </th>
                 {roles.map((r) => {
@@ -230,7 +230,7 @@ export default function RolesPage() {
                   const count = isSuper ? total : (matrix[r.id]?.size ?? 0);
                   const dirty = dirtyRoles.includes(r.id);
                   return (
-                    <th key={r.id} className="sticky top-0 z-20 bg-background border-b border-border px-3 py-2.5 text-center align-top min-w-[132px] font-normal">
+                    <th key={r.id} className="sticky top-0 z-20 border-b border-border px-3 py-2.5 text-center align-top min-w-[132px] font-normal">
                       <div className={cn('text-sm font-semibold text-foreground leading-tight', !r.isActive && 'opacity-50 line-through')}>{r.name}</div>
                       <div className="mt-1 text-xs text-muted-foreground tabular-nums">{isSuper ? R.fullAccess : t(R.count, { count, total })}</div>
                       <div className="mt-1 flex flex-wrap justify-center gap-1">

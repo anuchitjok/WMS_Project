@@ -410,8 +410,8 @@ function Compare({ p }: { p: any }) {
       {!!rows.length && (
         <div className="bg-card rounded-xl border border-border shadow-sm overflow-x-auto">
           <table className="w-full text-sm">
-            <thead className="bg-background"><tr><th className="px-4 py-3 text-left text-xs uppercase text-muted-foreground font-medium w-56">Measure</th>
-              {rows.map((r) => <th key={r.runId} className="px-4 py-3 text-left text-sm font-semibold text-foreground">{r.scenarioName} <span className="text-xs font-normal text-muted-foreground">#{r.runNumber}</span></th>)}</tr></thead>
+            <thead className="table-head"><tr><th className="px-4 py-3 text-left w-56">Measure</th>
+              {rows.map((r) => <th key={r.runId} className="px-4 py-3 text-left text-sm">{r.scenarioName} <span className="text-xs font-normal text-muted-foreground">#{r.runNumber}</span></th>)}</tr></thead>
             <tbody className="divide-y divide-border">
               {metrics.map(([label, fn]) => (
                 <tr key={label}><td className="px-4 py-3 text-xs text-muted-foreground">{label}</td>{rows.map((r) => <td key={r.runId} className="px-4 py-3 align-top">{fn(r)}</td>)}</tr>
@@ -430,8 +430,8 @@ function History({ p, userName, onOpen }: { p: any; userName: (id?: string | nul
     <Section title="Calculation history" hint="Every calculation is stored with its exact inputs and the WMS data it read. Verify recalculates a run from that snapshot.">
       <div className="overflow-x-auto">
         <table className="w-full text-sm min-w-[760px]">
-          <thead className="bg-background"><tr className="text-left text-xs uppercase text-muted-foreground">
-            {['Run', 'Scenario', 'When', 'By', 'Result', 'Flags', ''].map((h) => <th key={h} className="px-3 py-2.5 font-medium">{h}</th>)}
+          <thead className="table-head"><tr className="text-left">
+            {['Run', 'Scenario', 'When', 'By', 'Result', 'Flags', ''].map((h) => <th key={h} className="px-3 py-2.5">{h}</th>)}
           </tr></thead>
           <tbody className="divide-y divide-border">
             {p.runs.map((r: any) => (

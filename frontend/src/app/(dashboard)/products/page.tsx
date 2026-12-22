@@ -24,6 +24,7 @@ import { ProductImportDialog } from '@/components/products/product-import-dialog
 import { ColumnsMenu } from '@/components/products/columns-menu';
 import { COLUMN_GROUPS, useColumnPrefs, type ColumnGroup, type ColumnMeta } from '@/components/products/use-column-prefs';
 import { keyActivate } from '@/lib/a11y';
+import { statusClasses } from '@/lib/status';
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -33,15 +34,11 @@ const TYPE_BADGE: Record<string, string> = {
   SPARE_PART:     'bg-background text-foreground-secondary border-border',
   FINISHED_GOODS: 'bg-accent text-primary border-success-border',
 };
-const STATUS_BADGE: Record<string, string> = {
-  AVAILABLE:   'bg-accent text-primary',
-  RESERVED:    'bg-warning-subtle text-warning-foreground',
-  QUARANTINE:  'bg-danger-subtle text-danger-foreground',
-  DOA:         'bg-danger-subtle text-danger-foreground',
-  RTV_PENDING: 'bg-warning-subtle text-warning-foreground',
-  DAMAGED:     'bg-danger-subtle text-danger-foreground',
-  PICKING:     'bg-info-subtle text-info-foreground',
-};
+// Was the only screen that painted RESERVED amber and PICKING blue; both are
+// ordinary pipeline states and are neutral everywhere else.
+const STATUS_BADGE: Record<string, string> = Object.fromEntries(
+  ['AVAILABLE', 'RESERVED', 'QUARANTINE', 'DOA', 'RTV_PENDING', 'DAMAGED', 'PICKING'].map((s) => [s, statusClasses(s)]),
+);
 const PRODUCT_STATUS_STYLE: Record<string, { bg: string; text: string; dot: string }> = {
   ACTIVE:       { bg: 'bg-accent', text: 'text-primary', dot: 'bg-primary' },
   INACTIVE:     { bg: 'bg-muted', text: 'text-foreground-secondary', dot: 'bg-border-strong' },
@@ -750,18 +747,18 @@ function EnterpriseMasterTab({ brands, warehouses, canWrite, userId, onBrandCrea
       <div className="flex-1 min-h-0 bg-card border border-border rounded-xl shadow-sm overflow-hidden flex flex-col">
         <div className="overflow-auto flex-1">
           <table className="w-full text-xs min-w-[1200px]">
-            <thead className="sticky top-0 z-10">
+            <thead className="sticky top-0 z-10 table-head">
               <tr>
-                <th className="bg-background border-b border-border w-8" />
+                <th className="border-b border-border w-8" />
                 {groupSpans.map(({ g, span }) => (
-                  <th key={g} colSpan={span} className="text-center text-xs font-semibold py-2 uppercase tracking-wide bg-background border-b border-r border-border text-muted-foreground">
+                  <th key={g} colSpan={span} className="text-center py-2 border-b border-r border-border">
                     {P.groups[g]}
                   </th>
                 ))}
-                <th className="bg-background border-b border-border" />
+                <th className="border-b border-border" />
               </tr>
               <tr>
-                <th className="w-8 bg-background border-b border-border" />
+                <th className="w-8 border-b border-border" />
                 {visible.map((c) => (
                   <th key={c.id} title={c.hint}
                     draggable
@@ -777,7 +774,7 @@ function EnterpriseMasterTab({ brands, warehouses, canWrite, userId, onBrandCrea
                     </span>
                   </th>
                 ))}
-                <th className="px-3 py-2.5 bg-background border-b border-border w-20 text-center text-xs font-semibold uppercase tracking-wide text-muted-foreground">{P.cols.actions}</th>
+                <th className="px-3 py-2.5 border-b border-border w-20 text-center">{P.cols.actions}</th>
               </tr>
             </thead>
             <tbody>
@@ -962,9 +959,9 @@ function StockRegisterTab({ warehouses, brands, canWrite }: { warehouses: any[];
         </div>
         <div className="overflow-auto flex-1">
           <table className="w-full text-xs min-w-[1200px]">
-            <thead className="sticky top-0 z-10">
-              <tr className="bg-background">
-                {COLS.map((c) => <th key={c.key} className="text-left px-3 py-2.5 font-semibold text-xs uppercase tracking-wide whitespace-nowrap text-muted-foreground border-b border-border">{c.label}</th>)}
+            <thead className="sticky top-0 z-10 table-head">
+              <tr>
+                {COLS.map((c) => <th key={c.key} className="text-left px-3 py-2.5 whitespace-nowrap border-b border-border">{c.label}</th>)}
               </tr>
             </thead>
             <tbody className="divide-y divide-border">

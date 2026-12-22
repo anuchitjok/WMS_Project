@@ -109,13 +109,13 @@ export default function ApprovalRulesPage() {
 
       <div className="bg-card rounded-xl border border-border shadow-sm overflow-hidden">
         <table className="w-full text-sm">
-          <thead className="bg-background border-b border-border">
-            <tr className="text-left text-xs uppercase text-muted-foreground">
-              <th className="px-4 py-3 font-medium">Rule</th>
-              <th className="px-4 py-3 font-medium">Applies to</th>
-              <th className="px-4 py-3 font-medium">Steps</th>
-              <th className="px-4 py-3 font-medium">Priority</th>
-              <th className="px-4 py-3 font-medium">Status</th>
+          <thead className="table-head border-b border-border">
+            <tr className="text-left">
+              <th className="px-4 py-3">Rule</th>
+              <th className="px-4 py-3">Applies to</th>
+              <th className="px-4 py-3">Steps</th>
+              <th className="px-4 py-3">Priority</th>
+              <th className="px-4 py-3">Status</th>
               <th className="px-4 py-3" />
             </tr>
           </thead>

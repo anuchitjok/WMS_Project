@@ -39,12 +39,12 @@ export function LowStockTable({ items, loading, limit = 6 }: { items?: LowStockI
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
-            <thead>
-              <tr className="text-left text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-                <th className="pb-2 pr-2 font-semibold">{L.skuProduct}</th>
-                <th className="pb-2 px-2 text-right font-semibold">{L.avail}</th>
-                <th className="pb-2 px-2 text-right font-semibold" title={L.minHint}>{L.min}</th>
-                <th className="pb-2 pl-2 text-right font-semibold">{L.gap}</th>
+            <thead className="table-head">
+              <tr className="text-left">
+                <th className="pb-2 pr-2">{L.skuProduct}</th>
+                <th className="pb-2 px-2 text-right">{L.avail}</th>
+                <th className="pb-2 px-2 text-right" title={L.minHint}>{L.min}</th>
+                <th className="pb-2 pl-2 text-right">{L.gap}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">

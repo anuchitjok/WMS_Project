@@ -179,7 +179,7 @@ function WarehouseSummaryTable({ rows, onOpen }: { rows: WarehouseSpaceSummary[]
     <Panel title={T.title} subtitle={T.hint} icon={Layers}>
       <div className="-mx-4 overflow-x-auto sm:mx-0">
         <table className="w-full min-w-[880px] border-collapse">
-          <thead className="bg-background">
+          <thead className="table-head">
             <tr>
               <th className={th}>{T.warehouse}</th>
               <th className={thR}>{T.totalArea}</th>
@@ -272,7 +272,7 @@ function RackDetails({ warehouse, onBack }: { warehouse: WarehouseSpaceSummary; 
       ) : (
         <div className="-mx-4 overflow-x-auto sm:mx-0">
           <table className="w-full min-w-[1040px] border-collapse">
-            <thead className="bg-background">
+            <thead className="table-head">
               <tr>
                 <th className={th}>{R.rackCode}</th>
                 <th className={thR}>{R.rackSize}</th>

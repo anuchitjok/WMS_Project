@@ -144,13 +144,13 @@ export default function AuditPage() {
           <span className="text-sm text-muted-foreground">{loading ? 'Loading…' : `${total} record${total === 1 ? '' : 's'}`}</span>
         </div>
         <table className="w-full text-sm">
-          <thead>
-            <tr className="border-b border-border bg-background">
-              <th className="text-left px-4 py-3 text-xs uppercase tracking-wide font-medium text-muted-foreground">Action</th>
-              <th className="text-left px-4 py-3 text-xs uppercase tracking-wide font-medium text-muted-foreground">User</th>
-              <th className="text-left px-4 py-3 text-xs uppercase tracking-wide font-medium text-muted-foreground">Entity</th>
-              <th className="text-left px-4 py-3 text-xs uppercase tracking-wide font-medium text-muted-foreground">Detail</th>
-              <th className="text-left px-4 py-3 text-xs uppercase tracking-wide font-medium text-muted-foreground">Time</th>
+          <thead className="table-head">
+            <tr className="border-b border-border">
+              <th className="text-left px-4 py-3">Action</th>
+              <th className="text-left px-4 py-3">User</th>
+              <th className="text-left px-4 py-3">Entity</th>
+              <th className="text-left px-4 py-3">Detail</th>
+              <th className="text-left px-4 py-3">Time</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border">

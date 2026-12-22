@@ -30,11 +30,11 @@ export default function PendingReturnsPage() {
       <PageHeader title={RT.pending.title} subtitle={RT.pending.subtitle} icon={Undo2} />
       <div className="bg-card rounded-xl border border-border shadow-sm overflow-hidden">
         <table className="w-full text-sm">
-          <thead><tr className="border-b border-border bg-background">
-            <th className="text-left px-4 py-3 font-medium text-foreground-secondary">{RT.col.request}</th>
-            <th className="text-left px-4 py-3 font-medium text-foreground-secondary">{RT.col.rma}</th>
-            <th className="text-left px-4 py-3 font-medium text-foreground-secondary">{RT.col.items}</th>
-            <th className="text-left px-4 py-3 font-medium text-foreground-secondary">{RT.col.returnStatus}</th>
+          <thead className="table-head"><tr className="border-b border-border">
+            <th className="text-left px-4 py-3">{RT.col.request}</th>
+            <th className="text-left px-4 py-3">{RT.col.rma}</th>
+            <th className="text-left px-4 py-3">{RT.col.items}</th>
+            <th className="text-left px-4 py-3">{RT.col.returnStatus}</th>
           </tr></thead>
           <tbody className="divide-y divide-border">
             {loading ? [...Array(3)].map((_, i) => <tr key={i}>{[...Array(4)].map((_, j) => <td key={j} className="px-4 py-3"><Skeleton className="h-4" /></td>)}</tr>)

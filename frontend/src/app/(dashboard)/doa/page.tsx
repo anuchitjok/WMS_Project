@@ -5,14 +5,12 @@ import { AlertTriangle, Plus } from 'lucide-react';
 import { toast } from 'sonner';
 import { doaApi } from '@/lib/api';
 import { PageHeader } from '@/components/layout/page-header';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
+import { DataTable, type ColumnDef } from '@/components/ui/data-table';
+import { StatusBadge } from '@/components/ui/status-badge';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { StockPicker, type PickedStock } from '@/components/inventory/stock-picker';
 import { ReasonCodeField, reasonFilled, type ReasonValue } from '@/components/reason-code-field';
-import { STOCK_STATUS_COLORS } from '@/lib/utils';
-import type { StockStatus } from '@/types';
 import { getT, labelOf, useT } from '@/i18n';
 
 // Same list the server accepts (doa.service DECLARABLE): stock on hand, not committed to outbound work.
@@ -27,6 +25,61 @@ export default function DoaPage() {
   const [saving, setSaving] = useState(false);
   const { m, t } = useT();
   const D = m.rtv.doa;
+
+  // One place that says what a DOA row is: header text, cell, alignment and
+  // whether the column can be sorted.
+  const columns: ColumnDef<any, unknown>[] = [
+    {
+      id: 'stockItem',
+      header: D.col.stockItem,
+      accessorFn: (r) => r.id,
+      cell: ({ row }) => <span className="font-mono text-xs">{row.original.id.slice(-8)}</span>,
+    },
+    {
+      id: 'productSerial',
+      header: D.col.productSerial,
+      accessorFn: (r) => r.product?.name ?? '',
+      cell: ({ row }) => (
+        <>
+          <span className="font-medium text-foreground">{row.original.product?.name}</span>
+          <br />
+          <span className="text-xs text-muted-foreground">{row.original.serialNumber ?? row.original.product?.code}</span>
+        </>
+      ),
+    },
+    {
+      id: 'reason',
+      header: D.col.reason,
+      accessorFn: (r) => r.notes ?? '',
+      enableSorting: false,
+      cell: ({ row }) => (
+        <span className="block max-w-xs truncate text-foreground-secondary">{row.original.notes ?? '—'}</span>
+      ),
+    },
+    {
+      id: 'status',
+      header: D.col.status,
+      accessorFn: (r) => r.status,
+      cell: ({ row }) => <StatusBadge status={row.original.status} label={labelOf(m.status.stock, row.original.status)} />,
+    },
+    {
+      id: 'location',
+      header: D.col.location,
+      accessorFn: (r) => r.warehouse?.name ?? '',
+      cell: ({ row }) => <span className="text-xs text-foreground-secondary">{row.original.warehouse?.name ?? '—'}</span>,
+    },
+    {
+      id: 'action',
+      header: D.col.action,
+      enableSorting: false,
+      cell: ({ row }) =>
+        row.original.status !== 'RTV_PENDING' ? (
+          <Button size="sm" variant="destructive" onClick={() => createRtv(row.original.id)}>
+            {D.createRtv}
+          </Button>
+        ) : null,
+    },
+  ];
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -72,32 +125,17 @@ export default function DoaPage() {
         </DialogContent>
       </Dialog>
 
-      <div className="bg-card rounded-xl border border-border shadow-sm overflow-x-auto">
-        <table className="w-full text-sm">
-          <thead><tr className="border-b border-border bg-background">
-            <th className="text-left px-4 py-3 font-medium text-foreground-secondary">{D.col.stockItem}</th>
-            <th className="text-left px-4 py-3 font-medium text-foreground-secondary">{D.col.productSerial}</th>
-            <th className="text-left px-4 py-3 font-medium text-foreground-secondary">{D.col.reason}</th>
-            <th className="text-left px-4 py-3 font-medium text-foreground-secondary">{D.col.status}</th>
-            <th className="text-left px-4 py-3 font-medium text-foreground-secondary">{D.col.location}</th>
-            <th className="text-left px-4 py-3 font-medium text-foreground-secondary">{D.col.action}</th>
-          </tr></thead>
-          <tbody className="divide-y divide-border">
-            {loading ? [...Array(3)].map((_, i) => <tr key={i}>{[...Array(6)].map((_, j) => <td key={j} className="px-4 py-3"><Skeleton className="h-4" /></td>)}</tr>)
-              : rows.length === 0 ? <tr><td colSpan={6} className="px-4 py-12 text-center text-muted-foreground">{D.empty}</td></tr>
-              : rows.map((i) => (
-                <tr key={i.id} className="hover:bg-muted">
-                  <td className="px-4 py-3 font-mono text-xs">{i.id.slice(-8)}</td>
-                  <td className="px-4 py-3"><span className="font-medium text-foreground">{i.product?.name}</span><br /><span className="text-xs text-muted-foreground">{i.serialNumber ?? i.product?.code}</span></td>
-                  <td className="px-4 py-3 text-sm text-foreground-secondary max-w-xs truncate" title={i.notes ?? ''}>{i.notes ?? '—'}</td>
-                  <td className="px-4 py-3"><Badge variant="outline" className={STOCK_STATUS_COLORS[i.status as StockStatus]}>{labelOf(m.status.stock, i.status)}</Badge></td>
-                  <td className="px-4 py-3 text-xs text-foreground-secondary">{i.warehouse?.name ?? '—'}</td>
-                  <td className="px-4 py-3">{i.status !== 'RTV_PENDING' && <Button size="sm" className="h-7 bg-destructive hover:bg-destructive/90 text-white" onClick={() => createRtv(i.id)}>{D.createRtv}</Button>}</td>
-                </tr>
-              ))}
-          </tbody>
-        </table>
+      <div className="rounded-xl border border-border bg-card shadow-xs">
+        <DataTable
+          caption={D.title}
+          columns={columns}
+          data={rows}
+          loading={loading}
+          empty={<p className="text-muted-foreground">{D.empty}</p>}
+          rowId={(r) => r.id}
+        />
       </div>
+
     </div>
   );
 }

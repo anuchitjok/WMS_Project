@@ -64,13 +64,13 @@ export default function WorkQueuePage() {
 
       <div className="bg-card rounded-xl border border-border shadow-sm overflow-x-auto">
         <table className="w-full text-sm">
-          <thead><tr className="border-b border-border bg-background">
-            <th className="text-left px-4 py-3 font-medium text-foreground-secondary">{W.col.stage}</th>
-            <th className="text-left px-4 py-3 font-medium text-foreground-secondary">{W.col.reference}</th>
-            <th className="text-left px-4 py-3 font-medium text-foreground-secondary">{W.col.what}</th>
-            <th className="text-left px-4 py-3 font-medium text-foreground-secondary">{W.col.next}</th>
-            <th className="text-left px-4 py-3 font-medium text-foreground-secondary">{W.col.responsible}</th>
-            <th className="text-left px-4 py-3 font-medium text-foreground-secondary">{W.col.waiting}</th>
+          <thead className="table-head"><tr className="border-b border-border">
+            <th className="text-left px-4 py-3">{W.col.stage}</th>
+            <th className="text-left px-4 py-3">{W.col.reference}</th>
+            <th className="text-left px-4 py-3">{W.col.what}</th>
+            <th className="text-left px-4 py-3">{W.col.next}</th>
+            <th className="text-left px-4 py-3">{W.col.responsible}</th>
+            <th className="text-left px-4 py-3">{W.col.waiting}</th>
           </tr></thead>
           <tbody className="divide-y divide-border">
             {loading ? [...Array(5)].map((_, i) => <tr key={i}>{[...Array(6)].map((_, j) => <td key={j} className="px-4 py-3"><Skeleton className="h-4" /></td>)}</tr>)

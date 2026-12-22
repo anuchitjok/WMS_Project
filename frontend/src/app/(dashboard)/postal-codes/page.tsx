@@ -102,7 +102,7 @@ export default function PostalCodesPage() {
           </p>
           <div className="overflow-x-auto rounded-xl border border-border bg-card">
             <table className="w-full text-sm">
-              <thead className="bg-background text-left text-xs uppercase text-muted-foreground">
+              <thead className="table-head">
                 <tr>
                   <th className="px-4 py-3">{P.col.postCode}</th>
                   <th className="px-4 py-3">{P.col.tambon}</th>

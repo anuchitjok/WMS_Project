@@ -67,8 +67,8 @@ export default function CompanyTemplatesPage() {
             <p className="p-8 text-center text-sm text-muted-foreground">No templates{status ? ' with this status' : ' yet'}. Open a calculated project and choose <b>Save as template</b>.</p>
           ) : (
             <table className="w-full text-sm min-w-[720px]">
-              <thead className="bg-background text-left text-xs text-muted-foreground">
-                <tr><th className="px-4 py-2.5 font-medium">Template</th><th className="px-4 py-2.5 font-medium">Type</th><th className="px-4 py-2.5 font-medium">Stages</th><th className="px-4 py-2.5 font-medium">Status</th><th className="px-4 py-2.5 font-medium">Confirmed</th></tr>
+              <thead className="table-head">
+                <tr><th className="px-4 py-2.5">Template</th><th className="px-4 py-2.5">Type</th><th className="px-4 py-2.5">Stages</th><th className="px-4 py-2.5">Status</th><th className="px-4 py-2.5">Confirmed</th></tr>
               </thead>
               <tbody className="divide-y divide-border">
                 {data.rows.map((t) => (
@@ -125,8 +125,8 @@ function TemplateDialog({ id, perms, onClose, onChanged }: { id: string; perms: 
 
             <div className="overflow-x-auto rounded-lg border border-border">
               <table className="w-full text-sm min-w-[640px]">
-                <thead className="bg-background text-left text-xs text-muted-foreground">
-                  <tr><th className="px-3 py-2 font-medium">Stage</th><th className="px-3 py-2 font-medium text-right">Standard</th><th className="px-3 py-2 font-medium text-right">Stations × people</th><th className="px-3 py-2 font-medium text-right">Yield / rework / buffer</th><th className="px-3 py-2 font-medium text-right">Setup</th></tr>
+                <thead className="table-head">
+                  <tr><th className="px-3 py-2">Stage</th><th className="px-3 py-2 text-right">Standard</th><th className="px-3 py-2 text-right">Stations × people</th><th className="px-3 py-2 text-right">Yield / rework / buffer</th><th className="px-3 py-2 text-right">Setup</th></tr>
                 </thead>
                 <tbody className="divide-y divide-border">
                   {c.stages.map((s: any) => (

@@ -54,12 +54,12 @@ export default function HandoverPage() {
       <PageHeader title={H.title} subtitle={H.subtitle} icon={CheckCircle2} />
       <div className="bg-card rounded-xl border border-border shadow-sm overflow-x-auto">
         <table className="w-full text-sm">
-          <thead><tr className="border-b border-border bg-background">
-            <th className="text-left px-4 py-3 font-medium text-foreground-secondary">{H.col.request}</th>
-            <th className="text-left px-4 py-3 font-medium text-foreground-secondary">{H.col.receiver}</th>
-            <th className="text-left px-4 py-3 font-medium text-foreground-secondary">{H.col.items}</th>
-            <th className="text-left px-4 py-3 font-medium text-foreground-secondary">{H.col.status}</th>
-            <th className="text-left px-4 py-3 font-medium text-foreground-secondary">{H.col.action}</th>
+          <thead className="table-head"><tr className="border-b border-border">
+            <th className="text-left px-4 py-3">{H.col.request}</th>
+            <th className="text-left px-4 py-3">{H.col.receiver}</th>
+            <th className="text-left px-4 py-3">{H.col.items}</th>
+            <th className="text-left px-4 py-3">{H.col.status}</th>
+            <th className="text-left px-4 py-3">{H.col.action}</th>
           </tr></thead>
           <tbody className="divide-y divide-border">
             {loading ? [...Array(3)].map((_, i) => <tr key={i}>{[...Array(5)].map((_, j) => <td key={j} className="px-4 py-3"><Skeleton className="h-4" /></td>)}</tr>)

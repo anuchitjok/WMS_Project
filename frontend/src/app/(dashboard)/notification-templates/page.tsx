@@ -83,11 +83,11 @@ export default function NotificationTemplatesPage() {
 
       <div className="bg-card rounded-xl border border-border shadow-sm overflow-hidden">
         <table className="w-full text-sm">
-          <thead className="bg-background border-b border-border">
-            <tr className="text-left text-xs uppercase text-muted-foreground">
-              <th className="px-4 py-3 font-medium">Notification</th>
-              <th className="px-4 py-3 font-medium">Title</th>
-              <th className="px-4 py-3 font-medium">Wording</th>
+          <thead className="table-head border-b border-border">
+            <tr className="text-left">
+              <th className="px-4 py-3">Notification</th>
+              <th className="px-4 py-3">Title</th>
+              <th className="px-4 py-3">Wording</th>
               <th className="px-4 py-3" />
             </tr>
           </thead>

@@ -19,19 +19,17 @@ import { useAuthStore } from '@/store/auth.store';
 import { cn, formatDate } from '@/lib/utils';
 import { labelOf, useT } from '@/i18n';
 import { keyActivate } from '@/lib/a11y';
+import { statusClasses } from '@/lib/status';
+import { SortableTh, useTableSort } from '@/components/ui/sortable-th';
 
 const STATUSES = ['PENDING_APPROVAL', 'APPROVED', 'COMPLETED', 'REJECTED', 'CANCELLED'] as const;
 const OPEN = ['PENDING_APPROVAL', 'APPROVED'];
 const OPERATORS = ['SYSTEM_ADMIN', 'WAREHOUSE_MANAGER', 'WAREHOUSE_SUPERVISOR', 'WAREHOUSE_STAFF'];
 const SUPERVISORS = ['SYSTEM_ADMIN', 'WAREHOUSE_MANAGER', 'WAREHOUSE_SUPERVISOR'];
 
-const STATUS_COLOR: Record<string, string> = {
-  PENDING_APPROVAL: 'bg-warning-subtle text-warning-foreground',
-  APPROVED: 'bg-accent text-primary',
-  COMPLETED: 'bg-muted text-foreground-secondary',
-  REJECTED: 'bg-danger-subtle text-danger-foreground',
-  CANCELLED: 'bg-muted text-muted-foreground',
-};
+const STATUS_COLOR: Record<string, string> = Object.fromEntries(
+  ['PENDING_APPROVAL', 'APPROVED', 'COMPLETED', 'REJECTED', 'CANCELLED'].map((s) => [s, statusClasses(s)]),
+);
 
 const slotLabel = (s: any) => (s ? `${s.code}` : '—');
 const fmtQty = (q: number) => Number(q).toLocaleString(undefined, { maximumFractionDigits: 3 });
@@ -52,6 +50,13 @@ function RelocationInner() {
   const router = useRouter();
   const [status, setStatus] = useState('');
   const [rows, setRows] = useState<any[]>([]);
+  const { sort, toggle: toggleSort, sorted: sortedRows } = useTableSort<any, 'ref' | 'warehouse' | 'status' | 'requestedBy' | 'created'>(rows, {
+    ref: (r) => r.refNumber,
+    warehouse: (r) => r.warehouse?.code,
+    status: (r) => r.status,
+    requestedBy: (r) => r.requestedBy?.fullName ?? r.requestedBy?.username,
+    created: (r) => (r.createdAt ? new Date(r.createdAt).getTime() : null),
+  }, { key: 'created', dir: 'desc' });
   const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading');
   const [openId, setOpenId] = useState<string | null>(null);
   const [create, setCreate] = useState<{ warehouseId?: string; slotId?: string } | null>(null);
@@ -93,15 +98,15 @@ function RelocationInner() {
 
       <div className="rounded-xl border border-border bg-card overflow-x-auto">
         <table className="w-full text-sm">
-          <thead className="bg-background text-left text-xs uppercase text-muted-foreground">
+          <thead className="table-head">
             <tr>
-              <th className="px-4 py-3">{R.col.ref}</th>
-              <th className="px-4 py-3">{R.col.warehouse}</th>
+              <SortableTh sortKey="ref" sort={sort} onSort={toggleSort} className="px-4 py-3">{R.col.ref}</SortableTh>
+              <SortableTh sortKey="warehouse" sort={sort} onSort={toggleSort} className="px-4 py-3">{R.col.warehouse}</SortableTh>
               <th className="px-4 py-3">{R.col.items}</th>
               <th className="px-4 py-3">{R.col.route}</th>
-              <th className="px-4 py-3">{R.col.status}</th>
-              <th className="px-4 py-3">{R.col.requestedBy}</th>
-              <th className="px-4 py-3">{R.col.created}</th>
+              <SortableTh sortKey="status" sort={sort} onSort={toggleSort} className="px-4 py-3">{R.col.status}</SortableTh>
+              <SortableTh sortKey="requestedBy" sort={sort} onSort={toggleSort} className="px-4 py-3">{R.col.requestedBy}</SortableTh>
+              <SortableTh sortKey="created" sort={sort} onSort={toggleSort} className="px-4 py-3">{R.col.created}</SortableTh>
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
@@ -113,7 +118,7 @@ function RelocationInner() {
               </td></tr>
             ) : rows.length === 0 ? (
               <tr><td colSpan={7} className="p-8 text-center text-sm text-muted-foreground">{R.empty}</td></tr>
-            ) : rows.map((r) => {
+            ) : sortedRows.map((r: any) => {
               const first = r.lines[0];
               return (
                 <tr key={r.id} className="cursor-pointer hover:bg-muted" onClick={() => setOpenId(r.id)} tabIndex={0} onKeyDown={keyActivate}>
@@ -564,7 +569,7 @@ function DetailDialog({ id, onClose, onChanged }: { id: string; onClose: () => v
 
             <div className="overflow-x-auto rounded-lg border border-border">
               <table className="w-full text-xs">
-                <thead className="bg-background text-left uppercase text-muted-foreground">
+                <thead className="table-head">
                   <tr><th className="px-3 py-2">{D.product}</th><th className="px-3 py-2 text-right">{D.qty}</th><th className="px-3 py-2">{D.from}</th><th className="px-3 py-2">{D.to}</th></tr>
                 </thead>
                 <tbody className="divide-y divide-border">
@@ -590,7 +595,7 @@ function DetailDialog({ id, onClose, onChanged }: { id: string; onClose: () => v
                 <p className="mb-1 text-xs font-semibold text-foreground-secondary">{D.destTitle}</p>
                 <div className="overflow-x-auto rounded-lg border border-border">
                   <table className="w-full text-xs">
-                    <thead className="bg-background text-left uppercase text-muted-foreground">
+                    <thead className="table-head">
                       <tr>
                         <th className="px-3 py-2">{D.destSlot}</th>
                         <th className="px-3 py-2 text-right">{D.destAvailable}</th>

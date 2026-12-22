@@ -74,8 +74,8 @@ export function ReceivingCard({ gr, warehouseName, onVerify, defaultExpanded = f
             <p className="text-xs text-muted-foreground flex items-center gap-1.5"><Package className="h-3.5 w-3.5" /> No line items</p>
           ) : (
             <table className="w-full text-sm">
-              <thead>
-                <tr className="text-xs text-muted-foreground">
+              <thead className="table-head">
+                <tr>
                   <th className="text-left font-normal py-1.5">Product</th>
                   <th className="text-right font-normal py-1.5">Qty</th>
                   <th className="text-right font-normal py-1.5">Serial</th>

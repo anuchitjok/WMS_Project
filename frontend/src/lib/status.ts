@@ -35,28 +35,36 @@ const TONE: Record<string, Tone> = {
   PUBLISHED: 'success',
   READY: 'success',
   READY_TO_SHIP: 'success',
-  READY_FOR_PICKUP: 'success',
   ON_TRACK: 'success',
   PLANNED: 'success',
   EMPTY: 'success',
   VENDOR_RECEIVED: 'success',
 
-  // ---- in flight / informational -----------------------------------------
-  RESERVED: 'info',
-  PICKING: 'info',
-  PICKED: 'info',
-  PACKING: 'info',
-  PACKED: 'info',
-  ALLOCATED: 'info',
-  IN_PROGRESS: 'info',
-  IN_FULFILLMENT: 'info',
-  IN_REVIEW: 'info',
-  SHIPPED: 'info',
-  SHIPPED_TO_VENDOR: 'info',
-  OCCUPIED: 'info',
-  SUBMITTED: 'info',
-  REQUEST_SUBMITTED: 'info',
-  OPEN: 'info',
+  // ---- in flight: a normal pipeline stage, nothing to act on ---------------
+  // Deliberately neutral. Seven blue chips down a column would read as seven
+  // different kinds of alert; colour is reserved for states that need a
+  // decision or an intervention (design system §2.4, principle "minimal
+  // decoration"). `info` is kept for genuinely informational, non-pipeline
+  // values such as a domain tag.
+  RESERVED: 'neutral',
+  PICKING: 'neutral',
+  PICKED: 'neutral',
+  PACKING: 'neutral',
+  PACKED: 'neutral',
+  ALLOCATED: 'neutral',
+  IN_PROGRESS: 'neutral',
+  IN_FULFILLMENT: 'neutral',
+  IN_REVIEW: 'neutral',
+  SHIPPED: 'neutral',
+  SHIPPED_TO_VENDOR: 'neutral',
+  OCCUPIED: 'neutral',
+  SUBMITTED: 'neutral',
+  REQUEST_SUBMITTED: 'neutral',
+  OPEN: 'neutral',
+  READY_FOR_PICKUP: 'neutral',
+  PENDING_RECEIVING: 'neutral',
+
+  // ---- domain tags: informational, never a pipeline state ------------------
   RECEIVING: 'info',
   FULFILLMENT: 'info',
   INVENTORY: 'info',
@@ -71,7 +79,6 @@ const TONE: Record<string, Tone> = {
   PENDING_APPROVAL: 'warning',
   PENDING_REVIEW: 'warning',
   PENDING_INSPECTION: 'warning',
-  PENDING_RECEIVING: 'warning',
   PENDING_SHIPMENT: 'warning',
   REPLACEMENT_PENDING: 'warning',
   CREDIT_NOTE_PENDING: 'warning',

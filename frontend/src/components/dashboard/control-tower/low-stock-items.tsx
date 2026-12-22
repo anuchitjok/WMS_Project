@@ -39,14 +39,14 @@ export function LowStockItems({ data, loading, warehouseId }: { data: DashboardO
       ) : (
         <div className="-mx-1 overflow-x-auto">
           <table className="w-full min-w-[480px] text-sm">
-            <thead className="bg-background text-[11px] uppercase tracking-wide text-muted-foreground">
+            <thead className="table-head">
               <tr>
-                <th className="rounded-l-md px-2 py-2 text-left font-semibold">{L.product}</th>
-                <th className="px-2 py-2 text-left font-semibold">{L.warehouse}</th>
-                <th className="px-2 py-2 text-right font-semibold">{L.current}</th>
-                <th className="px-2 py-2 text-right font-semibold">{L.min}</th>
-                <th className="px-2 py-2 text-right font-semibold">{L.shortage}</th>
-                <th className="rounded-r-md px-2 py-2 text-center font-semibold">{L.status}</th>
+                <th className="rounded-l-md px-2 py-2 text-left">{L.product}</th>
+                <th className="px-2 py-2 text-left">{L.warehouse}</th>
+                <th className="px-2 py-2 text-right">{L.current}</th>
+                <th className="px-2 py-2 text-right">{L.min}</th>
+                <th className="px-2 py-2 text-right">{L.shortage}</th>
+                <th className="rounded-r-md px-2 py-2 text-center">{L.status}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">

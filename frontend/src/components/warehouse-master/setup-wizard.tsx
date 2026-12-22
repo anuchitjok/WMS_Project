@@ -380,12 +380,12 @@ function RackPlanTable({ plan }: { plan: SetupRacksResult }) {
     <div className="overflow-x-auto rounded-lg border border-border">
       <table className="w-full text-sm">
         <caption className="sr-only">{wz.tableCaption}</caption>
-        <thead className="bg-background text-xs uppercase text-muted-foreground">
+        <thead className="table-head">
           <tr>
-            <th scope="col" className="px-3 py-2 text-left font-medium">{wz.tableCode}</th>
-            <th scope="col" className="px-3 py-2 text-right font-medium">{wf.length}</th>
-            <th scope="col" className="px-3 py-2 text-right font-medium">{wf.width}</th>
-            <th scope="col" className="px-3 py-2 text-right font-medium">{wz.tableArea}</th>
+            <th scope="col" className="px-3 py-2 text-left">{wz.tableCode}</th>
+            <th scope="col" className="px-3 py-2 text-right">{wf.length}</th>
+            <th scope="col" className="px-3 py-2 text-right">{wf.width}</th>
+            <th scope="col" className="px-3 py-2 text-right">{wz.tableArea}</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-border">

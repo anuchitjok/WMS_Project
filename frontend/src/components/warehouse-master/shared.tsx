@@ -7,6 +7,8 @@ import { useAuthStore } from '@/store/auth.store';
 import { cn } from '@/lib/utils';
 import type { UserRole } from '@/types';
 import type { RackCategory } from '@/lib/api-warehouse';
+import { statusClasses } from '@/lib/status';
+import { TONE_SUBTLE, TONE_BORDER } from '@/lib/status';
 
 export const VIEW_ROLES: UserRole[] = ['SYSTEM_ADMIN', 'WAREHOUSE_MANAGER', 'WAREHOUSE_SUPERVISOR', 'WAREHOUSE_STAFF'];
 
@@ -68,11 +70,10 @@ export function Field({ label, hint, children, className }: { label: string; hin
 }
 
 export function Pill({ tone = 'slate', children }: { tone?: 'green' | 'slate' | 'amber'; children: React.ReactNode }) {
+  const t = tone === 'green' ? 'success' : tone === 'amber' ? 'warning' : 'neutral';
   return (
-    <span className={cn('inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap',
-      tone === 'green' ? 'bg-accent text-primary ring-1 ring-ring'
-        : tone === 'amber' ? 'bg-warning-subtle text-warning-foreground ring-1 ring-warning'
-          : 'bg-muted text-foreground-secondary')}>
+    <span className={cn('inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium whitespace-nowrap',
+      TONE_SUBTLE[t], TONE_BORDER[t])}>
       {children}
     </span>
   );
@@ -91,13 +92,15 @@ export function Fact({ label, children }: { label: string; children: React.React
 }
 
 /** Calm status colours for slots (one accent + neutrals). */
+// A slot's own semantics differ from a stock item's: here OCCUPIED is the good
+// outcome and EMPTY is merely information, so the tones are overridden rather
+// than taken straight from the global table.
+const SLOT_TONES = { OCCUPIED: 'success', RESERVED: 'success', EMPTY: 'neutral' } as const;
 export const SLOT_STATUS_STYLE: Record<string, string> = {
-  EMPTY: 'bg-card border-border text-foreground-secondary',
-  OCCUPIED: 'bg-accent border-success-border text-primary',
-  RESERVED: 'bg-accent border-success-border border-dashed text-primary',
-  BLOCKED: 'bg-border border-border-strong text-muted-foreground',
-  QUARANTINE: 'bg-warning-subtle border-warning-border text-warning-foreground',
-  RTV: 'bg-warning-subtle border-warning-border text-warning-foreground',
+  ...Object.fromEntries(
+    ['EMPTY', 'OCCUPIED', 'RESERVED', 'BLOCKED', 'QUARANTINE', 'RTV'].map((s) => [s, statusClasses(s, SLOT_TONES)]),
+  ),
+  RESERVED: `${statusClasses('RESERVED', SLOT_TONES)} border-dashed`,
 };
 
 export const SLOT_TYPES = ['STANDARD', 'PALLET', 'BULK', 'COLD', 'HAZMAT', 'OVERSIZE'] as const;
