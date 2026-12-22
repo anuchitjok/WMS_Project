@@ -26,26 +26,26 @@ export default function PendingReturnsPage() {
   useEffect(() => { load(); }, [load]);
 
   return (
-    <div className="p-6 space-y-5">
+    <div className="p-4 sm:p-6 space-y-5">
       <PageHeader title={RT.pending.title} subtitle={RT.pending.subtitle} icon={Undo2} />
-      <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+      <div className="bg-card rounded-xl border border-border shadow-sm overflow-x-auto">
         <table className="w-full text-sm">
-          <thead><tr className="border-b border-slate-100 bg-slate-50">
-            <th className="text-left px-4 py-3 font-medium text-slate-600">{RT.col.request}</th>
-            <th className="text-left px-4 py-3 font-medium text-slate-600">{RT.col.rma}</th>
-            <th className="text-left px-4 py-3 font-medium text-slate-600">{RT.col.items}</th>
-            <th className="text-left px-4 py-3 font-medium text-slate-600">{RT.col.returnStatus}</th>
+          <thead className="table-head"><tr className="border-b border-border">
+            <th className="text-left px-4 py-cell">{RT.col.request}</th>
+            <th className="text-left px-4 py-cell">{RT.col.rma}</th>
+            <th className="text-left px-4 py-cell">{RT.col.items}</th>
+            <th className="text-left px-4 py-cell">{RT.col.returnStatus}</th>
           </tr></thead>
-          <tbody className="divide-y divide-slate-50">
-            {loading ? [...Array(3)].map((_, i) => <tr key={i}>{[...Array(4)].map((_, j) => <td key={j} className="px-4 py-3"><Skeleton className="h-4" /></td>)}</tr>)
-              : rows.length === 0 ? <tr><td colSpan={4} className="px-4 py-12 text-center text-slate-400">{RT.pending.empty}</td></tr>
+          <tbody className="divide-y divide-border">
+            {loading ? [...Array(3)].map((_, i) => <tr key={i}>{[...Array(4)].map((_, j) => <td key={j} className="px-4 py-cell"><Skeleton className="h-4" /></td>)}</tr>)
+              : rows.length === 0 ? <tr><td colSpan={4} className="px-4 py-10 text-center text-muted-foreground">{RT.pending.empty}</td></tr>
               : rows.map((r) => (
-                <tr key={r.id} className="hover:bg-slate-50">
-                  <td className="px-4 py-3 font-mono text-xs font-semibold text-green-700">{r.refNumber}</td>
-                  <td className="px-4 py-3 text-slate-600">{r.rmaCaseNumber ?? '—'}</td>
-                  <td className="px-4 py-3 text-slate-600">{r.items?.map((it: any) => it.product?.code).join(', ')}</td>
-                  <td className="px-4 py-3">
-                    <Badge variant="outline" className="bg-amber-100 text-amber-700 border-amber-300">{RT.pending.awaiting}</Badge>
+                <tr key={r.id} className="hover:bg-muted">
+                  <td className="px-4 py-cell font-mono text-xs font-semibold text-primary">{r.refNumber}</td>
+                  <td className="px-4 py-cell text-foreground-secondary">{r.rmaCaseNumber ?? '—'}</td>
+                  <td className="px-4 py-cell text-foreground-secondary">{r.items?.map((it: any) => it.product?.code).join(', ')}</td>
+                  <td className="px-4 py-cell">
+                    <Badge variant="outline" className="bg-warning-subtle text-warning-foreground border-warning-border">{RT.pending.awaiting}</Badge>
                   </td>
                 </tr>
               ))}

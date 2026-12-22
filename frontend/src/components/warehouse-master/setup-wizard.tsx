@@ -26,6 +26,7 @@ import type { RackData } from '../warehouse-layout/occupancy';
 import { Field, ModalWrap, selectClass } from './shared';
 import { SizeWarnings } from './forms';
 import { rackSizeWarnings, warehouseSizeWarnings } from './size-rules';
+import { localizeError } from '@/lib/api';
 
 const ZONE_RE = /^[A-Za-z0-9][A-Za-z0-9-]*$/;
 const MAX_ZONES = 26, MAX_PER_ZONE = 99, MAX_RACKS = 500;
@@ -121,7 +122,7 @@ export function SetupWizard({ warehouse: initial, rackTypes, isAdmin, onClose, o
           await warehouseSpaceApi.updateWarehouse(warehouse.id, patch);
           toast.success(m.warehouseMaster.form.warehouseUpdated);
           setWarehouse({ ...warehouse, ...patch });
-        } catch (err: any) { toast.error(err.message); return; } finally { setBusy(false); }
+        } catch (err: any) { toast.error(localizeError(err)); return; } finally { setBusy(false); }
       }
       return setStep(2);
     }
@@ -130,7 +131,7 @@ export function SetupWizard({ warehouse: initial, rackTypes, isAdmin, onClose, o
       if (!zonesOk) return;
       setBusy(true);
       try { setPlan(await warehouseSpaceApi.setupRacks(warehouse.id, { ...body(), preview: true })); setStep(4); }
-      catch (err: any) { toast.error(err.message); } finally { setBusy(false); }
+      catch (err: any) { toast.error(localizeError(err)); } finally { setBusy(false); }
     }
   }
 
@@ -140,7 +141,7 @@ export function SetupWizard({ warehouse: initial, rackTypes, isAdmin, onClose, o
       const r = await warehouseSpaceApi.setupRacks(warehouse.id, body());
       toast.success(t(wz.created, { racks: r.created, slots: fmt.number(r.totalSlots) }));
       await onDone();
-    } catch (err: any) { toast.error(err.message); } finally { setBusy(false); }
+    } catch (err: any) { toast.error(localizeError(err)); } finally { setBusy(false); }
   }
 
   const steps = [wz.step1, wz.step2, wz.step3, wz.step4];
@@ -151,10 +152,10 @@ export function SetupWizard({ warehouse: initial, rackTypes, isAdmin, onClose, o
       <ol className="mb-5 grid grid-cols-4 gap-2" aria-label={wz.stepsLabel}>
         {steps.map((s, i) => (
           <li key={s} className={cn('flex items-center gap-2 rounded-lg border px-2.5 py-2 text-xs',
-            step === i + 1 ? 'border-green-600 bg-green-50 text-green-800 font-medium' : step > i + 1 ? 'border-slate-200 text-slate-600' : 'border-slate-200 text-slate-400')}
+            step === i + 1 ? 'border-primary bg-accent text-primary font-medium' : step > i + 1 ? 'border-border text-foreground-secondary' : 'border-border text-muted-foreground')}
             aria-current={step === i + 1 ? 'step' : undefined}>
-            <span className={cn('flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full text-[11px]',
-              step > i + 1 ? 'bg-green-600 text-white' : step === i + 1 ? 'bg-green-600 text-white' : 'bg-slate-100 text-slate-500')}>
+            <span className={cn('flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full text-xs',
+              step > i + 1 ? 'bg-primary text-white' : step === i + 1 ? 'bg-primary text-white' : 'bg-muted text-muted-foreground')}>
               {step > i + 1 ? <Check className="h-3 w-3" /> : i + 1}
             </span>
             <span className="truncate">{s}</span>
@@ -165,7 +166,7 @@ export function SetupWizard({ warehouse: initial, rackTypes, isAdmin, onClose, o
       {step === 1 && (
         <div className="space-y-3">
           <div className="flex flex-wrap items-start justify-between gap-2">
-            <p className="max-w-xl text-sm text-slate-600">{wz.sizeHint}</p>
+            <p className="max-w-xl text-sm text-foreground-secondary">{wz.sizeHint}</p>
             <LengthUnitPicker />
           </div>
           <div className="grid grid-cols-3 gap-3">
@@ -182,14 +183,14 @@ export function SetupWizard({ warehouse: initial, rackTypes, isAdmin, onClose, o
             </Field>
           </div>
           <SizeWarnings warnings={warehouseSizeWarnings(size)} />
-          {!isAdmin && <p className="text-xs text-slate-500">{wz.sizeAdminOnly}</p>}
-          {L && W ? <p className="text-sm text-slate-700">{t(wz.area, { area: fmt.number(warehouse.floorOutline ? floorAreaM2(warehouse) ?? L * W : L * W) })}</p> : <p className="text-xs text-amber-700">{wz.sizeSkip}</p>}
+          {!isAdmin && <p className="text-xs text-muted-foreground">{wz.sizeAdminOnly}</p>}
+          {L && W ? <p className="text-sm text-foreground-secondary">{t(wz.area, { area: fmt.number(warehouse.floorOutline ? floorAreaM2(warehouse) ?? L * W : L * W) })}</p> : <p className="text-xs text-warning-foreground">{wz.sizeSkip}</p>}
         </div>
       )}
 
       {step === 2 && (
         <div className="space-y-3">
-          <p className="text-sm text-slate-600">{wz.typeHint}</p>
+          <p className="text-sm text-foreground-secondary">{wz.typeHint}</p>
           {/* One or the other (C3). Switching here is what keeps the request valid:
               the API refuses a size sent beside a rack type. */}
           <div className="grid gap-2 sm:grid-cols-2" role="radiogroup" aria-label={wz.step2}>
@@ -200,9 +201,9 @@ export function SetupWizard({ warehouse: initial, rackTypes, isAdmin, onClose, o
               <button key={o.key} type="button" role="radio" aria-checked={source === o.key} disabled={o.off}
                 onClick={() => setSourcePick(o.key)}
                 className={cn('rounded-lg border px-3 py-2 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-50',
-                  source === o.key ? 'border-green-500 bg-green-50 ring-1 ring-green-500' : 'border-slate-200 hover:border-slate-300')}>
-                <span className="block text-sm font-medium text-slate-800">{o.label}</span>
-                <span className="block text-xs text-slate-500">{o.hint}</span>
+                  source === o.key ? 'border-primary bg-accent ring-1 ring-ring' : 'border-border hover:border-border-strong')}>
+                <span className="block text-sm font-medium text-foreground">{o.label}</span>
+                <span className="block text-xs text-muted-foreground">{o.hint}</span>
               </button>
             ))}
           </div>
@@ -210,7 +211,7 @@ export function SetupWizard({ warehouse: initial, rackTypes, isAdmin, onClose, o
           {source === 'TYPE' ? (
             <>
               {active.length === 0 ? (
-                <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">{wz.noTypes}</p>
+                <p className="rounded-lg bg-warning-subtle px-3 py-2 text-sm text-warning-foreground">{wz.noTypes}</p>
               ) : (
                 <Field label={wz.type}>
                   <select className={selectClass} value={type?.id ?? ''} onChange={(e) => setTypeId(e.target.value)}>
@@ -219,13 +220,13 @@ export function SetupWizard({ warehouse: initial, rackTypes, isAdmin, onClose, o
                 </Field>
               )}
               {type && (
-                <dl className="grid grid-cols-2 sm:grid-cols-4 gap-3 rounded-lg border border-slate-200 p-3 text-sm">
-                  <div><dt className="text-xs text-slate-500">{m.warehouseMaster.category[type.category]}</dt><dd className="font-medium text-slate-800">
+                <dl className="grid grid-cols-2 sm:grid-cols-4 gap-3 rounded-lg border border-border p-3 text-sm">
+                  <div><dt className="text-xs text-muted-foreground">{m.warehouseMaster.category[type.category]}</dt><dd className="font-medium text-foreground">
                     {formatLength(type.lengthCm, unit, { withUnit: false, format: fmt.number })} × {formatLength(type.widthCm, unit, { withUnit: false, format: fmt.number })} × {formatLength(type.heightCm, unit, { format: fmt.number })}
                   </dd></div>
-                  <div><dt className="text-xs text-slate-500">{wz.grid}</dt><dd className="font-medium text-slate-800">{type.levels} × {type.columns}</dd></div>
-                  <div><dt className="text-xs text-slate-500">{wz.slotsPerRack}</dt><dd className="font-medium text-slate-800">{type.levels * type.columns}</dd></div>
-                  <div><dt className="text-xs text-slate-500">{wz.footprint}</dt><dd className="font-medium text-slate-800">{t(m.space.unit.m2, { value: fmt.number((type.lengthCm * type.widthCm) / 10000, 2) })}</dd></div>
+                  <div><dt className="text-xs text-muted-foreground">{wz.grid}</dt><dd className="font-medium text-foreground">{type.levels} × {type.columns}</dd></div>
+                  <div><dt className="text-xs text-muted-foreground">{wz.slotsPerRack}</dt><dd className="font-medium text-foreground">{type.levels * type.columns}</dd></div>
+                  <div><dt className="text-xs text-muted-foreground">{wz.footprint}</dt><dd className="font-medium text-foreground">{t(m.space.unit.m2, { value: fmt.number((type.lengthCm * type.widthCm) / 10000, 2) })}</dd></div>
                 </dl>
               )}
             </>
@@ -236,15 +237,15 @@ export function SetupWizard({ warehouse: initial, rackTypes, isAdmin, onClose, o
                   {RACK_CATEGORIES.map((c) => (
                     <button key={c} type="button" onClick={() => setGrid((g) => ({ ...g, category: c }))}
                       className={cn('rounded-lg border px-3 py-2 text-left transition-colors',
-                        grid.category === c ? 'border-green-500 bg-green-50 ring-1 ring-green-500' : 'border-slate-200 hover:border-slate-300')}>
-                      <span className="block text-sm font-medium text-slate-800">{m.warehouseMaster.category[c]}</span>
-                      <span className="block text-xs text-slate-500">{m.warehouseMaster.categoryHint[c]}</span>
+                        grid.category === c ? 'border-primary bg-accent ring-1 ring-ring' : 'border-border hover:border-border-strong')}>
+                      <span className="block text-sm font-medium text-foreground">{m.warehouseMaster.category[c]}</span>
+                      <span className="block text-xs text-muted-foreground">{m.warehouseMaster.categoryHint[c]}</span>
                     </button>
                   ))}
                 </div>
               </Field>
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">{wf.sizeSection}</p>
+                <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{wf.sizeSection}</p>
                 <LengthUnitPicker />
               </div>
               <div className="grid grid-cols-3 gap-3">
@@ -258,8 +259,8 @@ export function SetupWizard({ warehouse: initial, rackTypes, isAdmin, onClose, o
                 <Field label={wf.columns}><Input type="number" min={1} max={99} value={grid.columns} onChange={(e) => setGrid((g) => ({ ...g, columns: e.target.value }))} /></Field>
                 <Field label={m.warehouseMaster.rackTypes.slotCapacity}><Input type="number" min={1} value={grid.slotCapacity} onChange={(e) => setGrid((g) => ({ ...g, slotCapacity: e.target.value }))} /></Field>
               </div>
-              <p className="text-xs text-slate-500">{wz.sizeMakesType}</p>
-              {!rackSizeOk && <p className="text-xs text-amber-700">{wz.sizeNeeded}</p>}
+              <p className="text-xs text-muted-foreground">{wz.sizeMakesType}</p>
+              {!rackSizeOk && <p className="text-xs text-warning-foreground">{wz.sizeNeeded}</p>}
             </div>
           )}
         </div>
@@ -267,7 +268,7 @@ export function SetupWizard({ warehouse: initial, rackTypes, isAdmin, onClose, o
 
       {step === 3 && (
         <div className="space-y-3">
-          <p className="text-sm text-slate-600">{t(wz.zonesHint, { example: `${zones[0]?.name.trim() || 'A'}-R01` })}</p>
+          <p className="text-sm text-foreground-secondary">{t(wz.zonesHint, { example: `${zones[0]?.name.trim() || 'A'}-R01` })}</p>
           <div className="space-y-2">
             {zones.map((z, i) => (
               <div key={i} className="flex flex-wrap items-start gap-2">
@@ -278,12 +279,12 @@ export function SetupWizard({ warehouse: initial, rackTypes, isAdmin, onClose, o
                   <Input type="number" min={1} max={MAX_PER_ZONE} aria-label={wz.racks} value={z.racks} onChange={(e) => setZones(zones.map((x, j) => (j === i ? { ...x, racks: e.target.value } : x)))} />
                 </Field>
                 <div className={cn('flex items-center gap-2', i === 0 && 'mt-5')}>
-                  <span className="text-xs text-slate-500 tabular-nums">{ZONE_RE.test(z.name.trim()) && Number(z.racks) >= 1 ? `${z.name.trim()}-R01 …` : ''}</span>
+                  <span className="text-xs text-muted-foreground tabular-nums">{ZONE_RE.test(z.name.trim()) && Number(z.racks) >= 1 ? `${z.name.trim()}-R01 …` : ''}</span>
                   {zones.length > 1 && (
-                    <Button type="button" size="sm" variant="ghost" className="text-slate-500" aria-label={wz.removeZone} onClick={() => setZones(zones.filter((_, j) => j !== i))}><Trash2 className="h-4 w-4" /></Button>
+                    <Button type="button" size="sm" variant="ghost" className="text-muted-foreground" aria-label={wz.removeZone} onClick={() => setZones(zones.filter((_, j) => j !== i))}><Trash2 className="h-4 w-4" /></Button>
                   )}
                 </div>
-                {zoneErrors[i] && <p className="basis-full text-xs text-red-600">{zoneErrors[i]}</p>}
+                {zoneErrors[i] && <p className="basis-full text-xs text-danger-foreground">{zoneErrors[i]}</p>}
               </div>
             ))}
           </div>
@@ -292,7 +293,7 @@ export function SetupWizard({ warehouse: initial, rackTypes, isAdmin, onClose, o
               <Plus className="h-4 w-4" /> {wz.addZone}
             </Button>
           )}
-          <p className={cn('text-sm', totalRacks > MAX_RACKS ? 'text-red-600' : 'text-slate-700')}>
+          <p className={cn('text-sm', totalRacks > MAX_RACKS ? 'text-danger-foreground' : 'text-foreground-secondary')}>
             {t(wz.total, { racks: totalRacks, slots: fmt.number(totalRacks * slotsPerRack) })}
             {totalRacks > MAX_RACKS && ` · ${t(wz.tooMany, { max: MAX_RACKS })}`}
           </p>
@@ -301,40 +302,40 @@ export function SetupWizard({ warehouse: initial, rackTypes, isAdmin, onClose, o
 
       {step === 4 && plan && (
         <div className="space-y-3">
-          <p className="text-sm text-slate-700">{t(wz.summary, { racks: plan.totalRacks, slots: fmt.number(plan.totalSlots), type: plan.rackType.code })}</p>
+          <p className="text-sm text-foreground-secondary">{t(wz.summary, { racks: plan.totalRacks, slots: fmt.number(plan.totalSlots), type: plan.rackType.code })}</p>
 
           {/* C3 — a run that adds a Rack Type says so before the user commits,
               rather than leaving them to find a new type afterwards. */}
           {plan.rackType.willBeCreated ? (
-            <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900" role="status">
+            <div className="rounded-lg border border-warning-border bg-warning-subtle px-3 py-2 text-sm text-warning-foreground" role="status">
               <p className="flex items-start gap-1.5 font-medium">
                 <Sparkles className="mt-0.5 h-3.5 w-3.5 flex-shrink-0" aria-hidden />
                 {t(wz.willCreateType, { code: plan.rackType.code, name: plan.rackType.name })}
               </p>
-              <p className="mt-0.5 text-xs text-amber-800/80">{wz.willCreateTypeHint}</p>
+              <p className="mt-0.5 text-xs text-warning-foreground/80">{wz.willCreateTypeHint}</p>
             </div>
           ) : plan.rackType.autoCreated ? (
-            <p className="text-xs text-slate-500">{t(wz.reusesAutoType, { code: plan.rackType.code })}</p>
+            <p className="text-xs text-muted-foreground">{t(wz.reusesAutoType, { code: plan.rackType.code })}</p>
           ) : null}
 
           <RackPlanTable plan={plan} />
 
           {/* C4 — the codes these racks will get. The pattern itself is a system
               setting and is not edited here. */}
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-muted-foreground">
             {t(plan.rackCodePattern === 'rack-001' ? wz.patternFlat : wz.patternZone, { example: plan.racks[0]?.code ?? '' })}
             {' '}{wz.patternNote}
           </p>
 
           <dl className="grid grid-cols-3 gap-3 text-sm">
-            <div><dt className="text-xs text-slate-500">{wz.newFloor}</dt><dd className="font-medium">{t(m.space.unit.m2, { value: fmt.number(plan.newFootprintM2) })}</dd></div>
-            <div><dt className="text-xs text-slate-500">{wz.usedFloor}</dt><dd className="font-medium">{t(m.space.unit.m2, { value: fmt.number(plan.usedFootprintM2) })}</dd></div>
-            <div><dt className="text-xs text-slate-500">{wz.usableFloor}</dt><dd className="font-medium">{plan.usableAreaM2 != null ? t(m.space.unit.m2, { value: fmt.number(plan.usableAreaM2) }) : '—'}</dd></div>
+            <div><dt className="text-xs text-muted-foreground">{wz.newFloor}</dt><dd className="font-medium">{t(m.space.unit.m2, { value: fmt.number(plan.newFootprintM2) })}</dd></div>
+            <div><dt className="text-xs text-muted-foreground">{wz.usedFloor}</dt><dd className="font-medium">{t(m.space.unit.m2, { value: fmt.number(plan.usedFootprintM2) })}</dd></div>
+            <div><dt className="text-xs text-muted-foreground">{wz.usableFloor}</dt><dd className="font-medium">{plan.usableAreaM2 != null ? t(m.space.unit.m2, { value: fmt.number(plan.usableAreaM2) }) : '—'}</dd></div>
           </dl>
           {/* The point users get wrong: this is the racks' own footprint. */}
-          <p className="rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600">{wz.footprintOnly}</p>
+          <p className="rounded-lg bg-background px-3 py-2 text-xs text-foreground-secondary">{wz.footprintOnly}</p>
           {plan.warnings.length > 0 && (
-            <ul className="list-disc rounded-lg bg-amber-50 py-2 pl-7 pr-3 text-xs text-amber-900" role="status">
+            <ul className="list-disc rounded-lg bg-warning-subtle py-2 pl-7 pr-3 text-xs text-warning-foreground" role="status">
               {plan.warnings.map((w) => <li key={w}>{w === 'OVER_AREA' ? wz.warnOverArea : wz.warnNoSize}</li>)}
             </ul>
           )}
@@ -342,14 +343,14 @@ export function SetupWizard({ warehouse: initial, rackTypes, isAdmin, onClose, o
         </div>
       )}
 
-      <div className="mt-6 flex items-center justify-between gap-2 border-t border-slate-100 pt-4">
+      <div className="mt-6 flex items-center justify-between gap-2 border-t border-border pt-4">
         <Button type="button" variant="outline" disabled={busy} onClick={() => (step === 1 ? onClose() : setStep(step - 1))}>
           {step === 1 ? m.common.actions.cancel : wz.back}
         </Button>
         {step < 4 ? (
-          <Button type="button" className="bg-green-600 hover:bg-green-700 text-white" disabled={busy || !canNext} onClick={next}>{wz.next}</Button>
+          <Button type="button" className="bg-primary hover:bg-primary-hover text-white" disabled={busy || !canNext} onClick={next}>{wz.next}</Button>
         ) : (
-          <Button type="button" className="bg-green-600 hover:bg-green-700 text-white" disabled={busy || !plan} onClick={create}>
+          <Button type="button" className="bg-primary hover:bg-primary-hover text-white" disabled={busy || !plan} onClick={create}>
             {t(wz.create, { racks: plan?.totalRacks ?? 0 })}
           </Button>
         )}
@@ -377,41 +378,41 @@ function RackPlanTable({ plan }: { plan: SetupRacksResult }) {
   const rest = plan.racks.length - shown.length;
 
   return (
-    <div className="overflow-x-auto rounded-lg border border-slate-200">
+    <div className="overflow-x-auto rounded-lg border border-border">
       <table className="w-full text-sm">
         <caption className="sr-only">{wz.tableCaption}</caption>
-        <thead className="bg-slate-50 text-xs uppercase text-slate-500">
+        <thead className="table-head">
           <tr>
-            <th scope="col" className="px-3 py-2 text-left font-medium">{wz.tableCode}</th>
-            <th scope="col" className="px-3 py-2 text-right font-medium">{wf.length}</th>
-            <th scope="col" className="px-3 py-2 text-right font-medium">{wf.width}</th>
-            <th scope="col" className="px-3 py-2 text-right font-medium">{wz.tableArea}</th>
+            <th scope="col" className="px-3 py-cell text-left">{wz.tableCode}</th>
+            <th scope="col" className="px-3 py-cell text-right">{wf.length}</th>
+            <th scope="col" className="px-3 py-cell text-right">{wf.width}</th>
+            <th scope="col" className="px-3 py-cell text-right">{wz.tableArea}</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-slate-100">
+        <tbody className="divide-y divide-border">
           {shown.map((r) => (
             <tr key={r.code}>
-              <td className="px-3 py-1.5 font-medium text-slate-800 tabular-nums">{r.code}</td>
-              <td className="px-3 py-1.5 text-right tabular-nums text-slate-600">{len(r.lengthCm)}</td>
-              <td className="px-3 py-1.5 text-right tabular-nums text-slate-600">{len(r.widthCm)}</td>
-              <td className="px-3 py-1.5 text-right tabular-nums text-slate-600">{m2(r.footprintM2)}</td>
+              <td className="px-3 py-cell font-medium text-foreground tabular-nums">{r.code}</td>
+              <td className="px-3 py-cell text-right tabular-nums text-foreground-secondary">{len(r.lengthCm)}</td>
+              <td className="px-3 py-cell text-right tabular-nums text-foreground-secondary">{len(r.widthCm)}</td>
+              <td className="px-3 py-cell text-right tabular-nums text-foreground-secondary">{m2(r.footprintM2)}</td>
             </tr>
           ))}
           {rest > 0 && (
-            <tr className="bg-slate-50/60 text-slate-500">
-              <td className="px-3 py-1.5" colSpan={3}>{t(wz.tableMore, { count: rest })}</td>
-              <td className="px-3 py-1.5 text-right tabular-nums">
+            <tr className="bg-background/60 text-muted-foreground">
+              <td className="px-3 py-cell" colSpan={3}>{t(wz.tableMore, { count: rest })}</td>
+              <td className="px-3 py-cell text-right tabular-nums">
                 {plan.rackFootprintM2 == null ? '—' : m2(Math.round(rest * plan.rackFootprintM2 * 100) / 100)}
               </td>
             </tr>
           )}
         </tbody>
-        <tfoot className="border-t border-slate-200 bg-slate-50 font-medium text-slate-800">
+        <tfoot className="border-t border-border bg-background font-medium text-foreground">
           <tr>
-            <td className="px-3 py-2">{t(wz.tableTotal, { count: plan.totalRacks })}</td>
-            <td className="px-3 py-2" />
-            <td className="px-3 py-2" />
-            <td className="px-3 py-2 text-right tabular-nums">{m2(plan.newFootprintM2)}</td>
+            <td className="px-3 py-cell">{t(wz.tableTotal, { count: plan.totalRacks })}</td>
+            <td className="px-3 py-cell" />
+            <td className="px-3 py-cell" />
+            <td className="px-3 py-cell text-right tabular-nums">{m2(plan.newFootprintM2)}</td>
           </tr>
         </tfoot>
       </table>
@@ -448,7 +449,7 @@ function LayoutPreview({ warehouse, plan }: { warehouse: any; plan: SetupRacksRe
   const maxZ = Math.max(realD, ...placed.map((p) => p.center[1] + p.size.depth / 2));
   const pad = 1;
   return (
-    <figure className="rounded-lg border border-slate-200 bg-slate-50 p-2">
+    <figure className="rounded-lg border border-border bg-background p-2">
       <svg viewBox={`${-pad} ${-pad} ${maxX + pad * 2} ${maxZ + pad * 2}`} className="h-64 w-full" role="img" aria-label={wz.previewLabel}>
         {outline
           ? <polygon points={outline.map(([x, z]) => `${x},${z}`).join(' ')} fill="#fff" stroke="#94a3b8" strokeWidth={Math.max(maxX, maxZ) / 300} />
@@ -460,11 +461,11 @@ function LayoutPreview({ warehouse, plan }: { warehouse: any; plan: SetupRacksRe
           </rect>
         ))}
       </svg>
-      <figcaption className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500">
-        <span className="inline-flex items-center gap-1"><span className="inline-block h-2.5 w-2.5 rounded-sm bg-green-600" /> {wz.legendNew}</span>
-        <span className="inline-flex items-center gap-1"><span className="inline-block h-2.5 w-2.5 rounded-sm bg-slate-300" /> {wz.legendExisting}</span>
+      <figcaption className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
+        <span className="inline-flex items-center gap-1"><span className="inline-block h-2.5 w-2.5 rounded-sm bg-primary" /> {wz.legendNew}</span>
+        <span className="inline-flex items-center gap-1"><span className="inline-block h-2.5 w-2.5 rounded-sm bg-border-strong" /> {wz.legendExisting}</span>
         <span>{wz.previewNote}</span>
-        {unplaced.length > 0 && <span className="font-medium text-red-700">{t(wz.previewUnplaced, { n: unplaced.length, codes: unplaced.slice(0, 6).map((r) => r.code).join(', ') })}</span>}
+        {unplaced.length > 0 && <span className="font-medium text-danger-foreground">{t(wz.previewUnplaced, { n: unplaced.length, codes: unplaced.slice(0, 6).map((r) => r.code).join(', ') })}</span>}
       </figcaption>
     </figure>
   );

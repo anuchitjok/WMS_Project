@@ -15,8 +15,8 @@ import { formatDate } from '@/lib/utils';
 function Row({ k, v }: { k: string; v: React.ReactNode }) {
   return (
     <div className="flex items-center justify-between gap-3 text-sm">
-      <dt className="text-slate-500">{k}</dt>
-      <dd className="font-semibold text-slate-800 text-right tabular-nums">{v}</dd>
+      <dt className="text-muted-foreground">{k}</dt>
+      <dd className="font-semibold text-foreground text-right tabular-nums">{v}</dd>
     </div>
   );
 }
@@ -41,9 +41,9 @@ export function LocationInventoryPanel({ object, occupancy }: {
 
   if (!object.slotId) {
     return (
-      <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
-        <h2 className="text-sm font-semibold text-slate-900 uppercase tracking-wide mb-2">WMS Location</h2>
-        <p className="flex items-start gap-2 text-xs text-slate-400">
+      <div className="bg-card border border-border rounded-xl p-5 shadow-sm">
+        <h2 className="text-sm font-semibold text-foreground uppercase tracking-wide mb-2">WMS Location</h2>
+        <p className="flex items-start gap-2 text-xs text-muted-foreground">
           <Link2Off className="h-3.5 w-3.5 mt-0.5 flex-shrink-0" />
           Not linked to a WMS location, so it holds no inventory of its own.
         </p>
@@ -54,11 +54,11 @@ export function LocationInventoryPanel({ object, occupancy }: {
   const items = detail?.stockItems ?? [];
 
   return (
-    <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
-      <h2 className="text-sm font-semibold text-slate-900 uppercase tracking-wide mb-3">WMS Location</h2>
+    <div className="bg-card border border-border rounded-xl p-5 shadow-sm">
+      <h2 className="text-sm font-semibold text-foreground uppercase tracking-wide mb-3">WMS Location</h2>
 
       {occupancy?.orphaned && (
-        <p className="flex items-start gap-2 mb-3 rounded-lg bg-amber-50 border border-amber-200 p-2.5 text-xs text-amber-800">
+        <p className="flex items-start gap-2 mb-3 rounded-lg bg-warning-subtle border border-warning-border p-2.5 text-xs text-warning-foreground">
           <AlertTriangle className="h-3.5 w-3.5 mt-0.5 flex-shrink-0" />
           The linked slot has been deleted in Warehouse Master. Re-link this object or remove it.
         </p>
@@ -76,27 +76,27 @@ export function LocationInventoryPanel({ object, occupancy }: {
         <Row k="Last Activity" v={occupancy?.lastActivityAt ? formatDate(occupancy.lastActivityAt) : '—'} />
       </dl>
 
-      <div className="mt-4 pt-3 border-t border-slate-100">
-        <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400 mb-2">Stock in location</p>
+      <div className="mt-4 pt-3 border-t border-border">
+        <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-2">Stock in location</p>
         {loading ? (
-          <p className="flex items-center gap-2 text-xs text-slate-400"><Loader2 className="h-3.5 w-3.5 animate-spin" /> Loading…</p>
+          <p className="flex items-center gap-2 text-xs text-muted-foreground"><Loader2 className="h-3.5 w-3.5 animate-spin" /> Loading…</p>
         ) : items.length === 0 ? (
-          <p className="text-xs text-slate-400">Empty</p>
+          <p className="text-xs text-muted-foreground">Empty</p>
         ) : (
           <ul className="space-y-1.5 max-h-40 overflow-y-auto">
             {items.map((it: any) => (
               <li key={it.id} className="flex items-center gap-2 text-xs">
-                <Package className="h-3.5 w-3.5 text-slate-300 flex-shrink-0" />
-                <span className="font-mono font-semibold text-slate-700">{it.product?.code}</span>
-                <span className="text-slate-400 truncate flex-1">{it.product?.name}</span>
-                <span className="tabular-nums text-slate-600">{it.quantity}</span>
+                <Package className="h-3.5 w-3.5 text-muted-foreground flex-shrink-0" />
+                <span className="font-mono font-semibold text-foreground-secondary">{it.product?.code}</span>
+                <span className="text-muted-foreground truncate flex-1">{it.product?.name}</span>
+                <span className="tabular-nums text-foreground-secondary">{it.quantity}</span>
               </li>
             ))}
           </ul>
         )}
       </div>
 
-      <p className="mt-3 text-[11px] text-slate-400">
+      <p className="mt-3 text-xs text-muted-foreground">
         Read-only. Move stock from Inventory or Stock Transfer — the floor plan never writes inventory.
       </p>
     </div>

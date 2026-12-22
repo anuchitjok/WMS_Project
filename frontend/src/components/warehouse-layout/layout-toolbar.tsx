@@ -37,8 +37,8 @@ function ToolButton({ onClick, disabled, title, children }: {
     <button type="button" onClick={onClick} disabled={disabled} title={title} aria-label={title}
       className={cn('h-8 w-8 grid place-items-center rounded-md border transition-colors',
         disabled
-          ? 'border-slate-100 text-slate-300 cursor-not-allowed'
-          : 'border-slate-200 text-slate-600 hover:border-green-300 hover:bg-green-50 hover:text-green-700')}>
+          ? 'border-border text-muted-foreground cursor-not-allowed'
+          : 'border-border text-foreground-secondary hover:border-success-border hover:bg-accent hover:text-primary')}>
       {children}
     </button>
   );
@@ -60,38 +60,38 @@ export function LayoutToolbar({
   const F = useT().m.layout3d.floor;
 
   return (
-    <div className="bg-white border border-slate-200 rounded-xl p-3 shadow-sm space-y-3">
+    <div className="bg-card border border-border rounded-xl p-3 shadow-sm space-y-3">
       <div className="flex flex-wrap items-center gap-2">
         <div className="flex items-center gap-1">
           <ToolButton onClick={onUndo} disabled={!canUndo} title="Undo (Ctrl+Z)"><Undo2 className="h-4 w-4" /></ToolButton>
           <ToolButton onClick={onRedo} disabled={!canRedo} title="Redo (Ctrl+Shift+Z)"><Redo2 className="h-4 w-4" /></ToolButton>
         </div>
-        <span className="h-5 w-px bg-slate-200" />
+        <span className="h-5 w-px bg-border" />
         <div className="flex items-center gap-1">
           <ToolButton onClick={onDuplicate} disabled={!hasSelection} title="Duplicate (Ctrl+D)"><Copy className="h-4 w-4" /></ToolButton>
           <ToolButton onClick={onDelete} disabled={!hasSelection} title="Delete (Del)"><Trash2 className="h-4 w-4" /></ToolButton>
         </div>
-        <span className="h-5 w-px bg-slate-200" />
+        <span className="h-5 w-px bg-border" />
         <button type="button" onClick={onToggleSnap}
           title={snapEnabled ? F.snap.on : F.snap.off}
           aria-pressed={snapEnabled}
           className={cn('flex items-center gap-1.5 h-8 px-2.5 rounded-md border text-xs font-medium transition-colors',
             snapEnabled
-              ? 'border-green-300 bg-green-50 text-green-700'
-              : 'border-slate-200 text-slate-500 hover:bg-slate-50')}>
+              ? 'border-success-border bg-accent text-primary'
+              : 'border-border text-muted-foreground hover:bg-muted')} aria-label={snapEnabled ? F.snap.on : F.snap.off}>
           <Grid3x3 className="h-3.5 w-3.5" /> {F.snap.label}
         </button>
 
         <div className="ml-auto flex items-center gap-2">
           {isDirty && !saving && (
-            <span className="text-[11px] font-medium text-amber-600">Unsaved changes</span>
+            <span className="text-xs font-medium text-warning-foreground">Unsaved changes</span>
           )}
           {isDirty && (
-            <Button variant="outline" size="sm" className="h-8 gap-1.5 bg-white text-xs" onClick={onDiscard} disabled={saving}>
+            <Button variant="outline" size="sm" className="h-8 gap-1.5 bg-card text-xs" onClick={onDiscard} disabled={saving}>
               <RotateCcw className="w-3.5 h-3.5" /> Discard
             </Button>
           )}
-          <Button size="sm" className="h-8 gap-1.5 bg-green-600 hover:bg-green-700 text-white text-xs"
+          <Button size="sm" className="h-8 gap-1.5 bg-primary hover:bg-primary-hover text-white text-xs"
             onClick={onSave} disabled={!isDirty || saving}>
             <Save className="w-3.5 h-3.5" /> {saving ? 'Saving…' : 'Save'}
           </Button>
@@ -99,14 +99,14 @@ export function LayoutToolbar({
       </div>
 
       <div>
-        <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400 mb-1.5">Add object</p>
+        <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-1.5">Add object</p>
         <div className="flex flex-wrap gap-1.5">
           {PALETTE.map((p) => {
             const s = OBJECT_STYLES[p.type];
             return (
               <button key={p.type} type="button" onClick={() => onAdd(p.type)}
                 title={`Add ${p.label}`}
-                className="flex items-center gap-1.5 h-7 pl-1.5 pr-2.5 rounded-md border border-slate-200 text-[11px] font-medium text-slate-600 hover:border-green-300 hover:bg-green-50 hover:text-green-700 transition-colors">
+                className="flex items-center gap-1.5 h-7 pl-1.5 pr-2.5 rounded-md border border-border text-xs font-medium text-foreground-secondary hover:border-success-border hover:bg-accent hover:text-primary transition-colors">
                 <span className="h-3 w-3 rounded-sm border flex-shrink-0"
                   style={{ background: s.fill === 'transparent' ? '#fff' : s.fill, borderColor: s.stroke,
                            borderStyle: s.dashed ? 'dashed' : 'solid' }} />
@@ -144,21 +144,21 @@ export function SaveDrawingDialog({ open, onOpenChange, onConfirm, dirtyWithStoc
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-slate-900">
-            <Save className="w-4 h-4 text-green-600" /> {F.save.title}
+          <DialogTitle className="flex items-center gap-2 text-foreground">
+            <Save className="w-4 h-4 text-primary" /> {F.save.title}
           </DialogTitle>
         </DialogHeader>
-        <div className="space-y-2 text-sm text-slate-600">
-          <p className="flex items-start gap-2 rounded-lg border border-green-200 bg-green-50 p-3 text-green-900">
+        <div className="space-y-2 text-sm text-foreground-secondary">
+          <p className="flex items-start gap-2 rounded-lg border border-success-border bg-accent p-3 text-primary">
             <Info className="mt-px h-4 w-4 flex-shrink-0" />
             <span>{F.save.body}</span>
           </p>
           {dirtyWithStock > 0 && <p>{t(F.save.withStock, { count: dirtyWithStock })}</p>}
-          <p className="text-xs text-slate-500">{t(F.save.howTo, { screen: m.nav.items.relocation })}</p>
+          <p className="text-xs text-muted-foreground">{t(F.save.howTo, { screen: m.nav.items.relocation })}</p>
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>{F.save.cancel}</Button>
-          <Button className="bg-green-600 hover:bg-green-700 text-white"
+          <Button className="bg-primary hover:bg-primary-hover text-white"
             onClick={() => { onOpenChange(false); onConfirm(); }}>
             {F.save.confirm}
           </Button>

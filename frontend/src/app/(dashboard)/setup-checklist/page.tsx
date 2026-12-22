@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ClipboardCheck, ArrowRight, RefreshCw } from 'lucide-react';
 import { toast } from 'sonner';
-import { settingsApi, type SetupStep, type SetupStepStatus } from '@/lib/api';
+import { settingsApi, type SetupStep, type SetupStepStatus, localizeError} from '@/lib/api';
 import { PageHeader } from '@/components/layout/page-header';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -17,11 +17,11 @@ import { useT } from '@/i18n';
  * recommended order; each one links to the screen where it is fixed.
  */
 const STATUS_CLS: Record<SetupStepStatus, string> = {
-  READY: 'bg-green-50 text-green-700 ring-green-200',
-  IN_PROGRESS: 'bg-slate-100 text-slate-700 ring-slate-200',
-  NOT_STARTED: 'bg-white text-slate-500 ring-slate-200',
-  NEEDS_FIX: 'bg-red-50 text-red-700 ring-red-200',
-  REVIEW: 'bg-amber-50 text-amber-800 ring-amber-200',
+  READY: 'bg-accent text-primary ring-ring',
+  IN_PROGRESS: 'bg-muted text-foreground-secondary ring-border',
+  NOT_STARTED: 'bg-card text-muted-foreground ring-border',
+  NEEDS_FIX: 'bg-danger-subtle text-danger-foreground ring-danger',
+  REVIEW: 'bg-warning-subtle text-warning-foreground ring-warning',
 };
 
 export default function SetupChecklistPage() {
@@ -34,14 +34,14 @@ export default function SetupChecklistPage() {
   const load = useCallback(async () => {
     setLoading(true);
     try { setData(await settingsApi.setupChecklist()); }
-    catch (e: any) { toast.error(e.message); }
+    catch (e: any) { toast.error(localizeError(e)); }
     finally { setLoading(false); }
   }, []);
 
   useEffect(() => { load(); }, [load]);
 
   return (
-    <div className="p-6 space-y-5 max-w-4xl">
+    <div className="p-4 sm:p-6 space-y-5 max-w-4xl">
       <PageHeader
         title={S.title}
         subtitle={S.subtitle}
@@ -54,11 +54,11 @@ export default function SetupChecklistPage() {
       />
 
       {data && (
-        <div className={cn('rounded-xl border p-4 text-sm', data.ready ? 'border-green-200 bg-green-50 text-green-900' : 'border-slate-200 bg-white text-slate-700')}>
+        <div className={cn('rounded-xl border p-4 text-sm', data.ready ? 'border-success-border bg-accent text-primary' : 'border-border bg-card text-foreground-secondary')}>
           <p className="font-medium">
             {data.ready ? S.complete : t(S.readyCount, { ready: data.counts.READY, total: data.steps.length })}
           </p>
-          <p className="text-xs mt-1 text-slate-500">
+          <p className="text-xs mt-1 text-muted-foreground">
             {(['NEEDS_FIX', 'REVIEW', 'IN_PROGRESS', 'NOT_STARTED'] as SetupStepStatus[])
               .filter((s) => data.counts[s] > 0)
               .map((s) => `${data.counts[s]} ${S.status[s]}`)
@@ -71,24 +71,24 @@ export default function SetupChecklistPage() {
         {loading && !data
           ? [...Array(8)].map((_, i) => <li key={i}><Skeleton className="h-20 rounded-xl" /></li>)
           : data?.steps.map((s) => (
-            <li key={s.key} className="bg-white rounded-xl border border-slate-200 shadow-sm p-4" data-step={s.key}>
+            <li key={s.key} className="bg-card rounded-xl border border-border shadow-sm p-4" data-step={s.key}>
               <div className="flex items-start gap-3">
-                <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-slate-100 text-xs font-semibold text-slate-600">{s.order}</span>
+                <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-semibold text-foreground-secondary">{s.order}</span>
                 <div className="flex-1 min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <h3 className="text-sm font-semibold text-slate-900">{stepTitle(s.key, s.title)}</h3>
-                    <span className={cn('rounded-md px-2 py-0.5 text-[11px] font-medium ring-1', STATUS_CLS[s.status])} data-status={s.status}>
+                    <h3 className="text-sm font-semibold text-foreground">{stepTitle(s.key, s.title)}</h3>
+                    <span className={cn('rounded-md px-2 py-0.5 text-xs font-medium ring-1', STATUS_CLS[s.status])} data-status={s.status}>
                       {S.status[s.status]}
                     </span>
                   </div>
-                  <p className="text-xs text-slate-500 mt-0.5">{s.summary}</p>
+                  <p className="text-xs text-muted-foreground mt-0.5">{s.summary}</p>
                   {s.issues.length > 0 && (
-                    <ul className="mt-2 space-y-0.5 text-xs text-slate-700 list-disc pl-4">
+                    <ul className="mt-2 space-y-0.5 text-xs text-foreground-secondary list-disc pl-4">
                       {s.issues.map((i) => <li key={i}>{i}</li>)}
                     </ul>
                   )}
                 </div>
-                <Link href={s.href} className="shrink-0 inline-flex items-center gap-1 text-xs font-medium text-green-700 hover:underline">
+                <Link href={s.href} className="shrink-0 inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline">
                   {S.open} <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
               </div>

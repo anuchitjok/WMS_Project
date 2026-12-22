@@ -19,21 +19,21 @@ export function Panel({
   return (
     <section
       className={cn(
-        'flex min-w-0 flex-col rounded-xl border bg-white p-4 shadow-sm sm:p-5',
-        tone === 'alert' ? 'border-red-200 bg-gradient-to-b from-red-50/70 to-white' : 'border-slate-200',
+        'flex min-w-0 flex-col rounded-xl border bg-card p-4 shadow-sm sm:p-5',
+        tone === 'alert' ? 'border-danger-border bg-gradient-to-b from-danger-subtle/70 to-white' : 'border-border',
         className,
       )}
     >
       <header className="mb-4 flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
         <div className="flex min-w-0 items-center gap-2.5">
           {Icon && (
-            <span className={cn('grid h-8 w-8 shrink-0 place-items-center rounded-lg', tone === 'alert' ? 'bg-red-100 text-red-600' : 'bg-green-50 text-green-600')}>
+            <span className={cn('grid h-8 w-8 shrink-0 place-items-center rounded-lg', tone === 'alert' ? 'bg-danger-subtle text-danger-foreground' : 'bg-accent text-primary')}>
               <Icon className="h-4 w-4" />
             </span>
           )}
           <div className="min-w-0">
-            <h2 className="text-[15px] font-semibold leading-tight text-slate-900">{title}</h2>
-            {subtitle && <p className="mt-0.5 text-xs text-slate-500">{subtitle}</p>}
+            <h2 className="text-base font-semibold leading-tight text-foreground">{title}</h2>
+            {subtitle && <p className="mt-0.5 text-xs text-muted-foreground">{subtitle}</p>}
           </div>
         </div>
         {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
@@ -54,7 +54,7 @@ export function Segmented<T extends string>({
   ariaLabel?: string;
 }) {
   return (
-    <div role="radiogroup" aria-label={ariaLabel} className="inline-flex rounded-full border border-slate-200 bg-slate-50 p-0.5">
+    <div role="radiogroup" aria-label={ariaLabel} className="inline-flex rounded-full border border-border bg-background p-0.5">
       {options.map((o) => (
         <button
           key={o.value}
@@ -65,8 +65,8 @@ export function Segmented<T extends string>({
           onClick={() => onChange(o.value)}
           className={cn(
             'rounded-full font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40',
-            size === 'sm' ? 'px-3 py-1 text-xs' : 'px-2.5 py-0.5 text-[11px]',
-            value === o.value ? 'bg-green-600 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900',
+            size === 'sm' ? 'px-3 py-1 text-xs' : 'px-2.5 py-0.5 text-xs',
+            value === o.value ? 'bg-primary text-white shadow-sm' : 'text-foreground-secondary hover:text-foreground',
           )}
         >
           {o.label}
@@ -78,5 +78,5 @@ export function Segmented<T extends string>({
 
 /** Centered empty / unavailable message inside a panel. */
 export function EmptyNote({ children, className }: { children: ReactNode; className?: string }) {
-  return <p className={cn('grid flex-1 place-items-center py-10 text-center text-sm text-slate-400', className)}>{children}</p>;
+  return <p className={cn('grid flex-1 place-items-center py-10 text-center text-sm text-muted-foreground', className)}>{children}</p>;
 }

@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronDown, Search } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useT } from '@/i18n';
+import { keyActivate } from '@/lib/a11y';
 
 export interface SearchableOption {
   value: string;
@@ -89,13 +90,13 @@ export function SearchableSelect({
       </button>
 
       {open && (
-        <div className="absolute z-50 mt-1 w-full bg-white border border-slate-200 rounded-lg shadow-lg">
-          <div className="p-2 border-b border-slate-100">
+        <div className="absolute z-50 mt-1 w-full bg-card border border-border rounded-lg shadow-lg">
+          <div className="p-2 border-b border-border">
             <div className="relative">
-              <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
+              <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
               <input
                 autoFocus
-                className="w-full pl-8 pr-3 py-1.5 text-sm border border-slate-200 rounded-md outline-none focus:border-green-500 focus:ring-1 focus:ring-green-500/20"
+                className="w-full pl-8 pr-3 py-1.5 text-sm border border-border rounded-md outline-none focus-visible:ring-ring focus-visible:ring-1 focus-visible:ring-ring/20"
                 placeholder={searchPlaceholder ?? m.common.search.placeholder}
                 value={search}
                 onChange={(e) => { setSearch(e.target.value); setActive(0); }}
@@ -105,7 +106,7 @@ export function SearchableSelect({
           </div>
           <ul role="listbox" className="max-h-60 overflow-y-auto py-1">
             {filtered.length === 0 ? (
-              <li className="px-3 py-3 text-sm text-slate-400 text-center">{m.common.states.noResults}</li>
+              <li className="px-3 py-3 text-sm text-muted-foreground text-center">{m.common.states.noResults}</li>
             ) : (
               filtered.map((o, i) => (
                 <li
@@ -116,11 +117,11 @@ export function SearchableSelect({
                   onClick={() => pick(o.value)}
                   className={cn(
                     'px-3 py-2 text-sm cursor-pointer',
-                    o.value === value ? 'bg-green-50 text-green-700' : i === active ? 'bg-slate-50 text-slate-800' : 'text-slate-700',
+                    o.value === value ? 'bg-accent text-primary' : i === active ? 'bg-background text-foreground' : 'text-foreground-secondary',
                   )}
-                >
+                 tabIndex={0} onKeyDown={keyActivate}>
                   <div className="font-medium truncate">{o.label}</div>
-                  {o.sublabel && <div className="text-xs text-slate-500 truncate">{o.sublabel}</div>}
+                  {o.sublabel && <div className="text-xs text-muted-foreground truncate">{o.sublabel}</div>}
                 </li>
               ))
             )}

@@ -67,7 +67,7 @@ export function OperationsTrend({
           <button
             type="button"
             onClick={() => setView(view === 'chart' ? 'table' : 'chart')}
-            className="grid h-7 w-7 place-items-center rounded-md border border-slate-200 text-slate-500 hover:bg-slate-50 hover:text-slate-800"
+            className="grid h-7 w-7 place-items-center rounded-md border border-border text-muted-foreground hover:bg-muted hover:text-foreground"
             title={view === 'chart' ? T.showTable : T.showChart}
             aria-label={view === 'chart' ? T.showTable : T.showChart}
           >
@@ -84,12 +84,12 @@ export function OperationsTrend({
             type="button"
             onClick={() => router.push(FLOW_HREF[s.key as FlowKey])}
             title={m.dashboard.ct.flowDef[s.key as FlowKey]}
-            className="flex min-w-0 items-center gap-2 rounded-lg border border-slate-100 bg-slate-50/60 px-2.5 py-1.5 text-left hover:border-slate-200 hover:bg-slate-50"
+            className="flex min-w-0 items-center gap-2 rounded-lg border border-border bg-background/60 px-2.5 py-1.5 text-left hover:border-border-strong hover:bg-muted"
           >
             <span className="h-2.5 w-2.5 shrink-0 rounded-sm" style={{ background: s.color }} />
-            <span className="min-w-0 flex-1 truncate text-xs text-slate-600">{s.label}</span>
+            <span className="min-w-0 flex-1 truncate text-xs text-foreground-secondary">{s.label}</span>
             {loading && !data ? <Skeleton className="h-4 w-6" /> : (
-              <span className="text-sm font-semibold tabular-nums text-slate-900">{fmt.number(totals?.[s.key as FlowKey] ?? 0)}</span>
+              <span className="text-sm font-semibold tabular-nums text-foreground">{fmt.number(totals?.[s.key as FlowKey] ?? 0)}</span>
             )}
           </button>
         ))}
@@ -111,24 +111,24 @@ export function OperationsTrend({
           <Legend series={series} className="mt-2 justify-center" />
         </div>
       ) : (
-        <div className="max-h-[300px] overflow-auto rounded-lg border border-slate-100">
+        <div className="max-h-[300px] overflow-auto rounded-lg border border-border">
           <table className="w-full text-sm">
-            <thead className="sticky top-0 bg-slate-50 text-[11px] uppercase tracking-wide text-slate-500">
+            <thead className="sticky top-0 z-10 table-head">
               <tr>
-                <th className="px-3 py-2 text-left font-semibold">{T.period}</th>
-                {series.map((s) => <th key={s.key} className="px-3 py-2 text-right font-semibold">{s.label}</th>)}
+                <th className="px-3 py-cell text-left">{T.period}</th>
+                {series.map((s) => <th key={s.key} className="px-3 py-cell text-right">{s.label}</th>)}
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-border">
               {rows.map((r) => (
                 <tr key={r.key}>
-                  <td className="whitespace-nowrap px-3 py-2 text-slate-700">{r.tooltipLabel}</td>
-                  {series.map((s) => <td key={s.key} className="px-3 py-2 text-right tabular-nums text-slate-900">{fmt.number(r.values[s.key as FlowKey])}</td>)}
+                  <td className="whitespace-nowrap px-3 py-cell text-foreground-secondary">{r.tooltipLabel}</td>
+                  {series.map((s) => <td key={s.key} className="px-3 py-cell text-right tabular-nums text-foreground">{fmt.number(r.values[s.key as FlowKey])}</td>)}
                 </tr>
               ))}
-              <tr className="bg-slate-50 font-semibold">
-                <td className="px-3 py-2 text-slate-700">{T.total}</td>
-                {series.map((s) => <td key={s.key} className="px-3 py-2 text-right tabular-nums text-slate-900">{fmt.number(totals?.[s.key as FlowKey] ?? 0)}</td>)}
+              <tr className="bg-background font-semibold">
+                <td className="px-3 py-cell text-foreground-secondary">{T.total}</td>
+                {series.map((s) => <td key={s.key} className="px-3 py-cell text-right tabular-nums text-foreground">{fmt.number(totals?.[s.key as FlowKey] ?? 0)}</td>)}
               </tr>
             </tbody>
           </table>

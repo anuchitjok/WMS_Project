@@ -97,7 +97,7 @@ export function LengthInput({
       {/* The unit is shown, not typed: one picker per size section changes it. */}
       <span
         aria-hidden
-        className="pointer-events-none absolute inset-y-0 right-2.5 flex items-center text-xs text-slate-400"
+        className="pointer-events-none absolute inset-y-0 right-2.5 flex items-center text-xs text-muted-foreground"
       >
         {lengthUnitLabel(unit)}
       </span>
@@ -115,8 +115,8 @@ export function LengthUnitPicker({ className }: { className?: string }) {
   const L = m.common.length;
   return (
     <div className={cn('inline-flex items-center gap-1.5', className)}>
-      <span className="text-xs text-slate-500">{L.showIn}</span>
-      <div className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5" role="group" aria-label={L.unitLabel}>
+      <span className="text-xs text-muted-foreground">{L.showIn}</span>
+      <div className="inline-flex rounded-lg border border-border bg-background p-0.5" role="group" aria-label={L.unitLabel}>
         {LENGTH_UNITS.map((u) => (
           <button
             key={u}
@@ -125,7 +125,7 @@ export function LengthUnitPicker({ className }: { className?: string }) {
             onClick={() => setLengthUnit(u)}
             className={cn(
               'rounded-md px-2 py-0.5 text-xs transition-colors',
-              unit === u ? 'bg-white font-medium text-green-700 shadow-sm' : 'text-slate-500 hover:text-slate-700',
+              unit === u ? 'bg-card font-medium text-primary shadow-sm' : 'text-muted-foreground hover:text-foreground-secondary',
             )}
           >
             {L[u]}

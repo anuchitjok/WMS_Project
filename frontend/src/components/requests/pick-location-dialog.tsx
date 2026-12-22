@@ -181,33 +181,33 @@ export function PickLocationDialog({ requestId, refNumber, onClose, onApproved }
     }
   };
 
-  const stepBtn = 'inline-flex h-8 w-8 items-center justify-center rounded-md border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40';
+  const stepBtn = 'inline-flex h-8 w-8 items-center justify-center rounded-md border border-border-strong bg-card text-foreground-secondary hover:bg-muted disabled:cursor-not-allowed disabled:opacity-40';
 
   return (
     <Dialog open={!!requestId} onOpenChange={(o) => { if (!o && !busy) onClose(); }}>
       <DialogContent className="max-w-3xl p-0">
         {/* pr-12 keeps the title clear of the close button (absolute, top-right); long titles wrap. */}
-        <DialogHeader className="border-b border-slate-200 py-3 pl-5 pr-12">
+        <DialogHeader className="border-b border-border py-3 pl-5 pr-12">
           <DialogTitle className="break-words leading-snug">{t(P.title, { ref: refNumber ?? '' })}</DialogTitle>
         </DialogHeader>
 
         <div className="max-h-[68vh] space-y-4 overflow-y-auto px-4 py-4 sm:px-5">
           {!data && !error && (
-            <p className="flex items-center gap-2 text-sm text-slate-500"><Loader2 className="h-4 w-4 animate-spin" /> {m.common.states.loading}</p>
+            <p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" /> {m.common.states.loading}</p>
           )}
-          {error && <p className="text-sm text-red-700">{P.loadFailed}: {error}</p>}
+          {error && <p className="text-sm text-danger-foreground">{P.loadFailed}: {error}</p>}
 
           {data && (
             <>
-              <p className="text-sm text-slate-600">{P.intro}</p>
+              <p className="text-sm text-foreground-secondary">{P.intro}</p>
               {!data.canPick && (
-                <p className="flex items-start gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700">
-                  <Info className="mt-0.5 h-4 w-4 shrink-0 text-slate-500" />
+                <p className="flex items-start gap-2 rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground-secondary">
+                  <Info className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
                   {data.blocked ? P.blocked[data.blocked] : null}
                 </p>
               )}
               {lockedWh !== undefined && (
-                <p className="text-xs text-slate-500">{t(P.oneWarehouse, { wh: whLabel(lockedWh) })}</p>
+                <p className="text-xs text-muted-foreground">{t(P.oneWarehouse, { wh: whLabel(lockedWh) })}</p>
               )}
 
               {data.lines.map((l) => {
@@ -215,13 +215,13 @@ export function PickLocationDialog({ requestId, refNumber, onClose, onApproved }
                 const on = choosing(l);
                 const pct = l.quantity > 0 ? Math.min(100, Math.round((st.sum / l.quantity) * 100)) : 0;
                 return (
-                  <section key={l.itemId} className="rounded-xl border border-slate-200">
+                  <section key={l.itemId} className="rounded-xl border border-border">
                     <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
                       <div className="min-w-0">
-                        <p className="truncate font-medium text-slate-900">{l.productName ?? l.productCode}</p>
-                        <p className="text-xs text-slate-500">{[l.productCode, l.partNumber].filter(Boolean).join(' · ')} · {t(P.need, { qty: fmt.number(l.quantity) })}</p>
+                        <p className="truncate font-medium text-foreground">{l.productName ?? l.productCode}</p>
+                        <p className="text-xs text-muted-foreground">{[l.productCode, l.partNumber].filter(Boolean).join(' · ')} · {t(P.need, { qty: fmt.number(l.quantity) })}</p>
                       </div>
-                      <div className="inline-flex overflow-hidden rounded-lg ring-1 ring-slate-200" role="radiogroup" aria-label={l.productName ?? l.productCode ?? ''}>
+                      <div className="inline-flex overflow-hidden rounded-lg ring-1 ring-border" role="radiogroup" aria-label={l.productName ?? l.productCode ?? ''}>
                         {(['fifo', 'choose'] as const).map((v) => {
                           const active = (mode[l.itemId] ?? 'fifo') === v;
                           return (
@@ -229,7 +229,7 @@ export function PickLocationDialog({ requestId, refNumber, onClose, onApproved }
                               disabled={busy || (v === 'choose' && (!data.canPick || !l.options.length || tooLittle(l)))}
                               onClick={() => setMode((x) => ({ ...x, [l.itemId]: v }))}
                               className={cn('px-3 py-1.5 text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50',
-                                active ? 'bg-green-600 text-white' : 'bg-white text-slate-600 hover:bg-slate-50')}>
+                                active ? 'bg-primary text-white' : 'bg-card text-foreground-secondary hover:bg-muted')}>
                               {v === 'fifo' ? P.fifo : P.choose}
                             </button>
                           );
@@ -238,18 +238,18 @@ export function PickLocationDialog({ requestId, refNumber, onClose, onApproved }
                     </div>
 
                     {tooLittle(l) && (
-                      <p className="border-t border-slate-100 px-4 py-2 text-xs text-amber-700">
+                      <p className="border-t border-border px-4 py-2 text-xs text-warning-foreground">
                         {t(P.notEnough, { have: fmt.number(availableOf(l)), need: fmt.number(l.quantity) })}
                       </p>
                     )}
 
                     {on && (
-                      <div className="space-y-2 border-t border-slate-100 px-3 py-3 sm:px-4">
+                      <div className="space-y-2 border-t border-border px-3 py-3 sm:px-4">
                         {l.options.length === 0 ? (
-                          <p className="text-sm text-slate-500">{P.noOptions}</p>
+                          <p className="text-sm text-muted-foreground">{P.noOptions}</p>
                         ) : (
                           <>
-                            <p className="text-xs text-slate-500">{P.tapHint}</p>
+                            <p className="text-xs text-muted-foreground">{P.tapHint}</p>
                             {(spots.get(l.itemId) ?? []).map((s) => {
                               const taken = sumOf(l, s.rows);
                               const selected = taken > EPS;
@@ -270,45 +270,45 @@ export function PickLocationDialog({ requestId, refNumber, onClose, onApproved }
                               ].filter(Boolean).join(' · ');
                               return (
                                 <div key={s.key} className={cn('rounded-lg border transition-colors',
-                                  selected ? 'border-green-500 bg-green-50/60 ring-1 ring-green-500' : 'border-slate-200 bg-white',
+                                  selected ? 'border-primary bg-accent/60 ring-1 ring-ring' : 'border-border bg-card',
                                   (otherWh || full || tooBig) && 'opacity-50')}>
                                   <button type="button" disabled={disabled} aria-pressed={selected}
                                     onClick={() => setSpot(l, s, selected ? 0 : s.total)}
-                                    className={cn('flex w-full items-start gap-3 px-3 py-2.5 text-left', disabled ? 'cursor-not-allowed' : 'hover:bg-slate-50/60')}>
+                                    className={cn('flex w-full items-start gap-3 px-3 py-2.5 text-left', disabled ? 'cursor-not-allowed' : 'hover:bg-muted/60')}>
                                     {selected
-                                      ? <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-green-600" aria-hidden />
-                                      : <Circle className="mt-0.5 h-5 w-5 shrink-0 text-slate-300" aria-hidden />}
+                                      ? <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden />
+                                      : <Circle className="mt-0.5 h-5 w-5 shrink-0 text-muted-foreground" aria-hidden />}
                                     <span className="min-w-0 flex-1">
                                       <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                                        <span className={cn('break-all font-medium', s.place ? 'text-slate-900' : 'text-slate-600')}>{where}</span>
-                                        {s.fifo && <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600">{P.fifoBadge}</span>}
+                                        <span className={cn('break-all font-medium', s.place ? 'text-foreground' : 'text-foreground-secondary')}>{where}</span>
+                                        {s.fifo && <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-foreground-secondary">{P.fifoBadge}</span>}
                                       </span>
-                                      <span className="mt-0.5 block text-xs text-slate-500">{detail}</span>
-                                      {otherWh && <span className="mt-0.5 block text-[11px] text-slate-500">{P.otherWarehouse}</span>}
-                                      {tooBig && !otherWh && <span className="mt-0.5 block text-[11px] text-slate-500">{P.serialTooBig}</span>}
+                                      <span className="mt-0.5 block text-xs text-muted-foreground">{detail}</span>
+                                      {otherWh && <span className="mt-0.5 block text-xs text-muted-foreground">{P.otherWarehouse}</span>}
+                                      {tooBig && !otherWh && <span className="mt-0.5 block text-xs text-muted-foreground">{P.serialTooBig}</span>}
                                     </span>
                                   </button>
 
                                   {(selected || s.rows.length > 1) && (
-                                    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200/70 px-3 py-2">
+                                    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/70 px-3 py-2">
                                       {selected ? (
                                         <div className="flex items-center gap-1.5">
-                                          <span className="mr-1 text-xs text-slate-600">{P.take}</span>
+                                          <span className="mr-1 text-xs text-foreground-secondary">{P.take}</span>
                                           <button type="button" className={stepBtn} disabled={busy} aria-label={P.less}
                                             onClick={() => setSpot(l, s, taken - 1)}><Minus className="h-3.5 w-3.5" /></button>
                                           <input type="number" min={0} step="any" inputMode="decimal" value={taken}
                                             disabled={busy} aria-label={t(P.takeFrom, { where })}
                                             onChange={(e) => setSpot(l, s, Number(e.target.value) || 0)}
-                                            className="h-8 w-16 rounded-md border border-slate-300 px-2 text-center text-sm tabular-nums focus:border-green-500 focus:outline-none focus:ring-1 focus:ring-green-500" />
+                                            className="h-8 w-16 rounded-md border border-border-strong px-2 text-center text-sm tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-1 focus-visible:ring-ring" />
                                           <button type="button" className={stepBtn} disabled={busy || st.left <= EPS || taken >= s.total - EPS} aria-label={P.more1}
                                             onClick={() => setSpot(l, s, taken + 1)}><Plus className="h-3.5 w-3.5" /></button>
-                                          <span className="ml-1 text-xs text-slate-500">/ {fmt.number(s.total)}</span>
+                                          <span className="ml-1 text-xs text-muted-foreground">/ {fmt.number(s.total)}</span>
                                         </div>
                                       ) : <span />}
                                       {s.rows.length > 1 && (
                                         <button type="button" disabled={disabled && !selected} aria-expanded={listOpen}
                                           onClick={() => setOpen((x) => ({ ...x, [openKey]: !listOpen }))}
-                                          className="inline-flex items-center gap-1 text-xs font-medium text-green-700 hover:underline disabled:text-slate-300 disabled:no-underline">
+                                          className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline disabled:text-muted-foreground disabled:no-underline">
                                           {listOpen ? P.hideRows : (s.serials ? P.chooseSerial : P.chooseLot)}
                                           <ChevronDown className={cn('h-3.5 w-3.5 transition-transform', listOpen && 'rotate-180')} />
                                         </button>
@@ -317,28 +317,28 @@ export function PickLocationDialog({ requestId, refNumber, onClose, onApproved }
                                   )}
 
                                   {listOpen && (
-                                    <ul className="divide-y divide-slate-100 border-t border-slate-200/70 bg-white/70">
+                                    <ul className="divide-y divide-border border-t border-border/70 bg-card/70">
                                       {s.rows.map((o) => {
                                         const q = qty[key(l.itemId, o.stockItemId)] ?? 0;
                                         const rowOff = busy || otherWh || (q <= EPS && st.left <= EPS);
                                         return (
                                           <li key={o.stockItemId} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-xs">
-                                            <span className="min-w-0 text-slate-700">
+                                            <span className="min-w-0 text-foreground-secondary">
                                               <span className="font-medium">{o.serialNumber ?? o.batchNumber ?? P.noLot}</span>
-                                              <span className="text-slate-500"> · {t(P.received, { date: fmt.date(o.receivedDate) })} · {t(P.available, { qty: fmt.number(o.quantity) })}</span>
+                                              <span className="text-muted-foreground"> · {t(P.received, { date: fmt.date(o.receivedDate) })} · {t(P.available, { qty: fmt.number(o.quantity) })}</span>
                                             </span>
                                             {o.serialNumber ? (
-                                              <label className={cn('inline-flex items-center gap-1.5', rowOff ? 'text-slate-300' : 'text-slate-700')}>
+                                              <label className={cn('inline-flex items-center gap-1.5', rowOff ? 'text-muted-foreground' : 'text-foreground-secondary')}>
                                                 <input type="checkbox" checked={q > EPS} disabled={rowOff}
                                                   onChange={(e) => setRow(l, o, e.target.checked ? o.quantity : 0)}
-                                                  className="h-4 w-4 accent-green-600" />
+                                                  className="h-4 w-4 accent-primary" />
                                                 {P.takeThis}
                                               </label>
                                             ) : (
                                               <span className="flex items-center gap-1">
                                                 <button type="button" className={cn(stepBtn, 'h-7 w-7')} disabled={busy || q <= EPS} aria-label={P.less}
                                                   onClick={() => setRow(l, o, q - 1)}><Minus className="h-3 w-3" /></button>
-                                                <span className="w-10 text-center tabular-nums text-slate-900">{fmt.number(q)}</span>
+                                                <span className="w-10 text-center tabular-nums text-foreground">{fmt.number(q)}</span>
                                                 <button type="button" className={cn(stepBtn, 'h-7 w-7')} disabled={rowOff || q >= o.quantity - EPS} aria-label={P.more1}
                                                   onClick={() => setRow(l, o, q + 1)}><Plus className="h-3 w-3" /></button>
                                               </span>
@@ -353,21 +353,21 @@ export function PickLocationDialog({ requestId, refNumber, onClose, onApproved }
                             })}
                           </>
                         )}
-                        {l.more && <p className="text-xs text-slate-500">{t(P.more, { n: l.options.length })}</p>}
+                        {l.more && <p className="text-xs text-muted-foreground">{t(P.more, { n: l.options.length })}</p>}
 
                         <div className="pt-1">
-                          <div className="h-1.5 overflow-hidden rounded-full bg-slate-100">
-                            <div className={cn('h-full rounded-full transition-all', st.ok ? 'bg-green-600' : 'bg-amber-400')} style={{ width: `${pct}%` }} />
+                          <div className="h-1.5 overflow-hidden rounded-full bg-muted">
+                            <div className={cn('h-full rounded-full transition-all', st.ok ? 'bg-primary' : 'bg-warning')} style={{ width: `${pct}%` }} />
                           </div>
                           <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-xs">
-                            <span className={cn('font-medium', st.ok ? 'text-green-700' : 'text-slate-700')}>
+                            <span className={cn('font-medium', st.ok ? 'text-primary' : 'text-foreground-secondary')}>
                               {t(P.chosen, { n: fmt.number(st.sum), qty: fmt.number(l.quantity) })}
                               {st.ok
                                 ? <span className="ml-2">· {P.complete}</span>
-                                : <span className="ml-2 text-amber-700">· {t(P.stillNeeded, { n: fmt.number(st.left) })}</span>}
+                                : <span className="ml-2 text-warning-foreground">· {t(P.stillNeeded, { n: fmt.number(st.left) })}</span>}
                             </span>
                             {st.notFifo && (
-                              <span className="inline-flex items-center gap-1 rounded-md bg-amber-50 px-2 py-1 text-amber-800">
+                              <span className="inline-flex items-center gap-1 rounded-md bg-warning-subtle px-2 py-1 text-warning-foreground">
                                 <AlertTriangle className="h-3.5 w-3.5" /> {P.notFifo}
                               </span>
                             )}
@@ -382,9 +382,9 @@ export function PickLocationDialog({ requestId, refNumber, onClose, onApproved }
           )}
         </div>
 
-        <div className="flex justify-end gap-2 border-t border-slate-200 px-5 py-3">
+        <div className="flex justify-end gap-2 border-t border-border px-5 py-3">
           <Button variant="outline" size="sm" disabled={busy} onClick={onClose}>{m.common.actions.cancel}</Button>
-          <Button size="sm" className="bg-green-600 text-white hover:bg-green-700" disabled={!data || busy || !allOk} onClick={() => void approve()}>
+          <Button size="sm" className="bg-primary text-white hover:bg-primary-hover" disabled={!data || busy || !allOk} onClick={() => void approve()}>
             {busy && <Loader2 className="h-3.5 w-3.5 animate-spin" />} {busy ? P.approving : P.approve}
           </Button>
         </div>

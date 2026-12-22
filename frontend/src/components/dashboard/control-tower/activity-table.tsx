@@ -12,6 +12,8 @@ import { classifyActivity, type ActivityDomain } from '@/lib/activity-timeline';
 import { useT } from '@/i18n';
 import type { ActivityEvent } from '@/lib/api';
 import { EmptyNote, Panel } from './panel';
+import { keyActivate } from '@/lib/a11y';
+import { statusClasses } from '@/lib/status';
 
 const FILTERS = ['ALL', 'RECEIVING', 'PUTAWAY', 'FULFILLMENT', 'SHIPMENT', 'APPROVAL', 'RMA'] as const;
 type Filter = (typeof FILTERS)[number];
@@ -22,7 +24,7 @@ const DOMAIN_HREF: Partial<Record<ActivityDomain, string>> = {
 };
 const DOMAIN_DOT: Record<ActivityDomain, string> = {
   RECEIVING: 'bg-[#2a78d6]', PUTAWAY: 'bg-[#eb6834]', FULFILLMENT: 'bg-[#1baf7a]', SHIPMENT: 'bg-[#eda100]',
-  APPROVAL: 'bg-slate-500', RMA: 'bg-[#e87ba4]', INVENTORY: 'bg-slate-300', OTHER: 'bg-slate-300',
+  APPROVAL: 'bg-foreground-secondary', RMA: 'bg-[#e87ba4]', INVENTORY: 'bg-border-strong', OTHER: 'bg-border-strong',
 };
 
 type Result = 'success' | 'rejected' | 'exception' | 'cancelled';
@@ -33,10 +35,10 @@ function resultOf(action: string): Result {
   return 'success';
 }
 const RESULT_CLS: Record<Result, string> = {
-  success: 'bg-emerald-50 text-emerald-700',
-  rejected: 'bg-red-50 text-red-700',
-  exception: 'bg-amber-50 text-amber-700',
-  cancelled: 'bg-slate-100 text-slate-600',
+  success: statusClasses('COMPLETED'),
+  rejected: statusClasses('REJECTED'),
+  exception: statusClasses('AT_RISK'),
+  cancelled: statusClasses('CANCELLED'),
 };
 
 export function ActivityTable({ events, loading }: { events: ActivityEvent[] | null; loading: boolean }) {
@@ -66,12 +68,19 @@ export function ActivityTable({ events, loading }: { events: ActivityEvent[] | n
               type="button"
               onClick={() => setFilter(f)}
               className={cn(
-                'rounded-full px-2.5 py-1 text-xs font-medium transition-colors',
-                filter === f ? 'bg-green-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200',
+                // min-h-6 keeps the chip at the 24px WCAG 2.5.8 asks of a target.
+                'inline-flex min-h-6 items-center rounded-full px-2.5 py-1 text-xs font-medium transition-colors',
+                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                filter === f ? 'bg-primary text-white' : 'bg-muted text-foreground-secondary hover:bg-border',
               )}
+              aria-pressed={filter === f}
             >
               {A.filter[f]}
-              {counts[f] ? <span className={cn('ml-1 tabular-nums', filter === f ? 'text-green-100' : 'text-slate-400')}>{counts[f]}</span> : null}
+              {/* The count used to be text-primary on both chips. On the active
+                  chip that is green on green — the number was in the DOM and
+                  invisible, at 1:1. Only real data showed it, because a count of
+                  zero is not rendered at all. */}
+              {counts[f] ? <span className={cn('ml-1 tabular-nums', filter === f ? 'text-white/80' : 'text-muted-foreground')}>{counts[f]}</span> : null}
             </button>
           ))}
         </div>
@@ -84,35 +93,35 @@ export function ActivityTable({ events, loading }: { events: ActivityEvent[] | n
       ) : (
         <div className="-mx-1 max-h-[380px] overflow-auto">
           <table className="w-full min-w-[560px] text-sm">
-            <thead className="sticky top-0 z-[1] bg-slate-50 text-[11px] uppercase tracking-wide text-slate-500">
+            <thead className="sticky top-0 z-10 table-head">
               <tr>
-                <th className="rounded-l-md px-2 py-2 text-left font-semibold">{A.time}</th>
-                <th className="px-2 py-2 text-left font-semibold">{A.reference}</th>
-                <th className="px-2 py-2 text-left font-semibold">{A.activity}</th>
-                <th className="px-2 py-2 text-left font-semibold">{A.user}</th>
-                <th className="rounded-r-md px-2 py-2 text-center font-semibold">{A.status}</th>
+                <th className="rounded-l-md px-2 py-cell text-left">{A.time}</th>
+                <th className="px-2 py-cell text-left">{A.reference}</th>
+                <th className="px-2 py-cell text-left">{A.activity}</th>
+                <th className="px-2 py-cell text-left">{A.user}</th>
+                <th className="rounded-r-md px-2 py-cell text-center">{A.status}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-border">
               {visible.map(({ e, meta }) => {
                 const res = resultOf(e.action);
                 const href = DOMAIN_HREF[meta.domain];
                 return (
-                  <tr key={e.id} className={cn(href && 'cursor-pointer hover:bg-slate-50')} onClick={href ? () => router.push(href) : undefined}>
-                    <td className="whitespace-nowrap px-2 py-2.5 tabular-nums text-slate-500" title={fmt.dateTime(e.createdAt)}>
-                      <span className="block text-slate-700">{fmt.time(e.createdAt)}</span>
-                      <span className="block text-[11px] text-slate-400">{fmt.date(e.createdAt)}</span>
+                  <tr key={e.id} className={cn(href && 'cursor-pointer hover:bg-muted')} onClick={href ? () => router.push(href) : undefined} tabIndex={0} onKeyDown={keyActivate}>
+                    <td className="whitespace-nowrap px-2 py-cell tabular-nums text-muted-foreground" title={fmt.dateTime(e.createdAt)}>
+                      <span className="block text-foreground-secondary">{fmt.time(e.createdAt)}</span>
+                      <span className="block text-xs text-muted-foreground">{fmt.date(e.createdAt)}</span>
                     </td>
-                    <td className="max-w-[160px] truncate px-2 py-2.5 font-mono text-xs text-slate-700" title={e.ref ?? undefined}>{e.ref ?? '—'}</td>
-                    <td className="px-2 py-2.5">
+                    <td className="max-w-[160px] truncate px-2 py-cell font-mono text-xs text-foreground-secondary" title={e.ref ?? undefined}>{e.ref ?? '—'}</td>
+                    <td className="px-2 py-cell">
                       <span className="flex items-center gap-2">
                         <span className={cn('h-2 w-2 shrink-0 rounded-full', DOMAIN_DOT[meta.domain])} />
-                        <span className="truncate text-slate-800">{(m.status.action as Record<string, string>)[e.action] ?? meta.label}</span>
+                        <span className="truncate text-foreground">{(m.status.action as Record<string, string>)[e.action] ?? meta.label}</span>
                       </span>
                     </td>
-                    <td className="max-w-[160px] truncate px-2 py-2.5 text-slate-600">{e.user?.fullName ?? m.common.states.system}</td>
-                    <td className="px-2 py-2.5 text-center">
-                      <span className={cn('inline-block rounded-full px-2 py-0.5 text-[11px] font-semibold', RESULT_CLS[res])}>{A.result[res]}</span>
+                    <td className="max-w-[160px] truncate px-2 py-cell text-foreground-secondary">{e.user?.fullName ?? m.common.states.system}</td>
+                    <td className="px-2 py-cell text-center">
+                      <span className={cn('inline-block rounded-full px-2 py-0.5 text-xs font-semibold', RESULT_CLS[res])}>{A.result[res]}</span>
                     </td>
                   </tr>
                 );

@@ -22,13 +22,13 @@ const label = (t: string) => t.replace(/_/g, ' ').toLowerCase().replace(/^\w/, (
 function Field({ label: l, children }: { label: string; children: React.ReactNode }) {
   return (
     <div>
-      <label className="text-[11px] font-medium text-slate-500 block mb-1">{l}</label>
+      <label className="text-xs font-medium text-muted-foreground block mb-1">{l}</label>
       {children}
     </div>
   );
 }
 
-const selectCls = 'w-full border border-slate-200 rounded-lg px-2.5 py-1.5 text-sm bg-white';
+const selectCls = 'w-full border border-border rounded-lg px-2.5 py-1.5 text-sm bg-card';
 
 // <input type="color"> needs a concrete hex; the type default may be
 // "transparent", which it silently rejects.
@@ -48,10 +48,10 @@ export function PropertyPanel({ objects, unitLabel, onPatch }: {
 
   if (objects.length === 0) {
     return (
-      <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm text-center">
-        <Layers className="h-8 w-8 mx-auto text-slate-300" />
-        <p className="mt-2 text-sm font-medium text-slate-600">Properties</p>
-        <p className="text-xs text-slate-400">Select an object to edit it, or add one from the toolbar</p>
+      <div className="bg-card border border-border rounded-xl p-5 shadow-sm text-center">
+        <Layers className="h-8 w-8 mx-auto text-muted-foreground" />
+        <p className="mt-2 text-sm font-medium text-foreground-secondary">Properties</p>
+        <p className="text-xs text-muted-foreground">Select an object to edit it, or add one from the toolbar</p>
       </div>
     );
   }
@@ -61,9 +61,9 @@ export function PropertyPanel({ objects, unitLabel, onPatch }: {
   // Multi-select: only offer the fields that make sense applied to everything.
   if (objects.length > 1) {
     return (
-      <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
-        <h2 className="text-sm font-semibold text-slate-900 uppercase tracking-wide mb-1">Properties</h2>
-        <p className="text-xs text-slate-400 mb-3">{objects.length} objects selected</p>
+      <div className="bg-card border border-border rounded-xl p-5 shadow-sm">
+        <h2 className="text-sm font-semibold text-foreground uppercase tracking-wide mb-1">Properties</h2>
+        <p className="text-xs text-muted-foreground mb-3">{objects.length} objects selected</p>
         <div className="grid grid-cols-2 gap-3">
           <Field label="Type">
             <select className={selectCls} defaultValue="" onChange={(e) => e.target.value && onPatch(ids, { objectType: e.target.value as LayoutObjectType })}>
@@ -87,11 +87,11 @@ export function PropertyPanel({ objects, unitLabel, onPatch }: {
   const num = (v: string, fallback: number) => (v === '' || Number.isNaN(Number(v)) ? fallback : Number(v));
 
   return (
-    <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
+    <div className="bg-card border border-border rounded-xl p-5 shadow-sm">
       <div className="flex items-center gap-2 mb-3">
         <span className="h-3.5 w-3.5 rounded-sm border flex-shrink-0"
           style={{ background: obj.color ?? style.fill, borderColor: style.stroke }} />
-        <h2 className="text-sm font-semibold text-slate-900 uppercase tracking-wide">Properties</h2>
+        <h2 className="text-sm font-semibold text-foreground uppercase tracking-wide">Properties</h2>
       </div>
 
       <div className="space-y-3">
@@ -142,12 +142,12 @@ export function PropertyPanel({ objects, unitLabel, onPatch }: {
           <div className="flex items-center gap-1.5">
             <button type="button" onClick={() => onPatch(ids, { rotation: normalizeAngle((obj.rotation ?? 0) - 90) })}
               title={F.rotate.left} aria-label={F.rotate.left}
-              className="h-9 w-9 grid place-items-center rounded-lg border border-slate-200 text-slate-600 hover:border-green-300 hover:bg-green-50 hover:text-green-700 transition-colors">
+              className="h-9 w-9 grid place-items-center rounded-lg border border-border text-foreground-secondary hover:border-success-border hover:bg-accent hover:text-primary transition-colors">
               <RotateCcw className="h-4 w-4" />
             </button>
             <button type="button" onClick={() => onPatch(ids, { rotation: normalizeAngle((obj.rotation ?? 0) + 90) })}
               title={F.rotate.right} aria-label={F.rotate.right}
-              className="h-9 w-9 grid place-items-center rounded-lg border border-slate-200 text-slate-600 hover:border-green-300 hover:bg-green-50 hover:text-green-700 transition-colors">
+              className="h-9 w-9 grid place-items-center rounded-lg border border-border text-foreground-secondary hover:border-success-border hover:bg-accent hover:text-primary transition-colors">
               <RotateCw className="h-4 w-4" />
             </button>
             <Input type="number" step={5} min={0} max={359} className="w-20 tabular-nums"
@@ -155,11 +155,11 @@ export function PropertyPanel({ objects, unitLabel, onPatch }: {
               onChange={(e) => onPatch(ids, { rotation: normalizeAngle(num(e.target.value, obj.rotation ?? 0)) })} />
             <button type="button" onClick={() => onPatch(ids, { rotation: 0 })}
               disabled={normalizeAngle(obj.rotation ?? 0) === 0}
-              className="text-xs text-slate-500 underline underline-offset-2 hover:text-slate-800 disabled:text-slate-300 disabled:no-underline">
+              className="text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground disabled:text-muted-foreground disabled:no-underline">
               {F.rotate.straighten}
             </button>
           </div>
-          <p className="mt-1 text-[11px] leading-relaxed text-slate-400">{F.rotate.hint}</p>
+          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{F.rotate.hint}</p>
         </Field>
 
         <div className="grid grid-cols-2 gap-3">
@@ -181,16 +181,16 @@ export function PropertyPanel({ objects, unitLabel, onPatch }: {
                 `(a ?? (b === c)) ? x : y`, which makes every set colour render white. */}
             <input type="color" value={swatch(obj.color, style.fill)}
               onChange={(e) => onPatch(ids, { color: e.target.value })}
-              className="h-9 w-12 rounded-lg border border-slate-200 bg-white p-1" />
+              className="h-9 w-12 rounded-lg border border-border bg-card p-1" />
             <button type="button" onClick={() => onPatch(ids, { color: null })}
-              className="text-xs text-slate-500 hover:text-slate-800 underline underline-offset-2">
+              className="text-xs text-muted-foreground hover:text-foreground underline underline-offset-2">
               Use type default
             </button>
           </div>
         </Field>
       </div>
 
-      <p className="mt-4 pt-3 border-t border-slate-100 text-[11px] text-slate-400">
+      <p className="mt-4 pt-3 border-t border-border text-xs text-muted-foreground">
         Linking this object to a WMS location arrives in the next sprint.
       </p>
     </div>

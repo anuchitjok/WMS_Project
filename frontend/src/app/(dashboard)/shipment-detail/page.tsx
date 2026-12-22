@@ -4,7 +4,7 @@ import { useEffect, useState, useCallback, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { Truck, CheckCircle2, Circle, Clock, Pencil, Printer } from 'lucide-react';
 import { toast } from 'sonner';
-import { fulfillmentApi, labelsApi } from '@/lib/api';
+import { fulfillmentApi, labelsApi, localizeError} from '@/lib/api';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { PageHeader } from '@/components/layout/page-header';
@@ -12,17 +12,18 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { labelOf, useT } from '@/i18n';
+import { Field } from '@/components/ui/field';
 
 const STATUS_ICONS: Record<string, React.ReactNode> = {
-  ALLOCATED: <Circle className="h-4 w-4 text-slate-400" />,
-  PICKING: <Clock className="h-4 w-4 text-yellow-500" />,
-  PICKED: <CheckCircle2 className="h-4 w-4 text-yellow-600" />,
-  PACKING: <Clock className="h-4 w-4 text-orange-500" />,
-  PACKED: <CheckCircle2 className="h-4 w-4 text-orange-600" />,
-  READY_TO_SHIP: <Clock className="h-4 w-4 text-purple-500" />,
-  SHIPPED: <Truck className="h-4 w-4 text-green-600" />,
-  DELIVERED: <CheckCircle2 className="h-4 w-4 text-green-600" />,
-  CLOSED: <CheckCircle2 className="h-4 w-4 text-slate-500" />,
+  ALLOCATED: <Circle className="h-4 w-4 text-muted-foreground" />,
+  PICKING: <Clock className="h-4 w-4 text-warning-foreground" />,
+  PICKED: <CheckCircle2 className="h-4 w-4 text-warning-foreground" />,
+  PACKING: <Clock className="h-4 w-4 text-warning-foreground" />,
+  PACKED: <CheckCircle2 className="h-4 w-4 text-warning-foreground" />,
+  READY_TO_SHIP: <Clock className="h-4 w-4 text-info-foreground" />,
+  SHIPPED: <Truck className="h-4 w-4 text-primary" />,
+  DELIVERED: <CheckCircle2 className="h-4 w-4 text-primary" />,
+  CLOSED: <CheckCircle2 className="h-4 w-4 text-muted-foreground" />,
 };
 
 function ShipmentDetailInner() {
@@ -82,14 +83,14 @@ function ShipmentDetailInner() {
       toast.success(S.logisticsSaved);
       setEditing(false);
       load();
-    } catch (e: any) { toast.error(e.message); }
+    } catch (e: any) { toast.error(localizeError(e)); }
     finally { setBusy(false); }
   }
 
   async function printLabel() {
     if (!task?.shipment?.id) return;
     try { await labelsApi.logistics([task.shipment.id]); }
-    catch (e: any) { toast.error(e.message); }
+    catch (e: any) { toast.error(localizeError(e)); }
   }
 
   async function markDelivered() {
@@ -100,55 +101,55 @@ function ShipmentDetailInner() {
       });
       toast.success(S.delivered);
       load();
-    } catch (e: any) { toast.error(e.message); }
+    } catch (e: any) { toast.error(localizeError(e)); }
   }
 
   if (loading) return <div className="p-6"><Skeleton className="h-96 rounded-xl" /></div>;
-  if (!task) return <div className="p-6 text-slate-400">{S.notFound}</div>;
+  if (!task) return <div className="p-6 text-muted-foreground">{S.notFound}</div>;
 
   return (
-    <div className="p-6 space-y-6 max-w-4xl mx-auto">
+    <Field className="p-6 space-y-6 max-w-4xl mx-auto">
       <PageHeader title={t(S.title, { ref: task.refNumber })} subtitle={t(S.subtitle, { ref: task.requestRef ?? '—', status: st(task.status) })} icon={Truck}
-        action={task.status === 'SHIPPED' ? <Button onClick={markDelivered} className="bg-green-600 hover:bg-green-700 text-white">{S.markDelivered}</Button> : undefined}
+        action={task.status === 'SHIPPED' ? <Button onClick={markDelivered} className="bg-primary hover:bg-primary-hover text-white">{S.markDelivered}</Button> : undefined}
       />
 
       {/* Summary cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-white rounded-xl border border-slate-200 p-4">
-          <p className="text-xs text-slate-500 mb-1">{S.progress}</p>
+        <div className="bg-card rounded-xl border border-border p-4">
+          <p className="text-xs text-muted-foreground mb-1">{S.progress}</p>
           <div className="flex items-end gap-2">
-            <span className="text-2xl font-bold text-slate-900">{task.progressPct}%</span>
-            {task.partialPick && <Badge variant="outline" className="bg-amber-100 text-amber-700 text-xs mb-1">{S.partial}</Badge>}
+            <span className="text-2xl font-bold text-foreground">{task.progressPct}%</span>
+            {task.partialPick && <Badge variant="outline" className="bg-warning-subtle text-warning-foreground text-xs mb-1">{S.partial}</Badge>}
           </div>
-          <div className="h-2 bg-slate-100 rounded-full mt-2 overflow-hidden">
-            <div className="h-full bg-green-500 rounded-full transition-all" style={{ width: `${task.progressPct}%` }} />
+          <div className="h-2 bg-muted rounded-full mt-2 overflow-hidden">
+            <div className="h-full bg-primary rounded-full transition-all" style={{ width: `${task.progressPct}%` }} />
           </div>
         </div>
-        <div className="bg-white rounded-xl border border-slate-200 p-4">
-          <p className="text-xs text-slate-500 mb-1">{S.packing}</p>
+        <div className="bg-card rounded-xl border border-border p-4">
+          <p className="text-xs text-muted-foreground mb-1">{S.packing}</p>
           {task.packing ? (
             <div>
               <p className="font-semibold">{t(S.cartons, { count: task.packing.cartonCount })}</p>
-              <p className="text-xs text-slate-400">{task.packing.totalWeight ? t(S.kg, { n: fmt.number(task.packing.totalWeight) }) : S.noWeight}</p>
+              <p className="text-xs text-muted-foreground">{task.packing.totalWeight ? t(S.kg, { n: fmt.number(task.packing.totalWeight) }) : S.noWeight}</p>
             </div>
-          ) : <p className="text-slate-400 text-sm">{S.notPacked}</p>}
+          ) : <p className="text-muted-foreground text-sm">{S.notPacked}</p>}
         </div>
-        <div className="bg-white rounded-xl border border-slate-200 p-4">
-          <p className="text-xs text-slate-500 mb-1">{S.shipment}</p>
+        <div className="bg-card rounded-xl border border-border p-4">
+          <p className="text-xs text-muted-foreground mb-1">{S.shipment}</p>
           {task.shipment ? (
             <div>
               <p className="font-semibold text-sm">{task.shipment.carrier || S.noCarrier}</p>
-              <p className="font-mono text-xs text-green-600">{task.shipment.trackingNumber || '—'}</p>
+              <p className="font-mono text-xs text-primary">{task.shipment.trackingNumber || '—'}</p>
             </div>
-          ) : <p className="text-slate-400 text-sm">{S.noShipment}</p>}
+          ) : <p className="text-muted-foreground text-sm">{S.noShipment}</p>}
         </div>
       </div>
 
       {/* LOG-001 — the shipping details, and LOG-002's label */}
       {task.shipment && (
-        <div className="bg-white rounded-xl border border-slate-200 shadow-sm">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-4 py-3">
-            <h3 className="font-semibold text-slate-800">{S.logistics}</h3>
+        <Field className="bg-card rounded-xl border border-border shadow-sm">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-3">
+            <h3 className="font-semibold text-foreground">{S.logistics}</h3>
             <div className="flex gap-2">
               <Button size="sm" variant="outline" onClick={printLabel}>
                 <Printer className="mr-1.5 h-3.5 w-3.5" /> {S.printLabel}
@@ -162,87 +163,89 @@ function ShipmentDetailInner() {
           </div>
 
           {editing ? (
-            <div className="space-y-3 p-4">
-              <div className="grid gap-3 sm:grid-cols-2">
+            <Field className="space-y-3 p-4">
+              <Field className="grid gap-3 sm:grid-cols-2">
                 {LOGI.map(({ key, label }) => (
-                  <div key={key} className="space-y-1">
+                  <Field key={key} className="space-y-1">
                     <Label className="text-xs">{label}</Label>
                     <Input value={form[key]}
                       onChange={(e) => setForm((f) => ({ ...f, [key]: e.target.value }))} />
-                  </div>
+                  </Field>
                 ))}
-              </div>
-              <p className="text-xs text-slate-400">{S.logisticsHint}</p>
+              </Field>
+              <p className="text-xs text-muted-foreground">{S.logisticsHint}</p>
               <div className="flex justify-end gap-2">
                 <Button size="sm" variant="outline" disabled={busy} onClick={() => setEditing(false)}>
                   {m.common.actions.cancel}
                 </Button>
-                <Button size="sm" className="bg-green-600 text-white hover:bg-green-700" disabled={busy} onClick={saveLogistics}>
+                <Button size="sm" className="bg-primary text-white hover:bg-primary-hover" disabled={busy} onClick={saveLogistics}>
                   {busy ? m.common.actions.saving : m.common.actions.save}
                 </Button>
               </div>
-            </div>
+            </Field>
           ) : (
             <dl className="grid gap-x-6 gap-y-3 p-4 sm:grid-cols-3">
               {LOGI.map(({ key, label }) => (
                 <div key={key}>
-                  <dt className="text-xs text-slate-500">{label}</dt>
-                  <dd className={task.shipment[key] ? 'font-mono text-sm text-slate-800' : 'text-sm text-slate-300'}>
+                  <dt className="text-xs text-muted-foreground">{label}</dt>
+                  <dd className={task.shipment[key] ? 'font-mono text-sm text-foreground' : 'text-sm text-muted-foreground'}>
                     {task.shipment[key] || '—'}
                   </dd>
                 </div>
               ))}
             </dl>
           )}
-        </div>
+        </Field>
       )}
 
       {/* Items */}
-      <div className="bg-white rounded-xl border border-slate-200 shadow-sm">
-        <div className="px-4 py-3 border-b border-slate-100"><h3 className="font-semibold text-slate-800">{t(S.items, { count: task.items?.length ?? 0 })}</h3></div>
+      <div className="bg-card rounded-xl border border-border shadow-sm">
+        <div className="px-4 py-3 border-b border-border"><h3 className="font-semibold text-foreground">{t(S.items, { count: task.items?.length ?? 0 })}</h3></div>
+        <div className="overflow-x-auto">
         <table className="w-full text-sm">
-          <thead><tr className="bg-slate-50 border-b border-slate-100">
-            <th className="text-left px-4 py-2 font-medium text-slate-600">{S.col.product}</th>
-            <th className="text-left px-4 py-2 font-medium text-slate-600">{S.col.location}</th>
-            <th className="text-left px-4 py-2 font-medium text-slate-600">{S.col.req}</th>
-            <th className="text-left px-4 py-2 font-medium text-slate-600">{S.col.picked}</th>
-            <th className="text-left px-4 py-2 font-medium text-slate-600">{S.col.status}</th>
+          <thead className="table-head"><tr className="border-b border-border">
+            <th className="text-left px-4 py-cell">{S.col.product}</th>
+            <th className="text-left px-4 py-cell">{S.col.location}</th>
+            <th className="text-left px-4 py-cell">{S.col.req}</th>
+            <th className="text-left px-4 py-cell">{S.col.picked}</th>
+            <th className="text-left px-4 py-cell">{S.col.status}</th>
           </tr></thead>
-          <tbody className="divide-y divide-slate-50">
+          <tbody className="divide-y divide-border">
             {task.items?.map((it: any) => (
-              <tr key={it.id} className="hover:bg-slate-50">
-                <td className="px-4 py-3">
-                  <p className="font-medium text-slate-800">{it.product?.name}</p>
-                  <p className="text-xs text-slate-400">{it.product?.code}</p>
+              <tr key={it.id} className="hover:bg-muted">
+                <td className="px-4 py-cell">
+                  <p className="font-medium text-foreground">{it.product?.name}</p>
+                  <p className="text-xs text-muted-foreground">{it.product?.code}</p>
                 </td>
-                <td className="px-4 py-3 font-mono text-xs text-slate-500">{it.binLocation || '—'}</td>
-                <td className="px-4 py-3 font-semibold">{it.qtyRequested}</td>
-                <td className="px-4 py-3 font-semibold">{it.qtyPicked}</td>
-                <td className="px-4 py-3">
-                  {it.isShortPick ? <Badge variant="outline" className="bg-red-100 text-red-700 text-xs">{S.shortPick}</Badge>
-                    : it.pickedAt ? <Badge variant="outline" className="bg-green-100 text-green-700 text-xs">{S.picked}</Badge>
-                    : <Badge variant="outline" className="bg-slate-100 text-slate-600 text-xs">{S.pending}</Badge>}
+                <td className="px-4 py-cell font-mono text-xs text-muted-foreground">{it.binLocation || '—'}</td>
+                <td className="px-4 py-cell font-semibold">{it.qtyRequested}</td>
+                <td className="px-4 py-cell font-semibold">{it.qtyPicked}</td>
+                <td className="px-4 py-cell">
+                  {it.isShortPick ? <Badge variant="outline" className="bg-danger-subtle text-danger-foreground text-xs">{S.shortPick}</Badge>
+                    : it.pickedAt ? <Badge variant="outline" className="bg-accent text-primary text-xs">{S.picked}</Badge>
+                    : <Badge variant="outline" className="bg-muted text-foreground-secondary text-xs">{S.pending}</Badge>}
                 </td>
               </tr>
             ))}
           </tbody>
         </table>
+        </div>
       </div>
 
       {/* Timeline */}
-      <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-4">
-        <h3 className="font-semibold text-slate-800 mb-4">{S.timeline}</h3>
+      <div className="bg-card rounded-xl border border-border shadow-sm p-4">
+        <h3 className="font-semibold text-foreground mb-4">{S.timeline}</h3>
         <div className="space-y-3">
           {task.timeline?.map((tl: any, i: number) => (
             <div key={tl.id} className="flex gap-3 items-start">
-              <div className="flex-shrink-0 mt-0.5">{STATUS_ICONS[tl.toStatus] ?? <Circle className="h-4 w-4 text-slate-400" />}</div>
+              <div className="flex-shrink-0 mt-0.5">{STATUS_ICONS[tl.toStatus] ?? <Circle className="h-4 w-4 text-muted-foreground" />}</div>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="font-medium text-slate-800 text-sm">{tl.toStatus ? st(tl.toStatus) : ''}</span>
-                  {tl.fromStatus && <span className="text-xs text-slate-400">← {st(tl.fromStatus)}</span>}
+                  <span className="font-medium text-foreground text-sm">{tl.toStatus ? st(tl.toStatus) : ''}</span>
+                  {tl.fromStatus && <span className="text-xs text-muted-foreground">← {st(tl.fromStatus)}</span>}
                 </div>
-                <p className="text-xs text-slate-500">{tl.description}</p>
-                <p className="text-xs text-slate-400">{fmt.dateTime(tl.createdAt)}</p>
+                <p className="text-xs text-muted-foreground">{tl.description}</p>
+                <p className="text-xs text-muted-foreground">{fmt.dateTime(tl.createdAt)}</p>
               </div>
             </div>
           ))}
@@ -251,23 +254,23 @@ function ShipmentDetailInner() {
 
       {/* Shipment timeline */}
       {task.shipment?.timeline?.length > 0 && (
-        <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-4">
-          <h3 className="font-semibold text-slate-800 mb-4">{t(S.shipmentTimeline, { ref: task.shipment.refNumber })}</h3>
+        <div className="bg-card rounded-xl border border-border shadow-sm p-4">
+          <h3 className="font-semibold text-foreground mb-4">{t(S.shipmentTimeline, { ref: task.shipment.refNumber })}</h3>
           <div className="space-y-3">
             {task.shipment.timeline.map((tl: any) => (
               <div key={tl.id} className="flex gap-3 items-start">
-                <Truck className="h-4 w-4 text-green-500 flex-shrink-0 mt-0.5" />
+                <Truck className="h-4 w-4 text-primary flex-shrink-0 mt-0.5" />
                 <div>
-                  <p className="font-medium text-slate-800 text-sm">{st(tl.status)}</p>
-                  <p className="text-xs text-slate-500">{tl.description}</p>
-                  <p className="text-xs text-slate-400">{fmt.dateTime(tl.createdAt)}</p>
+                  <p className="font-medium text-foreground text-sm">{st(tl.status)}</p>
+                  <p className="text-xs text-muted-foreground">{tl.description}</p>
+                  <p className="text-xs text-muted-foreground">{fmt.dateTime(tl.createdAt)}</p>
                 </div>
               </div>
             ))}
           </div>
         </div>
       )}
-    </div>
+    </Field>
   );
 }
 

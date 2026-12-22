@@ -21,20 +21,22 @@ import { toast } from 'sonner';
 import { requestsApiP4, DELIVERY_METHODS, type DeliveryMethod } from '@/lib/api-requests';
 import { DeliveryMethodBadge } from '@/components/requests/delivery-method-badge';
 import { PickList } from '@/components/ui/pick-list';
+import { Field } from '@/components/ui/field';
+import { keyActivate } from '@/lib/a11y';
 
 // ── Lifecycle timeline row ──────────────────────────────────────────────────────
 function TimelineRow({ label, who, at, done, tone = 'slate' }: {
   label: string; who?: string; at?: string | null; done: boolean; tone?: 'slate' | 'green' | 'red';
 }) {
   const { fmt } = useT();
-  const dot = !done ? 'bg-slate-200' : tone === 'red' ? 'bg-red-500' : tone === 'green' ? 'bg-green-500' : 'bg-slate-400';
+  const dot = !done ? 'bg-border' : tone === 'red' ? 'bg-destructive' : tone === 'green' ? 'bg-primary' : 'bg-border-strong';
   return (
     <li className="flex items-start gap-3">
       <span className={`mt-1 h-2.5 w-2.5 rounded-full shrink-0 ${dot}`} />
       <div className="min-w-0">
-        <p className={`text-sm ${done ? 'text-slate-800' : 'text-slate-400'}`}>{label}</p>
+        <p className={`text-sm ${done ? 'text-foreground' : 'text-muted-foreground'}`}>{label}</p>
         {(who || at) && (
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-muted-foreground">
             {who}{who && at ? ' · ' : ''}{at ? fmt.dateTime(at) : ''}
           </p>
         )}
@@ -173,13 +175,13 @@ function SearchableDropdown({
       </button>
 
       {open && (
-        <div className="absolute z-50 mt-1 w-full min-w-[240px] bg-white border border-slate-200 rounded-lg shadow-xl">
-          <div className="p-2 border-b border-slate-100">
+        <div className="absolute z-50 mt-1 w-full min-w-[240px] bg-card border border-border rounded-lg shadow-xl">
+          <div className="p-2 border-b border-border">
             <div className="relative">
-              <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-slate-400" />
+              <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
               <input
                 autoFocus
-                className="w-full pl-8 pr-3 py-1.5 text-sm border border-slate-200 rounded-md outline-none focus:border-green-500 focus:ring-1 focus:ring-green-500/20"
+                className="w-full pl-8 pr-3 py-1.5 text-sm border border-border rounded-md outline-none focus-visible:ring-ring focus-visible:ring-1 focus-visible:ring-ring/20"
                 placeholder={m.common.search.placeholder}
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
@@ -188,7 +190,7 @@ function SearchableDropdown({
           </div>
           <ul className="max-h-56 overflow-y-auto py-1">
             {filtered.length === 0 ? (
-              <li className="px-3 py-3 text-sm text-slate-400 text-center">{m.common.states.noResults}</li>
+              <li className="px-3 py-3 text-sm text-muted-foreground text-center">{m.common.states.noResults}</li>
             ) : (
               filtered.map((o) => (
                 <li
@@ -196,14 +198,14 @@ function SearchableDropdown({
                   onClick={() => { onSelect(o.value); setOpen(false); }}
                   className={`px-3 py-2 text-sm cursor-pointer transition-colors ${
                     o.value === value
-                      ? 'bg-green-50 text-green-700'
-                      : 'hover:bg-slate-50 text-slate-700'
+                      ? 'bg-accent text-primary'
+                      : 'hover:bg-muted text-foreground-secondary'
                   }`}
-                >
+                 role="button" tabIndex={0} onKeyDown={keyActivate}>
                   {renderOption ? renderOption(o) : (
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-medium">{o.label}</span>
-                      {o.sublabel && <span className="text-xs text-slate-400">{o.sublabel}</span>}
+                      {o.sublabel && <span className="text-xs text-muted-foreground">{o.sublabel}</span>}
                     </div>
                   )}
                 </li>
@@ -257,7 +259,7 @@ function ItemCard({
               variant="ghost"
               size="sm"
               onClick={onRemove}
-              className="h-7 w-7 p-0 text-red-400 hover:text-red-600 hover:bg-red-50"
+              className="h-7 w-7 p-0 text-danger-foreground hover:text-danger-foreground hover:bg-danger-subtle"
             >
               <Trash2 className="h-3.5 w-3.5" />
             </Button>
@@ -269,9 +271,9 @@ function ItemCard({
         {/* Row 1: Brand | SKU */}
         <div className="grid gap-4 md:grid-cols-2">
           {/* Brand */}
-          <div className="space-y-1.5">
+          <Field className="space-y-1.5">
             <Label className="text-sm font-medium">
-              {R.brand} <span className="text-red-500">*</span>
+              {R.brand} <span className="text-danger-foreground">*</span>
             </Label>
             <Select
               value={item.brandId}
@@ -295,7 +297,7 @@ function ItemCard({
                     <span className="flex w-full items-center justify-between gap-3">
                       <span className="truncate">{b.name}</span>
                       {b.why && (
-                        <span className="shrink-0 text-[11px] text-muted-foreground">
+                        <span className="shrink-0 text-xs text-muted-foreground">
                           {labelOf(R.brandWhy, b.why)}
                         </span>
                       )}
@@ -307,12 +309,12 @@ function ItemCard({
             {brands.some((b) => b.disabled) && (
               <p className="text-xs text-muted-foreground">{R.brandGreyHint}</p>
             )}
-          </div>
+          </Field>
 
           {/* SKU */}
           <div className="space-y-1.5">
             <Label className="text-sm font-medium">
-              {R.sku} <span className="text-red-500">*</span>
+              {R.sku} <span className="text-danger-foreground">*</span>
             </Label>
             <SearchableDropdown
               placeholder={item.brandId ? R.searchSku : R.selectBrandFirst}
@@ -329,11 +331,11 @@ function ItemCard({
                 return (
                   <div className="flex items-center justify-between gap-3 py-0.5">
                     <div className="flex flex-col min-w-0">
-                      <span className="font-mono text-xs font-semibold text-slate-800 truncate">{prod?.code}</span>
-                      <span className="text-xs text-slate-500 truncate">{prod?.name}</span>
+                      <span className="font-mono text-xs font-semibold text-foreground truncate">{prod?.code}</span>
+                      <span className="text-xs text-muted-foreground truncate">{prod?.name}</span>
                     </div>
-                    <span className={`shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full ${
-                      qty === 0 ? 'bg-red-100 text-red-600' : 'bg-green-100 text-green-700'
+                    <span className={`shrink-0 text-xs font-bold px-2 py-0.5 rounded-full ${
+                      qty === 0 ? 'bg-danger-subtle text-danger-foreground' : 'bg-accent text-primary'
                     }`}>
                       {qty}
                     </span>
@@ -355,9 +357,9 @@ function ItemCard({
         {/* Row 2: Quantity | Available Stock */}
         <div className="grid gap-4 md:grid-cols-2">
           {/* Quantity */}
-          <div className="space-y-1.5">
+          <Field className="space-y-1.5">
             <Label className="text-sm font-medium">
-              {R.quantity} <span className="text-red-500">*</span>
+              {R.quantity} <span className="text-danger-foreground">*</span>
             </Label>
             <Input
               type="number"
@@ -365,9 +367,9 @@ function ItemCard({
               max={selectedProduct?.availableQty ?? undefined}
               value={item.quantity}
               onChange={(e) => onUpdate({ quantity: Number(e.target.value) })}
-              className={overQty ? 'border-red-400 focus:border-red-500' : ''}
+              className={overQty ? 'border-danger-border focus-visible:border-destructive' : ''}
             />
-          </div>
+          </Field>
 
           {/* Available Stock display */}
           <div className="space-y-1.5">
@@ -375,8 +377,8 @@ function ItemCard({
             {selectedProduct ? (
               <div className={`flex items-center gap-2 px-3 py-2 rounded-md border text-sm font-semibold ${
                 stockOk
-                  ? 'bg-green-50 border-green-200 text-green-700'
-                  : 'bg-red-50 border-red-200 text-red-600'
+                  ? 'bg-accent border-success-border text-primary'
+                  : 'bg-danger-subtle border-danger-border text-danger-foreground'
               }`}>
                 {stockOk
                   ? <CheckCircle2 className="h-4 w-4 shrink-0" />
@@ -384,7 +386,7 @@ function ItemCard({
                 {t(R.unitsCount, { count: fmt.number(selectedProduct.availableQty) })}
               </div>
             ) : (
-              <div className="flex items-center gap-2 px-3 py-2 rounded-md border border-dashed border-slate-200 bg-slate-50 text-sm text-slate-400">
+              <div className="flex items-center gap-2 px-3 py-2 rounded-md border border-dashed border-border bg-background text-sm text-muted-foreground">
                 <Package className="h-4 w-4" />
                 {R.selectSkuFirst}
               </div>
@@ -399,29 +401,29 @@ function ItemCard({
             <div className="grid grid-cols-3 gap-3 text-sm">
               <div>
                 <p className="text-xs text-muted-foreground">{R.sku}</p>
-                <p className="font-mono font-semibold text-slate-800">{selectedProduct.code}</p>
+                <p className="font-mono font-semibold text-foreground">{selectedProduct.code}</p>
               </div>
               <div>
                 <p className="text-xs text-muted-foreground">{R.available}</p>
                 <Badge
                   variant="secondary"
-                  className={`text-xs mt-0.5 ${stockOk ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-600'}`}
+                  className={`text-xs mt-0.5 ${stockOk ? 'bg-accent text-primary' : 'bg-danger-subtle text-danger-foreground'}`}
                 >
                   {t(R.unitsCount, { count: fmt.number(selectedProduct.availableQty) })}
                 </Badge>
               </div>
               <div>
                 <p className="text-xs text-muted-foreground">{R.brand}</p>
-                <p className="text-slate-700 font-medium truncate">{selectedProduct.brand?.name ?? '—'}</p>
+                <p className="text-foreground-secondary font-medium truncate">{selectedProduct.brand?.name ?? '—'}</p>
               </div>
             </div>
-            <p className="text-slate-800 font-medium mt-2 text-sm">{selectedProduct.name}</p>
+            <p className="text-foreground font-medium mt-2 text-sm">{selectedProduct.name}</p>
           </div>
         )}
 
         {/* Qty over-stock warning */}
         {overQty && (
-          <div className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-700">
+          <div className="flex items-start gap-2 rounded-lg border border-danger-border bg-danger-subtle px-3 py-2.5 text-sm text-danger-foreground">
             <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
             <span>
               {R.overQty}{' '}
@@ -670,16 +672,16 @@ export default function RequestsPage() {
   // ── Render ──────────────────────────────────────────────────────────────────
 
   return (
-    <div className="p-6 space-y-5">
+    <div className="p-4 sm:p-6 space-y-5">
       {/* Page header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">{R.title}</h1>
-          <p className="text-slate-500 text-sm mt-1">{data ? t(R.count, { count: fmt.number(data.total) }) : m.common.states.loading}</p>
+          <h1 className="text-2xl font-bold text-foreground">{R.title}</h1>
+          <p className="text-muted-foreground text-sm mt-1">{data ? t(R.count, { count: fmt.number(data.total) }) : m.common.states.loading}</p>
         </div>
 
         <Dialog open={open} onOpenChange={(v) => { setOpen(v); if (!v) resetForm(); }}>
-          <DialogTrigger render={<Button className="bg-green-600 hover:bg-green-700 text-white" />}>
+          <DialogTrigger render={<Button className="bg-primary hover:bg-primary-hover text-white" />}>
             <Plus className="h-4 w-4 mr-2" />{R.newRequest}
           </DialogTrigger>
 
@@ -703,23 +705,23 @@ export default function RequestsPage() {
                   <Label className="text-sm font-medium text-muted-foreground">{R.createdBy}</Label>
                   <div className="flex items-center gap-2 px-3 py-2.5 bg-background border border-border rounded-md text-sm">
                     <User className="h-4 w-4 text-muted-foreground shrink-0" />
-                    <span className="font-medium text-slate-800 truncate">{user?.fullName ?? '—'}</span>
+                    <span className="font-medium text-foreground truncate">{user?.fullName ?? '—'}</span>
                     {user?.username && (
                       <span className="text-muted-foreground shrink-0">({user.username})</span>
                     )}
                   </div>
                 </div>
                 {/* RMA Case Number */}
-                <div className="space-y-1.5">
+                <Field className="space-y-1.5">
                   <Label className="text-sm font-medium">
-                    {R.rmaCase} <span className="text-red-500">*</span>
+                    {R.rmaCase} <span className="text-danger-foreground">*</span>
                   </Label>
                   <Input
                     placeholder="RMA-2026-0001"
                     value={rmaCaseNumber}
                     onChange={(e) => setRmaCaseNumber(e.target.value)}
                   />
-                </div>
+                </Field>
                 {/* P4 4.7: Delivery method — Collect (default) / Ship. No address fields yet (on hold). */}
                 <div className="col-span-2 space-y-1.5">
                   <Label className="text-sm font-medium">{R.deliveryMethod}</Label>
@@ -735,13 +737,13 @@ export default function RequestsPage() {
                           aria-checked={on}
                           onClick={() => setDeliveryMethod(dm)}
                           className={`flex items-center gap-3 rounded-md border px-3 py-2 text-left text-sm transition-colors ${
-                            on ? 'border-green-500 bg-green-50 ring-1 ring-green-500/30' : 'border-input bg-background hover:bg-slate-50'
+                            on ? 'border-primary bg-accent ring-1 ring-ring/30' : 'border-input bg-background hover:bg-muted'
                           }`}
                         >
-                          <Icon className={`h-4 w-4 shrink-0 ${on ? 'text-green-600' : 'text-slate-400'}`} />
+                          <Icon className={`h-4 w-4 shrink-0 ${on ? 'text-primary' : 'text-muted-foreground'}`} />
                           <span className="min-w-0">
-                            <span className={`block font-medium ${on ? 'text-green-800' : 'text-slate-800'}`}>{R.delivery[dm]}</span>
-                            <span className="block text-xs text-slate-500">{R.deliveryHint[dm]}</span>
+                            <span className={`block font-medium ${on ? 'text-primary' : 'text-foreground'}`}>{R.delivery[dm]}</span>
+                            <span className="block text-xs text-muted-foreground">{R.deliveryHint[dm]}</span>
                           </span>
                         </button>
                       );
@@ -752,29 +754,29 @@ export default function RequestsPage() {
                 {/* Migration 44 — Ship asks where it is going, here and now.
                     Nothing is required: an incomplete address warns on submit. */}
                 {deliveryMethod === 'SHIP' && (
-                  <div className="col-span-2 space-y-3 rounded-md border border-green-200 bg-green-50/40 p-3">
-                    <p className="text-xs font-semibold uppercase tracking-wider text-green-800">
+                  <div className="col-span-2 space-y-3 rounded-md border border-success-border bg-accent/40 p-3">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-primary">
                       {R.shipTo.title}
                     </p>
 
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                      <div className="space-y-1.5">
+                      <Field className="space-y-1.5">
                         <Label className="text-sm font-medium">{R.shipTo.name}</Label>
                         <Input value={shipTo.name} placeholder={R.shipTo.namePlaceholder}
                           onChange={(e) => setShipTo((v) => ({ ...v, name: e.target.value }))} />
-                      </div>
-                      <div className="space-y-1.5">
+                      </Field>
+                      <Field className="space-y-1.5">
                         <Label className="text-sm font-medium">{R.shipTo.phone}</Label>
                         <Input value={shipTo.phone} placeholder={R.shipTo.phonePlaceholder} inputMode="tel"
                           onChange={(e) => setShipTo((v) => ({ ...v, phone: e.target.value }))} />
-                      </div>
+                      </Field>
                     </div>
 
-                    <div className="space-y-1.5">
+                    <Field className="space-y-1.5">
                       <Label className="text-sm font-medium">{R.shipTo.address}</Label>
                       <Input value={shipTo.address} placeholder={R.shipTo.addressPlaceholder}
                         onChange={(e) => setShipTo((v) => ({ ...v, address: e.target.value }))} />
-                    </div>
+                    </Field>
 
                     <div className="space-y-1.5">
                       <Label className="text-sm font-medium">{R.shipTo.place}</Label>
@@ -800,20 +802,20 @@ export default function RequestsPage() {
                         }}
                       />
                       {shipTo.tambonId ? (
-                        <p className="text-xs text-slate-600">
+                        <p className="text-xs text-foreground-secondary">
                           {shipTo.tambon} · {shipTo.district} · {shipTo.province} ·{' '}
-                          <span className="font-mono font-semibold text-green-700">{shipTo.postCode}</span>
+                          <span className="font-mono font-semibold text-primary">{shipTo.postCode}</span>
                         </p>
                       ) : (
-                        <p className="text-xs text-slate-400">{R.shipTo.placeHint}</p>
+                        <p className="text-xs text-muted-foreground">{R.shipTo.placeHint}</p>
                       )}
                     </div>
 
-                    <div className="space-y-1.5">
+                    <Field className="space-y-1.5">
                       <Label className="text-sm font-medium">{R.shipTo.note}</Label>
                       <Input value={shipTo.note} placeholder={R.shipTo.notePlaceholder}
                         onChange={(e) => setShipTo((v) => ({ ...v, note: e.target.value }))} />
-                    </div>
+                    </Field>
                   </div>
                 )}
               </div>
@@ -825,7 +827,7 @@ export default function RequestsPage() {
               {/* ── Requested Items ── */}
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
-                  <h3 className="text-base font-semibold text-slate-800">
+                  <h3 className="text-base font-semibold text-foreground">
                     {R.requestedItems}
                     <span className="ml-2 text-sm font-normal text-muted-foreground">
                       {t(R.itemCount, { count: items.length })}
@@ -872,7 +874,7 @@ export default function RequestsPage() {
                     placeholder={R.remarksPlaceholder}
                     value={remark}
                     onChange={(e) => setRemark(e.target.value)}
-                    className="w-full px-3 py-2.5 text-sm border border-input rounded-md bg-background resize-none focus:outline-none focus:ring-2 focus:ring-green-500/30 focus:border-green-500 transition-colors"
+                    className="w-full px-3 py-2.5 text-sm border border-input rounded-md bg-background resize-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30 focus-visible:ring-ring transition-colors"
                   />
                   <p className="text-right text-xs text-muted-foreground">{remark.length} / 500</p>
                 </CardContent>
@@ -881,7 +883,7 @@ export default function RequestsPage() {
 
             {/* ── Sticky Footer (plain div — avoids DialogFooter's -mx-4 -mb-4 that assumes p-4 on dialog) ── */}
             <div className="shrink-0 flex justify-end items-center gap-2 px-6 py-4 border-t bg-background">
-              {missingForCreate.length > 0 && <p className="mr-auto text-xs text-amber-700">{t(R.stillNeeded, { list: missingForCreate.join(', ') })}</p>}
+              {missingForCreate.length > 0 && <p className="mr-auto text-xs text-warning-foreground">{t(R.stillNeeded, { list: missingForCreate.join(', ') })}</p>}
               <Button
                 variant="outline"
                 onClick={() => { setOpen(false); resetForm(); }}
@@ -890,7 +892,7 @@ export default function RequestsPage() {
                 {m.common.actions.cancel}
               </Button>
               <Button
-                className="bg-green-600 hover:bg-green-700 text-white min-w-[140px]"
+                className="bg-primary hover:bg-primary-hover text-white min-w-[140px]"
                 onClick={handleSubmit}
                 disabled={submitting || missingForCreate.length > 0}
               >
@@ -904,7 +906,7 @@ export default function RequestsPage() {
       {/* Filter bar */}
       <div className="flex flex-col sm:flex-row gap-3">
         <div className="relative w-full sm:max-w-sm">
-          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
@@ -916,7 +918,7 @@ export default function RequestsPage() {
             <button
               type="button"
               onClick={() => setSearchInput('')}
-              className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"
+              className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground-secondary"
               aria-label={m.common.actions.clear}
             >
               <X className="h-3.5 w-3.5" />
@@ -939,7 +941,7 @@ export default function RequestsPage() {
           <DialogContent className="w-full sm:max-w-2xl max-h-[90vh] overflow-hidden flex flex-col p-0 gap-0">
             <DialogHeader className="px-6 pt-5 pb-4 border-b shrink-0 flex-row items-start justify-between">
               <div>
-                <DialogTitle className="text-base font-semibold font-mono text-green-700">
+                <DialogTitle className="text-base font-semibold font-mono text-primary">
                   {detailReq.refNumber}
                 </DialogTitle>
                 <p className="text-xs text-muted-foreground mt-0.5">{fmt.dateTime(detailReq.createdAt)}</p>
@@ -956,7 +958,7 @@ export default function RequestsPage() {
                 </div>
                 <div>
                   <p className="text-xs text-muted-foreground mb-1">{R.rmaCase}</p>
-                  <p className="font-mono font-semibold text-blue-700">{detailReq.rmaCaseNumber ?? '—'}</p>
+                  <p className="font-mono font-semibold text-info-foreground">{detailReq.rmaCaseNumber ?? '—'}</p>
                 </div>
                 <div>
                   <p className="text-xs text-muted-foreground mb-1">{R.deliveryMethod}</p>
@@ -965,7 +967,7 @@ export default function RequestsPage() {
                 {detailReq.notes && (
                   <div className="col-span-2">
                     <p className="text-xs text-muted-foreground mb-1">{R.remark}</p>
-                    <p className="text-slate-700">{detailReq.notes}</p>
+                    <p className="text-foreground-secondary">{detailReq.notes}</p>
                   </div>
                 )}
               </div>
@@ -975,25 +977,25 @@ export default function RequestsPage() {
                 <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">
                   {t(R.detailItems, { count: detailReq.items?.length ?? 0 })}
                 </p>
-                <div className="rounded-lg border border-slate-200 overflow-hidden">
+                <div className="rounded-lg border border-border overflow-x-auto">
                   <table className="w-full text-sm">
-                    <thead>
-                      <tr className="bg-slate-50 border-b border-slate-200">
-                        <th className="text-left px-3 py-2 text-xs font-medium text-slate-500">{R.sku}</th>
-                        <th className="text-left px-3 py-2 text-xs font-medium text-slate-500">{R.product}</th>
-                        <th className="text-right px-3 py-2 text-xs font-medium text-slate-500">{R.qtyRequested}</th>
-                        <th className="text-right px-3 py-2 text-xs font-medium text-slate-500">{R.qtyApproved}</th>
+                    <thead className="table-head">
+                      <tr className="border-b border-border">
+                        <th className="text-left px-3 py-cell">{R.sku}</th>
+                        <th className="text-left px-3 py-cell">{R.product}</th>
+                        <th className="text-right px-3 py-cell">{R.qtyRequested}</th>
+                        <th className="text-right px-3 py-cell">{R.qtyApproved}</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100">
+                    <tbody className="divide-y divide-border">
                       {detailReq.items?.map((item: any) => (
                         <tr key={item.id}>
-                          <td className="px-3 py-2 font-mono text-xs font-semibold text-slate-700">
+                          <td className="px-3 py-cell font-mono text-xs font-semibold text-foreground-secondary">
                             {item.product?.code ?? '—'}
                           </td>
-                          <td className="px-3 py-2 text-slate-600">{item.product?.name ?? '—'}</td>
-                          <td className="px-3 py-2 text-right font-medium">{item.quantityRequested}</td>
-                          <td className="px-3 py-2 text-right text-slate-400">
+                          <td className="px-3 py-cell text-foreground-secondary">{item.product?.name ?? '—'}</td>
+                          <td className="px-3 py-cell text-right font-medium">{item.quantityRequested}</td>
+                          <td className="px-3 py-cell text-right text-muted-foreground">
                             {item.quantityApproved ?? '—'}
                           </td>
                         </tr>
@@ -1025,7 +1027,7 @@ export default function RequestsPage() {
 
               {/* Next-step hint — tells the requester where the request goes after approval */}
               {detailReq.status === 'APPROVED' && (
-                <div className="flex items-start gap-2 rounded-lg bg-green-50 border border-green-200 px-3 py-2.5 text-sm text-green-800">
+                <div className="flex items-start gap-2 rounded-lg bg-accent border border-success-border px-3 py-2.5 text-sm text-primary">
                   <Truck className="h-4 w-4 shrink-0 mt-0.5" />
                   <span>
                     {R.approvedHint}{' '}
@@ -1036,13 +1038,13 @@ export default function RequestsPage() {
 
               {/* Status hint */}
               {detailReq.status === 'DRAFT' && (
-                <div className="flex items-start gap-2 rounded-lg bg-amber-50 border border-amber-200 px-3 py-2.5 text-sm text-amber-800">
+                <div className="flex items-start gap-2 rounded-lg bg-warning-subtle border border-warning-border px-3 py-2.5 text-sm text-warning-foreground">
                   <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
                   <span>{R.draftHint} <strong className="mx-1">{R.submitForApproval}</strong> {R.draftHint2}</span>
                 </div>
               )}
               {detailReq.rejectReason && (
-                <div className="rounded-lg bg-red-50 border border-red-200 px-3 py-2.5 text-sm text-red-700">
+                <div className="rounded-lg bg-danger-subtle border border-danger-border px-3 py-2.5 text-sm text-danger-foreground">
                   <p className="font-semibold mb-0.5">{R.rejectReason}</p>
                   <p>{detailReq.rejectReason}</p>
                 </div>
@@ -1056,7 +1058,7 @@ export default function RequestsPage() {
                   <Button
                     variant="outline"
                     size="sm"
-                    className="text-red-600 border-red-200 hover:bg-red-50"
+                    className="text-danger-foreground border-danger-border hover:bg-danger-subtle"
                     disabled={!!actionLoading}
                     onClick={() => handleCancelReq(detailReq.id)}
                   >
@@ -1072,7 +1074,7 @@ export default function RequestsPage() {
                 {detailReq.status === 'DRAFT' && (
                   <Button
                     size="sm"
-                    className="bg-green-600 hover:bg-green-700 text-white"
+                    className="bg-primary hover:bg-primary-hover text-white"
                     disabled={!!actionLoading}
                     onClick={() => handleSubmitReq(detailReq.id)}
                   >
@@ -1087,60 +1089,60 @@ export default function RequestsPage() {
       )}
 
       {/* Table */}
-      <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+      <div className="bg-card rounded-xl border border-border shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
         <table className="w-full text-sm">
-          <thead>
-            <tr className="border-b border-slate-100 bg-slate-50">
-              <th className="text-left px-4 py-3 font-medium text-slate-600">{R.table.ref}</th>
-              <th className="text-left px-4 py-3 font-medium text-slate-600">{R.table.createdBy}</th>
-              <th className="text-left px-4 py-3 font-medium text-slate-600">{R.table.rmaCase}</th>
-              <th className="text-left px-4 py-3 font-medium text-slate-600">{R.deliveryCol}</th>
-              <th className="text-left px-4 py-3 font-medium text-slate-600">{R.table.status}</th>
-              <th className="text-left px-4 py-3 font-medium text-slate-600">{R.table.items}</th>
-              <th className="text-left px-4 py-3 font-medium text-slate-600">{R.table.created}</th>
-              <th className="text-left px-4 py-3 font-medium text-slate-600">{R.table.actions}</th>
+          <thead className="table-head">
+            <tr className="border-b border-border">
+              <th className="text-left px-4 py-cell">{R.table.ref}</th>
+              <th className="text-left px-4 py-cell">{R.table.createdBy}</th>
+              <th className="text-left px-4 py-cell">{R.table.rmaCase}</th>
+              <th className="text-left px-4 py-cell">{R.deliveryCol}</th>
+              <th className="text-left px-4 py-cell">{R.table.status}</th>
+              <th className="text-left px-4 py-cell">{R.table.items}</th>
+              <th className="text-left px-4 py-cell">{R.table.created}</th>
+              <th className="text-left px-4 py-cell">{R.table.actions}</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-50">
+          <tbody className="divide-y divide-border">
             {loading ? (
               [...Array(6)].map((_, i) => (
                 <tr key={i}>
                   {[...Array(8)].map((_, j) => (
-                    <td key={j} className="px-4 py-3"><Skeleton className="h-4" /></td>
+                    <td key={j} className="px-4 py-cell"><Skeleton className="h-4" /></td>
                   ))}
                 </tr>
               ))
             ) : data?.data.length === 0 ? (
               <tr>
-                <td colSpan={8} className="px-4 py-12 text-center text-slate-400">{R.empty}</td>
+                <td colSpan={8} className="px-4 py-10 text-center text-muted-foreground">{R.empty}</td>
               </tr>
             ) : (
               data?.data.map((req) => (
-                <tr key={req.id} className="hover:bg-slate-50 transition-colors">
-                  <td className="px-4 py-3 font-mono text-xs font-semibold text-green-700">{req.refNumber}</td>
-                  <td className="px-4 py-3 text-slate-800">{req.requester?.fullName ?? '—'}</td>
-                  <td className="px-4 py-3 text-xs font-mono text-slate-500">
+                <tr key={req.id} className="hover:bg-muted transition-colors">
+                  <td className="px-4 py-cell font-mono text-xs font-semibold text-primary">{req.refNumber}</td>
+                  <td className="px-4 py-cell text-foreground">{req.requester?.fullName ?? '—'}</td>
+                  <td className="px-4 py-cell text-xs font-mono text-muted-foreground">
                     {req.rmaCaseNumber ? (
-                      <span className="px-1.5 py-0.5 bg-blue-50 text-blue-700 rounded font-medium">
+                      <span className="px-1.5 py-0.5 bg-info-subtle text-info-foreground rounded font-medium">
                         {req.rmaCaseNumber}
                       </span>
                     ) : '—'}
                   </td>
-                  <td className="px-4 py-3">
+                  <td className="px-4 py-cell">
                     <DeliveryMethodBadge value={(req as any).deliveryMethod} />
                   </td>
-                  <td className="px-4 py-3">
+                  <td className="px-4 py-cell">
                     <RequestStageBadge req={req} />
                   </td>
-                  <td className="px-4 py-3 text-slate-600">{req.items?.length ?? 0}</td>
-                  <td className="px-4 py-3 text-xs text-slate-400 whitespace-nowrap">{fmt.dateTime(req.createdAt)}</td>
-                  <td className="px-4 py-3">
+                  <td className="px-4 py-cell text-foreground-secondary">{req.items?.length ?? 0}</td>
+                  <td className="px-4 py-cell text-xs text-muted-foreground whitespace-nowrap">{fmt.dateTime(req.createdAt)}</td>
+                  <td className="px-4 py-cell">
                     <div className="flex items-center gap-1">
                       <Button
                         variant="ghost"
                         size="sm"
-                        className="h-7 px-2 text-slate-500 hover:text-slate-800"
+                        className="h-7 px-2 text-muted-foreground hover:text-foreground"
                         onClick={() => openDetail(req)}
                       >
                         <Eye className="h-3.5 w-3.5 mr-1" /> {R.view}
@@ -1149,7 +1151,7 @@ export default function RequestsPage() {
                         <Button
                           variant="ghost"
                           size="sm"
-                          className="h-7 px-2 text-green-600 hover:text-green-800 hover:bg-green-50"
+                          className="h-7 px-2 text-primary hover:text-primary hover:bg-accent"
                           onClick={() => handleSubmitReq(req.id)}
                           disabled={actionLoading === 'submit'}
                         >
@@ -1165,8 +1167,8 @@ export default function RequestsPage() {
         </table>
         </div>
         {data && data.totalPages > 1 && (
-          <div className="flex items-center justify-between px-4 py-3 border-t border-slate-100 bg-slate-50">
-            <p className="text-sm text-slate-500">{t(m.common.pagination.pageOf, { page: data.page, pages: data.totalPages })}</p>
+          <div className="flex items-center justify-between px-4 py-3 border-t border-border bg-background">
+            <p className="text-sm text-muted-foreground">{t(m.common.pagination.pageOf, { page: data.page, pages: data.totalPages })}</p>
             <div className="flex gap-2">
               <Button variant="outline" size="sm" disabled={page === 1} onClick={() => setPage((p) => p - 1)}>{m.common.actions.previous}</Button>
               <Button variant="outline" size="sm" disabled={page >= data.totalPages} onClick={() => setPage((p) => p + 1)}>{m.common.actions.next}</Button>

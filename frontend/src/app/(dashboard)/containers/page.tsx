@@ -23,12 +23,13 @@ import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { inventoryApi, warehouseApi, localizeError } from '@/lib/api';
+import { inventoryApi, warehouseApi, labelsApi, localizeError } from '@/lib/api';
 import { containersApi, type ContainerDetail, type ContainerRow, type ContainerStatus, type ContainerType } from '@/lib/api-containers';
 import { useT } from '@/i18n';
 import { cn } from '@/lib/utils';
+import { Field } from '@/components/ui/field';
 
-const SELECT_CLS = 'h-9 w-full rounded-md border border-slate-200 bg-white px-2 text-sm disabled:bg-slate-50 disabled:text-slate-400';
+const SELECT_CLS = 'h-9 w-full rounded-md border border-border bg-card px-2 text-sm disabled:bg-background disabled:text-muted-foreground';
 const TYPES: ContainerType[] = ['BOX', 'CARTON', 'CRATE', 'TOTE', 'PALLET'];
 /** Stock that has left the building cannot be packed — the API refuses it too. */
 const GONE = ['SHIPPED', 'CLOSED', 'CANCELLED', 'CONSUMED'];
@@ -40,13 +41,13 @@ const placeOf = (c: { warehouse?: { code: string } | null; rack?: { code: string
 function StockLine({ s, labels }: { s: any; labels: { lot: string; serial: string } }) {
   return (
     <>
-      <span className="font-mono font-medium text-slate-800">{s.product?.code}</span>
-      <span className="min-w-0 flex-1 truncate text-slate-500">{s.product?.name}</span>
-      <span className="whitespace-nowrap tabular-nums text-slate-700">
+      <span className="font-mono font-medium text-foreground">{s.product?.code}</span>
+      <span className="min-w-0 flex-1 truncate text-muted-foreground">{s.product?.name}</span>
+      <span className="whitespace-nowrap tabular-nums text-foreground-secondary">
         {s.quantity} {s.product?.unit ?? ''}
       </span>
-      {s.batchNumber && <span className="whitespace-nowrap text-slate-400">{labels.lot} {s.batchNumber}</span>}
-      {s.serialNumber && <span className="whitespace-nowrap font-mono text-slate-400">{labels.serial} {s.serialNumber}</span>}
+      {s.batchNumber && <span className="whitespace-nowrap text-muted-foreground">{labels.lot} {s.batchNumber}</span>}
+      {s.serialNumber && <span className="whitespace-nowrap font-mono text-muted-foreground">{labels.serial} {s.serialNumber}</span>}
     </>
   );
 }
@@ -105,25 +106,16 @@ export default function ContainersPage() {
   }
 
   function printLabel(id: string) {
-    const token = typeof window === 'undefined' ? null : localStorage.getItem('wms_token');
-    const base = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
-    fetch(`${base}/api/labels/container/print`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-      body: JSON.stringify({ ids: [id] }),
-    })
-      .then(async (r) => { if (!r.ok) throw new Error(await r.text()); return r.blob(); })
-      .then((blob) => window.open(URL.createObjectURL(blob), '_blank'))
-      .catch(() => toast.error(C.printFailed));
+    labelsApi.container([id]).catch(() => toast.error(C.printFailed));
   }
 
   return (
-    <div className="p-4 sm:p-6 space-y-4 bg-slate-50 min-h-full">
+    <div className="p-4 sm:p-6 space-y-4 bg-background min-h-full">
       <PageHeader title={C.title} subtitle={C.subtitle} icon={Box} />
 
       <div className="flex flex-wrap items-center gap-2">
         <div className="relative">
-          <Search className="pointer-events-none absolute left-2.5 top-2.5 h-4 w-4 text-slate-400" />
+          <Search className="pointer-events-none absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
           <Input className="h-9 w-64 pl-8" placeholder={C.searchPh} value={search}
             onChange={(e) => setSearch(e.target.value)} />
         </div>
@@ -142,47 +134,47 @@ export default function ContainersPage() {
           <option value="OPEN">{C.active}</option>
           <option value="CLOSED">{C.sealed}</option>
         </select>
-        <Button variant="outline" size="sm" className="h-9 gap-1.5 bg-white" onClick={load} disabled={loading}>
+        <Button variant="outline" size="sm" className="h-9 gap-1.5 bg-card" onClick={load} disabled={loading}>
           <RefreshCw className="h-4 w-4" /> {m.common.actions.refresh}
         </Button>
-        <Button size="sm" className="ml-auto h-9 gap-1.5 bg-green-600 text-white hover:bg-green-700"
+        <Button size="sm" className="ml-auto h-9 gap-1.5 bg-primary text-white hover:bg-primary-hover"
           onClick={() => setCreating(true)} disabled={busy}>
           <Plus className="h-4 w-4" /> {C.newBox}
         </Button>
       </div>
 
-      <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
+      <div className="overflow-x-auto rounded-xl border border-border bg-card shadow-sm">
         <table className="w-full text-sm">
-          <thead className="bg-slate-50 text-left text-slate-600">
+          <thead className="table-head">
             <tr>
-              <th className="px-4 py-3 font-medium">{C.code}</th>
-              <th className="px-4 py-3 font-medium">{C.name}</th>
-              <th className="px-4 py-3 font-medium">{C.kind}</th>
-              <th className="px-4 py-3 font-medium">{C.place}</th>
-              <th className="px-4 py-3 text-right font-medium">{C.contents}</th>
-              <th className="px-4 py-3 font-medium">{C.status}</th>
-              <th className="px-4 py-3 font-medium" />
+              <th className="px-4 py-cell">{C.code}</th>
+              <th className="px-4 py-cell">{C.name}</th>
+              <th className="px-4 py-cell">{C.kind}</th>
+              <th className="px-4 py-cell">{C.place}</th>
+              <th className="px-4 py-cell text-right">{C.contents}</th>
+              <th className="px-4 py-cell">{C.status}</th>
+              <th className="px-4 py-cell" />
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-50">
+          <tbody className="divide-y divide-border">
             {loading ? [...Array(4)].map((_, i) => (
-              <tr key={i}>{[...Array(7)].map((_, j) => <td key={j} className="px-4 py-3"><Skeleton className="h-4" /></td>)}</tr>
+              <tr key={i}>{[...Array(7)].map((_, j) => <td key={j} className="px-4 py-cell"><Skeleton className="h-4" /></td>)}</tr>
             )) : shown.length === 0 ? (
-              <tr><td colSpan={7} className="px-4 py-12 text-center text-slate-400">{C.empty}</td></tr>
+              <tr><td colSpan={7} className="px-4 py-10 text-center text-muted-foreground">{C.empty}</td></tr>
             ) : shown.map((r) => (
-              <tr key={r.id} className="hover:bg-slate-50">
-                <td className="px-4 py-3 font-mono font-medium text-slate-800">{r.code}</td>
-                <td className="px-4 py-3 text-slate-700">{r.name || <span className="text-slate-400">—</span>}</td>
-                <td className="px-4 py-3 text-slate-600">{C.types[r.type] ?? r.type}</td>
-                <td className="px-4 py-3 text-xs text-slate-600">{placeOf(r) || <span className="text-slate-400">{C.notPlaced}</span>}</td>
-                <td className="px-4 py-3 text-right tabular-nums">{r._count?.stockItems ?? 0}</td>
-                <td className="px-4 py-3">
-                  <Badge variant="outline" className={r.status === 'CLOSED' ? 'bg-slate-100 text-slate-600' : 'bg-green-50 text-green-700'}>
+              <tr key={r.id} className="hover:bg-muted">
+                <td className="px-4 py-cell font-mono font-medium text-foreground">{r.code}</td>
+                <td className="px-4 py-cell text-foreground-secondary">{r.name || <span className="text-muted-foreground">—</span>}</td>
+                <td className="px-4 py-cell text-foreground-secondary">{C.types[r.type] ?? r.type}</td>
+                <td className="px-4 py-cell text-xs text-foreground-secondary">{placeOf(r) || <span className="text-muted-foreground">{C.notPlaced}</span>}</td>
+                <td className="px-4 py-cell text-right tabular-nums">{r._count?.stockItems ?? 0}</td>
+                <td className="px-4 py-cell">
+                  <Badge variant="outline" className={r.status === 'CLOSED' ? 'bg-muted text-foreground-secondary' : 'bg-accent text-primary'}>
                     {r.status === 'CLOSED' ? C.sealed : C.active}
                   </Badge>
                 </td>
-                <td className="px-4 py-3 text-right">
-                  <Button size="sm" variant="outline" className="h-7 bg-white text-xs" onClick={() => reopen(r.id)}>{C.openBox}</Button>
+                <td className="px-4 py-cell text-right">
+                  <Button size="sm" variant="outline" className="h-7 bg-card text-xs" onClick={() => reopen(r.id)}>{C.openBox}</Button>
                 </td>
               </tr>
             ))}
@@ -251,23 +243,23 @@ function CreateDialog({ warehouses, busy, onClose, onCreate }: {
         <DialogHeader>
           <DialogTitle>{C.createTitle}</DialogTitle>
         </DialogHeader>
-        <p className="text-xs text-slate-500">{C.createHint}</p>
+        <p className="text-xs text-muted-foreground">{C.createHint}</p>
 
         <div className="mt-2 space-y-3">
-          <div>
-            <Label htmlFor="new-box-name" className="text-xs font-semibold text-slate-700">{C.name}</Label>
+          <Field>
+            <Label htmlFor="new-box-name" className="text-xs font-semibold text-foreground-secondary">{C.name}</Label>
             <Input id="new-box-name" className="mt-1 h-9" value={name} disabled={busy}
               onChange={(e) => setName(e.target.value)} />
-          </div>
+          </Field>
           <div>
-            <Label htmlFor="new-box-kind" className="text-xs font-semibold text-slate-700">{C.kind}</Label>
+            <Label htmlFor="new-box-kind" className="text-xs font-semibold text-foreground-secondary">{C.kind}</Label>
             <select id="new-box-kind" className={cn(SELECT_CLS, 'mt-1')} value={type} disabled={busy}
               onChange={(e) => setType(e.target.value as ContainerType)}>
               {TYPES.map((v) => <option key={v} value={v}>{C.types[v]}</option>)}
             </select>
           </div>
           <div>
-            <Label className="text-xs font-semibold text-slate-700">{C.placeOptional}</Label>
+            <Label className="text-xs font-semibold text-foreground-secondary">{C.placeOptional}</Label>
             <div className="mt-1 grid grid-cols-1 gap-2 sm:grid-cols-3">
               <select aria-label={C.warehouse} className={SELECT_CLS} value={dest.warehouseId} disabled={busy}
                 onChange={(e) => setDest({ warehouseId: e.target.value, rackId: '', slotId: '' })}>
@@ -289,10 +281,10 @@ function CreateDialog({ warehouses, busy, onClose, onCreate }: {
         </div>
 
         <div className="mt-4 flex justify-end gap-2">
-          <Button variant="outline" size="sm" className="h-9 bg-white" onClick={onClose} disabled={busy}>
+          <Button variant="outline" size="sm" className="h-9 bg-card" onClick={onClose} disabled={busy}>
             {m.common.actions.cancel}
           </Button>
-          <Button size="sm" className="h-9 gap-1.5 bg-green-600 text-white hover:bg-green-700" disabled={busy}
+          <Button size="sm" className="h-9 gap-1.5 bg-primary text-white hover:bg-primary-hover" disabled={busy}
             onClick={() => onCreate({ name: name.trim() || undefined, type, slotId: dest.slotId || undefined })}>
             <Plus className="h-4 w-4" /> {C.create}
           </Button>
@@ -322,11 +314,11 @@ function ConfirmMove({ title, hint, rows, labels, busy, extra, danger, onCancel,
         <DialogHeader>
           <DialogTitle className="text-base">{title}</DialogTitle>
         </DialogHeader>
-        <p className="text-xs text-slate-500">{hint}</p>
+        <p className="text-xs text-muted-foreground">{hint}</p>
         {rows.length > 0 && (
-          <div className="mt-2 rounded-lg border border-slate-200 p-2">
-            <Label className="text-xs font-semibold text-slate-700">{labels.affected}</Label>
-            <ul className="mt-1 max-h-48 divide-y divide-slate-100 overflow-y-auto">
+          <div className="mt-2 rounded-lg border border-border p-2">
+            <Label className="text-xs font-semibold text-foreground-secondary">{labels.affected}</Label>
+            <ul className="mt-1 max-h-48 divide-y divide-border overflow-y-auto">
               {rows.map((s) => (
                 <li key={s.id} className="flex items-center gap-2 py-1.5 text-xs">
                   <StockLine s={s} labels={labels} />
@@ -337,9 +329,9 @@ function ConfirmMove({ title, hint, rows, labels, busy, extra, danger, onCancel,
         )}
         {extra && <div className="mt-3">{extra}</div>}
         <div className="mt-4 flex justify-end gap-2">
-          <Button variant="outline" size="sm" className="h-9 bg-white" onClick={onCancel} disabled={busy}>{labels.cancel}</Button>
+          <Button variant="outline" size="sm" className="h-9 bg-card" onClick={onCancel} disabled={busy}>{labels.cancel}</Button>
           <Button size="sm" onClick={onConfirm} disabled={busy}
-            className={cn('h-9 text-white', danger ? 'bg-red-600 hover:bg-red-700' : 'bg-green-600 hover:bg-green-700')}>
+            className={cn('h-9 text-white', danger ? 'bg-destructive hover:bg-destructive/90' : 'bg-primary hover:bg-primary-hover')}>
             {labels.confirm}
           </Button>
         </div>
@@ -443,34 +435,34 @@ function BoxDialog({ box, boxes, warehouses, busy, onClose, onPrint, onChanged, 
         <DialogHeader>
           <DialogTitle className="flex flex-wrap items-center gap-2">
             <span className="font-mono">{box.code}</span>
-            {box.name && <span className="text-sm font-normal text-slate-500">{box.name}</span>}
-            <Badge variant="outline" className={sealed ? 'bg-slate-100 text-slate-600' : 'bg-green-50 text-green-700'}>
+            {box.name && <span className="text-sm font-normal text-muted-foreground">{box.name}</span>}
+            <Badge variant="outline" className={sealed ? 'bg-muted text-foreground-secondary' : 'bg-accent text-primary'}>
               {sealed ? C.sealed : C.active}
             </Badge>
             {box.splitFrom && (
-              <span className="text-xs font-normal text-slate-500">{t(C.splitFrom, { code: box.splitFrom.code })}</span>
+              <span className="text-xs font-normal text-muted-foreground">{t(C.splitFrom, { code: box.splitFrom.code })}</span>
             )}
           </DialogTitle>
         </DialogHeader>
 
         <div className="space-y-4">
           {/* 1. What this box is */}
-          <section className="rounded-xl border border-slate-200 p-3">
-            <Label className="text-xs font-semibold text-slate-700">{C.secInfo}</Label>
+          <section className="rounded-xl border border-border p-3">
+            <Label className="text-xs font-semibold text-foreground-secondary">{C.secInfo}</Label>
             <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-[1fr_12rem_auto] sm:items-end">
-              <div>
-                <Label htmlFor="box-name" className="text-xs text-slate-500">{C.name}</Label>
+              <Field>
+                <Label htmlFor="box-name" className="text-xs text-muted-foreground">{C.name}</Label>
                 <Input id="box-name" className="mt-1 h-9" value={draft.name} disabled={busy}
                   onChange={(e) => setDraft((d) => ({ ...d, name: e.target.value }))} />
-              </div>
+              </Field>
               <div>
-                <Label htmlFor="box-kind" className="text-xs text-slate-500">{C.kind}</Label>
+                <Label htmlFor="box-kind" className="text-xs text-muted-foreground">{C.kind}</Label>
                 <select id="box-kind" className={cn(SELECT_CLS, 'mt-1')} value={draft.type} disabled={busy}
                   onChange={(e) => setDraft((d) => ({ ...d, type: e.target.value as ContainerType }))}>
                   {TYPES.map((v) => <option key={v} value={v}>{C.types[v]}</option>)}
                 </select>
               </div>
-              <Button size="sm" variant="outline" className="h-9 bg-white text-xs"
+              <Button size="sm" variant="outline" className="h-9 bg-card text-xs"
                 disabled={busy || (draft.name === (box.name ?? '') && draft.type === box.type)}
                 onClick={() => run(async () => onChanged(
                   await containersApi.update(box.id, { name: draft.name.trim() || undefined, type: draft.type }),
@@ -481,9 +473,9 @@ function BoxDialog({ box, boxes, warehouses, busy, onClose, onPrint, onChanged, 
           </section>
 
           {/* 2. Where it stands, and moving it */}
-          <section className="rounded-xl border border-slate-200 p-3">
-            <Label className="text-xs font-semibold text-slate-700">{C.secPlace}</Label>
-            <p className="mt-0.5 text-xs text-slate-500">{placeOf(box) || C.notPlaced} · {C.moveHint}</p>
+          <section className="rounded-xl border border-border p-3">
+            <Label className="text-xs font-semibold text-foreground-secondary">{C.secPlace}</Label>
+            <p className="mt-0.5 text-xs text-muted-foreground">{placeOf(box) || C.notPlaced} · {C.moveHint}</p>
             <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-4">
               <select aria-label={C.warehouse} className={SELECT_CLS} value={dest.warehouseId}
                 onChange={(e) => setDest({ warehouseId: e.target.value, rackId: '', slotId: '' })}>
@@ -500,7 +492,7 @@ function BoxDialog({ box, boxes, warehouses, busy, onClose, onPrint, onChanged, 
                 <option value="">{C.slot}</option>
                 {slots.map((s: any) => <option key={s.id} value={s.id}>{s.code}</option>)}
               </select>
-              <Button size="sm" className="h-9 gap-1.5 bg-green-600 text-white hover:bg-green-700"
+              <Button size="sm" className="h-9 gap-1.5 bg-primary text-white hover:bg-primary-hover"
                 disabled={busy || !dest.slotId || dest.slotId === box.slotId}
                 onClick={() => run(async () => onChanged(await containersApi.move(box.id, dest.slotId)), C.moved)}>
                 <MoveRight className="h-4 w-4" /> {C.move}
@@ -509,18 +501,18 @@ function BoxDialog({ box, boxes, warehouses, busy, onClose, onPrint, onChanged, 
           </section>
 
           {/* 3. What is in it, and what can be done with those rows */}
-          <section className="rounded-xl border border-slate-200 p-3">
+          <section className="rounded-xl border border-border p-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <Label className="text-xs font-semibold text-slate-700">
+              <Label className="text-xs font-semibold text-foreground-secondary">
                 {C.secContents} · {t(C.contentsCount, { n: box.stockItems.length })}
               </Label>
               <div className="flex gap-2">
-                <Button size="sm" variant="outline" className="h-7 gap-1.5 bg-white text-xs"
+                <Button size="sm" variant="outline" className="h-7 gap-1.5 bg-card text-xs"
                   disabled={busy || sealed || picked.length === 0}
                   onClick={() => setAsk('take')}>
                   {C.takeOut}
                 </Button>
-                <Button size="sm" variant="outline" className="h-7 gap-1.5 bg-white text-xs"
+                <Button size="sm" variant="outline" className="h-7 gap-1.5 bg-card text-xs"
                   disabled={busy || sealed || picked.length === 0 || picked.length === box.stockItems.length}
                   title={picked.length === box.stockItems.length ? C.splitAll : C.splitHint}
                   onClick={() => setAsk('split')}>
@@ -530,39 +522,39 @@ function BoxDialog({ box, boxes, warehouses, busy, onClose, onPrint, onChanged, 
             </div>
 
             {box.stockItems.length === 0 ? (
-              <p className="mt-2 text-xs text-slate-400">{C.nothingInside}</p>
+              <p className="mt-2 text-xs text-muted-foreground">{C.nothingInside}</p>
             ) : (
-              <ul className="mt-2 divide-y divide-slate-100">
+              <ul className="mt-2 divide-y divide-border">
                 {box.stockItems.map((s) => (
                   <li key={s.id} className="flex items-center gap-2 py-1.5 text-xs">
                     <input type="checkbox" className="h-3.5 w-3.5" checked={picked.includes(s.id)}
                       onChange={() => toggle(s.id, picked, setPicked)} disabled={sealed} aria-label={s.product.code} />
                     <StockLine s={s} labels={labels} />
-                    <span className="ml-auto whitespace-nowrap text-slate-400">{s.status}</span>
+                    <span className="ml-auto whitespace-nowrap text-muted-foreground">{s.status}</span>
                   </li>
                 ))}
               </ul>
             )}
 
             {/* Adding stock that is standing in the same slot */}
-            <div className="mt-3 rounded-lg bg-slate-50 p-2.5">
-              <Label className="text-xs font-semibold text-slate-700">{C.addStock}</Label>
-              <p className="mt-0.5 text-xs text-slate-500">{box.slotId ? C.packHint : C.packNoPlace}</p>
+            <div className="mt-3 rounded-lg bg-background p-2.5">
+              <Label className="text-xs font-semibold text-foreground-secondary">{C.addStock}</Label>
+              <p className="mt-0.5 text-xs text-muted-foreground">{box.slotId ? C.packHint : C.packNoPlace}</p>
               {nearby.length === 0 ? (
-                <p className="mt-2 text-xs text-slate-400">{C.nothingNearby}</p>
+                <p className="mt-2 text-xs text-muted-foreground">{C.nothingNearby}</p>
               ) : (
                 <>
-                  <ul className="mt-2 max-h-40 divide-y divide-slate-100 overflow-y-auto">
+                  <ul className="mt-2 max-h-40 divide-y divide-border overflow-y-auto">
                     {nearby.map((s) => (
                       <li key={s.id} className="flex items-center gap-2 py-1.5 text-xs">
                         <input type="checkbox" className="h-3.5 w-3.5" checked={packPick.includes(s.id)}
                           onChange={() => toggle(s.id, packPick, setPackPick)} disabled={sealed} aria-label={s.product?.code} />
                         <StockLine s={s} labels={labels} />
-                        <span className="ml-auto whitespace-nowrap text-slate-400">{s.status}</span>
+                        <span className="ml-auto whitespace-nowrap text-muted-foreground">{s.status}</span>
                       </li>
                     ))}
                   </ul>
-                  <Button size="sm" className="mt-2 h-7 gap-1.5 bg-green-600 text-xs text-white hover:bg-green-700"
+                  <Button size="sm" className="mt-2 h-7 gap-1.5 bg-primary text-xs text-white hover:bg-primary-hover"
                     disabled={busy || sealed || packPick.length === 0}
                     onClick={() => run(async () => { onChanged(await containersApi.pack(box.id, packPick)); setPackPick([]); }, C.packed)}>
                     <PackagePlus className="h-3.5 w-3.5" /> {t(C.packN, { n: packPick.length })}
@@ -573,20 +565,20 @@ function BoxDialog({ box, boxes, warehouses, busy, onClose, onPrint, onChanged, 
           </section>
 
           {/* 4. What can be done with the box itself */}
-          <section className="rounded-xl border border-slate-200 p-3">
-            <Label className="text-xs font-semibold text-slate-700">{C.secActions}</Label>
+          <section className="rounded-xl border border-border p-3">
+            <Label className="text-xs font-semibold text-foreground-secondary">{C.secActions}</Label>
 
             <div className="mt-2 flex flex-wrap items-center gap-2">
-              <Button size="sm" variant="outline" className="h-8 gap-1.5 bg-white text-xs" onClick={onPrint}>
+              <Button size="sm" variant="outline" className="h-8 gap-1.5 bg-card text-xs" onClick={onPrint}>
                 <Printer className="h-3.5 w-3.5" /> {C.printLabel}
               </Button>
-              <Button size="sm" variant="outline" className="h-8 gap-1.5 bg-white text-xs" disabled={busy}
+              <Button size="sm" variant="outline" className="h-8 gap-1.5 bg-card text-xs" disabled={busy}
                 onClick={() => run(async () => onChanged(await containersApi.update(box.id, { status: sealed ? 'OPEN' : 'CLOSED' })),
                   sealed ? C.opened : C.closed)}>
                 {sealed ? <LockOpen className="h-3.5 w-3.5" /> : <Lock className="h-3.5 w-3.5" />}
                 {sealed ? C.unseal : C.seal}
               </Button>
-              <Button size="sm" variant="outline" className="ml-auto h-8 gap-1.5 bg-white text-xs text-red-600 hover:text-red-700"
+              <Button size="sm" variant="outline" className="ml-auto h-8 gap-1.5 bg-card text-xs text-danger-foreground hover:text-danger-foreground"
                 disabled={busy || box.stockItems.length > 0 || box.children.length > 0}
                 title={box.stockItems.length ? C.emptyFirst : C.retire}
                 onClick={() => setAsk('retire')}>
@@ -594,8 +586,8 @@ function BoxDialog({ box, boxes, warehouses, busy, onClose, onPrint, onChanged, 
               </Button>
             </div>
 
-            <div className="mt-3 border-t border-slate-100 pt-3">
-              <Label className="text-xs text-slate-500">{C.mergeTitle}</Label>
+            <div className="mt-3 border-t border-border pt-3">
+              <Label className="text-xs text-muted-foreground">{C.mergeTitle}</Label>
               <div className="mt-1 flex flex-wrap items-center gap-2">
                 <select aria-label={C.mergeTitle} className={cn(SELECT_CLS, 'w-64')} value={mergeFrom} onChange={(e) => setMergeFrom(e.target.value)}>
                   <option value="">{C.mergePick}</option>
@@ -603,7 +595,7 @@ function BoxDialog({ box, boxes, warehouses, busy, onClose, onPrint, onChanged, 
                     <option key={b.id} value={b.id}>{b.code}{b._count?.stockItems ? ` (${b._count.stockItems})` : ''}</option>
                   ))}
                 </select>
-                <Button size="sm" variant="outline" className="h-9 gap-1.5 bg-white text-xs" disabled={busy || sealed || !mergeFrom}
+                <Button size="sm" variant="outline" className="h-9 gap-1.5 bg-card text-xs" disabled={busy || sealed || !mergeFrom}
                   onClick={() => setAsk('merge')}>
                   <Merge className="h-3.5 w-3.5" /> {C.merge}
                 </Button>
@@ -630,7 +622,7 @@ function BoxDialog({ box, boxes, warehouses, busy, onClose, onPrint, onChanged, 
             labels={labels}
             busy={busy}
             extra={(
-              <label className="flex items-start gap-2 text-xs text-slate-600">
+              <label className="flex items-start gap-2 text-xs text-foreground-secondary">
                 <input type="checkbox" className="mt-0.5 h-3.5 w-3.5" checked={retireMerged}
                   onChange={(e) => setRetireMerged(e.target.checked)} />
                 <span>{t(C.mergeRetireAsk, { code: mergeBox?.code ?? '' })}</span>

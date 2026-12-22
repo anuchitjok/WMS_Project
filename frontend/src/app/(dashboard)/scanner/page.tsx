@@ -73,11 +73,11 @@ export default function ScannerPage() {
   return (
     <div className="p-4 sm:p-6 max-w-2xl mx-auto space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900 flex items-center gap-2">
-          <QrCode className="h-6 w-6 text-green-600" />
+        <h1 className="text-2xl font-bold text-foreground flex items-center gap-2">
+          <QrCode className="h-6 w-6 text-primary" />
           {S.title}
         </h1>
-        <p className="text-slate-500 text-sm mt-1">{S.subtitle}</p>
+        <p className="text-muted-foreground text-sm mt-1">{S.subtitle}</p>
       </div>
       {/* Phase 2: the scanner's transfer / count / adjust workflows answer RETIRED; lookup is read-only and stays. */}
       <RetiredNotice feature={S.retiredFeature} scope={S.retiredScope} />
@@ -113,38 +113,38 @@ export default function ScannerPage() {
       {/* Result */}
       {loading && <Skeleton className="h-48 rounded-xl" />}
       {result && (
-        <Card className="border-green-200 bg-green-50/50">
+        <Card className="border-success-border bg-accent/50">
           <CardHeader>
-            <CardTitle className="text-base text-green-900">{S.resultTitle}</CardTitle>
+            <CardTitle className="text-base text-primary">{S.resultTitle}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
             <div className="grid grid-cols-2 gap-3 text-sm">
               <div>
-                <p className="text-slate-500 text-xs">{S.product}</p>
-                <p className="font-semibold text-slate-900">{result.product.name}</p>
-                <p className="text-xs text-slate-400">{result.product.code}</p>
+                <p className="text-muted-foreground text-xs">{S.product}</p>
+                <p className="font-semibold text-foreground">{result.product.name}</p>
+                <p className="text-xs text-muted-foreground">{result.product.code}</p>
               </div>
               <div>
-                <p className="text-slate-500 text-xs">{S.status}</p>
+                <p className="text-muted-foreground text-xs">{S.status}</p>
                 <Badge className={STOCK_STATUS_COLORS[result.status]} variant="outline">
                   {labelOf(m.status.stock as Record<string, string>, result.status)}
                 </Badge>
               </div>
               <div>
-                <p className="text-slate-500 text-xs">{S.serial}</p>
+                <p className="text-muted-foreground text-xs">{S.serial}</p>
                 <p className="font-mono text-sm">{result.serialNumber ?? result.batchNumber ?? '—'}</p>
               </div>
               <div>
-                <p className="text-slate-500 text-xs">{S.location}</p>
+                <p className="text-muted-foreground text-xs">{S.location}</p>
                 <p className="text-sm">{[result.warehouse?.name, result.rack?.code, result.slot?.code].filter(Boolean).join(' › ') || '—'}</p>
               </div>
               <div>
-                <p className="text-slate-500 text-xs">{S.quantity}</p>
+                <p className="text-muted-foreground text-xs">{S.quantity}</p>
                 <p className="font-semibold">{result.quantity} {result.product.unit}</p>
               </div>
               <div>
-                <p className="text-slate-500 text-xs">{S.updated}</p>
-                <p className="text-xs text-slate-600">{formatDate(result.updatedAt)}</p>
+                <p className="text-muted-foreground text-xs">{S.updated}</p>
+                <p className="text-xs text-foreground-secondary">{formatDate(result.updatedAt)}</p>
               </div>
             </div>
           </CardContent>
@@ -156,18 +156,18 @@ export default function ScannerPage() {
         <CardHeader><CardTitle className="text-base">{S.recent}</CardTitle></CardHeader>
         <CardContent>
           {history.length === 0 ? (
-            <p className="text-sm text-slate-400">{S.noScans}</p>
+            <p className="text-sm text-muted-foreground">{S.noScans}</p>
           ) : (
-            <div className="divide-y divide-slate-100">
+            <div className="divide-y divide-border">
               {history.map((h) => (
                 <div key={h.id} className="flex items-center justify-between py-2 text-sm">
                   <div>
                     <span className="font-mono text-xs">{h.rawValue}</span>
-                    <span className="text-xs text-slate-400 ml-2">{h.symbology} · {h.entityType ?? '—'}</span>
+                    <span className="text-xs text-muted-foreground ml-2">{h.symbology} · {h.entityType ?? '—'}</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <Badge variant="outline" className={h.result === 'SUCCESS' ? 'bg-green-100 text-green-700' : 'bg-amber-100 text-amber-700'}>{h.result}</Badge>
-                    <span className="text-xs text-slate-400">{formatDate(h.createdAt)}</span>
+                    <Badge variant="outline" className={h.result === 'SUCCESS' ? 'bg-accent text-primary' : 'bg-warning-subtle text-warning-foreground'}>{h.result}</Badge>
+                    <span className="text-xs text-muted-foreground">{formatDate(h.createdAt)}</span>
                   </div>
                 </div>
               ))}

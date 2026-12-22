@@ -45,46 +45,46 @@ export default function WorkQueuePage() {
   const shown = useMemo(() => (stage ? items.filter((i) => i.stage === stage) : items), [items, stage]);
 
   return (
-    <div className="p-6 space-y-5">
+    <div className="p-4 sm:p-6 space-y-5">
       <PageHeader title={W.title} subtitle={W.subtitle} icon={ListTodo}
         action={<Button variant="outline" onClick={load} disabled={loading} className="gap-1.5"><RefreshCw className={cn('h-4 w-4', loading && 'animate-spin')} /> {m.common.actions.refresh}</Button>} />
 
       <div className="flex flex-wrap gap-2" role="tablist" aria-label={W.stageLabel}>
         <button role="tab" aria-selected={!stage} onClick={() => setStage('')}
-          className={cn('rounded-full border px-3 py-1 text-sm', !stage ? 'border-green-600 bg-green-50 text-green-700' : 'border-slate-200 bg-white text-slate-600')}>
+          className={cn('rounded-full border px-3 py-1 text-sm', !stage ? 'border-primary bg-accent text-primary' : 'border-border bg-card text-foreground-secondary')}>
           {W.all} <span className="tabular-nums">{items.length}</span>
         </button>
         {STAGES.map((s) => (
           <button key={s} role="tab" aria-selected={stage === s} onClick={() => setStage(s)}
-            className={cn('rounded-full border px-3 py-1 text-sm', stage === s ? 'border-green-600 bg-green-50 text-green-700' : 'border-slate-200 bg-white text-slate-600')}>
+            className={cn('rounded-full border px-3 py-1 text-sm', stage === s ? 'border-primary bg-accent text-primary' : 'border-border bg-card text-foreground-secondary')}>
             {stageLabel(s)} <span className="tabular-nums">{counts[s] ?? 0}</span>
           </button>
         ))}
       </div>
 
-      <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-x-auto">
+      <div className="bg-card rounded-xl border border-border shadow-sm overflow-x-auto">
         <table className="w-full text-sm">
-          <thead><tr className="border-b border-slate-100 bg-slate-50">
-            <th className="text-left px-4 py-3 font-medium text-slate-600">{W.col.stage}</th>
-            <th className="text-left px-4 py-3 font-medium text-slate-600">{W.col.reference}</th>
-            <th className="text-left px-4 py-3 font-medium text-slate-600">{W.col.what}</th>
-            <th className="text-left px-4 py-3 font-medium text-slate-600">{W.col.next}</th>
-            <th className="text-left px-4 py-3 font-medium text-slate-600">{W.col.responsible}</th>
-            <th className="text-left px-4 py-3 font-medium text-slate-600">{W.col.waiting}</th>
+          <thead className="table-head"><tr className="border-b border-border">
+            <th className="text-left px-4 py-cell">{W.col.stage}</th>
+            <th className="text-left px-4 py-cell">{W.col.reference}</th>
+            <th className="text-left px-4 py-cell">{W.col.what}</th>
+            <th className="text-left px-4 py-cell">{W.col.next}</th>
+            <th className="text-left px-4 py-cell">{W.col.responsible}</th>
+            <th className="text-left px-4 py-cell">{W.col.waiting}</th>
           </tr></thead>
-          <tbody className="divide-y divide-slate-50">
-            {loading ? [...Array(5)].map((_, i) => <tr key={i}>{[...Array(6)].map((_, j) => <td key={j} className="px-4 py-3"><Skeleton className="h-4" /></td>)}</tr>)
-              : shown.length === 0 ? <tr><td colSpan={6} className="px-4 py-12 text-center text-slate-400">{stage ? t(W.nothingIn, { stage: stageLabel(stage) }) : W.nothing}</td></tr>
+          <tbody className="divide-y divide-border">
+            {loading ? [...Array(5)].map((_, i) => <tr key={i}>{[...Array(6)].map((_, j) => <td key={j} className="px-4 py-cell"><Skeleton className="h-4" /></td>)}</tr>)
+              : shown.length === 0 ? <tr><td colSpan={6} className="px-4 py-10 text-center text-muted-foreground">{stage ? t(W.nothingIn, { stage: stageLabel(stage) }) : W.nothing}</td></tr>
               : shown.map((i, idx) => {
                 const w = waited(i.waitingSince, now, W, t);
                 return (
-                  <tr key={`${i.stage}-${i.ref}-${idx}`} className="hover:bg-slate-50">
-                    <td className="px-4 py-3 text-slate-600 whitespace-nowrap">{stageLabel(i.stage)}</td>
-                    <td className="px-4 py-3 font-mono text-xs font-semibold text-green-700">{i.ref}</td>
-                    <td className="px-4 py-3 text-slate-600">{i.summary}</td>
-                    <td className="px-4 py-3"><Link href={i.href} className="text-green-700 underline underline-offset-2">{i.nextAction}</Link></td>
-                    <td className="px-4 py-3 text-slate-700">{i.owner}</td>
-                    <td className={cn('px-4 py-3 whitespace-nowrap tabular-nums', w.hours >= 48 ? 'text-red-600 font-medium' : w.hours >= 24 ? 'text-amber-700' : 'text-slate-600')}>{w.text}</td>
+                  <tr key={`${i.stage}-${i.ref}-${idx}`} className="hover:bg-muted">
+                    <td className="px-4 py-cell text-foreground-secondary whitespace-nowrap">{stageLabel(i.stage)}</td>
+                    <td className="px-4 py-cell font-mono text-xs font-semibold text-primary">{i.ref}</td>
+                    <td className="px-4 py-cell text-foreground-secondary">{i.summary}</td>
+                    <td className="px-4 py-cell"><Link href={i.href} className="-my-1 inline-flex min-h-6 items-center rounded px-1 -mx-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring text-primary underline underline-offset-2">{i.nextAction}</Link></td>
+                    <td className="px-4 py-cell text-foreground-secondary">{i.owner}</td>
+                    <td className={cn('px-4 py-cell whitespace-nowrap tabular-nums', w.hours >= 48 ? 'text-danger-foreground font-medium' : w.hours >= 24 ? 'text-warning-foreground' : 'text-foreground-secondary')}>{w.text}</td>
                   </tr>
                 );
               })}

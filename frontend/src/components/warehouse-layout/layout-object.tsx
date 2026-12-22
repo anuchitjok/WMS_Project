@@ -121,7 +121,7 @@ export function LayoutObjectShape({ obj, selected, pxPerUnit, onSelect, onPointe
       tabIndex={0}
       role="button"
       aria-label={`${obj.objectType.replace(/_/g, ' ')} ${obj.name}${obj.code ? ` (${obj.code})` : ''}`}
-      className="cursor-pointer focus:outline-none"
+      className="cursor-pointer focus-visible:outline-none"
       opacity={dimmed ? 0.45 : 1}
     >
       <rect

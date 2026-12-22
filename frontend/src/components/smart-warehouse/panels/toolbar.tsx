@@ -14,7 +14,7 @@ import { useSmartStore, type CameraView } from '../store';
 import { SLOT_STATUSES, type SlotStatus, type SmartWarehouseData } from '../types';
 import { SearchBox } from './search-box';
 
-const selectCls = 'h-8 max-w-[11rem] rounded-md border border-slate-200 bg-white px-2 text-sm text-slate-700 focus:border-green-600 focus:outline-none focus:ring-2 focus:ring-green-600/20 disabled:opacity-50';
+const selectCls = 'h-8 max-w-[11rem] rounded-md border border-border bg-card px-2 text-sm text-foreground-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-2 focus-visible:ring-ring/20 disabled:opacity-50';
 const ALL = '';
 const SOME = '__some';
 
@@ -23,8 +23,8 @@ function IconBtn({ label, onClick, children, disabled, active, testId }: {
 }) {
   return (
     <button type="button" title={label} aria-label={label} onClick={onClick} disabled={disabled} data-testid={testId}
-      className={cn('grid h-8 w-8 place-items-center rounded-md text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 disabled:pointer-events-none disabled:opacity-40',
-        active && 'bg-slate-100 text-slate-900')}>
+      className={cn('grid h-8 w-8 place-items-center rounded-md text-foreground-secondary transition-colors hover:bg-muted hover:text-foreground disabled:pointer-events-none disabled:opacity-40',
+        active && 'bg-muted text-foreground')}>
       {children}
     </button>
   );
@@ -35,12 +35,12 @@ function Segmented<T extends string>({ label, value, options, onChange }: {
 }) {
   return (
     <div className="flex items-center gap-1.5">
-      <span className="hidden text-xs text-slate-500 xl:inline">{label}</span>
-      <div role="radiogroup" aria-label={label} className="flex rounded-md border border-slate-200 bg-slate-50 p-0.5">
+      <span className="hidden text-xs text-muted-foreground xl:inline">{label}</span>
+      <div role="radiogroup" aria-label={label} className="flex rounded-md border border-border bg-background p-0.5">
         {options.map((o) => (
           <button key={o.value} type="button" role="radio" aria-checked={value === o.value} onClick={() => onChange(o.value)}
             className={cn('rounded px-2 py-1 text-xs font-medium transition-colors',
-              value === o.value ? 'bg-white text-green-700 shadow-sm ring-1 ring-slate-200' : 'text-slate-500 hover:text-slate-800')}>
+              value === o.value ? 'bg-card text-primary shadow-sm ring-1 ring-border' : 'text-muted-foreground hover:text-foreground')}>
             {o.label}
           </button>
         ))}
@@ -65,7 +65,7 @@ export function Toolbar({ data, searchIndex, onSearchPick, disabled }: {
   const cam = (v: CameraView) => () => st.requestCamera(v);
 
   return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-slate-200 bg-white px-3 py-2" data-testid="smart3d-toolbar">
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-border bg-card px-3 py-2" data-testid="smart3d-toolbar">
       <div className="flex items-center gap-1">
         <IconBtn label={T.toggleNav} onClick={() => st.setLeftOpen(!st.leftOpen)} active={st.leftOpen}>
           {st.leftOpen ? <PanelLeftClose className="h-4 w-4" /> : <PanelLeftOpen className="h-4 w-4" />}
@@ -112,7 +112,7 @@ export function Toolbar({ data, searchIndex, onSearchPick, disabled }: {
         </select>
         {hasActiveFilter(f) && (
           <button type="button" onClick={st.clearFilters} data-testid="smart3d-clear-filters"
-            className="inline-flex h-8 items-center gap-1 rounded-md px-2 text-xs font-medium text-slate-600 hover:bg-slate-100">
+            className="inline-flex h-8 items-center gap-1 rounded-md px-2 text-xs font-medium text-foreground-secondary hover:bg-muted">
             <FilterX className="h-3.5 w-3.5" /> {T.clearFilters}
           </button>
         )}
@@ -123,7 +123,7 @@ export function Toolbar({ data, searchIndex, onSearchPick, disabled }: {
           options={[{ value: 'realistic', label: T.realistic }, { value: 'status', label: T.statusView }]} />
         <Segmented label={T.pick} value={st.pickMode} onChange={st.setPickMode}
           options={[{ value: 'slot', label: T.pickSlot }, { value: 'rack', label: T.pickRack }]} />
-        <div className="flex items-center rounded-md border border-slate-200 bg-white" role="group" aria-label={T.camera}>
+        <div className="flex items-center rounded-md border border-border bg-card" role="group" aria-label={T.camera}>
           <IconBtn label={T.reset} onClick={cam('reset')} disabled={disabled} testId="smart3d-cam-reset"><RotateCcw className="h-4 w-4" /></IconBtn>
           <IconBtn label={T.top} onClick={cam('top')} disabled={disabled} testId="smart3d-cam-top"><ArrowDownToLine className="h-4 w-4" /></IconBtn>
           <IconBtn label={T.front} onClick={cam('front')} disabled={disabled} testId="smart3d-cam-front"><RectangleHorizontal className="h-4 w-4" /></IconBtn>

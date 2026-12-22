@@ -22,14 +22,14 @@ export function DiscardChangesDialog({
     <Dialog open={open} onOpenChange={(o) => { if (!o) onKeepEditing(); }}>
       <DialogContent className="max-w-sm">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-amber-700">
+          <DialogTitle className="flex items-center gap-2 text-warning-foreground">
             <AlertTriangle className="w-4 h-4" /> {D.title}
           </DialogTitle>
         </DialogHeader>
-        <p className="text-sm text-slate-600">{D.body}</p>
+        <p className="text-sm text-foreground-secondary">{D.body}</p>
         <DialogFooter>
           <Button variant="outline" onClick={onKeepEditing}>{D.keep}</Button>
-          <Button className="bg-red-600 hover:bg-red-700 text-white" onClick={onDiscard}>{D.discard}</Button>
+          <Button className="bg-destructive hover:bg-destructive/90 text-white" onClick={onDiscard}>{D.discard}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

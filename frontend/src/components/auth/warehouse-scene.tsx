@@ -5,6 +5,7 @@
  */
 
 import { Fragment, type ReactNode } from 'react';
+import { useT } from '@/i18n';
 
 // ─── Isometric projection ─────────────────────────────────────────────────────
 // World units: x runs down-right, y runs down-left, z is up.
@@ -227,6 +228,7 @@ export const SCENE_CONNECTORS: { from: [number, number]; to: [number, number] }[
 ];
 
 export function WarehouseScene({ className, showConnectors = true }: { className?: string; showConnectors?: boolean }) {
+  const { m } = useT();
   const shadow = pt(16, 13, -1);
   const roofText = pt(10.4, 12.25, 7);
 
@@ -414,7 +416,7 @@ export function WarehouseScene({ className, showConnectors = true }: { className
       viewBox="0 0 760 540"
       xmlns="http://www.w3.org/2000/svg"
       role="img"
-      aria-label="Illustration of a warehouse with racks, pallets, forklifts and delivery trucks"
+      aria-label={m.common.a11y.warehouseIllustration}
     >
       {children}
     </svg>

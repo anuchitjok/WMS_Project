@@ -16,8 +16,8 @@ import {
 } from './scene-geometry';
 import type { SceneApi, CameraInfo, CameraPreset } from './scene-3d';
 
-const card = 'rounded-xl border border-white bg-white/95 shadow-md ring-1 ring-slate-200';
-const iconBtn = 'grid place-items-center text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 transition-colors disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-slate-600';
+const card = 'rounded-xl border border-card bg-card/95 shadow-md ring-1 ring-border';
+const iconBtn = 'grid place-items-center text-foreground-secondary hover:text-primary hover:bg-accent transition-colors disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-foreground-secondary';
 
 // ─── Camera presets (top-left) ────────────────────────────────────────────────
 
@@ -41,7 +41,7 @@ export function CameraPresets({ active, onPick, top = 12, children }: {
         {PRESETS.map((p) => (
           <button key={p.id} type="button" onClick={() => onPick(p.id)} aria-pressed={active === p.id} aria-label={C[p.id]} title={C[p.id]}
             className={cn('inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 text-sm font-medium shadow-md ring-1 transition-colors sm:px-3',
-              active === p.id ? 'bg-emerald-700 text-white ring-emerald-700' : 'bg-white/95 text-slate-700 ring-slate-200 hover:bg-white')}>
+              active === p.id ? 'bg-primary text-white ring-ring' : 'bg-card/95 text-foreground-secondary ring-border hover:bg-card')}>
             {/* Phones: icon only, so the presets stay on one row (the overlays below assume one row). */}
             <p.icon className="h-4 w-4" /> <span className="hidden sm:inline">{C[p.id]}</span>
           </button>
@@ -77,20 +77,20 @@ export function ViewControls({ api, onReset, hasSelection, fullscreen, onFullscr
         <button type="button" className={cn(iconBtn, 'absolute bottom-1 left-1/2 h-6 w-6 -translate-x-1/2 rounded-full')} onClick={() => api.current?.rotate(0, STEP)} aria-label={C.tiltDown} title={C.tiltDown}><ChevronDown className="h-4 w-4" /></button>
         <button type="button" className={cn(iconBtn, 'absolute left-1 top-1/2 h-6 w-6 -translate-y-1/2 rounded-full')} onClick={() => api.current?.rotate(-STEP, 0)} aria-label={C.rotateLeft} title={C.rotateLeft}><ChevronLeft className="h-4 w-4" /></button>
         <button type="button" className={cn(iconBtn, 'absolute right-1 top-1/2 h-6 w-6 -translate-y-1/2 rounded-full')} onClick={() => api.current?.rotate(STEP, 0)} aria-label={C.rotateRight} title={C.rotateRight}><ChevronRight className="h-4 w-4" /></button>
-        <span className="absolute left-1/2 top-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-slate-300" />
+        <span className="absolute left-1/2 top-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-border-strong" />
       </div>
       <div className={cn('flex flex-col overflow-hidden', card)}>
         {b(C.zoomIn, () => api.current?.zoom(0.75), <Plus className="h-4 w-4" />)}
-        <span className="h-px bg-slate-200" />
+        <span className="h-px bg-border" />
         {b(C.zoomOut, () => api.current?.zoom(1.33), <Minus className="h-4 w-4" />)}
       </div>
       <div className={cn('flex flex-col overflow-hidden', card)}>
         {b(W.focusRack, () => api.current?.focusSelectedRack(), <Columns3 className="h-4 w-4" />, !hasSelection)}
-        <span className="h-px bg-slate-200" />
+        <span className="h-px bg-border" />
         {b(W.focusSlot, () => api.current?.focusSelectedSlot(), <Crosshair className="h-4 w-4" />, !hasSelection)}
-        <span className="h-px bg-slate-200" />
+        <span className="h-px bg-border" />
         {b(W.reset, onReset, <RotateCcw className="h-4 w-4" />)}
-        <span className="h-px bg-slate-200" />
+        <span className="h-px bg-border" />
         {b(fullscreen ? W.exitFullscreen : W.fullscreen, onFullscreen, fullscreen ? <Minimize className="h-4 w-4" /> : <Maximize className="h-4 w-4" />)}
       </div>
     </div>
@@ -141,7 +141,7 @@ export function Minimap({ scene, active, camera, selected, expanded, onToggle, o
   return (
     <div className={cn('absolute bottom-3 left-3 z-40 hidden p-1.5 sm:block', card)}>
       <svg ref={svgRef} viewBox={`${vb.x} ${vb.y} ${vb.w} ${vb.h}`} preserveAspectRatio="xMidYMid meet"
-        className={cn('block cursor-crosshair rounded-lg bg-slate-50 transition-[width,height]', expanded ? 'h-44 w-60 sm:h-56 sm:w-80' : 'h-24 w-32 sm:h-28 sm:w-40')}
+        className={cn('block cursor-crosshair rounded-lg bg-background transition-[width,height]', expanded ? 'h-44 w-60 sm:h-56 sm:w-80' : 'h-24 w-32 sm:h-28 sm:w-40')}
         onClick={click} role="img" aria-label={C.minimapAria}>
         {scene.areas.map((a) => (
           <rect key={a.id} x={a.minX} y={a.minZ} width={a.maxX - a.minX} height={a.maxZ - a.minZ}
@@ -162,7 +162,7 @@ export function Minimap({ scene, active, camera, selected, expanded, onToggle, o
         {cam}
       </svg>
       <button type="button" onClick={onToggle} aria-label={expanded ? C.shrinkMinimap : C.expandMinimap}
-        className="absolute bottom-2.5 right-2.5 grid h-6 w-6 place-items-center rounded-md bg-white/95 text-slate-500 shadow-sm ring-1 ring-slate-200 hover:text-emerald-700">
+        className="absolute bottom-2.5 right-2.5 grid h-6 w-6 place-items-center rounded-md bg-card/95 text-muted-foreground shadow-sm ring-1 ring-border hover:text-primary">
         {expanded ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
       </button>
     </div>
@@ -179,9 +179,9 @@ const MODES: { id: ViewMode; icon: React.ElementType }[] = [
 
 function Swatch({ color, label, count }: { color: string; label: string; count?: number }) {
   return (
-    <span className="flex items-center gap-1.5 whitespace-nowrap text-xs text-slate-600">
+    <span className="flex items-center gap-1.5 whitespace-nowrap text-xs text-foreground-secondary">
       <span className="h-2.5 w-2.5 flex-shrink-0 rounded-full ring-1 ring-black/10" style={{ background: color }} />{label}
-      {count != null && <span className="tabular-nums text-slate-400">{count.toLocaleString()}</span>}
+      {count != null && <span className="tabular-nums text-muted-foreground">{count.toLocaleString()}</span>}
     </span>
   );
 }
@@ -208,26 +208,26 @@ export function Legend({ mode, onMode, counts, ageState, onRetryAge, reservedSta
       <>
         {STATE_ORDER.map((k) => <Swatch key={k} color={STATE_3D[k].color} label={W.status[k]} count={counts[k]} />)}
         {reservedState === 'loading' && (
-          <span className="flex items-center gap-1 text-xs text-slate-400"><Loader2 className="h-3 w-3 animate-spin" /> {L.reservedLoading}</span>
+          <span className="flex items-center gap-1 text-xs text-muted-foreground"><Loader2 className="h-3 w-3 animate-spin" /> {L.reservedLoading}</span>
         )}
         {reservedState === 'error' && (
-          <span className="flex items-center gap-2 text-xs text-red-600">{L.reservedError}
+          <span className="flex items-center gap-2 text-xs text-danger-foreground">{L.reservedError}
             {onRetryReserved && <button type="button" onClick={onRetryReserved} className="font-medium underline">{L.retry}</button>}</span>
         )}
-        {reservedState === 'denied' && <span className="text-xs text-slate-500">{L.reservedDenied}</span>}
-        {reservedState === 'ready' && reservedPartial && <span className="text-xs text-amber-700">{L.reservedPartial}</span>}
+        {reservedState === 'denied' && <span className="text-xs text-muted-foreground">{L.reservedDenied}</span>}
+        {reservedState === 'ready' && reservedPartial && <span className="text-xs text-warning-foreground">{L.reservedPartial}</span>}
         {onHideBoxes && (
-          <label className="flex cursor-pointer items-center gap-1.5 whitespace-nowrap text-xs text-slate-600">
-            <input type="checkbox" checked={!!hideBoxes} onChange={(e) => onHideBoxes(e.target.checked)} className="h-3.5 w-3.5 accent-emerald-700" />
+          <label className="flex cursor-pointer items-center gap-1.5 whitespace-nowrap text-xs text-foreground-secondary">
+            <input type="checkbox" checked={!!hideBoxes} onChange={(e) => onHideBoxes(e.target.checked)} className="h-3.5 w-3.5 accent-primary" />
             {L.hideBoxes}
           </label>
         )}
       </>
     );
   } else if (mode === 'age' && ageState === 'loading') {
-    body = <span className="flex items-center gap-1.5 text-xs text-slate-500"><Loader2 className="h-3.5 w-3.5 animate-spin" /> {L.loadingAge}</span>;
+    body = <span className="flex items-center gap-1.5 text-xs text-muted-foreground"><Loader2 className="h-3.5 w-3.5 animate-spin" /> {L.loadingAge}</span>;
   } else if (mode === 'age' && ageState === 'error') {
-    body = <span className="flex items-center gap-2 text-xs text-red-600">{L.ageError}<button type="button" onClick={onRetryAge} className="font-medium underline">{L.retry}</button></span>;
+    body = <span className="flex items-center gap-2 text-xs text-danger-foreground">{L.ageError}<button type="button" onClick={onRetryAge} className="font-medium underline">{L.retry}</button></span>;
   } else {
     const bands: Band[] = mode === 'fill' ? FILL_BANDS : [...AGE_BANDS, { key: 'noDate', label: L.noDate, color: NO_AGE_COLOR }];
     body = [{ key: 'empty', label: L.empty, color: PALLET_COLOR }, ...bands, { key: 'blocked', label: W.status.blocked, color: STATE_3D.blocked.color }]
@@ -236,12 +236,12 @@ export function Legend({ mode, onMode, counts, ageState, onRetryAge, reservedSta
   return (
     <div className={cn('absolute bottom-3 right-3 z-40 max-w-[calc(100%-1.5rem)] px-3 py-2 sm:max-w-[calc(100%-13rem)]', card)}>
       <div className="mb-1.5 flex items-center gap-2">
-        <span className="text-xs text-slate-500">{W.colorBy}</span>
-        <div className="inline-flex rounded-lg bg-slate-100 p-0.5" role="radiogroup" aria-label={m.layout3d.modes.aria}>
+        <span className="text-xs text-muted-foreground">{W.colorBy}</span>
+        <div className="inline-flex rounded-lg bg-muted p-0.5" role="radiogroup" aria-label={m.layout3d.modes.aria}>
           {MODES.map((x) => (
             <button key={x.id} type="button" role="radio" aria-checked={mode === x.id} onClick={() => onMode(x.id)}
               className={cn('flex items-center gap-1 rounded-md px-2 py-0.5 text-xs transition-colors',
-                mode === x.id ? 'bg-white font-medium text-emerald-700 shadow-sm' : 'text-slate-500 hover:text-slate-700')}>
+                mode === x.id ? 'bg-card font-medium text-primary shadow-sm' : 'text-muted-foreground hover:text-foreground-secondary')}>
               <x.icon className="h-3.5 w-3.5" /> {m.layout3d.modes[x.id]}
             </button>
           ))}

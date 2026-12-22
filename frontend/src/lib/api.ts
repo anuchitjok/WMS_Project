@@ -1114,6 +1114,25 @@ async function downloadFile(path: string, fallbackName: string): Promise<void> {
   URL.revokeObjectURL(url);
 }
 
+/**
+ * Download an authenticated file from an absolute URL built by a *UrlHelper
+ * (exportUrl, templateUrl). Pages used to hand-roll this with their own fetch,
+ * which meant no 401 handling and a raw network message on failure.
+ */
+export async function downloadFromUrl(url: string, fallbackName: string): Promise<void> {
+  const token = getToken();
+  const res = await fetch(url, { headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}) } });
+  if (!res.ok) throw apiError(undefined, res.status);
+  const blob = await res.blob();
+  const disposition = res.headers.get('Content-Disposition') || '';
+  const match = disposition.match(/filename="?([^"]+)"?/);
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = match?.[1] || fallbackName;
+  document.body.appendChild(a); a.click(); a.remove();
+  URL.revokeObjectURL(a.href);
+}
+
 export const dataioApi = {
   downloadTemplate: (type: string) => downloadFile(`/io/template/${type}`, `template-${type}.xlsx`),
   preview: (type: string, file: File) => uploadFile<any>(`/io/import/${type}/preview`, file),
@@ -1203,6 +1222,7 @@ export const labelsApi = {
     downloadPost('/labels/logistics/print', { ids: shipmentIds }, 'labels-shipping.pdf'),
   serial: (ids: string[]) => downloadPost('/labels/serial/print', { ids }, 'labels-serial.pdf'),
   bin: (locations: string[]) => downloadPost('/labels/bin/print', { locations }, 'labels-bin.pdf'),
+  container: (ids: string[]) => downloadPost('/labels/container/print', { ids }, 'labels-container.pdf'),
 };
 
 // ─── Fulfillment v2 (backward-compat aliases → unified /fulfillment) ─────────

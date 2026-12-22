@@ -10,7 +10,7 @@ import {
   CheckCircle2, Layers, BoxSelect, ShipWheel, LayoutGrid, Inbox, Hash,
 } from 'lucide-react';
 import { toast } from 'sonner';
-import { fulfillmentApi, documentsApi } from '@/lib/api';
+import { fulfillmentApi, documentsApi, localizeError} from '@/lib/api';
 import { RequestQrButton } from '@/components/documents/request-qr-dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -25,6 +25,7 @@ import { cn, hasUnsavedChanges } from '@/lib/utils';
 import Link from 'next/link';
 import { INTL_LOCALE, getT, labelOf, useT, type Locale, type Messages } from '@/i18n';
 import { DeliveryMethodBadge } from '@/components/requests/delivery-method-badge';
+import { Field } from '@/components/ui/field';
 
 type FMsgs = Messages['fulfillment'];
 
@@ -147,22 +148,22 @@ function KpiFilterBar({
         const body = (
           <>
             <div className="flex items-center justify-between gap-2">
-              <Icon className={cn('w-4 h-4 flex-shrink-0', active ? 'text-green-600' : alert ? 'text-red-500' : 'text-slate-400')} />
+              <Icon className={cn('w-4 h-4 flex-shrink-0', active ? 'text-primary' : alert ? 'text-danger-foreground' : 'text-muted-foreground')} />
               {key === 'awaiting' && count > 0 && !loading && (
-                <span className="rounded-full bg-green-600 px-2 py-0.5 text-xs font-semibold text-white">
+                <span className="rounded-full bg-primary px-2 py-0.5 text-xs font-semibold text-white">
                   {t(F.awaiting.newBadge, { count })}
                 </span>
               )}
             </div>
             {loading
               ? <Skeleton className="h-6 w-10 mt-2" />
-              : <p className={cn('mt-2 text-2xl font-bold tabular-nums leading-none', alert ? 'text-red-700' : 'text-slate-900')}>{count}</p>}
-            <p className="mt-1 text-xs text-slate-500 leading-snug">{label}</p>
+              : <p className={cn('mt-2 text-2xl font-bold tabular-nums leading-none', alert ? 'text-danger-foreground' : 'text-foreground')}>{count}</p>}
+            <p className="mt-1 text-xs text-muted-foreground leading-snug">{label}</p>
           </>
         );
-        const base = 'min-w-0 rounded-lg border bg-white px-3 py-2.5 text-left shadow-sm';
+        const base = 'min-w-0 rounded-lg border bg-card px-3 py-2.5 text-left shadow-sm';
         if (isInfo) {
-          return <div key={key} className={cn(base, alert ? 'border-red-200' : 'border-slate-200')}>{body}</div>;
+          return <div key={key} className={cn(base, alert ? 'border-danger-border' : 'border-border')}>{body}</div>;
         }
         return (
           <button
@@ -172,7 +173,7 @@ function KpiFilterBar({
             onClick={() => onSelect(key as LaneKey)}
             className={cn(
               base, 'transition-colors cursor-pointer',
-              active ? 'border-green-500 bg-green-50 ring-1 ring-green-500/30' : 'border-slate-200 hover:border-slate-300',
+              active ? 'border-primary bg-accent ring-1 ring-ring/30' : 'border-border hover:border-border-strong',
             )}
           >
             {body}
@@ -215,19 +216,19 @@ function AwaitingAllocationPanel({
       <div className="flex items-start justify-between gap-3 flex-wrap">
         <div className="min-w-0">
           <div className="flex items-center gap-2">
-            <Inbox className="w-4 h-4 text-green-600" />
-            <h2 className="text-sm font-semibold text-slate-800">{F.awaiting.title}</h2>
-            <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600 tabular-nums">{requests.length}</span>
+            <Inbox className="w-4 h-4 text-primary" />
+            <h2 className="text-sm font-semibold text-foreground">{F.awaiting.title}</h2>
+            <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-foreground-secondary tabular-nums">{requests.length}</span>
           </div>
-          <p className="text-xs text-slate-500 mt-1">
+          <p className="text-xs text-muted-foreground mt-1">
             {F.awaiting.hint}
             {reservationSummary && <> {reservationSummary}</>}
           </p>
         </div>
         {!compact && (
           <div className="relative w-full sm:w-72">
-            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400" />
-            <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={F.alloc.search} className="pl-8 h-9 text-sm bg-white" />
+            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
+            <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={F.alloc.search} className="pl-8 h-9 text-sm bg-card" />
           </div>
         )}
       </div>
@@ -237,36 +238,36 @@ function AwaitingAllocationPanel({
           {[...Array(3)].map((_, i) => <Skeleton key={i} className="h-28 rounded-lg" />)}
         </div>
       ) : shown.length === 0 ? (
-        <div className="rounded-xl border border-slate-200 bg-white py-10 text-center text-sm text-slate-400">
+        <div className="rounded-xl border border-border bg-card py-10 text-center text-sm text-muted-foreground">
           <CheckCircle2 className="w-8 h-8 mx-auto mb-2 opacity-20" />
           {requests.length === 0 ? F.alloc.none : F.alloc.noMatch}
         </div>
       ) : (
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {shown.map((r) => (
-            <div key={r.id} className="flex flex-col gap-2 rounded-lg border border-slate-200 bg-white p-3 shadow-sm">
+            <div key={r.id} className="flex flex-col gap-2 rounded-lg border border-border bg-card p-3 shadow-sm">
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
-                  <p className="font-mono text-sm font-semibold text-green-700 truncate">{r.refNumber}</p>
+                  <p className="font-mono text-sm font-semibold text-primary truncate">{r.refNumber}</p>
                   {r.rmaCaseNumber && (
-                    <p className="flex items-center gap-1 text-xs text-slate-500 truncate"><Hash className="w-3 h-3" />RMA {r.rmaCaseNumber}</p>
+                    <p className="flex items-center gap-1 text-xs text-muted-foreground truncate"><Hash className="w-3 h-3" />RMA {r.rmaCaseNumber}</p>
                   )}
                 </div>
                 <DeliveryMethodBadge value={r.deliveryMethod} />
               </div>
-              <div className="flex items-center gap-1.5 text-xs text-slate-600 min-w-0">
-                <User className="w-3 h-3 flex-shrink-0 text-slate-400" />
+              <div className="flex items-center gap-1.5 text-xs text-foreground-secondary min-w-0">
+                <User className="w-3 h-3 flex-shrink-0 text-muted-foreground" />
                 <span className="truncate">{r.requester?.fullName ?? F.alloc.unknown}</span>
-                {r.department && <><span className="text-slate-300">·</span><span className="truncate">{r.department}</span></>}
+                {r.department && <><span className="text-muted-foreground">·</span><span className="truncate">{r.department}</span></>}
               </div>
               <div className="flex items-center justify-between gap-2 mt-auto pt-1">
-                <div className="text-xs text-slate-500">
+                <div className="text-xs text-muted-foreground">
                   <span className="whitespace-nowrap">{t(F.alloc.itemCount, { count: r.items?.length ?? 0 })}</span>
                   {r.approvedAt && <span className="block whitespace-nowrap">{t(F.awaiting.approvedAt, { time: fmt.dateTime(r.approvedAt) })}</span>}
                 </div>
                 <Button
                   size="sm"
-                  className="h-8 bg-green-600 hover:bg-green-700 text-white text-xs flex-shrink-0"
+                  className="h-8 bg-primary hover:bg-primary-hover text-white text-xs flex-shrink-0"
                   disabled={!!allocatingId}
                   onClick={() => onAllocate(r)}
                 >
@@ -279,7 +280,7 @@ function AwaitingAllocationPanel({
       )}
 
       {compact && hidden > 0 && onViewAll && (
-        <button type="button" onClick={onViewAll} className="self-start text-xs font-medium text-green-700 hover:underline underline-offset-2">
+        <button type="button" onClick={onViewAll} className="self-start text-xs font-medium text-primary hover:underline underline-offset-2">
           {t(F.awaiting.more, { count: hidden })} · {F.awaiting.viewAll}
         </button>
       )}
@@ -292,9 +293,9 @@ function AwaitingAllocationPanel({
 function SlaCell({ createdAt }: { createdAt: string }) {
   const h = hoursAgo(createdAt);
   const cls =
-    h >= 8 ? 'text-red-700 font-semibold' :
-    h >= 4 ? 'text-amber-700 font-medium' :
-    'text-green-700';
+    h >= 8 ? 'text-danger-foreground font-semibold' :
+    h >= 4 ? 'text-warning-foreground font-medium' :
+    'text-primary';
   return <span className={cn('tabular-nums text-xs', cls)}>{h < 1 ? '<1h' : `${h}h`}</span>;
 }
 
@@ -302,13 +303,13 @@ function ProgressCell({ task }: { task: any }) {
   const pct    = task.progressPct ?? 0;
   const items  = task.items?.length ?? 0;
   const picked = task.items?.filter((i: any) => i.pickedAt).length ?? 0;
-  const bar    = pct === 100 ? 'bg-green-500' : pct > 50 ? 'bg-cyan-500' : 'bg-amber-400';
+  const bar    = pct === 100 ? 'bg-primary' : pct > 50 ? 'bg-info' : 'bg-warning';
   return (
     <div className="flex items-center gap-2 min-w-0">
-      <div className="flex-1 h-1.5 bg-slate-200 rounded-full overflow-hidden min-w-[40px]">
+      <div className="flex-1 h-1.5 bg-border rounded-full overflow-hidden min-w-[40px]">
         <div className={cn('h-full rounded-full transition-all', bar)} style={{ width: `${Math.min(pct, 100)}%` }} />
       </div>
-      <span className="text-[11px] text-slate-500 tabular-nums whitespace-nowrap">{picked}/{items}</span>
+      <span className="text-xs text-muted-foreground tabular-nums whitespace-nowrap">{picked}/{items}</span>
     </div>
   );
 }
@@ -316,17 +317,17 @@ function ProgressCell({ task }: { task: any }) {
 function StatusBadge({ status }: { status: string }) {
   const { m } = useT();
   const cls =
-    status === 'ALLOCATED'     ? 'bg-amber-100 text-amber-800 border-amber-300' :
-    status === 'PICKING'       ? 'bg-cyan-100 text-cyan-800 border-cyan-300' :
-    status === 'PICKED'        ? 'bg-cyan-200 text-cyan-900 border-cyan-400' :
-    status === 'PACKING'       ? 'bg-teal-100 text-teal-800 border-teal-300' :
-    status === 'PACKED'        ? 'bg-teal-200 text-teal-900 border-teal-400' :
-    status === 'READY_TO_SHIP' ? 'bg-green-100 text-green-800 border-green-300' :
-    status === 'SHIPPED'       ? 'bg-green-200 text-green-900 border-green-400' :
-    status === 'DELIVERED'     ? 'bg-emerald-100 text-emerald-800 border-emerald-300' :
-    'bg-red-100 text-red-800 border-red-300';
+    status === 'ALLOCATED'     ? 'bg-warning-subtle text-warning-foreground border-warning-border' :
+    status === 'PICKING'       ? 'bg-info-subtle text-info-foreground border-info-border' :
+    status === 'PICKED'        ? 'bg-info-subtle text-info-foreground border-info-border' :
+    status === 'PACKING'       ? 'bg-info-subtle text-info-foreground border-info-border' :
+    status === 'PACKED'        ? 'bg-info-subtle text-info-foreground border-info-border' :
+    status === 'READY_TO_SHIP' ? 'bg-accent text-primary border-success-border' :
+    status === 'SHIPPED'       ? 'bg-accent text-primary border-success-border' :
+    status === 'DELIVERED'     ? 'bg-accent text-primary border-success-border' :
+    'bg-danger-subtle text-danger-foreground border-danger-border';
   return (
-    <span className={cn('inline-flex items-center border rounded-full px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap', cls)}>
+    <span className={cn('inline-flex items-center border rounded-full px-2 py-0.5 text-xs font-semibold whitespace-nowrap', cls)}>
       {labelOf(m.status.fulfillment, status)}
     </span>
   );
@@ -335,8 +336,8 @@ function StatusBadge({ status }: { status: string }) {
 function ExtraCell({ task, lane }: { task: any; lane: LaneKey }) {
   const { m, t } = useT();
   if (lane === 'exceptions') return <StatusBadge status={task.status} />;
-  if (lane === 'shipping')   return <span className="text-xs text-slate-500">{task.carrier ?? '—'}</span>;
-  if (lane === 'packing')    return <span className="text-xs text-slate-500">{task.cartonCount ? t(m.fulfillment.ctn, { count: task.cartonCount }) : '—'}</span>;
+  if (lane === 'shipping')   return <span className="text-xs text-muted-foreground">{task.carrier ?? '—'}</span>;
+  if (lane === 'packing')    return <span className="text-xs text-muted-foreground">{task.cartonCount ? t(m.fulfillment.ctn, { count: task.cartonCount }) : '—'}</span>;
   return <ProgressCell task={task} />;
 }
 
@@ -362,12 +363,15 @@ function SortTh({
 }) {
   const active = current === field;
   return (
-    <th className={cn('px-3 py-3 text-left', className)}>
+    <th className={cn('px-3 py-cell text-left', className)}>
       <button
         onClick={() => onSort(field)}
+        // The sort control is the target, not the cell: min-h-6 keeps it at the
+        // 24px WCAG 2.5.8 asks. It measured 16px.
         className={cn(
-          'flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wide whitespace-nowrap group',
-          active ? 'text-slate-900' : 'text-slate-500 hover:text-slate-700',
+          'flex min-h-6 items-center gap-1 text-xs font-semibold uppercase tracking-wide whitespace-nowrap group',
+          'rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+          active ? 'text-foreground' : 'text-muted-foreground hover:text-foreground-secondary',
         )}
       >
         {label}
@@ -398,26 +402,26 @@ function ActionCell({
   return (
     <div className="flex items-center gap-1.5 flex-wrap">
       {!isExc && (
-        <Button size="sm" className="h-7 text-xs px-2.5 bg-green-600 hover:bg-green-700 text-white"
+        <Button size="sm" className="h-7 text-xs px-2.5 bg-primary hover:bg-primary-hover text-white"
           onClick={() => onAdvance(task.id)}>
           {F.next}
         </Button>
       )}
       {canPack && (
-        <Button size="sm" className="h-7 text-xs px-2.5 bg-teal-600 hover:bg-teal-700 text-white"
+        <Button size="sm" className="h-7 text-xs px-2.5 bg-info hover:bg-info/90 text-white"
           onClick={() => onPack(task)} title={F.pack} aria-label={F.pack}>
           <Package className="w-3.5 h-3.5" />
         </Button>
       )}
       {canShip && (
-        <Button size="sm" className="h-7 text-xs px-2.5 bg-purple-600 hover:bg-purple-700 text-white"
+        <Button size="sm" className="h-7 text-xs px-2.5 bg-info hover:bg-info/90 text-white"
           onClick={() => onShip(task)} title={F.ship} aria-label={F.ship}>
           <Truck className="w-3.5 h-3.5" />
         </Button>
       )}
       <button
         onClick={() => documentsApi.openWithAuth(documentsApi.pickingSlipUrl(task.requestId ?? task.id))}
-        className="h-7 w-7 flex items-center justify-center border border-slate-200 rounded-md text-slate-400 hover:text-green-600 hover:border-green-300 transition-colors"
+        className="h-7 w-7 flex items-center justify-center border border-border rounded-md text-muted-foreground hover:text-primary hover:border-success-border transition-colors"
         title={F.printSlip}
         aria-label={F.printSlip}
       >
@@ -426,7 +430,7 @@ function ActionCell({
       {task.requestRef && <RequestQrButton refNumber={task.requestRef} className="h-7 text-xs px-2" />}
       {!isExc && (
         <button
-          className="h-7 w-7 flex items-center justify-center border border-slate-200 rounded-md text-slate-400 hover:text-red-600 hover:border-red-300 transition-colors"
+          className="h-7 w-7 flex items-center justify-center border border-border rounded-md text-muted-foreground hover:text-danger-foreground hover:border-danger-border transition-colors"
           onClick={() => onException(task.id)}
           title={F.markException}
           aria-label={F.markException}
@@ -435,7 +439,7 @@ function ActionCell({
         </button>
       )}
       <Link href={`/shipment-detail?taskId=${task.id}`}>
-        <button className="h-7 px-2.5 text-xs border border-slate-200 rounded-md text-slate-500 hover:text-slate-800 hover:border-slate-300 transition-colors">
+        <button className="h-7 px-2.5 text-xs border border-border rounded-md text-muted-foreground hover:text-foreground hover:border-border-strong transition-colors">
           {F.detail}
         </button>
       </Link>
@@ -494,8 +498,8 @@ function ActionQueueTable({
     <div className="flex flex-col gap-3">
       <div className="flex items-center justify-between gap-4 flex-wrap">
         <div className="flex items-center gap-2">
-          <span className="text-sm font-semibold text-slate-800">{F.actionQueue}</span>
-          <span className="text-xs text-slate-400">
+          <span className="text-sm font-semibold text-foreground">{F.actionQueue}</span>
+          <span className="text-xs text-muted-foreground">
             {t(F.laneCount, { lane: F.lanes[selectedLane], count: rows.length })}
           </span>
         </div>
@@ -505,10 +509,10 @@ function ActionQueueTable({
               key={key}
               onClick={() => onSubFilter(key)}
               className={cn(
-                'px-3 py-1 rounded-full text-[11px] border transition-colors',
+                'px-3 py-1 rounded-full text-xs border transition-colors',
                 subFilter === key
-                  ? 'bg-slate-100 border-slate-300 text-slate-800 font-medium'
-                  : 'border-slate-200 text-slate-400 hover:text-slate-600 hover:border-slate-300',
+                  ? 'bg-muted border-border-strong text-foreground font-medium'
+                  : 'border-border text-muted-foreground hover:text-foreground-secondary hover:border-border-strong',
               )}
             >
               {F.sub[key]}
@@ -517,66 +521,66 @@ function ActionQueueTable({
         </div>
       </div>
 
-      <div className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm">
+      <div className="bg-card border border-border rounded-xl overflow-hidden shadow-sm">
         {loading && rows.length === 0 ? (
           <div className="p-6 space-y-2">
             {[...Array(6)].map((_, i) => <Skeleton key={i} className="h-9 w-full rounded" />)}
           </div>
         ) : rows.length === 0 ? (
-          <div className="text-center py-12 text-slate-400 text-sm">
+          <div className="text-center py-12 text-muted-foreground text-sm">
             <Package className="w-8 h-8 mx-auto mb-2 opacity-20" />
             {F.noTasks}
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
-              <thead>
-                <tr className="bg-slate-50 border-b border-slate-200">
+              <thead className="table-head">
+                <tr className="border-b border-border">
                   <SortTh label={F.col.requestTime} field="time" current={sortField} asc={sortAsc} onSort={onSort} className="w-[110px]" />
-                  <th className="px-3 py-2.5 text-left text-[11px] font-semibold text-slate-500 uppercase tracking-wide w-[130px]">{F.col.orderNo}</th>
-                  <th className="px-3 py-2.5 text-left text-[11px] font-semibold text-slate-500 uppercase tracking-wide w-[120px]">{F.col.status}</th>
+                  <th className="px-3 py-cell text-left w-[130px]">{F.col.orderNo}</th>
+                  <th className="px-3 py-cell text-left w-[120px]">{F.col.status}</th>
                   <SortTh label={F.col.sla} field="sla"  current={sortField} asc={sortAsc} onSort={onSort} className="w-[72px]" />
-                  <th className="px-3 py-2.5 text-center text-[11px] font-semibold text-slate-500 uppercase tracking-wide w-[56px]">{F.col.items}</th>
-                  <th className="px-3 py-2.5 text-left text-[11px] font-semibold text-slate-500 uppercase tracking-wide w-[96px]">
+                  <th className="px-3 py-cell text-center w-[56px]">{F.col.items}</th>
+                  <th className="px-3 py-cell text-left w-[96px]">
                     {ownerColHeader(selectedLane, F)}
                   </th>
-                  <th className="px-3 py-2.5 text-left text-[11px] font-semibold text-slate-500 uppercase tracking-wide w-[140px]">
+                  <th className="px-3 py-cell text-left w-[140px]">
                     {extraColHeader(selectedLane, F)}
                   </th>
-                  <th className="px-3 py-2.5 text-left text-[11px] font-semibold text-slate-500 uppercase tracking-wide">{F.col.action}</th>
+                  <th className="px-3 py-cell text-left">{F.col.action}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-border">
                 {rows.map((task) => {
                   const effectiveLane = selectedLane === 'all' ? task._lane : selectedLane;
                   return (
-                    <tr key={task.id} className="hover:bg-slate-50/70 transition-colors">
-                      <td className="px-3 py-3 font-mono text-xs text-slate-600">
+                    <tr key={task.id} className="hover:bg-muted/70 transition-colors">
+                      <td className="px-3 py-cell font-mono text-xs text-foreground-secondary">
                         {formatRequestTime(task.createdAt ?? task.updatedAt, locale)}
                       </td>
-                      <td className="px-3 py-3">
+                      <td className="px-3 py-cell">
                         <div className="flex flex-col">
-                          <span className="font-mono text-xs font-semibold text-green-700">{task.refNumber}</span>
+                          <span className="font-mono text-xs font-semibold text-primary">{task.refNumber}</span>
                           {task.requestRef && task.requestRef !== task.refNumber && (
-                            <span className="font-mono text-[11px] text-slate-400">{task.requestRef}</span>
+                            <span className="font-mono text-xs text-muted-foreground">{task.requestRef}</span>
                           )}
                           <DeliveryMethodBadge value={task.deliveryMethod} className="mt-1 self-start" />
                         </div>
                       </td>
-                      <td className="px-3 py-3"><StatusBadge status={task.status} /></td>
-                      <td className="px-3 py-3">
+                      <td className="px-3 py-cell"><StatusBadge status={task.status} /></td>
+                      <td className="px-3 py-cell">
                         <SlaCell createdAt={task.createdAt ?? task.updatedAt} />
                       </td>
-                      <td className="px-3 py-3 text-center text-xs text-slate-500">
+                      <td className="px-3 py-cell text-center text-xs text-muted-foreground">
                         {task.items?.length ?? 0}
                       </td>
-                      <td className="px-3 py-3 text-xs text-slate-500 truncate max-w-[96px]">
+                      <td className="px-3 py-cell text-xs text-muted-foreground truncate max-w-[96px]">
                         {task.assignedTo ?? task.owner ?? '—'}
                       </td>
-                      <td className="px-3 py-3">
+                      <td className="px-3 py-cell">
                         <ExtraCell task={task} lane={effectiveLane} />
                       </td>
-                      <td className="px-3 py-3">
+                      <td className="px-3 py-cell">
                         <ActionCell
                           task={task}
                           onAdvance={onAdvance}
@@ -594,9 +598,9 @@ function ActionQueueTable({
         )}
 
         {rows.length > 0 && (
-          <div className="px-3 py-2 border-t border-slate-100 bg-slate-50 flex items-center justify-between">
-            <span className="text-[11px] text-slate-400">{t(F.showing, { count: rows.length, total: totalCount })}</span>
-            <span className="text-[11px] text-slate-400">{F.defaultSort}</span>
+          <div className="px-3 py-2 border-t border-border bg-background flex items-center justify-between">
+            <span className="text-xs text-muted-foreground">{t(F.showing, { count: rows.length, total: totalCount })}</span>
+            <span className="text-xs text-muted-foreground">{F.defaultSort}</span>
           </div>
         )}
       </div>
@@ -619,7 +623,7 @@ function ExceptionModal({ taskId, onClose, onConfirm }: {
   return (
     <Dialog open onOpenChange={onClose}>
       <DialogContent className="max-w-sm">
-        <DialogHeader><DialogTitle className="text-red-700">{F.markException}</DialogTitle></DialogHeader>
+        <DialogHeader><DialogTitle className="text-danger-foreground">{F.markException}</DialogTitle></DialogHeader>
         <div className="space-y-3">
           <div>
             <Label className="text-xs mb-1 block">{F.col.exceptionType}</Label>
@@ -627,22 +631,22 @@ function ExceptionModal({ taskId, onClose, onConfirm }: {
               {OPTIONS.map((o) => (
                 <label key={o.value} className={cn(
                   'flex items-center gap-2 px-3 py-2 rounded-lg border cursor-pointer text-sm transition-colors',
-                  status === o.value ? 'bg-red-50 border-red-400 text-red-800 font-medium' : 'border-slate-200 hover:bg-slate-50',
+                  status === o.value ? 'bg-danger-subtle border-danger-border text-danger-foreground font-medium' : 'border-border hover:bg-muted',
                 )}>
-                  <input type="radio" className="accent-red-600" checked={status === o.value} onChange={() => setStatus(o.value)} />
+                  <input type="radio" className="accent-destructive" checked={status === o.value} onChange={() => setStatus(o.value)} />
                   {o.label}
                 </label>
               ))}
             </div>
           </div>
-          <div>
+          <Field>
             <Label className="text-xs mb-1 block">{F.reasonNotes}</Label>
             <Input placeholder={F.reasonPlaceholder} value={reason} onChange={(e) => setReason(e.target.value)} />
-          </div>
+          </Field>
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>{m.common.actions.cancel}</Button>
-          <Button className="bg-red-600 hover:bg-red-700 text-white" onClick={() => onConfirm(taskId, status, reason)}>
+          <Button className="bg-destructive hover:bg-destructive/90 text-white" onClick={() => onConfirm(taskId, status, reason)}>
             <AlertTriangle className="w-3.5 h-3.5 mr-1" /> {F.confirmException}
           </Button>
         </DialogFooter>
@@ -719,14 +723,14 @@ export default function FulfillmentBoardPage() {
 
   async function advance(id: string) {
     try { await fulfillmentApi.advance(id); toast.success(F.toast.advanced); load(); }
-    catch (e: any) { toast.error(e.message); }
+    catch (e: any) { toast.error(localizeError(e)); }
   }
 
   async function handleException(id: string, status: string, reason: string) {
     try {
       await fulfillmentApi.setException(id, status, reason);
       toast.success(t(F.toast.exception, { status: labelOf(m.status.fulfillment, status) })); setExceptionTaskId(null); load();
-    } catch (e: any) { toast.error(e.message); }
+    } catch (e: any) { toast.error(localizeError(e)); }
   }
 
   async function confirmPack() {
@@ -740,7 +744,7 @@ export default function FulfillmentBoardPage() {
       });
       await fulfillmentApi.completePacking(packTask.id);
       toast.success(F.toast.packed); setPackTask(null); setPackForm(BLANK_PACK_FORM); load();
-    } catch (e: any) { toast.error(e.message); }
+    } catch (e: any) { toast.error(localizeError(e)); }
   }
 
   async function confirmShip() {
@@ -749,7 +753,7 @@ export default function FulfillmentBoardPage() {
       const sh = await fulfillmentApi.createShipment(shipTask.id, shipForm);
       await fulfillmentApi.confirmDispatch(sh.id);
       toast.success(F.toast.dispatched); setShipTask(null); setShipForm(BLANK_SHIP_FORM); load();
-    } catch (e: any) { toast.error(e.message); }
+    } catch (e: any) { toast.error(localizeError(e)); }
   }
 
   async function allocateRequest(req: any) {
@@ -757,7 +761,7 @@ export default function FulfillmentBoardPage() {
     try {
       await fulfillmentApi.allocate(req.id);
       toast.success(t(F.toast.allocated, { ref: req.refNumber })); load();
-    } catch (e: any) { toast.error(e.message); load(); }
+    } catch (e: any) { toast.error(localizeError(e)); load(); }
     finally { setAllocatingId(null); }
   }
 
@@ -770,16 +774,16 @@ export default function FulfillmentBoardPage() {
   const shipGuard = useDiscardGuard(hasUnsavedChanges(shipForm, BLANK_SHIP_FORM), () => { setShipTask(null); setShipForm(BLANK_SHIP_FORM); });
 
   return (
-    <div className="flex flex-col h-full overflow-hidden bg-slate-50">
+    <div className="flex flex-col h-full overflow-hidden bg-background">
       {/* Top Control Bar */}
-      <div className="bg-white border-b border-slate-200 px-5 py-3 flex items-center gap-4 flex-wrap flex-shrink-0 shadow-sm">
+      <div className="bg-card border-b border-border px-5 py-3 flex items-center gap-4 flex-wrap flex-shrink-0 shadow-sm">
         <div className="flex items-center gap-2.5 flex-shrink-0">
-          <div className="w-8 h-8 bg-green-700 rounded-lg flex items-center justify-center">
+          <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
             <ShipWheel className="w-4 h-4 text-white" />
           </div>
           <div>
-            <h1 className="font-bold text-slate-900 text-sm leading-none">{F.title}</h1>
-            <p className="text-xs text-slate-500 mt-0.5">{F.subtitle}</p>
+            <h1 className="font-bold text-foreground text-sm leading-none">{F.title}</h1>
+            <p className="text-xs text-muted-foreground mt-0.5">{F.subtitle}</p>
           </div>
         </div>
 
@@ -788,7 +792,7 @@ export default function FulfillmentBoardPage() {
             onClick={() => setAutoRefresh((v) => !v)}
             className={cn(
               'flex items-center gap-1.5 text-xs px-2.5 py-1.5 rounded-lg border font-medium transition-colors',
-              autoRefresh ? 'bg-green-50 border-green-300 text-green-700' : 'border-slate-200 text-slate-500 hover:bg-slate-50',
+              autoRefresh ? 'bg-accent border-success-border text-primary' : 'border-border text-muted-foreground hover:bg-muted',
             )}
           >
             <Zap className="w-3 h-3" />{autoRefresh ? F.live : F.auto}
@@ -797,10 +801,10 @@ export default function FulfillmentBoardPage() {
             <RefreshCw className={cn('w-3.5 h-3.5', loading && 'animate-spin')} />
           </Button>
           {/* Secondary path to the Awaiting Allocation lane (the old Allocate dialog lives there now). */}
-          <Button size="sm" className="h-8 bg-green-600 hover:bg-green-700 text-white gap-1.5 text-xs" onClick={() => setSelectedLane('awaiting')}>
+          <Button size="sm" className="h-8 bg-primary hover:bg-primary-hover text-white gap-1.5 text-xs" onClick={() => setSelectedLane('awaiting')}>
             {F.allocateNew}
             {allocatable.length > 0 && (
-              <span className="rounded-full bg-white/20 px-1.5 text-xs tabular-nums">{allocatable.length}</span>
+              <span className="rounded-full bg-card/20 px-1.5 text-xs tabular-nums">{allocatable.length}</span>
             )}
           </Button>
         </div>
@@ -847,11 +851,11 @@ export default function FulfillmentBoardPage() {
       </div>
 
       {/* Legend */}
-      <div className="bg-white border-t border-slate-100 px-5 py-2 flex flex-wrap gap-4 text-[10px] text-slate-400 flex-shrink-0">
-        <span><Clock className="w-3 h-3 inline mr-0.5 text-green-500" /> {F.legend.ok}</span>
-        <span><Clock className="w-3 h-3 inline mr-0.5 text-amber-500" /> {F.legend.warn}</span>
-        <span><Clock className="w-3 h-3 inline mr-0.5 text-red-500" /> {F.legend.risk}</span>
-        <span className="text-slate-300">|</span>
+      <div className="bg-card border-t border-border px-5 py-2 flex flex-wrap gap-4 text-xs text-muted-foreground flex-shrink-0">
+        <span><Clock className="w-3 h-3 inline mr-0.5 text-primary" /> {F.legend.ok}</span>
+        <span><Clock className="w-3 h-3 inline mr-0.5 text-warning-foreground" /> {F.legend.warn}</span>
+        <span><Clock className="w-3 h-3 inline mr-0.5 text-danger-foreground" /> {F.legend.risk}</span>
+        <span className="text-muted-foreground">|</span>
         <span>{F.legend.hint}</span>
       </div>
 
@@ -864,38 +868,38 @@ export default function FulfillmentBoardPage() {
         <DialogContent>
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <Package className="w-4 h-4 text-teal-600" /> {t(F.packing.title, { ref: packTask?.refNumber ?? '' })}
+              <Package className="w-4 h-4 text-info-foreground" /> {t(F.packing.title, { ref: packTask?.refNumber ?? '' })}
             </DialogTitle>
           </DialogHeader>
           <div className="space-y-3">
             <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-1"><Label className="text-xs">{F.packing.cartonCount}</Label>
+              <Field className="space-y-1"><Label className="text-xs">{F.packing.cartonCount}</Label>
                 <Input type="number" min={1} value={packForm.cartonCount}
                   onChange={(e) => setPackForm((f) => ({ ...f, cartonCount: Number(e.target.value) }))} />
-              </div>
-              <div className="space-y-1"><Label className="text-xs">{F.packing.totalWeight}</Label>
+              </Field>
+              <Field className="space-y-1"><Label className="text-xs">{F.packing.totalWeight}</Label>
                 <Input type="number" min={0} value={packForm.totalWeight}
                   onChange={(e) => setPackForm((f) => ({ ...f, totalWeight: e.target.value }))} />
-              </div>
+              </Field>
             </div>
-            <div className="space-y-1"><Label className="text-xs">{F.packing.notes}</Label>
+            <Field className="space-y-1"><Label className="text-xs">{F.packing.notes}</Label>
               <Input value={packForm.notes} onChange={(e) => setPackForm((f) => ({ ...f, notes: e.target.value }))} />
-            </div>
+            </Field>
             <div className="space-y-1">
               {packTask?.items?.map((it: any) => (
-                <div key={it.id} className="flex items-center justify-between text-xs bg-slate-50 rounded-lg px-3 py-2 border border-slate-200">
+                <div key={it.id} className="flex items-center justify-between text-xs bg-background rounded-lg px-3 py-2 border border-border">
                   <div className="flex items-center gap-2">
-                    <PackageCheck className="w-3.5 h-3.5 text-teal-600" />
+                    <PackageCheck className="w-3.5 h-3.5 text-info-foreground" />
                     <span className="font-mono font-medium">{it.product?.code}</span>
                   </div>
-                  <span className="text-slate-500">{it.qtyPicked}/{it.qtyRequested}</span>
+                  <span className="text-muted-foreground">{it.qtyPicked}/{it.qtyRequested}</span>
                 </div>
               ))}
             </div>
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={packGuard.requestClose}>{m.common.actions.cancel}</Button>
-            <Button onClick={confirmPack} className="bg-teal-600 hover:bg-teal-700 text-white">
+            <Button onClick={confirmPack} className="bg-info hover:bg-info/90 text-white">
               <Package className="w-3.5 h-3.5 mr-1" /> {F.packing.complete}
             </Button>
           </DialogFooter>
@@ -906,49 +910,49 @@ export default function FulfillmentBoardPage() {
         <DialogContent>
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <Truck className="w-4 h-4 text-purple-600" /> {t(F.shipping.title, { ref: shipTask?.refNumber ?? '' })}
+              <Truck className="w-4 h-4 text-info-foreground" /> {t(F.shipping.title, { ref: shipTask?.refNumber ?? '' })}
             </DialogTitle>
           </DialogHeader>
           <div className="space-y-3">
             <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-1"><Label className="text-xs">{F.shipping.carrier}</Label>
+              <Field className="space-y-1"><Label className="text-xs">{F.shipping.carrier}</Label>
                 <Input value={shipForm.carrier}
                   onChange={(e) => setShipForm((f) => ({ ...f, carrier: e.target.value }))}
                   placeholder="DHL, FedEx, J&T…" />
-              </div>
-              <div className="space-y-1"><Label className="text-xs">{F.shipping.carrierBrand}</Label>
+              </Field>
+              <Field className="space-y-1"><Label className="text-xs">{F.shipping.carrierBrand}</Label>
                 <Input value={shipForm.carrierBrand}
                   onChange={(e) => setShipForm((f) => ({ ...f, carrierBrand: e.target.value }))} />
-              </div>
-              <div className="space-y-1"><Label className="text-xs">{F.shipping.tracking}</Label>
+              </Field>
+              <Field className="space-y-1"><Label className="text-xs">{F.shipping.tracking}</Label>
                 <Input value={shipForm.trackingNumber}
                   onChange={(e) => setShipForm((f) => ({ ...f, trackingNumber: e.target.value }))} />
-              </div>
-              <div className="space-y-1"><Label className="text-xs">{F.shipping.awb}</Label>
+              </Field>
+              <Field className="space-y-1"><Label className="text-xs">{F.shipping.awb}</Label>
                 <Input value={shipForm.awbNumber}
                   onChange={(e) => setShipForm((f) => ({ ...f, awbNumber: e.target.value }))} />
-              </div>
-              <div className="space-y-1 col-span-2"><Label className="text-xs">{F.shipping.warehouseNumber}</Label>
+              </Field>
+              <Field className="space-y-1 col-span-2"><Label className="text-xs">{F.shipping.warehouseNumber}</Label>
                 <Input value={shipForm.warehouseNumber}
                   onChange={(e) => setShipForm((f) => ({ ...f, warehouseNumber: e.target.value }))} />
-                <p className="text-[11px] text-slate-400">{F.shipping.logisticsLater}</p>
-              </div>
+                <p className="text-xs text-muted-foreground">{F.shipping.logisticsLater}</p>
+              </Field>
             </div>
-            <div className="space-y-1"><Label className="text-xs">{F.shipping.receiver}</Label>
+            <Field className="space-y-1"><Label className="text-xs">{F.shipping.receiver}</Label>
               <Input value={shipForm.receiverName}
                 onChange={(e) => setShipForm((f) => ({ ...f, receiverName: e.target.value }))} />
-            </div>
-            <div className="space-y-1"><Label className="text-xs">{F.shipping.notes}</Label>
+            </Field>
+            <Field className="space-y-1"><Label className="text-xs">{F.shipping.notes}</Label>
               <Input value={shipForm.notes}
                 onChange={(e) => setShipForm((f) => ({ ...f, notes: e.target.value }))} />
-            </div>
-            <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded px-3 py-2">
+            </Field>
+            <p className="text-xs text-warning-foreground bg-warning-subtle border border-warning-border rounded px-3 py-2">
               ⚠ {F.shipping.warning}
             </p>
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={shipGuard.requestClose}>{m.common.actions.cancel}</Button>
-            <Button onClick={confirmShip} className="bg-purple-600 hover:bg-purple-700 text-white">
+            <Button onClick={confirmShip} className="bg-info hover:bg-info/90 text-white">
               <Truck className="w-3.5 h-3.5 mr-1" /> {F.shipping.dispatch}
             </Button>
           </DialogFooter>

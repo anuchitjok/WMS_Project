@@ -55,11 +55,11 @@ export function BarcodeScanner({ onScan, className }: BarcodeScannerProps) {
         id={elementId}
         className={cn(
           'w-full rounded-xl overflow-hidden border-2 transition-all',
-          active ? 'border-green-500 min-h-64' : 'border-dashed border-slate-300 min-h-48 flex items-center justify-center',
+          active ? 'border-primary min-h-64' : 'border-dashed border-border-strong min-h-48 flex items-center justify-center',
         )}
       >
         {!active && (
-          <div className="flex flex-col items-center gap-3 text-slate-400 p-8">
+          <div className="flex flex-col items-center gap-3 text-muted-foreground p-8">
             <Camera className="h-10 w-10 opacity-40" />
             <p className="text-sm">Camera preview will appear here</p>
           </div>
@@ -67,12 +67,12 @@ export function BarcodeScanner({ onScan, className }: BarcodeScannerProps) {
       </div>
 
       {error && (
-        <p className="text-sm text-red-600 bg-red-50 px-3 py-2 rounded-lg">{error}</p>
+        <p className="text-sm text-danger-foreground bg-danger-subtle px-3 py-2 rounded-lg">{error}</p>
       )}
 
       <Button
         onClick={active ? stopScanner : startScanner}
-        className={cn('w-full', active ? 'bg-red-600 hover:bg-red-700' : 'bg-green-600 hover:bg-green-700')}
+        className={cn('w-full', active ? 'bg-destructive hover:bg-destructive/90' : 'bg-primary hover:bg-primary-hover')}
       >
         {active ? (
           <><CameraOff className="h-4 w-4 mr-2" />Stop Scanner</>

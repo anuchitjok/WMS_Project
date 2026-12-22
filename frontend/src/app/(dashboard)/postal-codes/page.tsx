@@ -7,7 +7,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Loader2, MapPin, Search } from 'lucide-react';
 import { toast } from 'sonner';
-import { thaiAddressApi, type ThaiTambon } from '@/lib/api';
+import { thaiAddressApi, type ThaiTambon, localizeError} from '@/lib/api';
 import { PageHeader } from '@/components/layout/page-header';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -32,7 +32,7 @@ export default function PostalCodesPage() {
     const id = setTimeout(() => {
       thaiAddressApi.search(text)
         .then((r) => { if (live) { setRes(r); setState('ready'); } })
-        .catch((e) => { if (live) { setState('error'); toast.error(e.message); } });
+        .catch((e) => { if (live) { setState('error'); toast.error(localizeError(e)); } });
     }, 250);
     return () => { live = false; clearTimeout(id); };
   }, [q]);
@@ -64,92 +64,92 @@ export default function PostalCodesPage() {
   }, [P, t]);
 
   return (
-    <div className="p-6 space-y-5">
+    <div className="p-4 sm:p-6 space-y-5">
       <PageHeader title={P.title} subtitle={P.subtitle} icon={MapPin} />
 
-      <div className="rounded-xl border border-slate-200 bg-white p-4">
-        <label className="mb-1 block text-xs font-medium text-slate-600" htmlFor="pc-q">
+      <div className="rounded-xl border border-border bg-card p-4">
+        <label className="mb-1 block text-xs font-medium text-foreground-secondary" htmlFor="pc-q">
           {P.search}
         </label>
         <div className="relative">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input id="pc-q" value={q} onChange={(e) => setQ(e.target.value)}
             placeholder={P.placeholder} className="h-10 pl-9 text-sm" autoFocus />
           {state === 'loading' && (
-            <Loader2 className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-slate-400" />
+            <Loader2 className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-muted-foreground" />
           )}
         </div>
-        <p className="mt-1.5 text-[11px] text-slate-400">{P.hint}</p>
+        <p className="mt-1.5 text-xs text-muted-foreground">{P.hint}</p>
       </div>
 
       {state === 'idle' ? (
-        <p className="rounded-xl border border-dashed border-slate-200 p-10 text-center text-sm text-slate-400">
+        <p className="rounded-xl border border-dashed border-border p-10 text-center text-sm text-muted-foreground">
           {P.startTyping}
         </p>
       ) : state === 'loading' && res.rows.length === 0 ? (
         <Skeleton className="h-48 rounded-xl" />
       ) : state === 'error' ? (
-        <p className="rounded-xl border border-red-200 bg-red-50 p-6 text-center text-sm text-red-700">{P.loadError}</p>
+        <p className="rounded-xl border border-danger-border bg-danger-subtle p-6 text-center text-sm text-danger-foreground">{P.loadError}</p>
       ) : res.rows.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-slate-200 p-10 text-center text-sm text-slate-500">
+        <p className="rounded-xl border border-dashed border-border p-10 text-center text-sm text-muted-foreground">
           {t(P.noResults, { q: q.trim() })}
         </p>
       ) : (
         <>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-muted-foreground">
             {t(P.found, { shown: res.rows.length, total: res.total })}
             {res.total > res.rows.length && ` · ${P.narrow}`}
           </p>
-          <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+          <div className="overflow-x-auto rounded-xl border border-border bg-card">
             <table className="w-full text-sm">
-              <thead className="bg-slate-50 text-left text-xs uppercase text-slate-500">
+              <thead className="table-head">
                 <tr>
-                  <th className="px-4 py-3">{P.col.postCode}</th>
-                  <th className="px-4 py-3">{P.col.tambon}</th>
-                  <th className="px-4 py-3">{P.col.district}</th>
-                  <th className="px-4 py-3">{P.col.province}</th>
-                  <th className="px-4 py-3">{P.col.region}</th>
-                  <th className="px-4 py-3" />
+                  <th className="px-4 py-cell">{P.col.postCode}</th>
+                  <th className="px-4 py-cell">{P.col.tambon}</th>
+                  <th className="px-4 py-cell">{P.col.district}</th>
+                  <th className="px-4 py-cell">{P.col.province}</th>
+                  <th className="px-4 py-cell">{P.col.region}</th>
+                  <th className="px-4 py-cell" />
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-border">
                 {res.rows.map((r) => (
-                  <tr key={r.id} className="align-top hover:bg-slate-50">
-                    <td className="px-4 py-3 font-mono font-semibold text-green-700 whitespace-nowrap">
+                  <tr key={r.id} className="align-top hover:bg-muted">
+                    <td className="px-4 py-cell font-mono font-semibold text-primary whitespace-nowrap">
                       {r.postCode}
                       {r.postCodes && r.postCodes !== r.postCode && (
-                        <span className="mt-0.5 block font-sans text-[11px] font-normal text-amber-700">
+                        <span className="mt-0.5 block font-sans text-xs font-normal text-warning-foreground">
                           {t(P.alsoUses, { codes: r.postCodes.split('/').filter((c) => c !== r.postCode).join(', ') })}
                         </span>
                       )}
                     </td>
-                    <td className="px-4 py-3">
-                      <span className="font-medium text-slate-800">{r.nameTh}</span>
-                      <span className="block text-xs text-slate-400">{r.nameEn}</span>
+                    <td className="px-4 py-cell">
+                      <span className="font-medium text-foreground">{r.nameTh}</span>
+                      <span className="block text-xs text-muted-foreground">{r.nameEn}</span>
                       {r.postCodeRemark && (
-                        <span className="mt-1 block rounded bg-amber-50 px-2 py-1 text-[11px] text-amber-800">
+                        <span className="mt-1 block rounded bg-warning-subtle px-2 py-1 text-xs text-warning-foreground">
                           {r.postCodeRemark}
                         </span>
                       )}
                     </td>
-                    <td className="px-4 py-3">
-                      <span className="text-slate-700">{r.district.nameTh}</span>
-                      <span className="block text-xs text-slate-400">{r.district.nameEn}</span>
+                    <td className="px-4 py-cell">
+                      <span className="text-foreground-secondary">{r.district.nameTh}</span>
+                      <span className="block text-xs text-muted-foreground">{r.district.nameEn}</span>
                     </td>
-                    <td className="px-4 py-3">
-                      <span className="text-slate-700">{r.district.province.nameTh}</span>
-                      <span className="block text-xs text-slate-400">{r.district.province.nameEn}</span>
+                    <td className="px-4 py-cell">
+                      <span className="text-foreground-secondary">{r.district.province.nameTh}</span>
+                      <span className="block text-xs text-muted-foreground">{r.district.province.nameEn}</span>
                     </td>
-                    <td className="px-4 py-3 text-xs text-slate-500">
+                    <td className="px-4 py-cell text-xs text-muted-foreground">
                       {r.district.province.regionOfficial ?? '—'}
                       {r.district.province.metroGroup && (
-                        <span className="block text-slate-400">{r.district.province.metroGroup}</span>
+                        <span className="block text-muted-foreground">{r.district.province.metroGroup}</span>
                       )}
                     </td>
-                    <td className="px-4 py-3 text-right">
+                    <td className="px-4 py-cell text-right">
                       <button type="button" onClick={() => copy(r)}
-                        className={cn('rounded-md border border-slate-200 px-2.5 py-1 text-xs text-slate-600',
-                          'hover:border-green-300 hover:bg-green-50 hover:text-green-700')}>
+                        className={cn('rounded-md border border-border px-2.5 py-1 text-xs text-foreground-secondary',
+                          'hover:border-success-border hover:bg-accent hover:text-primary')}>
                         {P.copy}
                       </button>
                     </td>

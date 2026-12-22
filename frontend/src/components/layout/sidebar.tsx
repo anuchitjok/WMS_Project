@@ -1,13 +1,9 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import {
-  LayoutDashboard, Package, ClipboardList, RotateCcw, Users, ScrollText,
-  LogOut, Warehouse, ChevronRight, PackagePlus, MapPin, Truck,
-  CheckCircle2, RefreshCw, AlertTriangle,
-  Tag, Settings, BarChart3, ShieldCheck, Database, Bell, Trash2, ListTodo,
-  PackageCheck, Undo2, Building2, Handshake, ListChecks, GitBranch, BellRing, ClipboardList as PlanIcon, Boxes, BadgeCheck, ClipboardCheck, ArrowRightLeft, Box } from 'lucide-react';
+import { LogOut, Warehouse, ChevronRight, PanelLeftClose } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useAuthStore } from '@/store/auth.store';
 import { Button } from '@/components/ui/button';
@@ -15,114 +11,11 @@ import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import type { UserRole } from '@/types';
 import { labelOf, useT, type Messages } from '@/i18n';
 import { useModuleVisible, type ModuleKey } from '@/lib/feature-flags';
+import { NAV_GROUPS, isActive, type NavItem } from '@/lib/nav';
 
-type NavLabel = keyof Messages['nav']['items'];
-type NavGroupKey = keyof Messages['nav']['groups'];
+const COLLAPSE_KEY = 'wms.sidebar.collapsed';
 
-interface NavItem {
-  href: string;
-  /** Key into m.nav.items — the visible text comes from the translation files. */
-  label: NavLabel;
-  icon: React.ComponentType<{ className?: string }>;
-  roles?: UserRole[];
-  /** Optional module (P7 7.1): hidden while switched off in System Settings → Modules. */
-  module?: ModuleKey;
-}
-
-interface NavGroup {
-  group: NavGroupKey;
-  items: NavItem[];
-}
-
-const ADMIN: UserRole[] = ['SYSTEM_ADMIN', 'WAREHOUSE_MANAGER'];
-const WH: UserRole[] = ['SYSTEM_ADMIN', 'WAREHOUSE_MANAGER', 'WAREHOUSE_SUPERVISOR', 'WAREHOUSE_STAFF'];
-
-const NAV_GROUPS: NavGroup[] = [
-  {
-    group: 'overview',
-    items: [
-      { href: '/dashboard', label: 'dashboard', icon: LayoutDashboard },
-      { href: '/work-queue', label: 'workQueue', icon: ListTodo, roles: ['SYSTEM_ADMIN', 'WAREHOUSE_MANAGER', 'WAREHOUSE_SUPERVISOR', 'WAREHOUSE_STAFF', 'DEPT_APPROVER', 'RTV_OFFICER', 'RMA_TEAM'] },
-      { href: '/reports', label: 'reports', icon: BarChart3 },
-      { href: '/planning', label: 'projectPlanning', icon: PlanIcon, roles: ['SYSTEM_ADMIN', 'WAREHOUSE_MANAGER', 'WAREHOUSE_SUPERVISOR', 'MGMT_VIEWER', 'FINANCE_VIEWER', 'AUDITOR'] },
-    ],
-  },
-  {
-    // CR-MASTER-001: Master Data group — only items backed by a real page/route are listed here.
-    group: 'masterData',
-    items: [
-      { href: '/setup-checklist', label: 'setupChecklist', icon: ClipboardCheck, roles: ['SYSTEM_ADMIN', 'WAREHOUSE_MANAGER'] },
-      { href: '/products', label: 'productMaster', icon: Tag, roles: ['SYSTEM_ADMIN', 'WAREHOUSE_MANAGER', 'WAREHOUSE_SUPERVISOR'] },
-      { href: '/business-partners', label: 'businessPartners', icon: Handshake, roles: ['SYSTEM_ADMIN', 'WAREHOUSE_MANAGER', 'WAREHOUSE_SUPERVISOR'] },
-      { href: '/warehouse-master', label: 'warehouseMaster', icon: Building2, roles: ['SYSTEM_ADMIN', 'WAREHOUSE_MANAGER', 'WAREHOUSE_SUPERVISOR', 'WAREHOUSE_STAFF'] },
-      { href: '/users', label: 'users', icon: Users, roles: ADMIN },
-      { href: '/roles', label: 'roles', icon: ShieldCheck, roles: ['SYSTEM_ADMIN'] },
-      { href: '/settings', label: 'systemSettings', icon: Settings, roles: ['SYSTEM_ADMIN'] },
-      { href: '/company-profile', label: 'companyProfile', icon: BadgeCheck, roles: ['SYSTEM_ADMIN'] },
-      { href: '/system-master', label: 'listsCodes', icon: ListChecks, roles: ['SYSTEM_ADMIN', 'WAREHOUSE_MANAGER'] },
-      // The published Thai Post list: everyone filling in an address needs it.
-      { href: '/postal-codes', label: 'postalCodes', icon: MapPin },
-      { href: '/approval-rules', label: 'approvalRules', icon: GitBranch, roles: ['SYSTEM_ADMIN'] },
-      { href: '/notification-templates', label: 'notificationTemplates', icon: BellRing, roles: ['SYSTEM_ADMIN'] },
-    ],
-  },
-  {
-    group: 'warehouse',
-    items: [
-      { href: '/warehouse-layout', label: 'warehouseOperations', icon: Warehouse, roles: WH },
-      { href: '/receiving', label: 'goodsReceiving', icon: PackagePlus, roles: WH },
-      { href: '/putaway', label: 'putaway', icon: MapPin, roles: WH },
-      // RQ17 / RQ18: boxes are floor work, same roles as putaway.
-      { href: '/containers', label: 'containers', icon: Box, roles: WH },
-      { href: '/inventory', label: 'inventory', icon: Package },
-      // PR7: same legacy roles as the backend rule relocationRead (operators); the API enforces the real permission.
-      { href: '/relocation', label: 'relocation', icon: ArrowRightLeft, roles: WH },
-      // P4 4.2: approval sits in the outbound flow — approve, then allocate/fulfil.
-      // Role list is deliberately its own (not WH): DEPT_APPROVER must keep seeing it.
-      { href: '/approvals', label: 'approvalWorkspace', icon: ShieldCheck, roles: ['SYSTEM_ADMIN', 'WAREHOUSE_MANAGER', 'WAREHOUSE_SUPERVISOR', 'DEPT_APPROVER'] },
-      { href: '/outbound/fulfillment', label: 'fulfillmentBoard', icon: Truck, roles: WH },
-      { href: '/handover', label: 'handover', icon: CheckCircle2, roles: WH },
-      { href: '/warehouse/returns', label: 'returnsInbound', icon: RefreshCw, roles: WH },
-      // Phase 2: Stock Transfer, Stock Adjustment, Barcode Scanner and Cycle Count
-      // (Step 5) are retired from navigation. Their pages still open as read-only history.
-    ],
-  },
-  {
-    // Same legacy roles as the backend access rules (mrpView / warrantyView); the API enforces the real permission.
-    group: 'planning',
-    items: [
-      { href: '/mrp', label: 'materialPlanning', icon: Boxes, roles: ['SYSTEM_ADMIN', 'WAREHOUSE_MANAGER', 'WAREHOUSE_SUPERVISOR', 'MGMT_VIEWER'], module: 'mrp' },
-      { href: '/warranty', label: 'warranty', icon: ShieldCheck, roles: ['SYSTEM_ADMIN', 'WAREHOUSE_MANAGER', 'WAREHOUSE_SUPERVISOR', 'RMA_TEAM', 'RTV_OFFICER'], module: 'warranty' },
-    ],
-  },
-  {
-    group: 'requester',
-    items: [
-      { href: '/requests', label: 'withdrawalRequests', icon: ClipboardList },
-      { href: '/issued-items', label: 'issuedItems', icon: PackageCheck },
-      { href: '/returns', label: 'pendingReturns', icon: Undo2 },
-    ],
-  },
-  {
-    // Step 4 (Use & Return): defective units go DOA → RTV → replacement, or to scrap.
-    group: 'useReturn',
-    items: [
-      { href: '/doa', label: 'doa', icon: AlertTriangle, roles: ['SYSTEM_ADMIN', 'WAREHOUSE_MANAGER', 'RTV_OFFICER', 'RMA_TEAM'] },
-      { href: '/rtv', label: 'rtvCases', icon: RotateCcw, roles: ['SYSTEM_ADMIN', 'WAREHOUSE_MANAGER', 'RTV_OFFICER'] },
-      { href: '/scrap', label: 'scrap', icon: Trash2, roles: ['SYSTEM_ADMIN', 'WAREHOUSE_MANAGER', 'RTV_OFFICER', 'WAREHOUSE_SUPERVISOR'] },
-    ],
-  },
-  {
-    group: 'admin',
-    items: [
-      { href: '/data-io', label: 'importExport', icon: Database, roles: ['SYSTEM_ADMIN', 'WAREHOUSE_MANAGER', 'WAREHOUSE_SUPERVISOR'] },
-      { href: '/notifications', label: 'notifications', icon: Bell },
-      { href: '/audit', label: 'auditTrail', icon: ScrollText, roles: ['SYSTEM_ADMIN', 'WAREHOUSE_MANAGER', 'AUDITOR'] },
-    ],
-  },
-];
-
-export function Sidebar() {
+export function Sidebar({ collapsible = true }: { collapsible?: boolean } = {}) {
   const pathname = usePathname();
   const router = useRouter();
   const { user, clearAuth } = useAuthStore();
@@ -133,6 +26,21 @@ export function Sidebar() {
     mrp: useModuleVisible('mrp'),
     floorPlan2d: useModuleVisible('floorPlan2d'),
   };
+
+  // 40 nav items on a 256px rail is a lot of a 1366px laptop screen. The rail
+  // collapses to icons; the choice is remembered.
+  const [collapsed, setCollapsed] = useState(false);
+  useEffect(() => {
+    if (typeof window !== 'undefined') setCollapsed(window.localStorage.getItem(COLLAPSE_KEY) === '1');
+  }, []);
+  function toggleCollapsed() {
+    setCollapsed((v) => {
+      const next = !v;
+      try { window.localStorage.setItem(COLLAPSE_KEY, next ? '1' : '0'); } catch { /* private mode */ }
+      return next;
+    });
+  }
+  const mini = collapsible && collapsed;
 
   function handleLogout() {
     clearAuth();
@@ -145,44 +53,68 @@ export function Sidebar() {
   }
 
   return (
-    <aside className="flex flex-col h-full w-64 bg-white text-slate-700 border-r border-slate-200">
+    <aside
+      data-collapsed={mini || undefined}
+      className={cn(
+        'flex h-full flex-col border-r border-border bg-card text-foreground-secondary transition-[width] duration-200',
+        mini ? 'w-16' : 'w-64',
+      )}
+    >
       {/* Logo */}
-      <div className="flex items-center gap-3 px-5 py-5 border-b border-slate-200">
-        <div className="grid h-9 w-9 flex-shrink-0 place-items-center rounded-xl bg-green-600 shadow-sm">
+      <div className={cn('flex items-center gap-3 border-b border-border py-5', mini ? 'justify-center px-2' : 'px-5')}>
+        <div className="grid h-9 w-9 flex-shrink-0 place-items-center rounded-xl bg-primary shadow-sm">
           <Warehouse className="h-5 w-5 text-white" />
         </div>
-        <div>
-          <p className="text-base font-bold tracking-tight leading-tight text-slate-900">HSNT WMS</p>
-          <p className="text-xs text-slate-400">{m.common.appTagline}</p>
-        </div>
+        {mini ? null : (
+          <div>
+            <p className="text-base font-bold tracking-tight leading-tight text-foreground">HSNT WMS</p>
+            <p className="text-xs text-muted-foreground">{m.common.appTagline}</p>
+          </div>
+        )}
       </div>
 
       {/* Navigation */}
-      <nav className="flex-1 overflow-y-auto py-4 px-3 space-y-5">
+      <nav className={cn('flex-1 overflow-y-auto py-4 space-y-5', mini ? 'px-2' : 'px-3')}>
         {NAV_GROUPS.map((g) => {
           const items = g.items.filter(canSee);
           if (items.length === 0) return null;
           return (
             <div key={g.group}>
-              <p className="px-3 mb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">{m.nav.groups[g.group]}</p>
+              {mini ? (
+                <div className="mx-2 mb-1.5 border-t border-border" role="presentation" />
+              ) : (
+                <p className="mb-1.5 px-3 text-xs font-bold uppercase tracking-wider text-muted-foreground">{m.nav.groups[g.group]}</p>
+              )}
               <div className="space-y-0.5">
                 {items.map((item) => {
-                  const active = pathname === item.href;
+                  // A child route must keep its parent highlighted: /planning/project
+                  // and /outbound/fulfillment/<id> left the sidebar with nothing
+                  // marked, so the user lost their place in a 40-item menu.
+                  const active = isActive(pathname, item.href);
                   return (
                     <Link
                       key={item.href}
                       href={item.href}
+                      aria-current={active ? 'page' : undefined}
+                      title={mini ? m.nav.items[item.label] : undefined}
                       className={cn(
-                        'relative flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors group',
+                        'group relative flex items-center gap-3 rounded-lg py-2 text-sm font-medium transition-colors',
+                        mini ? 'justify-center px-2' : 'px-3',
                         active
-                          ? 'bg-green-50 text-green-700 font-semibold'
-                          : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900',
+                          ? 'bg-accent font-semibold text-primary'
+                          : 'text-foreground-secondary hover:bg-muted hover:text-foreground',
                       )}
                     >
-                      {active && <span className="absolute left-0 top-1.5 bottom-1.5 w-1 rounded-r-full bg-green-600" />}
-                      <item.icon className={cn('h-4 w-4 flex-shrink-0', active ? 'text-green-600' : 'text-slate-400 group-hover:text-slate-600')} />
-                      <span className="flex-1 min-w-0 leading-snug">{m.nav.items[item.label]}</span>
-                      {active && <ChevronRight className="h-3 w-3 text-green-500" />}
+                      {active && <span className="absolute left-0 top-1.5 bottom-1.5 w-1 rounded-r-full bg-primary" />}
+                      <item.icon className={cn('h-4 w-4 flex-shrink-0', active ? 'text-primary' : 'text-muted-foreground group-hover:text-foreground-secondary')} />
+                      {mini ? (
+                        <span className="sr-only">{m.nav.items[item.label]}</span>
+                      ) : (
+                        <>
+                          <span className="min-w-0 flex-1 leading-snug">{m.nav.items[item.label]}</span>
+                          {active && <ChevronRight className="h-3 w-3 text-primary" aria-hidden />}
+                        </>
+                      )}
                     </Link>
                   );
                 })}
@@ -193,27 +125,44 @@ export function Sidebar() {
       </nav>
 
       {/* User section */}
-      <div className="border-t border-slate-200 p-4">
-        <div className="flex items-center gap-3 mb-3">
+      <div className="border-t border-border p-4">
+        <div className={cn('mb-3 flex items-center gap-3', mini && 'justify-center')}>
           <Avatar className="h-9 w-9">
-            <AvatarFallback className="bg-green-600 text-white text-xs font-bold">
+            <AvatarFallback className="bg-primary text-white text-xs font-bold">
               {user?.fullName?.slice(0, 2).toUpperCase() ?? 'WM'}
             </AvatarFallback>
           </Avatar>
-          <div className="flex-1 min-w-0">
-            <p className="text-sm font-medium truncate text-slate-900">{user?.fullName}</p>
-            <p className="text-xs text-slate-400 truncate">{labelOf(m.nav.roles, user?.role)}</p>
-          </div>
+          {mini ? null : (
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-medium text-foreground">{user?.fullName}</p>
+              <p className="truncate text-xs text-muted-foreground">{labelOf(m.nav.roles, user?.role)}</p>
+            </div>
+          )}
         </div>
         <Button
           variant="ghost"
           size="sm"
-          className="w-full justify-start text-slate-500 hover:text-red-600 hover:bg-red-50"
+          aria-label={mini ? m.nav.signOut : undefined}
+          title={mini ? m.nav.signOut : undefined}
+          className={cn('w-full text-muted-foreground hover:bg-danger-subtle hover:text-danger-foreground', mini ? 'justify-center px-0' : 'justify-start')}
           onClick={handleLogout}
         >
-          <LogOut className="h-4 w-4 mr-2" />
-          {m.nav.signOut}
+          <LogOut className={cn('h-4 w-4', !mini && 'mr-2')} />
+          {mini ? null : m.nav.signOut}
         </Button>
+        {collapsible ? (
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={toggleCollapsed}
+            aria-label={mini ? m.nav.expandSidebar : m.nav.collapseSidebar}
+            title={mini ? m.nav.expandSidebar : m.nav.collapseSidebar}
+            className={cn('mt-1 hidden w-full text-muted-foreground hover:text-foreground lg:flex', mini ? 'justify-center px-0' : 'justify-start')}
+          >
+            <PanelLeftClose className={cn('h-4 w-4 transition-transform', mini && 'rotate-180', !mini && 'mr-2')} />
+            {mini ? null : m.nav.collapseSidebar}
+          </Button>
+        ) : null}
       </div>
     </aside>
   );

@@ -12,6 +12,7 @@ import { useT } from '@/i18n';
 import { cn } from '@/lib/utils';
 import { warehouseSpaceApi, type DeletedRecord, type DeletedRecordsResponse, type WarehouseSpaceSummary } from '@/lib/api-warehouse';
 import { rackCategoryOf } from './shared';
+import { localizeError } from '@/lib/api';
 
 export type Selection = { type: 'warehouse'; id: string } | { type: 'rack'; id: string; warehouseId: string } | null;
 
@@ -34,18 +35,18 @@ export function StructureTree({ tree, space, loading, selection, open, onToggle,
   const wm = m.warehouseMaster;
   const warehouses = tree.filter((w: any) => !w.isDeleted);
   return (
-    <div className="bg-white border border-slate-200 rounded-xl p-3 shadow-sm">
-      <h2 className="text-sm font-semibold text-slate-900 px-2 pt-1">{wm.tree.title}</h2>
-      <p className="px-2 pb-2 pt-0.5 text-xs leading-snug text-slate-500">{wm.tree.hint}</p>
+    <div className="bg-card border border-border rounded-xl p-3 shadow-sm">
+      <h2 className="text-sm font-semibold text-foreground px-2 pt-1">{wm.tree.title}</h2>
+      <p className="px-2 pb-2 pt-0.5 text-xs leading-snug text-muted-foreground">{wm.tree.hint}</p>
       {loading ? (
         <div className="space-y-1 mt-1">{[...Array(6)].map((_, i) => <Skeleton key={i} className="h-9" />)}</div>
       ) : warehouses.length === 0 ? (
-        <div className="mt-2 rounded-lg border border-dashed border-slate-200 bg-slate-50 px-4 py-8 text-center">
-          <WhIcon className="h-8 w-8 mx-auto text-slate-300" />
-          <p className="mt-2 text-sm font-medium text-slate-600">{wm.tree.empty}</p>
-          <p className="mt-1 text-xs text-slate-500">{wm.tree.emptyHint}</p>
+        <div className="mt-2 rounded-lg border border-dashed border-border bg-background px-4 py-8 text-center">
+          <WhIcon className="h-8 w-8 mx-auto text-muted-foreground" />
+          <p className="mt-2 text-sm font-medium text-foreground-secondary">{wm.tree.empty}</p>
+          <p className="mt-1 text-xs text-muted-foreground">{wm.tree.emptyHint}</p>
           {canCreate && (
-            <Button size="sm" className="mt-3 gap-1.5 bg-green-600 hover:bg-green-700 text-white" onClick={onCreateWarehouse}>
+            <Button size="sm" className="mt-3 gap-1.5 bg-primary hover:bg-primary-hover text-white" onClick={onCreateWarehouse}>
               <Plus className="w-4 h-4" /> {wm.tree.createFirst}
             </Button>
           )}
@@ -124,18 +125,18 @@ function DeletedSection({ canRestore, onRestored }: { canRestore: boolean; onRes
       else window.location.reload();
     } catch (err: any) {
       // 409: something still depends on it — the server says what.
-      toast.error(err.message);
+      toast.error(localizeError(err));
     } finally { setBusyKey(null); }
   }
 
   return (
-    <details className="mt-2 border-t border-slate-100 pt-2">
-      <summary className="flex cursor-pointer items-center gap-1.5 rounded-lg px-2 py-1.5 text-xs text-slate-500 hover:bg-slate-50 hover:text-slate-700">
-        <Trash2 className="h-3.5 w-3.5 text-slate-400" aria-hidden />
+    <details className="mt-2 border-t border-border pt-2">
+      <summary className="flex cursor-pointer items-center gap-1.5 rounded-lg px-2 py-1.5 text-xs text-muted-foreground hover:bg-muted hover:text-foreground-secondary">
+        <Trash2 className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />
         {t(wm.tree.deletedTitle, { count: rows.length })}
       </summary>
-      <p className="px-2 pt-1 text-xs leading-snug text-slate-500">{wm.tree.deletedHint}</p>
-      <p className="px-2 pt-0.5 text-xs text-slate-500">{t(wm.tree.deletedRestorable, { restorable: data.totals.restorable, count: rows.length })}</p>
+      <p className="px-2 pt-1 text-xs leading-snug text-muted-foreground">{wm.tree.deletedHint}</p>
+      <p className="px-2 pt-0.5 text-xs text-muted-foreground">{t(wm.tree.deletedRestorable, { restorable: data.totals.restorable, count: rows.length })}</p>
       <ul className="mt-1 space-y-0.5">
         {rows.map((r) => {
           const key = keyOf(r.kind, r.id);
@@ -151,12 +152,12 @@ function DeletedSection({ canRestore, onRestored }: { canRestore: boolean; onRes
             : r.blocked.code === 'WAREHOUSE_DELETED' ? wm.tree.deletedBlockedWarehouse
             : r.blocked.message;
           return (
-            <li key={key} className="flex items-start gap-2 rounded-lg px-2 py-1.5 hover:bg-slate-50">
+            <li key={key} className="flex items-start gap-2 rounded-lg px-2 py-1.5 hover:bg-muted">
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-medium text-slate-600">
+                <span className="block truncate text-sm font-medium text-foreground-secondary">
                   {r.kind === 'RACK' ? wm.tree.deletedRack : wm.tree.deletedWarehouse} {r.code}
                 </span>
-                <span className="block truncate text-xs text-slate-500">
+                <span className="block truncate text-xs text-muted-foreground">
                   {[
                     r.warehouse ? t(wm.tree.deletedInWarehouse, { code: r.warehouse.code, name: r.warehouse.name }) : null,
                     r.zone,
@@ -164,8 +165,8 @@ function DeletedSection({ canRestore, onRestored }: { canRestore: boolean; onRes
                     r.slotsDeleted ? t(wm.tree.deletedSlots, { count: r.slotsDeleted }) : null,
                   ].filter(Boolean).join(' · ')}
                 </span>
-                {by && <span className="block truncate text-xs text-slate-400">{by}</span>}
-                {blocked && <span className="mt-0.5 block text-xs leading-snug text-amber-700">{blocked}</span>}
+                {by && <span className="block truncate text-xs text-muted-foreground">{by}</span>}
+                {blocked && <span className="mt-0.5 block text-xs leading-snug text-warning-foreground">{blocked}</span>}
               </span>
               {canRestore && (
                 <Button
@@ -195,21 +196,21 @@ function Row({ icon: Icon, label, sub, meta, badge, depth, hasChildren, open, on
       onClick={onSelect}
       onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onSelect(); } }}
       className={cn('flex items-center gap-1.5 rounded-lg pr-2 py-1.5 cursor-pointer transition-colors',
-        selected ? 'bg-green-50 ring-1 ring-green-200' : 'hover:bg-slate-50')}
+        selected ? 'bg-accent ring-1 ring-ring' : 'hover:bg-muted')}
       style={{ paddingLeft: 6 + depth * 18 }}
     >
       {hasChildren ? (
-        <button type="button" onClick={(e) => { e.stopPropagation(); onToggle?.(); }} className="p-0.5 text-slate-400 hover:text-slate-600" aria-expanded={open}>
+        <button type="button" onClick={(e) => { e.stopPropagation(); onToggle?.(); }} className="p-0.5 text-muted-foreground hover:text-foreground-secondary" aria-expanded={open}>
           <ChevronRight className={cn('w-4 h-4 transition-transform', open && 'rotate-90')} />
         </button>
       ) : <span className="w-5" />}
-      <Icon className={cn('w-4 h-4 flex-shrink-0', selected ? 'text-green-600' : 'text-slate-400')} />
+      <Icon className={cn('w-4 h-4 flex-shrink-0', selected ? 'text-primary' : 'text-muted-foreground')} />
       <div className="min-w-0 flex-1">
-        <p className="text-sm font-medium text-slate-800 truncate">{label}</p>
-        {sub && <p className="text-xs text-slate-500 truncate">{sub}</p>}
+        <p className="text-sm font-medium text-foreground truncate">{label}</p>
+        {sub && <p className="text-xs text-muted-foreground truncate">{sub}</p>}
       </div>
-      {meta && <span className="text-xs text-slate-500 whitespace-nowrap tabular-nums">{meta}</span>}
-      {badge && <span className="text-xs rounded-full px-2 py-0.5 bg-slate-100 text-slate-500">{badge}</span>}
+      {meta && <span className="text-xs text-muted-foreground whitespace-nowrap tabular-nums">{meta}</span>}
+      {badge && <span className="text-xs rounded-full px-2 py-0.5 bg-muted text-muted-foreground">{badge}</span>}
     </div>
   );
 }

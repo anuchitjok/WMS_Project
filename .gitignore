@@ -51,3 +51,4 @@ config.yml
 backups/
 backend/backups/
 *.xlsx
+.baseline-out/

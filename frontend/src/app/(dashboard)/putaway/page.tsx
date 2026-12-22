@@ -3,7 +3,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import { MapPin, CheckCircle2, AlertTriangle } from 'lucide-react';
 import { toast } from 'sonner';
-import { putawayApi, warehouseApi, type PutawaySuggestion, type PutawaySuggestions } from '@/lib/api';
+import { putawayApi, warehouseApi, type PutawaySuggestion, type PutawaySuggestions, localizeError} from '@/lib/api';
 import { PageHeader } from '@/components/layout/page-header';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -25,7 +25,7 @@ const BLANK_BOX_FORM = { length: '', width: '', height: '' };
 const cmOf = (v: string) => (v === '' || !Number.isFinite(Number(v)) ? undefined : Number(v));
 const BLANK_LOC = { warehouseId: '', rackId: '', slotId: '' };
 type Loc = typeof BLANK_LOC;
-const SELECT_CLS = 'h-9 w-full rounded-md border border-slate-200 bg-white px-2 text-sm disabled:bg-slate-50 disabled:text-slate-400';
+const SELECT_CLS = 'h-9 w-full rounded-md border border-border bg-card px-2 text-sm disabled:bg-background disabled:text-muted-foreground';
 
 export default function PutawayPage() {
   const { m, t } = useT();
@@ -87,7 +87,7 @@ export default function PutawayPage() {
     try {
       const res = await putawayApi.fitCheck(loc.slotId, { length: +box.length, width: +box.width, height: +box.height });
       setFit(res);
-    } catch (e: any) { toast.error(e.message); } finally { setChecking(false); }
+    } catch (e: any) { toast.error(localizeError(e)); } finally { setChecking(false); }
   }
 
   async function doConfirm() {
@@ -98,36 +98,36 @@ export default function PutawayPage() {
       toast.success(P.done);
       setTarget(null);
       load();
-    } catch (e: any) { toast.error(e.message); } finally { setConfirming(false); }
+    } catch (e: any) { toast.error(localizeError(e)); } finally { setConfirming(false); }
   }
 
   const hasBoxInput = box.length !== '' && box.width !== '' && box.height !== '';
   const boxGuard = useDiscardGuard(hasUnsavedChanges(box, BLANK_BOX_FORM), () => { setTarget(null); setBox(BLANK_BOX_FORM); setFit(null); setLoc(BLANK_LOC); });
 
   return (
-    <div className="p-6 space-y-5">
+    <div className="p-4 sm:p-6 space-y-5">
       <PageHeader title={P.title} subtitle={P.subtitle} icon={MapPin} />
-      <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+      <div className="bg-card rounded-xl border border-border shadow-sm overflow-x-auto">
         <table className="w-full text-sm">
-          <thead><tr className="border-b border-slate-100 bg-slate-50">
-            <th className="text-left px-4 py-3 font-medium text-slate-600">{P.table.stockItem}</th>
-            <th className="text-left px-4 py-3 font-medium text-slate-600">{P.table.product}</th>
-            <th className="text-left px-4 py-3 font-medium text-slate-600">{P.table.qty}</th>
-            <th className="text-left px-4 py-3 font-medium text-slate-600">{P.table.suggested}</th>
-            <th className="text-left px-4 py-3 font-medium text-slate-600">{P.table.status}</th>
-            <th className="text-left px-4 py-3 font-medium text-slate-600">{P.table.action}</th>
+          <thead className="table-head"><tr className="border-b border-border">
+            <th className="text-left px-4 py-cell">{P.table.stockItem}</th>
+            <th className="text-left px-4 py-cell">{P.table.product}</th>
+            <th className="text-left px-4 py-cell">{P.table.qty}</th>
+            <th className="text-left px-4 py-cell">{P.table.suggested}</th>
+            <th className="text-left px-4 py-cell">{P.table.status}</th>
+            <th className="text-left px-4 py-cell">{P.table.action}</th>
           </tr></thead>
-          <tbody className="divide-y divide-slate-50">
-            {loading ? [...Array(4)].map((_, i) => <tr key={i}>{[...Array(6)].map((_, j) => <td key={j} className="px-4 py-3"><Skeleton className="h-4" /></td>)}</tr>)
-              : rows.length === 0 ? <tr><td colSpan={6} className="px-4 py-12 text-center text-slate-400">{P.empty}</td></tr>
+          <tbody className="divide-y divide-border">
+            {loading ? [...Array(4)].map((_, i) => <tr key={i}>{[...Array(6)].map((_, j) => <td key={j} className="px-4 py-cell"><Skeleton className="h-4" /></td>)}</tr>)
+              : rows.length === 0 ? <tr><td colSpan={6} className="px-4 py-10 text-center text-muted-foreground">{P.empty}</td></tr>
               : rows.map((i) => (
-                <tr key={i.id} className="hover:bg-slate-50">
-                  <td className="px-4 py-3 font-mono text-xs">{i.serialNumber ?? i.batchNumber ?? i.id.slice(-8)}</td>
-                  <td className="px-4 py-3"><span className="font-medium text-slate-800">{i.product?.name}</span><br /><span className="text-xs text-slate-400">{i.product?.code}</span></td>
-                  <td className="px-4 py-3 font-medium">{i.quantity}</td>
-                  <td className="px-4 py-3 text-xs text-slate-600">{[i.warehouse?.code, i.rack?.code, i.slot?.code].filter(Boolean).join(' › ') || '—'}</td>
-                  <td className="px-4 py-3"><Badge variant="outline" className="bg-amber-100 text-amber-700 whitespace-nowrap">{P.pending}</Badge></td>
-                  <td className="px-4 py-3"><Button size="sm" className="h-7 bg-green-600 hover:bg-green-700 text-white" onClick={() => openConfirm(i)}>{P.confirmBtn}</Button></td>
+                <tr key={i.id} className="hover:bg-muted">
+                  <td className="px-4 py-cell font-mono text-xs">{i.serialNumber ?? i.batchNumber ?? i.id.slice(-8)}</td>
+                  <td className="px-4 py-cell"><span className="font-medium text-foreground">{i.product?.name}</span><br /><span className="text-xs text-muted-foreground">{i.product?.code}</span></td>
+                  <td className="px-4 py-cell font-medium">{i.quantity}</td>
+                  <td className="px-4 py-cell text-xs text-foreground-secondary">{[i.warehouse?.code, i.rack?.code, i.slot?.code].filter(Boolean).join(' › ') || '—'}</td>
+                  <td className="px-4 py-cell"><Badge variant="outline" className="bg-warning-subtle text-warning-foreground whitespace-nowrap">{P.pending}</Badge></td>
+                  <td className="px-4 py-cell"><Button size="sm" className="h-7 bg-primary hover:bg-primary-hover text-white" onClick={() => openConfirm(i)}>{P.confirmBtn}</Button></td>
                 </tr>
               ))}
           </tbody>
@@ -142,11 +142,11 @@ export default function PutawayPage() {
           <div className="space-y-3">
             {/* RQ15 + RQ21 — the room this needs, and where it fits. Advisory: the
                 three selects below still accept any live slot. */}
-            <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3">
+            <div className="rounded-xl border border-border bg-background/70 p-3">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <Label className="text-xs font-semibold text-slate-700">{P.suggest.title}</Label>
+                <Label className="text-xs font-semibold text-foreground-secondary">{P.suggest.title}</Label>
                 {sug && sug.hasProductSize && sug.need.totalVolumeM3 != null && (
-                  <span className="text-xs text-slate-500">
+                  <span className="text-xs text-muted-foreground">
                     {t(P.suggest.needs, {
                       qty: sug.need.quantity,
                       l: sug.item.box.lengthCm ?? '—', w: sug.item.box.widthCm ?? '—', h: sug.item.box.heightCm ?? '—',
@@ -156,14 +156,14 @@ export default function PutawayPage() {
                 )}
               </div>
 
-              {sugLoading && <p className="mt-2 text-xs text-slate-500">{P.suggest.loading}</p>}
+              {sugLoading && <p className="mt-2 text-xs text-muted-foreground">{P.suggest.loading}</p>}
 
               {!sugLoading && sug && !sug.hasProductSize && (
-                <p className="mt-1 text-xs text-amber-700">{P.suggest.noProductSize}</p>
+                <p className="mt-1 text-xs text-warning-foreground">{P.suggest.noProductSize}</p>
               )}
 
               {!sugLoading && sug && sug.suggestions.length === 0 && (
-                <p className="mt-2 text-xs text-amber-700">{P.suggest.none}</p>
+                <p className="mt-2 text-xs text-warning-foreground">{P.suggest.none}</p>
               )}
 
               {!sugLoading && sug && sug.suggestions.length > 0 && (
@@ -172,15 +172,15 @@ export default function PutawayPage() {
                     const chosen = loc.slotId === x.slotId;
                     return (
                       <li key={x.slotId}
-                        className={`flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg border px-2.5 py-1.5 text-xs ${chosen ? 'border-green-300 bg-green-50' : 'border-slate-200 bg-white'}`}>
-                        <span className="font-mono font-medium text-slate-800">{x.slotCode}</span>
-                        <span className="text-slate-400">{[x.rackCode, x.zone].filter(Boolean).join(' · ')}</span>
-                        <span className="text-slate-500">{t(P.suggest.free, { free: x.free, capacity: x.capacity })}</span>
-                        {x.holdsSameProduct && <span className="rounded-full bg-green-100 px-1.5 py-0.5 text-[10px] font-medium text-green-800">{P.suggest.sameProduct}</span>}
-                        {x.fits === true && <span className="rounded-full bg-slate-100 px-1.5 py-0.5 text-[10px] text-slate-600">{P.suggest.fits}{x.unitsBySize ? ` · ${t(P.suggest.holdsUnits, { n: x.unitsBySize })}` : ''}</span>}
-                        {x.fits === null && <span className="rounded-full bg-slate-100 px-1.5 py-0.5 text-[10px] text-slate-500">{P.suggest.sizeUnknown}</span>}
+                        className={`flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg border px-2.5 py-1.5 text-xs ${chosen ? 'border-success-border bg-accent' : 'border-border bg-card'}`}>
+                        <span className="font-mono font-medium text-foreground">{x.slotCode}</span>
+                        <span className="text-muted-foreground">{[x.rackCode, x.zone].filter(Boolean).join(' · ')}</span>
+                        <span className="text-muted-foreground">{t(P.suggest.free, { free: x.free, capacity: x.capacity })}</span>
+                        {x.holdsSameProduct && <span className="rounded-full bg-accent px-1.5 py-0.5 text-xs font-medium text-primary">{P.suggest.sameProduct}</span>}
+                        {x.fits === true && <span className="rounded-full bg-muted px-1.5 py-0.5 text-xs text-foreground-secondary">{P.suggest.fits}{x.unitsBySize ? ` · ${t(P.suggest.holdsUnits, { n: x.unitsBySize })}` : ''}</span>}
+                        {x.fits === null && <span className="rounded-full bg-muted px-1.5 py-0.5 text-xs text-muted-foreground">{P.suggest.sizeUnknown}</span>}
                         <Button type="button" size="sm" variant={chosen ? 'default' : 'outline'}
-                          className={`ml-auto h-6 px-2 text-[11px] ${chosen ? 'bg-green-600 text-white hover:bg-green-700' : 'bg-white'}`}
+                          className={`ml-auto h-6 px-2 text-xs ${chosen ? 'bg-primary text-white hover:bg-primary-hover' : 'bg-card'}`}
                           onClick={() => useSuggestion(x)}>
                           {P.suggest.use}
                         </Button>
@@ -191,7 +191,7 @@ export default function PutawayPage() {
               )}
 
               {!sugLoading && sug && (sug.skipped.full + sug.skipped.blocked + sug.skipped.tooSmall) > 0 && (
-                <p className="mt-1.5 text-[11px] text-slate-400">
+                <p className="mt-1.5 text-xs text-muted-foreground">
                   {t(P.suggest.skipped, { full: sug.skipped.full, blocked: sug.skipped.blocked, tooSmall: sug.skipped.tooSmall })}
                 </p>
               )}
@@ -221,7 +221,7 @@ export default function PutawayPage() {
                 </select>
               </div>
               {!loc.slotId && (
-                <p className="text-xs text-amber-700 mt-1">{P.chooseSlot}</p>
+                <p className="text-xs text-warning-foreground mt-1">{P.chooseSlot}</p>
               )}
             </div>
 
@@ -245,18 +245,18 @@ export default function PutawayPage() {
             )}
 
             {fit && !fit.hasSlotDimensions && (
-              <p className="text-xs text-slate-400 bg-slate-50 border border-slate-200 rounded-lg p-2.5">
+              <p className="text-xs text-muted-foreground bg-background border border-border rounded-lg p-2.5">
                 {t(P.noSize, { occupied: fit.occupied, capacity: fit.capacity })}
               </p>
             )}
             {fit && fit.hasSlotDimensions && fit.fits && (
-              <p className="text-sm text-green-700 bg-green-50 border border-green-200 rounded-lg p-2.5 flex items-center gap-2">
+              <p className="text-sm text-primary bg-accent border border-success-border rounded-lg p-2.5 flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 flex-shrink-0" />
                 {t(P.fits, { l: fit.slot.lengthCm, w: fit.slot.widthCm, h: fit.slot.heightCm, occupied: fit.occupied, capacity: fit.capacity })}
               </p>
             )}
             {fit && fit.hasSlotDimensions && !fit.fits && (
-              <p className="text-sm text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-2.5 flex items-center gap-2">
+              <p className="text-sm text-warning-foreground bg-warning-subtle border border-warning-border rounded-lg p-2.5 flex items-center gap-2">
                 <AlertTriangle className="w-4 h-4 flex-shrink-0" />
                 {t(P.noFit, { l: fit.slot.lengthCm, w: fit.slot.widthCm, h: fit.slot.heightCm })}
               </p>
@@ -267,7 +267,7 @@ export default function PutawayPage() {
             <Button
               onClick={doConfirm}
               disabled={confirming || !loc.slotId}
-              className={fit && fit.hasSlotDimensions && !fit.fits ? 'bg-amber-600 hover:bg-amber-700 text-white' : 'bg-green-600 hover:bg-green-700 text-white'}
+              className={fit && fit.hasSlotDimensions && !fit.fits ? 'bg-warning hover:bg-warning text-white' : 'bg-primary hover:bg-primary-hover text-white'}
             >
               {confirming ? P.confirming : fit && fit.hasSlotDimensions && !fit.fits ? P.confirmAnyway : P.confirmPutaway}
             </Button>

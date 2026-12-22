@@ -3,7 +3,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import { Users as UsersIcon, KeyRound, Power, Trash2, Pencil, Upload, Download, Building2, X } from 'lucide-react';
 import { toast } from 'sonner';
-import { usersApi, rolesApi, warehouseApi, userRolesApi } from '@/lib/api';
+import { usersApi, rolesApi, warehouseApi, userRolesApi, localizeError} from '@/lib/api';
 import { PageHeader } from '@/components/layout/page-header';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -20,6 +20,8 @@ import { getT, labelOf, useT, type Messages } from '@/i18n';
 import { governanceApi, type UsersCapabilities } from '@/lib/api-governance';
 import { useAuthStore } from '@/store/auth.store';
 import { ImportUsersDialog } from './import-users-dialog';
+import { Field } from '@/components/ui/field';
+import { SortableTh, useTableSort } from '@/components/ui/sortable-th';
 
 const ENUM_ROLES = ['SYSTEM_ADMIN', 'WAREHOUSE_MANAGER', 'WAREHOUSE_SUPERVISOR', 'WAREHOUSE_STAFF', 'REQUESTER', 'DEPT_APPROVER', 'RTV_OFFICER', 'AUDITOR'];
 
@@ -39,7 +41,7 @@ function WarehouseScopeHint({ selected }: { selected: number }) {
   const { m, t } = useT();
   const S = m.users.scope;
   return (
-    <p className="text-xs text-slate-500">
+    <p className="text-xs text-muted-foreground">
       {selected === 0 ? S.hintNone : t(S.hintSome, { count: selected })}{' '}{S.hintSuper}
     </p>
   );
@@ -50,7 +52,7 @@ function WarehouseChips({ warehouses, selected, onToggle }: { warehouses: any[];
     <div className="flex flex-wrap gap-2">
       {warehouses.map((w) => (
         <button key={w.id} type="button" onClick={() => onToggle(w.id)} aria-pressed={selected.includes(w.id)} title={w.name}
-          className={`px-2.5 py-1 rounded-md text-sm border ${selected.includes(w.id) ? 'bg-green-600 text-white border-green-600' : 'bg-white text-slate-600 border-slate-300'}`}>
+          className={`px-2.5 py-1 rounded-md text-sm border ${selected.includes(w.id) ? 'bg-primary text-white border-primary' : 'bg-card text-foreground-secondary border-border-strong'}`}>
           {w.code}
         </button>
       ))}
@@ -105,7 +107,7 @@ export default function UsersPage() {
       toast.success(getT().m.users.toast.created); setCreateOpen(false);
       setForm(BLANK_USER_FORM);
       load();
-    } catch (e: any) { toast.error(e.message); }
+    } catch (e: any) { toast.error(localizeError(e)); }
   }
 
   async function saveEdit() {
@@ -122,19 +124,19 @@ export default function UsersPage() {
       });
       await usersApi.setWarehouses(editUser.id, editUser.warehouseIds);
       toast.success(newPassword ? getT().m.users.toast.savedPassword : getT().m.users.toast.saved); setEditUser(null); setEditUserBaseline(null); load();
-    } catch (e: any) { toast.error(e.message); }
+    } catch (e: any) { toast.error(localizeError(e)); }
   }
 
-  async function toggle(id: string) { try { await usersApi.toggle(id); load(); } catch (e: any) { toast.error(e.message); } }
+  async function toggle(id: string) { try { await usersApi.toggle(id); load(); } catch (e: any) { toast.error(localizeError(e)); } }
   async function reset(id: string) {
     try { const r = await usersApi.resetPassword(id); const T = getT(); toast.success(T.t(T.m.users.toast.tempPassword, { password: r.tempPassword }), { duration: 10000 }); }
-    catch (e: any) { toast.error(e.message); }
+    catch (e: any) { toast.error(localizeError(e)); }
   }
-  async function remove(id: string) { try { await usersApi.remove(id); toast.success(getT().m.users.toast.deleted); load(); } catch (e: any) { toast.error(e.message); } }
+  async function remove(id: string) { try { await usersApi.remove(id); toast.success(getT().m.users.toast.deleted); load(); } catch (e: any) { toast.error(localizeError(e)); } }
 
   async function doExport(format: 'xlsx' | 'csv') {
     try { await governanceApi.exportUsers(format); const T = getT(); toast.success(T.t(T.m.users.toast.exported, { file: `users.${format}` })); }
-    catch (e: any) { toast.error(e.message); }
+    catch (e: any) { toast.error(localizeError(e)); }
   }
   async function saveWarehouses() {
     if (!whUser) return;
@@ -142,7 +144,7 @@ export default function UsersPage() {
     try {
       await usersApi.setWarehouses(whUser.id, whUser.warehouseIds);
       toast.success(getT().m.users.toast.warehousesSaved); setWhUser(null); load();
-    } catch (e: any) { toast.error(e.message); } finally { setWhSaving(false); }
+    } catch (e: any) { toast.error(localizeError(e)); } finally { setWhSaving(false); }
   }
 
   async function openEdit(u: any) {
@@ -160,13 +162,21 @@ export default function UsersPage() {
       toast.success(getT().m.users.toast.roleAdded);
       setAssignments(await userRolesApi.list(editUser.id));
       setAddForm({ roleId: '', expiresAt: '' });
-    } catch (e: any) { toast.error(e.message); }
+    } catch (e: any) { toast.error(localizeError(e)); }
   }
   async function removeAssignment(aid: string) {
     if (!editUser) return;
     try { await userRolesApi.unassign(editUser.id, aid); setAssignments(await userRolesApi.list(editUser.id)); toast.success(getT().m.users.toast.roleRemoved); }
-    catch (e: any) { toast.error(e.message); }
+    catch (e: any) { toast.error(localizeError(e)); }
   }
+  const { sort, toggle: toggleSort, sorted: sortedUsers } = useTableSort<any, 'name' | 'username' | 'role' | 'lastLogin' | 'status'>(users, {
+    name: (u) => u.fullName ?? u.username,
+    username: (u) => u.username,
+    role: (u) => u.role,
+    lastLogin: (u) => (u.lastLoginAt ? new Date(u.lastLoginAt).getTime() : null),
+    status: (u) => (u.isActive ? 0 : 1),
+  });
+
   function toggleWh(list: string[], id: string) { return list.includes(id) ? list.filter((x) => x !== id) : [...list, id]; }
 
   const createGuard = useDiscardGuard(hasUnsavedChanges(form, BLANK_USER_FORM), () => { setCreateOpen(false); setForm(BLANK_USER_FORM); });
@@ -200,25 +210,25 @@ export default function UsersPage() {
           <DropdownMenuContent align="end" className="min-w-48">
             <DropdownMenuItem onClick={() => doExport('xlsx')}>{U.exportXlsx}</DropdownMenuItem>
             <DropdownMenuItem onClick={() => doExport('csv')}>{U.exportCsv}</DropdownMenuItem>
-            <p className="px-2 py-1.5 text-xs text-slate-400">{U.exportNote}</p>
+            <p className="px-2 py-1.5 text-xs text-muted-foreground">{U.exportNote}</p>
           </DropdownMenuContent>
         </DropdownMenu>
       )}
       {can.manageUsers && (
         <Dialog open={createOpen} onOpenChange={(o) => { if (o) setCreateOpen(true); else createGuard.requestClose(); }}>
-          <DialogTrigger render={<Button className="bg-green-600 hover:bg-green-700 text-white" />}>+ {U.create}</DialogTrigger>
+          <DialogTrigger render={<Button className="bg-primary hover:bg-primary-hover text-white" />}>+ {U.create}</DialogTrigger>
           <DialogContent className="sm:max-w-2xl max-h-[90vh] overflow-y-auto">
             <DialogHeader><DialogTitle>{U.createTitle}</DialogTitle></DialogHeader>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div className="space-y-1 min-w-0"><Label>{U.fields.username}</Label><Input value={form.username} onChange={(e) => setForm((f: any) => ({ ...f, username: e.target.value }))} /></div>
-              <div className="space-y-1 min-w-0"><Label>{U.fields.fullName}</Label><Input value={form.fullName} onChange={(e) => setForm((f: any) => ({ ...f, fullName: e.target.value }))} /></div>
-              <div className="space-y-1 min-w-0"><Label>{U.fields.email}</Label><Input value={form.email} onChange={(e) => setForm((f: any) => ({ ...f, email: e.target.value }))} /></div>
-              <div className="space-y-1 min-w-0"><Label>{U.fields.department}</Label><Input value={form.department} onChange={(e) => setForm((f: any) => ({ ...f, department: e.target.value }))} /></div>
+              <Field className="space-y-1 min-w-0"><Label>{U.fields.username}</Label><Input value={form.username} onChange={(e) => setForm((f: any) => ({ ...f, username: e.target.value }))} /></Field>
+              <Field className="space-y-1 min-w-0"><Label>{U.fields.fullName}</Label><Input value={form.fullName} onChange={(e) => setForm((f: any) => ({ ...f, fullName: e.target.value }))} /></Field>
+              <Field className="space-y-1 min-w-0"><Label>{U.fields.email}</Label><Input value={form.email} onChange={(e) => setForm((f: any) => ({ ...f, email: e.target.value }))} /></Field>
+              <Field className="space-y-1 min-w-0"><Label>{U.fields.department}</Label><Input value={form.department} onChange={(e) => setForm((f: any) => ({ ...f, department: e.target.value }))} /></Field>
               <div className="space-y-1 min-w-0">
                 <Label>{U.fields.rbacRole}</Label>
                 {roleSelect(form.roleId, (v) => setForm((f: any) => ({ ...f, roleId: v })))}
               </div>
-              <div className="space-y-1 min-w-0">
+              <Field className="space-y-1 min-w-0">
                 <Label>{U.fields.legacyRole}</Label>
                 <Select value={form.role} onValueChange={(v) => setForm((f: any) => ({ ...f, role: v ?? 'REQUESTER' }))}>
                   <SelectTrigger className="w-full min-w-0">
@@ -226,15 +236,15 @@ export default function UsersPage() {
                   </SelectTrigger>
                   <SelectContent>{ENUM_ROLES.map((r) => <SelectItem key={r} value={r}>{labelOf(m.nav.roles, r)}</SelectItem>)}</SelectContent>
                 </Select>
-              </div>
-              <div className="space-y-1 sm:col-span-2"><Label>{U.fields.passwordCreate}</Label><Input type="text" value={form.password} onChange={(e) => setForm((f: any) => ({ ...f, password: e.target.value }))} placeholder="Welcome@123" /></div>
+              </Field>
+              <Field className="space-y-1 sm:col-span-2"><Label>{U.fields.passwordCreate}</Label><Input type="text" value={form.password} onChange={(e) => setForm((f: any) => ({ ...f, password: e.target.value }))} placeholder="Welcome@123" /></Field>
               <div className="sm:col-span-2 space-y-1">
                 <Label>{U.fields.warehouses}</Label>
                 <WarehouseChips warehouses={warehouses} selected={form.warehouseIds} onToggle={(id) => setForm((f: any) => ({ ...f, warehouseIds: toggleWh(f.warehouseIds, id) }))} />
                 <WarehouseScopeHint selected={form.warehouseIds.length} />
               </div>
             </div>
-            <DialogFooter><Button onClick={createUser} className="bg-green-600 hover:bg-green-700 text-white">{U.createButton}</Button></DialogFooter>
+            <DialogFooter><Button onClick={createUser} className="bg-primary hover:bg-primary-hover text-white">{U.createButton}</Button></DialogFooter>
           </DialogContent>
         </Dialog>
       )}
@@ -248,39 +258,39 @@ export default function UsersPage() {
       <PageHeader title={U.title} subtitle={can.manageUsers ? U.subtitle : U.subtitleManager} icon={UsersIcon} action={headerActions} />
       {can.importUsers && <ImportUsersDialog open={importOpen} onOpenChange={setImportOpen} onImported={load} />}
 
-      <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-x-auto">
+      <div className="bg-card rounded-xl border border-border shadow-sm overflow-x-auto">
         <table className="w-full text-sm">
-          <thead><tr className="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
-            <th className="text-left px-4 py-3 font-medium">{U.cols.name}</th>
-            <th className="text-left px-4 py-3 font-medium">{U.cols.username}</th>
-            <th className="text-left px-4 py-3 font-medium">{U.cols.role}</th>
-            <th className="text-left px-4 py-3 font-medium">{U.cols.warehouses}</th>
-            <th className="text-left px-4 py-3 font-medium">{U.cols.lastLogin}</th>
-            <th className="text-left px-4 py-3 font-medium">{U.cols.status}</th>
-            <th className="text-left px-4 py-3 font-medium">{U.cols.actions}</th>
+          <thead className="table-head"><tr className="border-b border-border">
+            <SortableTh sortKey="name" sort={sort} onSort={toggleSort} className="px-4 py-cell">{U.cols.name}</SortableTh>
+            <SortableTh sortKey="username" sort={sort} onSort={toggleSort} className="px-4 py-cell">{U.cols.username}</SortableTh>
+            <SortableTh sortKey="role" sort={sort} onSort={toggleSort} className="px-4 py-cell">{U.cols.role}</SortableTh>
+            <th className="text-left px-4 py-cell">{U.cols.warehouses}</th>
+            <SortableTh sortKey="lastLogin" sort={sort} onSort={toggleSort} className="px-4 py-cell">{U.cols.lastLogin}</SortableTh>
+            <SortableTh sortKey="status" sort={sort} onSort={toggleSort} className="px-4 py-cell">{U.cols.status}</SortableTh>
+            <th className="text-left px-4 py-cell">{U.cols.actions}</th>
           </tr></thead>
-          <tbody className="divide-y divide-slate-100">
-            {loading ? [...Array(4)].map((_, i) => <tr key={i}>{[...Array(7)].map((_, j) => <td key={j} className="px-4 py-3"><Skeleton className="h-4" /></td>)}</tr>)
+          <tbody className="divide-y divide-border">
+            {loading ? [...Array(4)].map((_, i) => <tr key={i}>{[...Array(7)].map((_, j) => <td key={j} className="px-4 py-cell"><Skeleton className="h-4" /></td>)}</tr>)
               : users.length === 0 ? (
-                <tr><td colSpan={7} className="px-4 py-10 text-center text-sm text-slate-500">{U.empty}</td></tr>
-              ) : users.map((u) => {
+                <tr><td colSpan={7} className="px-4 py-10 text-center text-muted-foreground">{U.empty}</td></tr>
+              ) : sortedUsers.map((u: any) => {
                 const scope = warehouseScopeLabel(u, U, t);
                 return (
-                  <tr key={u.id} className="hover:bg-slate-50">
-                    <td className="px-4 py-3 font-medium text-slate-800">{u.fullName}</td>
-                    <td className="px-4 py-3 font-mono text-sm text-slate-500">{u.username}</td>
-                    <td className="px-4 py-3"><Badge variant="outline" className="rounded-full">{u.rbacRole?.name ?? labelOf(m.nav.roles, u.role)}</Badge></td>
-                    <td className="px-4 py-3 text-sm"><span className={scope.open ? 'text-slate-500' : 'text-slate-800 font-medium'}>{scope.text}</span></td>
-                    <td className="px-4 py-3 text-sm text-slate-500 whitespace-nowrap">{u.lastLoginAt ? fmt.dateTime(u.lastLoginAt) : '—'}</td>
-                    <td className="px-4 py-3"><Badge variant="outline" className={cn('rounded-full', u.isActive ? 'bg-green-50 text-green-700 border-green-200' : 'bg-slate-100 text-slate-600')}>{u.isActive ? U.status.active : U.status.inactive}</Badge></td>
-                    <td className="px-4 py-3">
+                  <tr key={u.id} className="hover:bg-muted">
+                    <td className="px-4 py-cell font-medium text-foreground">{u.fullName}</td>
+                    <td className="px-4 py-cell font-mono text-sm text-muted-foreground">{u.username}</td>
+                    <td className="px-4 py-cell"><Badge variant="outline" className="rounded-full">{u.rbacRole?.name ?? labelOf(m.nav.roles, u.role)}</Badge></td>
+                    <td className="px-4 py-cell text-sm"><span className={scope.open ? 'text-muted-foreground' : 'text-foreground font-medium'}>{scope.text}</span></td>
+                    <td className="px-4 py-cell text-sm text-muted-foreground whitespace-nowrap">{u.lastLoginAt ? fmt.dateTime(u.lastLoginAt) : '—'}</td>
+                    <td className="px-4 py-cell"><Badge variant="outline" className={cn('rounded-full', u.isActive ? 'bg-accent text-primary border-success-border' : 'bg-muted text-foreground-secondary')}>{u.isActive ? U.status.active : U.status.inactive}</Badge></td>
+                    <td className="px-4 py-cell">
                       <div className="flex gap-1">
                         {can.manageUsers ? (
                           <>
                             <Button size="sm" variant="outline" className="h-8 w-8 p-0" title={U.actions.edit} aria-label={U.actions.edit} onClick={() => openEdit(u)}><Pencil className="h-3.5 w-3.5" /></Button>
                             <Button size="sm" variant="outline" className="h-8 w-8 p-0" title={U.actions.resetPassword} aria-label={U.actions.resetPassword} onClick={() => reset(u.id)}><KeyRound className="h-3.5 w-3.5" /></Button>
                             <Button size="sm" variant="outline" className="h-8 w-8 p-0" title={U.actions.toggle} aria-label={U.actions.toggle} onClick={() => toggle(u.id)}><Power className="h-3.5 w-3.5" /></Button>
-                            <Button size="sm" variant="outline" className="h-8 w-8 p-0 text-red-600" title={U.actions.delete} aria-label={U.actions.delete} onClick={() => remove(u.id)}><Trash2 className="h-3.5 w-3.5" /></Button>
+                            <Button size="sm" variant="outline" className="h-8 w-8 p-0 text-danger-foreground" title={U.actions.delete} aria-label={U.actions.delete} onClick={() => remove(u.id)}><Trash2 className="h-3.5 w-3.5" /></Button>
                           </>
                         ) : can.assignWarehouses && (
                           <Button size="sm" variant="outline" className="h-8 gap-1.5" onClick={() => setWhUser({ ...u, warehouseIds: (u.warehouses ?? []).map((w: any) => w.warehouse.id) })}>
@@ -305,10 +315,10 @@ export default function UsersPage() {
               <Label>{U.fields.warehouses}</Label>
               <WarehouseChips warehouses={warehouses} selected={whUser.warehouseIds} onToggle={(id) => setWhUser((u: any) => ({ ...u, warehouseIds: toggleWh(u.warehouseIds, id) }))} />
               <WarehouseScopeHint selected={whUser.warehouseIds.length} />
-              <p className="text-xs text-slate-500">{U.scope.managerHint}</p>
+              <p className="text-xs text-muted-foreground">{U.scope.managerHint}</p>
             </div>
           )}
-          <DialogFooter><Button onClick={saveWarehouses} disabled={whSaving} className="bg-green-600 hover:bg-green-700 text-white">{U.warehouseDialog.save}</Button></DialogFooter>
+          <DialogFooter><Button onClick={saveWarehouses} disabled={whSaving} className="bg-primary hover:bg-primary-hover text-white">{U.warehouseDialog.save}</Button></DialogFooter>
         </DialogContent>
       </Dialog>
 
@@ -318,17 +328,17 @@ export default function UsersPage() {
           <DialogHeader><DialogTitle>{t(U.edit.title, { username: editUser?.username ?? '' })}</DialogTitle></DialogHeader>
           {editUser && (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div className="space-y-1 min-w-0"><Label>{U.fields.loginUsername}</Label><Input value={editUser.username ?? ''} onChange={(e) => setEditUser((u: any) => ({ ...u, username: e.target.value }))} /></div>
-              <div className="space-y-1 min-w-0"><Label>{U.fields.fullName}</Label><Input value={editUser.fullName} onChange={(e) => setEditUser((u: any) => ({ ...u, fullName: e.target.value }))} /></div>
-              <div className="space-y-1 min-w-0"><Label>{U.fields.email}</Label><Input value={editUser.email ?? ''} onChange={(e) => setEditUser((u: any) => ({ ...u, email: e.target.value }))} /></div>
-              <div className="space-y-1 min-w-0"><Label>{U.fields.department}</Label><Input value={editUser.department ?? ''} onChange={(e) => setEditUser((u: any) => ({ ...u, department: e.target.value }))} /></div>
+              <Field className="space-y-1 min-w-0"><Label>{U.fields.loginUsername}</Label><Input value={editUser.username ?? ''} onChange={(e) => setEditUser((u: any) => ({ ...u, username: e.target.value }))} /></Field>
+              <Field className="space-y-1 min-w-0"><Label>{U.fields.fullName}</Label><Input value={editUser.fullName} onChange={(e) => setEditUser((u: any) => ({ ...u, fullName: e.target.value }))} /></Field>
+              <Field className="space-y-1 min-w-0"><Label>{U.fields.email}</Label><Input value={editUser.email ?? ''} onChange={(e) => setEditUser((u: any) => ({ ...u, email: e.target.value }))} /></Field>
+              <Field className="space-y-1 min-w-0"><Label>{U.fields.department}</Label><Input value={editUser.department ?? ''} onChange={(e) => setEditUser((u: any) => ({ ...u, department: e.target.value }))} /></Field>
               <div className="space-y-1 min-w-0 sm:col-span-2">
                 <Label>{U.fields.rbacRole}</Label>
                 {roleSelect(editUser.roleId, (v) => setEditUser((u: any) => ({ ...u, roleId: v })))}
               </div>
 
               {/* Password — set a new one directly, or reset to a temporary password */}
-              <div className="space-y-1 min-w-0 sm:col-span-2 border-t pt-3">
+              <Field className="space-y-1 min-w-0 sm:col-span-2 border-t pt-3">
                 <Label>{U.fields.password}</Label>
                 <div className="flex flex-wrap items-center gap-2">
                   <Input type="text" className="flex-1 min-w-[180px]" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder={U.edit.passwordPlaceholder} />
@@ -336,8 +346,8 @@ export default function UsersPage() {
                     <KeyRound className="h-4 w-4" /> {U.edit.resetTemp}
                   </Button>
                 </div>
-                <p className="text-xs text-slate-500">{U.edit.passwordHint}</p>
-              </div>
+                <p className="text-xs text-muted-foreground">{U.edit.passwordHint}</p>
+              </Field>
 
               <div className="sm:col-span-2 space-y-1">
                 <Label>{U.fields.warehouses}</Label>
@@ -349,11 +359,11 @@ export default function UsersPage() {
               <div className="sm:col-span-2 space-y-2 border-t pt-3">
                 <Label>{U.edit.extraRoles}</Label>
                 <div className="flex flex-wrap gap-2">
-                  {assignments.length === 0 && <span className="text-xs text-slate-500">{U.edit.noExtraRoles}</span>}
+                  {assignments.length === 0 && <span className="text-xs text-muted-foreground">{U.edit.noExtraRoles}</span>}
                   {assignments.map((a) => (
-                    <Badge key={a.id} variant="outline" className="rounded-full bg-slate-50 gap-1">
+                    <Badge key={a.id} variant="outline" className="rounded-full bg-background gap-1">
                       {a.role?.name}{a.expiresAt ? ` · ${t(U.edit.expires, { date: fmt.date(a.expiresAt) })}` : ''}
-                      <button onClick={() => removeAssignment(a.id)} className="ml-1 text-slate-400 hover:text-red-600" title={U.edit.removeRole} aria-label={U.edit.removeRole}><X className="h-3 w-3" /></button>
+                      <button onClick={() => removeAssignment(a.id)} className="ml-1 text-muted-foreground hover:text-danger-foreground" title={U.edit.removeRole} aria-label={U.edit.removeRole}><X className="h-3 w-3" /></button>
                     </Badge>
                   ))}
                 </div>
@@ -362,16 +372,16 @@ export default function UsersPage() {
                     <Label className="text-xs">{U.edit.role}</Label>
                     {roleSelect(addForm.roleId, (v) => setAddForm((f) => ({ ...f, roleId: v })), 'h-8 w-full min-w-0')}
                   </div>
-                  <div className="space-y-1">
+                  <Field className="space-y-1">
                     <Label className="text-xs">{U.edit.expiresOptional}</Label>
                     <Input type="date" className="h-8 w-[150px]" value={addForm.expiresAt} onChange={(e) => setAddForm((f) => ({ ...f, expiresAt: e.target.value }))} />
-                  </div>
-                  <Button size="sm" className="h-8 bg-slate-700 hover:bg-slate-800 text-white" onClick={addAssignment} disabled={!addForm.roleId}>{U.edit.add}</Button>
+                  </Field>
+                  <Button size="sm" className="h-8 bg-foreground-secondary hover:bg-foreground-secondary text-white" onClick={addAssignment} disabled={!addForm.roleId}>{U.edit.add}</Button>
                 </div>
               </div>
             </div>
           )}
-          <DialogFooter><Button onClick={saveEdit} className="bg-green-600 hover:bg-green-700 text-white">{U.edit.save}</Button></DialogFooter>
+          <DialogFooter><Button onClick={saveEdit} className="bg-primary hover:bg-primary-hover text-white">{U.edit.save}</Button></DialogFooter>
         </DialogContent>
       </Dialog>
     </div>

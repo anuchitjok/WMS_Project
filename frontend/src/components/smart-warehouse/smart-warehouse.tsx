@@ -30,7 +30,7 @@ function Overlay({ kind }: { kind: 'data' | 'scene' }) {
   const { m } = useT();
   return (
     <div className="absolute inset-0 grid place-items-center bg-[#f3f5f7]" data-testid="smart3d-loading">
-      <span className="flex items-center gap-2 text-sm text-slate-500">
+      <span className="flex items-center gap-2 text-sm text-muted-foreground">
         <Loader2 className="h-4 w-4 animate-spin" /> {kind === 'data' ? m.layout3d.smart.loading : m.layout3d.smart.loadingScene}
       </span>
     </div>
@@ -49,9 +49,9 @@ function NoWebGL() {
   return (
     <div className="absolute inset-0 grid place-items-center p-6 text-center">
       <div>
-        <AlertTriangle className="mx-auto h-8 w-8 text-amber-500" />
-        <p className="mt-2 text-sm font-medium text-slate-700">{m.layout3d.smart.noWebglTitle}</p>
-        <p className="mt-1 text-xs text-slate-500">{m.layout3d.smart.noWebglBody}</p>
+        <AlertTriangle className="mx-auto h-8 w-8 text-warning-foreground" />
+        <p className="mt-2 text-sm font-medium text-foreground-secondary">{m.layout3d.smart.noWebglTitle}</p>
+        <p className="mt-1 text-xs text-muted-foreground">{m.layout3d.smart.noWebglBody}</p>
       </div>
     </div>
   );
@@ -131,21 +131,21 @@ export function SmartWarehouse({ source = mockDataSource }: { source?: Warehouse
   const stats = layout ? t(P.stats, { racks: layout.racks.length.toLocaleString(), slots: layout.slots.length.toLocaleString() }) : undefined;
 
   return (
-    <div className="flex h-full min-h-[560px] flex-col bg-slate-50" data-testid="smart3d-page">
+    <div className="flex h-full min-h-[560px] flex-col bg-background" data-testid="smart3d-page">
       {/* Header */}
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-slate-200 bg-white px-4 py-2.5">
-        <Link href="/warehouse-layout" className="inline-flex items-center gap-1 text-xs text-slate-500 hover:text-slate-800">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-border bg-card px-4 py-2.5">
+        <Link href="/warehouse-layout" className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground">
           <ArrowLeft className="h-3.5 w-3.5" /> {P.back}
         </Link>
-        <span className="h-4 w-px bg-slate-200" aria-hidden />
-        <h1 className="text-base font-semibold text-slate-900">{P.title}</h1>
-        <span className="rounded-md bg-amber-500 px-2 py-0.5 text-xs font-bold uppercase tracking-wide text-white" title={P.demoNote} data-testid="smart3d-demo-badge">
+        <span className="h-4 w-px bg-border" aria-hidden />
+        <h1 className="text-base font-semibold text-foreground">{P.title}</h1>
+        <span className="rounded-md bg-warning px-2 py-0.5 text-xs font-bold uppercase tracking-wide text-white" title={P.demoNote} data-testid="smart3d-demo-badge">
           {P.demoBadge}
         </span>
       </div>
       {/* Sample data only: say so on every visit, in a bar that cannot be closed (PR8). */}
-      <div role="note" className="flex items-center gap-2 border-b border-amber-200 bg-amber-50 px-4 py-1.5 text-xs text-amber-900" data-testid="smart3d-demo-note">
-        <AlertTriangle className="h-3.5 w-3.5 flex-shrink-0 text-amber-600" /> {P.demoNote}
+      <div role="note" className="flex items-center gap-2 border-b border-warning-border bg-warning-subtle px-4 py-1.5 text-xs text-warning-foreground" data-testid="smart3d-demo-note">
+        <AlertTriangle className="h-3.5 w-3.5 flex-shrink-0 text-warning-foreground" /> {P.demoNote}
       </div>
 
       <Toolbar data={data} searchIndex={searchIndex} onSearchPick={onSearchPick} disabled={!layout} />
@@ -155,17 +155,17 @@ export function SmartWarehouse({ source = mockDataSource }: { source?: Warehouse
 
         <div className="relative min-w-0 flex-1 bg-[#f3f5f7]" data-testid="smart3d-viewport">
           {/* Watermark on the 3D view itself, so a screenshot can't pass for live stock. */}
-          <div aria-hidden className="pointer-events-none absolute bottom-3 left-1/2 z-20 -translate-x-1/2 select-none rounded-lg bg-white/80 px-3 py-1 text-sm font-bold uppercase tracking-widest text-amber-600 ring-1 ring-amber-200">
+          <div aria-hidden className="pointer-events-none absolute bottom-3 left-1/2 z-20 -translate-x-1/2 select-none rounded-lg bg-card/80 px-3 py-1 text-sm font-bold uppercase tracking-widest text-warning-foreground ring-1 ring-warning">
             {P.demoBadge}
           </div>
           {error ? (
             <div className="absolute inset-0 grid place-items-center p-6" data-testid="smart3d-error">
-              <div className="max-w-sm rounded-xl border border-red-200 bg-white p-5 text-center shadow-sm">
-                <AlertTriangle className="mx-auto h-7 w-7 text-red-500" />
-                <p className="mt-2 text-sm font-medium text-slate-800">{P.loadError}</p>
-                <p className="mt-1 break-words text-xs text-slate-500">{error}</p>
+              <div className="max-w-sm rounded-xl border border-danger-border bg-card p-5 text-center shadow-sm">
+                <AlertTriangle className="mx-auto h-7 w-7 text-danger-foreground" />
+                <p className="mt-2 text-sm font-medium text-foreground">{P.loadError}</p>
+                <p className="mt-1 break-words text-xs text-muted-foreground">{error}</p>
                 <button type="button" onClick={() => setAttempt((a) => a + 1)}
-                  className="mt-4 inline-flex h-8 items-center rounded-md bg-green-600 px-3 text-sm font-medium text-white hover:bg-green-700">
+                  className="mt-4 inline-flex h-8 items-center rounded-md bg-primary px-3 text-sm font-medium text-white hover:bg-primary-hover">
                   {P.retry}
                 </button>
               </div>
@@ -175,7 +175,7 @@ export function SmartWarehouse({ source = mockDataSource }: { source?: Warehouse
           ) : !webgl ? (
             <NoWebGL />
           ) : !layout.racks.length ? (
-            <div className="absolute inset-0 grid place-items-center text-sm text-slate-500">{P.empty}</div>
+            <div className="absolute inset-0 grid place-items-center text-sm text-muted-foreground">{P.empty}</div>
           ) : (
             <SceneBoundary>
               <SmartScene key={layout.warehouseId} layout={layout} filters={st.filters} selection={st.selection}

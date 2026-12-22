@@ -6,7 +6,7 @@
 import { useEffect, useState } from 'react';
 import { ChevronDown, ChevronRight } from 'lucide-react';
 import { toast } from 'sonner';
-import { masterDataApi, productsApi, warehouseApi } from '@/lib/api';
+import { masterDataApi, productsApi, warehouseApi, localizeError} from '@/lib/api';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -19,6 +19,7 @@ import { useDiscardGuard } from '@/hooks/use-discard-guard';
 import { cn, hasUnsavedChanges } from '@/lib/utils';
 import { getT, labelOf, useT } from '@/i18n';
 import { BrandQuickAdd } from './brand-quick-add';
+import { Field } from '@/components/ui/field';
 
 export const PRODUCT_TYPES = ['SPARE_PART', 'FINISHED_GOODS'];
 export const PRODUCT_STATUSES = ['ACTIVE', 'INACTIVE', 'DISCONTINUED'];
@@ -57,17 +58,17 @@ function fromProduct(p: any): Form {
 const optNum = (v: string) => (v.trim() === '' ? null : Number(v));
 
 function Hint({ children }: { children: React.ReactNode }) {
-  return <p className="text-xs leading-snug text-slate-500">{children}</p>;
+  return <p className="text-xs leading-snug text-muted-foreground">{children}</p>;
 }
 
 function Toggle({ on, onClick, label }: { on: boolean; onClick: () => void; label: string }) {
   return (
     <div className="flex items-center gap-2 pt-1">
       <button type="button" role="switch" aria-checked={on} onClick={onClick}
-        className={cn('relative inline-flex h-6 w-11 items-center rounded-full transition-colors', on ? 'bg-green-600' : 'bg-slate-300')}>
-        <span className={cn('inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform', on ? 'translate-x-6' : 'translate-x-1')} />
+        className={cn('relative inline-flex h-6 w-11 items-center rounded-full transition-colors', on ? 'bg-primary' : 'bg-border-strong')}>
+        <span className={cn('inline-block h-4 w-4 transform rounded-full bg-card shadow transition-transform', on ? 'translate-x-6' : 'translate-x-1')} />
       </button>
-      <span className="text-sm text-slate-600">{label}</span>
+      <span className="text-sm text-foreground-secondary">{label}</span>
     </div>
   );
 }
@@ -144,7 +145,7 @@ export function ProductFormDialog({ open, product, brands, onBrandCreated, onClo
         toast.success(mm.products.toast.created);
       }
       onSaved();
-    } catch (e: any) { toast.error(e.message); } finally { setBusy(false); }
+    } catch (e: any) { toast.error(localizeError(e)); } finally { setBusy(false); }
   }
 
   const numInput = (k: keyof Form, extra?: string) => (
@@ -173,21 +174,21 @@ export function ProductFormDialog({ open, product, brands, onBrandCreated, onClo
           <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-5 space-y-6">
             {/* A — item information (Acumatica Stock Item order) */}
             <section className="space-y-3">
-              <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">{F.groupItem}</h3>
+              <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{F.groupItem}</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-x-5 gap-y-4">
-                <div className="space-y-1">
+                <Field className="space-y-1">
                   <Label htmlFor="pf-sku">{F.sku}{!editId && ' *'}</Label>
                   <Input id="pf-sku" value={form.partNumber} onChange={onText('partNumber')} placeholder={editId ? product?.code : undefined} />
                   <Hint>{editId ? F.skuEditHint : F.skuHint}</Hint>
                   {editId && product?.code && <Hint>{t(F.internalCode, { code: product.code })}</Hint>}
-                </div>
-                <div className="space-y-1 md:row-span-2">
+                </Field>
+                <Field className="space-y-1 md:row-span-2">
                   <Label htmlFor="pf-desc">{F.description} *</Label>
                   <Textarea id="pf-desc" value={form.description} onChange={onText('description')} rows={3} className="resize-y" />
                   <Hint>{F.descriptionHint}</Hint>
                   {editId && product?.name && product.name !== form.description && <Hint>{t(F.legacyName, { name: product.name })}</Hint>}
-                </div>
-                <div className="space-y-1">
+                </Field>
+                <Field className="space-y-1">
                   <div className="flex items-center justify-between gap-2">
                     <Label>{F.brand}</Label>
                   </div>
@@ -202,8 +203,8 @@ export function ProductFormDialog({ open, product, brands, onBrandCreated, onClo
                     </SelectContent>
                   </Select>
                   <BrandQuickAdd onCreated={(b) => { onBrandCreated(b); set('brandId', b.id); }} />
-                </div>
-                <div className="space-y-1">
+                </Field>
+                <Field className="space-y-1">
                   <Label>{F.family}</Label>
                   <Select
                     items={families.map((f) => ({ value: f.id, label: `${f.code} · ${f.name}` }))}
@@ -216,13 +217,13 @@ export function ProductFormDialog({ open, product, brands, onBrandCreated, onClo
                     </SelectContent>
                   </Select>
                   <Hint>{F.familyHint}</Hint>
-                </div>
-                <div className="space-y-1">
+                </Field>
+                <Field className="space-y-1">
                   <Label htmlFor="pf-model">{F.model}</Label>
                   <Input id="pf-model" value={form.model} onChange={onText('model')} />
                   <Hint>{F.modelHint}</Hint>
-                </div>
-                <div className="space-y-1">
+                </Field>
+                <Field className="space-y-1">
                   <Label>{F.status}</Label>
                   <Select value={form.productStatus} onValueChange={(v) => set('productStatus', (v as string) ?? 'ACTIVE')}>
                     <SelectTrigger>
@@ -235,8 +236,8 @@ export function ProductFormDialog({ open, product, brands, onBrandCreated, onClo
                     </SelectContent>
                   </Select>
                   <Hint>{F.statusHint}</Hint>
-                </div>
-                <div className="space-y-1">
+                </Field>
+                <Field className="space-y-1">
                   <Label>{F.type}</Label>
                   <Select value={form.productType} onValueChange={(v) => set('productType', (v as string) ?? 'SPARE_PART')}>
                     <SelectTrigger><span className="flex flex-1 text-left text-sm">{labelOf(P.type, form.productType)}</span></SelectTrigger>
@@ -244,12 +245,12 @@ export function ProductFormDialog({ open, product, brands, onBrandCreated, onClo
                       {PRODUCT_TYPES.map((x) => <SelectItem key={x} value={x}>{labelOf(P.type, x)}</SelectItem>)}
                     </SelectContent>
                   </Select>
-                </div>
-                <div className="space-y-1">
+                </Field>
+                <Field className="space-y-1">
                   <Label htmlFor="pf-parttype">{F.partType}</Label>
                   <Input id="pf-parttype" value={form.partType} onChange={onText('partType')} />
                   <Hint>{F.partTypeHint}</Hint>
-                </div>
+                </Field>
                 <div className="space-y-1">
                   <Label>{F.cost}</Label>
                   {numInput('unitCost')}
@@ -265,7 +266,7 @@ export function ProductFormDialog({ open, product, brands, onBrandCreated, onClo
             {/* B — system information, read only */}
             {editId && (
               <section className="space-y-3">
-                <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">{F.groupSystem}</h3>
+                <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{F.groupSystem}</h3>
                 <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {[
                     { l: F.createdBy, v: product?.createdByName || '—' },
@@ -273,9 +274,9 @@ export function ProductFormDialog({ open, product, brands, onBrandCreated, onClo
                     { l: F.modifiedBy, v: product?.updatedByName || '—' },
                     { l: F.modifiedOn, v: fmt.dateTime(product?.updatedAt) },
                   ].map(({ l, v }) => (
-                    <div key={l} className="rounded-lg bg-slate-50 px-3 py-2">
-                      <dt className="text-xs text-slate-500">{l}</dt>
-                      <dd className="text-sm font-medium text-slate-800">{v}</dd>
+                    <div key={l} className="rounded-lg bg-background px-3 py-2">
+                      <dt className="text-xs text-muted-foreground">{l}</dt>
+                      <dd className="text-sm font-medium text-foreground">{v}</dd>
                     </div>
                   ))}
                 </dl>
@@ -283,20 +284,20 @@ export function ProductFormDialog({ open, product, brands, onBrandCreated, onClo
             )}
 
             {/* Additional information (collapsible) */}
-            <section className="rounded-xl border border-slate-200">
+            <section className="rounded-xl border border-border">
               <button type="button" onClick={() => setMoreOpen((v) => !v)} aria-expanded={moreOpen}
                 className="flex w-full items-center gap-2 px-4 py-3 text-left">
-                {moreOpen ? <ChevronDown className="w-4 h-4 text-slate-500" /> : <ChevronRight className="w-4 h-4 text-slate-500" />}
-                <span className="text-sm font-semibold text-slate-700">{F.groupMore}</span>
-                <span className="text-xs text-slate-500 hidden sm:inline">· {F.groupMoreHint}</span>
+                {moreOpen ? <ChevronDown className="w-4 h-4 text-muted-foreground" /> : <ChevronRight className="w-4 h-4 text-muted-foreground" />}
+                <span className="text-sm font-semibold text-foreground-secondary">{F.groupMore}</span>
+                <span className="text-xs text-muted-foreground hidden sm:inline">· {F.groupMoreHint}</span>
               </button>
               {moreOpen && (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-x-5 gap-y-4 px-4 pb-4">
-                  <div className="space-y-1">
+                  <Field className="space-y-1">
                     <Label htmlFor="pf-uom">{F.uom} *</Label>
                     {uoms && uoms.length > 0 ? (
                       <select id="pf-uom" value={editId || uoms.some((u) => u.code === form.unit) ? form.unit : ''} onChange={(e) => set('unit', e.target.value)}
-                        className="h-9 w-full rounded-md border border-slate-300 bg-white px-2 text-sm text-slate-700 focus:border-green-500 focus:outline-none">
+                        className="h-9 w-full rounded-md border border-border-strong bg-card px-2 text-sm text-foreground-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                         <option value="" disabled>{F.uomSelect}</option>
                         {editId && form.unit && !uoms.some((u) => u.code === form.unit) && <option value={form.unit}>{t(F.uomNotListed, { unit: form.unit })}</option>}
                         {uoms.map((u) => <option key={u.code} value={u.code}>{u.code} — {u.name}</option>)}
@@ -305,10 +306,10 @@ export function ProductFormDialog({ open, product, brands, onBrandCreated, onClo
                       <Input id="pf-uom" value={form.unit} onChange={onText('unit')} placeholder={F.uomPlaceholder} />
                     )}
                     <Hint>{F.uomHint}</Hint>
-                  </div>
-                  <div className="space-y-1"><Label htmlFor="pf-cat">{F.category}</Label><Input id="pf-cat" value={form.category} onChange={onText('category')} /></div>
-                  <div className="space-y-1"><Label htmlFor="pf-mfr">{F.manufacturer}</Label><Input id="pf-mfr" value={form.manufacturer} onChange={onText('manufacturer')} /><Hint>{F.manufacturerHint}</Hint></div>
-                  <div className="space-y-1"><Label htmlFor="pf-vpn">{F.vendorPart}</Label><Input id="pf-vpn" value={form.vendorPartNumber} onChange={onText('vendorPartNumber')} /><Hint>{F.vendorPartHint}</Hint></div>
+                  </Field>
+                  <Field className="space-y-1"><Label htmlFor="pf-cat">{F.category}</Label><Input id="pf-cat" value={form.category} onChange={onText('category')} /></Field>
+                  <Field className="space-y-1"><Label htmlFor="pf-mfr">{F.manufacturer}</Label><Input id="pf-mfr" value={form.manufacturer} onChange={onText('manufacturer')} /><Hint>{F.manufacturerHint}</Hint></Field>
+                  <Field className="space-y-1"><Label htmlFor="pf-vpn">{F.vendorPart}</Label><Input id="pf-vpn" value={form.vendorPartNumber} onChange={onText('vendorPartNumber')} /><Hint>{F.vendorPartHint}</Hint></Field>
                   <div className="space-y-1"><Label>{F.minStock}</Label>{numInput('minStock')}<Hint>{F.minStockHint}</Hint></div>
                   <div className="space-y-1">
                     <div className="flex flex-wrap items-center justify-between gap-2">
@@ -319,7 +320,7 @@ export function ProductFormDialog({ open, product, brands, onBrandCreated, onClo
                       {(['lengthCm', 'widthCm', 'heightCm'] as const).map((k, i) => (
                         <div key={k} className="space-y-0.5">
                           {lenInput(k)}
-                          <p className="text-xs text-slate-500 text-center">{[F.length, F.width, F.height][i]}</p>
+                          <p className="text-xs text-muted-foreground text-center">{[F.length, F.width, F.height][i]}</p>
                         </div>
                       ))}
                     </div>
@@ -341,8 +342,8 @@ export function ProductFormDialog({ open, product, brands, onBrandCreated, onClo
           </div>
           <div className="shrink-0 flex flex-col-reverse gap-2 rounded-b-xl border-t bg-muted/50 px-6 py-4 sm:flex-row sm:justify-end">
             <Button variant="outline" onClick={guard.requestClose}>{m.common.actions.cancel}</Button>
-            {missing.length > 0 && <p className="text-xs text-amber-700 sm:mr-auto self-center">{t(F.missing, { fields: missing.join(', ') })}</p>}
-            <Button onClick={submit} className="bg-green-600 hover:bg-green-700 text-white" disabled={busy || missing.length > 0}>
+            {missing.length > 0 && <p className="text-xs text-warning-foreground sm:mr-auto self-center">{t(F.missing, { fields: missing.join(', ') })}</p>}
+            <Button onClick={submit} className="bg-primary hover:bg-primary-hover text-white" disabled={busy || missing.length > 0}>
               {busy ? m.common.actions.saving : editId ? m.common.actions.save : F.create}
             </Button>
           </div>

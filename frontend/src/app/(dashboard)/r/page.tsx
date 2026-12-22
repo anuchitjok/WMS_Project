@@ -13,7 +13,7 @@ import { CheckCircle2, ClipboardList, ExternalLink, Lock, MapPin, PackageCheck, 
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import { documentsApi } from '@/lib/api';
+import { documentsApi, localizeError } from '@/lib/api';
 import { documentsRefApi, type RefView, type SlipRow, type ReceiptState } from '@/lib/api-documents';
 import { getT, labelOf, useT } from '@/i18n';
 import { cn } from '@/lib/utils';
@@ -65,7 +65,7 @@ function RequestRefContent() {
   if (error) {
     return error.notFound
       ? <Notice icon={ClipboardList} title={R.notFound} hint={R.notFoundHint} />
-      : <Notice icon={ClipboardList} title={R.loadFailed} hint={error.message} action={<Button size="lg" className="h-12 px-6 bg-green-600 hover:bg-green-700 text-white" onClick={load}>{R.retry}</Button>} />;
+      : <Notice icon={ClipboardList} title={R.loadFailed} hint={error.message} action={<Button size="lg" className="h-12 px-6 bg-primary hover:bg-primary-hover text-white" onClick={load}>{R.retry}</Button>} />;
   }
   if (!data) return null;
   if (data.view === 'NONE') {
@@ -89,10 +89,10 @@ function RequestRefContent() {
 function Notice({ icon: Icon, title, hint, action }: { icon: React.ElementType; title: string; hint?: string; action?: React.ReactNode }) {
   return (
     <div className="p-4 sm:p-6 max-w-lg mx-auto">
-      <div className="mt-8 rounded-xl border border-slate-200 bg-white p-6 sm:p-8 text-center shadow-sm">
-        <Icon className="mx-auto h-10 w-10 text-slate-400" />
-        <h1 className="mt-4 text-lg font-semibold text-slate-900">{title}</h1>
-        {hint && <p className="mt-2 text-sm leading-relaxed text-slate-500">{hint}</p>}
+      <div className="mt-8 rounded-xl border border-border bg-card p-6 sm:p-8 text-center shadow-sm">
+        <Icon className="mx-auto h-10 w-10 text-muted-foreground" />
+        <h1 className="mt-4 text-lg font-semibold text-foreground">{title}</h1>
+        {hint && <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{hint}</p>}
         {action && <div className="mt-6 flex justify-center">{action}</div>}
       </div>
     </div>
@@ -103,7 +103,7 @@ function Pill({ children, tone = 'slate' }: { children: React.ReactNode; tone?: 
   return (
     <span className={cn(
       'inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium',
-      tone === 'green' ? 'border-green-200 bg-green-50 text-green-700' : 'border-slate-200 bg-slate-50 text-slate-600',
+      tone === 'green' ? 'border-success-border bg-accent text-primary' : 'border-border bg-background text-foreground-secondary',
     )}>{children}</span>
   );
 }
@@ -113,11 +113,11 @@ function Header({ data, loading, onRefresh }: { data: Loaded; loading: boolean; 
   const R = m.documents.ref;
   const stateTone = data.receiptState === 'READY' || data.receiptState === 'RECEIVED' ? 'green' : 'slate';
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5 shadow-sm">
+    <div className="rounded-xl border border-border bg-card p-4 sm:p-5 shadow-sm">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-xs font-medium uppercase tracking-wide text-slate-500">{R.heading}</p>
-          <h1 className="font-mono text-xl sm:text-2xl font-semibold text-slate-900 break-all">{data.refNumber}</h1>
+          <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{R.heading}</p>
+          <h2 className="font-mono text-xl sm:text-2xl font-semibold text-foreground break-all">{data.refNumber}</h2>
         </div>
         <Button variant="outline" size="icon" className="h-10 w-10 shrink-0" onClick={onRefresh} disabled={loading} aria-label={R.refresh}>
           <RefreshCw className={cn('h-4 w-4', loading && 'animate-spin')} />
@@ -129,7 +129,7 @@ function Header({ data, loading, onRefresh }: { data: Loaded; loading: boolean; 
         <Pill>{t(R.itemCount, { count: data.items.length })}</Pill>
       </div>
       <dl className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 text-sm">
-        <Fact label={R.requester}>{data.requesterName || '—'}{data.department ? <span className="text-slate-500"> · {data.department}</span> : null}</Fact>
+        <Fact label={R.requester}>{data.requesterName || '—'}{data.department ? <span className="text-muted-foreground"> · {data.department}</span> : null}</Fact>
         <Fact label={R.created}>{fmt.date(data.createdAt)}</Fact>
         <Fact label={R.status}>{labelOf(m.status.request as Record<string, string>, data.status)}</Fact>
         {data.canPick && <Fact label={R.picker}>{data.pickerName || '—'}</Fact>}
@@ -141,8 +141,8 @@ function Header({ data, loading, onRefresh }: { data: Loaded; loading: boolean; 
 function Fact({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex gap-2 min-w-0">
-      <dt className="text-slate-500 shrink-0">{label}:</dt>
-      <dd className="text-slate-900 font-medium min-w-0 break-words">{children}</dd>
+      <dt className="text-muted-foreground shrink-0">{label}:</dt>
+      <dd className="text-foreground font-medium min-w-0 break-words">{children}</dd>
     </div>
   );
 }
@@ -151,18 +151,18 @@ function PickList({ data }: { data: Loaded }) {
   const { m } = useT();
   const P = m.documents.pick;
   return (
-    <section className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-4 py-3">
-        <h2 className="flex items-center gap-2 font-semibold text-slate-900"><ClipboardList className="h-4 w-4 text-green-600" />{P.title}</h2>
-        {data.task && <span className="font-mono text-xs text-slate-500">{data.task.refNumber} · {labelOf(m.status.fulfillment as Record<string, string>, data.task.status)}</span>}
+    <section className="rounded-xl border border-border bg-card shadow-sm overflow-hidden">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-3">
+        <h2 className="flex items-center gap-2 font-semibold text-foreground"><ClipboardList className="h-4 w-4 text-primary" />{P.title}</h2>
+        {data.task && <span className="font-mono text-xs text-muted-foreground">{data.task.refNumber} · {labelOf(m.status.fulfillment as Record<string, string>, data.task.status)}</span>}
       </div>
-      <p className="px-4 pt-3 text-sm text-slate-500">{data.task ? P.hint : P.notAllocated}</p>
-      <ul className="divide-y divide-slate-100">
+      <p className="px-4 pt-3 text-sm text-muted-foreground">{data.task ? P.hint : P.notAllocated}</p>
+      <ul className="divide-y divide-border">
         {data.items.map((r) => <PickRow key={r.no} row={r} />)}
       </ul>
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 border-t border-slate-100 p-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 border-t border-border p-4">
         <Link href={data.task ? `/outbound/fulfillment?task=${encodeURIComponent(data.task.id)}` : '/outbound/fulfillment'}>
-          <Button size="lg" className="h-12 w-full bg-green-600 hover:bg-green-700 text-white text-base"><ExternalLink className="h-4 w-4" />{P.openTask}</Button>
+          <Button size="lg" className="h-12 w-full bg-primary hover:bg-primary-hover text-white text-base"><ExternalLink className="h-4 w-4" />{P.openTask}</Button>
         </Link>
         <Button variant="outline" size="lg" className="h-12 w-full text-base"
           onClick={() => documentsApi.openWithAuth(documentsApi.pickingSlipUrl(data.requestId))}>
@@ -180,21 +180,21 @@ function PickRow({ row }: { row: SlipRow }) {
   const hasLoc = !!loc && loc.bin !== '—';
   return (
     <li className="flex gap-3 px-4 py-3">
-      <div className="w-28 sm:w-32 shrink-0 rounded-lg border border-slate-200 bg-slate-50 px-2 py-1.5">
-        <p className="text-xs text-slate-500 flex items-center gap-1"><MapPin className="h-3 w-3" />{hasLoc ? loc!.warehouse : P.location}</p>
-        <p className={cn('font-mono font-semibold break-all', hasLoc ? 'text-base text-slate-900' : 'text-sm text-slate-400')}>{hasLoc ? loc!.bin : P.noLocation}</p>
+      <div className="w-28 sm:w-32 shrink-0 rounded-lg border border-border bg-background px-2 py-1.5">
+        <p className="text-xs text-muted-foreground flex items-center gap-1"><MapPin className="h-3 w-3" />{hasLoc ? loc!.warehouse : P.location}</p>
+        <p className={cn('font-mono font-semibold break-all', hasLoc ? 'text-base text-foreground' : 'text-sm text-muted-foreground')}>{hasLoc ? loc!.bin : P.noLocation}</p>
         {hasLoc && row.selectedByApprover && <SelectedByApproverBadge className="mt-1" />}
       </div>
       <div className="min-w-0 flex-1">
-        <p className="font-mono text-sm font-semibold text-slate-900 break-all">{row.sku}</p>
-        <p className="text-sm text-slate-700 break-words">{row.description}</p>
-        <p className="mt-0.5 text-xs text-slate-500">
-          {P.serial}: <span className="font-mono text-slate-700">{row.serial}</span> · {labelOf(m.documents.ref.condition, row.condition)}
+        <p className="font-mono text-sm font-semibold text-foreground break-all">{row.sku}</p>
+        <p className="text-sm text-foreground-secondary break-words">{row.description}</p>
+        <p className="mt-0.5 text-xs text-muted-foreground">
+          {P.serial}: <span className="font-mono text-foreground-secondary">{row.serial}</span> · {labelOf(m.documents.ref.condition, row.condition)}
         </p>
       </div>
       <div className="shrink-0 text-right">
-        <p className="text-xs text-slate-500">{P.qty}</p>
-        <p className="text-xl font-semibold text-slate-900">{row.qty}</p>
+        <p className="text-xs text-muted-foreground">{P.qty}</p>
+        <p className="text-xl font-semibold text-foreground">{row.qty}</p>
       </div>
     </li>
   );
@@ -216,7 +216,7 @@ function ReceiptPanel({ data, onChanged }: { data: Loaded; onChanged: () => void
       toast.success(res.alreadyConfirmed ? mm.documents.receive.already : mm.documents.receive.done);
       setAsking(false);
     } catch (e) {
-      toast.error((e as Error).message);
+      toast.error(localizeError(e));
       setAsking(false);
     } finally {
       setBusy(false);
@@ -225,45 +225,45 @@ function ReceiptPanel({ data, onChanged }: { data: Loaded; onChanged: () => void
   }
 
   return (
-    <section className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
-      <div className="border-b border-slate-100 px-4 py-3">
-        <h2 className="flex items-center gap-2 font-semibold text-slate-900"><PackageCheck className="h-4 w-4 text-green-600" />{C.title}</h2>
+    <section className="rounded-xl border border-border bg-card shadow-sm overflow-hidden">
+      <div className="border-b border-border px-4 py-3">
+        <h2 className="flex items-center gap-2 font-semibold text-foreground"><PackageCheck className="h-4 w-4 text-primary" />{C.title}</h2>
       </div>
       {/* Warehouse users already see the full list above. */}
       {!data.canPick && (
-        <ul className="divide-y divide-slate-100">
+        <ul className="divide-y divide-border">
           {data.items.map((r) => (
             <li key={r.no} className="flex items-start gap-3 px-4 py-3">
               <div className="min-w-0 flex-1">
-                <p className="text-base text-slate-900 break-words">{r.description}</p>
-                <p className="font-mono text-xs text-slate-500 break-all">{r.sku}</p>
-                {r.serial !== '—' && <p className="mt-0.5 text-xs text-slate-500">{C.serial}: <span className="font-mono text-slate-700">{r.serial}</span></p>}
+                <p className="text-base text-foreground break-words">{r.description}</p>
+                <p className="font-mono text-xs text-muted-foreground break-all">{r.sku}</p>
+                {r.serial !== '—' && <p className="mt-0.5 text-xs text-muted-foreground">{C.serial}: <span className="font-mono text-foreground-secondary">{r.serial}</span></p>}
               </div>
               <div className="shrink-0 text-right">
-                <p className="text-xs text-slate-500">{C.qty}</p>
-                <p className="text-xl font-semibold text-slate-900">{r.qty}</p>
+                <p className="text-xs text-muted-foreground">{C.qty}</p>
+                <p className="text-xl font-semibold text-foreground">{r.qty}</p>
               </div>
             </li>
           ))}
         </ul>
       )}
-      <div className="border-t border-slate-100 p-4 space-y-3">
-        <p className={cn('flex items-start gap-2 text-sm', state === 'RECEIVED' ? 'text-green-700' : 'text-slate-600')}>
+      <div className="border-t border-border p-4 space-y-3">
+        <p className={cn('flex items-start gap-2 text-sm', state === 'RECEIVED' ? 'text-primary' : 'text-foreground-secondary')}>
           {state === 'RECEIVED' && <CheckCircle2 className="h-4 w-4 mt-0.5 shrink-0" />}{message}
         </p>
         {state !== 'RECEIVED' && state !== 'CANCELLED' && (
           asking ? (
-            <div className="rounded-lg border border-green-200 bg-green-50 p-3 space-y-3">
-              <p className="text-sm font-medium text-slate-900">{t(C.confirmQuestion, { count: data.items.length })}</p>
+            <div className="rounded-lg border border-success-border bg-accent p-3 space-y-3">
+              <p className="text-sm font-medium text-foreground">{t(C.confirmQuestion, { count: data.items.length })}</p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <Button variant="outline" size="lg" className="h-12 text-base" onClick={() => setAsking(false)} disabled={busy}>{m.common.actions.cancel}</Button>
-                <Button size="lg" className="h-12 text-base bg-green-600 hover:bg-green-700 text-white" onClick={confirm} disabled={busy} aria-busy={busy}>
+                <Button size="lg" className="h-12 text-base bg-primary hover:bg-primary-hover text-white" onClick={confirm} disabled={busy} aria-busy={busy}>
                   {busy ? C.confirming : C.confirmYes}
                 </Button>
               </div>
             </div>
           ) : (
-            <Button size="lg" className="h-14 w-full text-lg bg-green-600 hover:bg-green-700 text-white"
+            <Button size="lg" className="h-14 w-full text-lg bg-primary hover:bg-primary-hover text-white"
               disabled={state !== 'READY'} onClick={() => setAsking(true)}>
               <CheckCircle2 className="h-5 w-5" />{C.confirm}
             </Button>

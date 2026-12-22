@@ -55,14 +55,14 @@ export function SpaceKpis({ agg, loading, threshold }: { agg: SpaceAggregate | n
       {loading && !agg
         ? Array.from({ length: 6 }, (_, i) => <Skeleton key={i} className="h-[118px] rounded-xl" />)
         : cards.map((c) => (
-          <div key={c.key} className="flex min-w-0 flex-col rounded-xl border border-slate-200 bg-white p-3.5 shadow-sm sm:p-4">
-            <div className="flex items-center gap-2 text-slate-500">
-              <c.icon className="h-4 w-4 shrink-0 text-green-600" aria-hidden />
+          <div key={c.key} className="flex min-w-0 flex-col rounded-xl border border-border bg-card p-3.5 shadow-sm sm:p-4">
+            <div className="flex items-center gap-2 text-muted-foreground">
+              <c.icon className="h-4 w-4 shrink-0 text-primary" aria-hidden />
               <span className="truncate text-xs font-medium">{c.label}</span>
             </div>
-            <p className="mt-2 truncate text-xl font-bold tabular-nums text-slate-900 sm:text-2xl">{c.value}</p>
+            <p className="mt-2 truncate text-xl font-bold tabular-nums text-foreground sm:text-2xl">{c.value}</p>
             {c.bar !== undefined && <Meter value={c.bar} warn={c.warn} className="mt-2" />}
-            <p className="mt-1.5 line-clamp-2 text-xs text-slate-500">{c.sub}</p>
+            <p className="mt-1.5 line-clamp-2 text-xs text-muted-foreground">{c.sub}</p>
           </div>
         ))}
     </div>
@@ -73,8 +73,8 @@ export function SpaceKpis({ agg, loading, threshold }: { agg: SpaceAggregate | n
 export function Meter({ value, warn, className }: { value: number | null | undefined; warn?: boolean; className?: string }) {
   const w = value == null ? 0 : Math.min(100, Math.max(0, value));
   return (
-    <div className={cn('h-1.5 w-full overflow-hidden rounded-full bg-slate-100', className)} role="presentation">
-      <div className={cn('h-full rounded-full', warn ? 'bg-amber-500' : 'bg-green-600')} style={{ width: `${w}%` }} />
+    <div className={cn('h-1.5 w-full overflow-hidden rounded-full bg-muted', className)} role="presentation">
+      <div className={cn('h-full rounded-full', warn ? 'bg-warning' : 'bg-primary')} style={{ width: `${w}%` }} />
     </div>
   );
 }
@@ -86,17 +86,17 @@ interface Seg { key: string; label: string; value: number; className: string; te
 function StackedBar({ segments, total, ariaLabel }: { segments: Seg[]; total: number; ariaLabel: string }) {
   return (
     <div>
-      <div className="flex h-3 w-full overflow-hidden rounded-full bg-slate-100" role="img" aria-label={ariaLabel}>
+      <div className="flex h-3 w-full overflow-hidden rounded-full bg-muted" role="img" aria-label={ariaLabel}>
         {segments.map((s) => {
           const w = share(s.value, total);
           return w > 0 ? <div key={s.key} className={cn('h-full', s.className)} style={{ width: `${w}%` }} title={`${s.label}: ${s.text}`} /> : null;
         })}
       </div>
-      <ul className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-slate-600">
+      <ul className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-foreground-secondary">
         {segments.map((s) => (
           <li key={s.key} className="flex items-center gap-1.5">
             <span className={cn('h-2.5 w-2.5 rounded-sm', s.className)} aria-hidden />
-            {s.label} <span className="font-semibold tabular-nums text-slate-800">{s.text}</span>
+            {s.label} <span className="font-semibold tabular-nums text-foreground">{s.text}</span>
           </li>
         ))}
       </ul>
@@ -116,46 +116,46 @@ export function SpaceBreakdown({ agg, loading }: { agg: SpaceAggregate | null; l
         <div className="space-y-6">
           <div>
             <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
-              <h3 className="text-sm font-medium text-slate-700">{B.area}</h3>
-              {agg.withSize > 0 && <span className="text-xs tabular-nums text-slate-500">{area(agg.usableAreaM2)}</span>}
+              <h3 className="text-sm font-medium text-foreground-secondary">{B.area}</h3>
+              {agg.withSize > 0 && <span className="text-xs tabular-nums text-muted-foreground">{area(agg.usableAreaM2)}</span>}
             </div>
             {agg.withSize > 0 ? (
               <StackedBar
                 ariaLabel={B.area}
                 total={Math.max(agg.usableAreaM2, agg.usedAreaM2)}
                 segments={[
-                  { key: 'std', label: B.standard, value: agg.standardM2, className: 'bg-green-600', text: area(agg.standardM2) },
-                  { key: 'plt', label: B.pallet, value: agg.palletM2, className: 'bg-green-300', text: area(agg.palletM2) },
-                  { key: 'free', label: B.free, value: agg.freeAreaM2, className: 'bg-slate-200', text: area(agg.freeAreaM2) },
+                  { key: 'std', label: B.standard, value: agg.standardM2, className: 'bg-primary', text: area(agg.standardM2) },
+                  { key: 'plt', label: B.pallet, value: agg.palletM2, className: 'bg-primary', text: area(agg.palletM2) },
+                  { key: 'free', label: B.free, value: agg.freeAreaM2, className: 'bg-border', text: area(agg.freeAreaM2) },
                 ]}
               />
-            ) : <p className="text-sm text-slate-400">{B.noArea}</p>}
+            ) : <p className="text-sm text-muted-foreground">{B.noArea}</p>}
             {agg.overAllocatedM2 > 0 && (
-              <p className="mt-2 flex items-center gap-1.5 text-xs text-amber-700">
+              <p className="mt-2 flex items-center gap-1.5 text-xs text-warning-foreground">
                 <AlertTriangle className="h-3.5 w-3.5 shrink-0" /> {t(B.over, { value: fmt.number(agg.overAllocatedM2, 1) })}
               </p>
             )}
-            <p className="mt-2 text-xs text-slate-500">{t(B.racks, { standard: fmt.number(agg.racks.standard), pallet: fmt.number(agg.racks.pallet) })}</p>
+            <p className="mt-2 text-xs text-muted-foreground">{t(B.racks, { standard: fmt.number(agg.racks.standard), pallet: fmt.number(agg.racks.pallet) })}</p>
           </div>
 
           <div>
             <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
-              <h3 className="text-sm font-medium text-slate-700">{B.slots}</h3>
-              <span className="text-xs tabular-nums text-slate-500">{fmt.number(agg.slots.total)}</span>
+              <h3 className="text-sm font-medium text-foreground-secondary">{B.slots}</h3>
+              <span className="text-xs tabular-nums text-muted-foreground">{fmt.number(agg.slots.total)}</span>
             </div>
             {agg.slots.total > 0 ? (
               <StackedBar
                 ariaLabel={B.slots}
                 total={agg.slots.total}
                 segments={[
-                  { key: 'occ', label: B.occupied, value: agg.slots.occupied, className: 'bg-green-600', text: fmt.number(agg.slots.occupied) },
-                  { key: 'res', label: B.reserved, value: agg.slots.reserved, className: 'bg-green-300', text: fmt.number(agg.slots.reserved) },
-                  { key: 'blk', label: B.blocked, value: agg.slots.blocked, className: 'bg-slate-400', text: fmt.number(agg.slots.blocked) },
-                  ...(agg.slots.other > 0 ? [{ key: 'oth', label: B.other, value: agg.slots.other, className: 'bg-slate-300', text: fmt.number(agg.slots.other) }] : []),
-                  { key: 'emp', label: B.empty, value: agg.slots.empty, className: 'bg-slate-100 ring-1 ring-inset ring-slate-200', text: fmt.number(agg.slots.empty) },
+                  { key: 'occ', label: B.occupied, value: agg.slots.occupied, className: 'bg-primary', text: fmt.number(agg.slots.occupied) },
+                  { key: 'res', label: B.reserved, value: agg.slots.reserved, className: 'bg-primary', text: fmt.number(agg.slots.reserved) },
+                  { key: 'blk', label: B.blocked, value: agg.slots.blocked, className: 'bg-border-strong', text: fmt.number(agg.slots.blocked) },
+                  ...(agg.slots.other > 0 ? [{ key: 'oth', label: B.other, value: agg.slots.other, className: 'bg-border-strong', text: fmt.number(agg.slots.other) }] : []),
+                  { key: 'emp', label: B.empty, value: agg.slots.empty, className: 'bg-muted ring-1 ring-inset ring-border', text: fmt.number(agg.slots.empty) },
                 ]}
               />
-            ) : <p className="text-sm text-slate-400">{B.noSlots}</p>}
+            ) : <p className="text-sm text-muted-foreground">{B.noSlots}</p>}
           </div>
         </div>
       )}
@@ -173,8 +173,8 @@ export function SpaceCaveats({ agg }: { agg: SpaceAggregate }) {
   ].filter(Boolean) as string[];
   if (!notes.length) return null;
   return (
-    <div className="space-y-1 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-600">
-      {notes.map((n) => <p key={n} className="flex items-start gap-2"><Info className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" /> {n}</p>)}
+    <div className="space-y-1 rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground-secondary">
+      {notes.map((n) => <p key={n} className="flex items-start gap-2"><Info className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" /> {n}</p>)}
     </div>
   );
 }
@@ -201,29 +201,29 @@ function WarehouseCard({ w, canEditSize, threshold }: { w: WarehouseSpaceSummary
   const n1 = (v: number | null) => fmt.number(v, 1);
 
   return (
-    <div className="flex min-w-0 flex-col rounded-lg border border-slate-200 p-3.5">
+    <div className="flex min-w-0 flex-col rounded-lg border border-border p-3.5">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <p className="truncate text-sm font-semibold text-slate-900">{w.code}</p>
-          <p className="truncate text-xs text-slate-500">{w.name}</p>
+          <p className="truncate text-sm font-semibold text-foreground">{w.code}</p>
+          <p className="truncate text-xs text-muted-foreground">{w.name}</p>
         </div>
-        {!w.isActive && <span className="shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600">{C.inactive}</span>}
+        {!w.isActive && <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-foreground-secondary">{C.inactive}</span>}
       </div>
 
       {w.hasSize ? (
         <div className="mt-3">
-          <div className="flex items-baseline justify-between gap-2 text-xs text-slate-600">
+          <div className="flex items-baseline justify-between gap-2 text-xs text-foreground-secondary">
             <span className="truncate">{t(C.usedOf, { used: n1(w.rackFootprintM2), usable: n1(w.usableAreaM2) })}</span>
-            <span className={cn('font-semibold tabular-nums', (w.usedAreaPct ?? 0) >= threshold ? 'text-amber-700' : 'text-slate-800')}>{pct(w.usedAreaPct)}</span>
+            <span className={cn('font-semibold tabular-nums', (w.usedAreaPct ?? 0) >= threshold ? 'text-warning-foreground' : 'text-foreground')}>{pct(w.usedAreaPct)}</span>
           </div>
           <Meter value={w.usedAreaPct} warn={(w.usedAreaPct ?? 0) >= threshold} className="mt-1.5" />
         </div>
       ) : (
-        <div className="mt-3 rounded-md bg-slate-50 px-2.5 py-2 text-xs text-slate-600">
-          <p className="flex items-center gap-1.5 font-medium text-slate-700"><PencilRuler className="h-3.5 w-3.5 text-slate-400" /> {C.noSize}</p>
+        <div className="mt-3 rounded-md bg-background px-2.5 py-2 text-xs text-foreground-secondary">
+          <p className="flex items-center gap-1.5 font-medium text-foreground-secondary"><PencilRuler className="h-3.5 w-3.5 text-muted-foreground" /> {C.noSize}</p>
           {canEditSize
-            ? <Link href="/warehouse-master" className="mt-1 inline-block font-medium text-green-700 underline-offset-2 hover:underline">{C.enterSize}</Link>
-            : <p className="mt-0.5 text-slate-500">{C.noSizeHint}</p>}
+            ? <Link href="/warehouse-master" className="mt-1 inline-flex min-h-6 items-center rounded px-1 -mx-1 font-medium text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{C.enterSize}</Link>
+            : <p className="mt-0.5 text-muted-foreground">{C.noSizeHint}</p>}
         </div>
       )}
 
@@ -237,8 +237,8 @@ function WarehouseCard({ w, canEditSize, threshold }: { w: WarehouseSpaceSummary
       </dl>
 
       {w.racks.withoutSize > 0 && (
-        <p className="mt-3 flex items-start gap-1.5 text-xs text-slate-500">
-          <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-400" />
+        <p className="mt-3 flex items-start gap-1.5 text-xs text-muted-foreground">
+          <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted-foreground" />
           <span className="min-w-0 break-words">{t(C.racksWithoutSize, { count: w.racks.withoutSize, codes: w.racks.withoutSizeCodes.slice(0, 6).join(', ') + (w.racks.withoutSizeCodes.length > 6 ? '…' : '') })}</span>
         </p>
       )}
@@ -249,8 +249,8 @@ function WarehouseCard({ w, canEditSize, threshold }: { w: WarehouseSpaceSummary
 function Fact({ label, value, warn }: { label: string; value: string; warn?: boolean }) {
   return (
     <div className="min-w-0">
-      <dt className="truncate text-slate-500">{label}</dt>
-      <dd className={cn('truncate font-semibold tabular-nums', warn ? 'text-amber-700' : 'text-slate-800')}>{value}</dd>
+      <dt className="truncate text-muted-foreground">{label}</dt>
+      <dd className={cn('truncate font-semibold tabular-nums', warn ? 'text-warning-foreground' : 'text-foreground')}>{value}</dd>
     </div>
   );
 }
@@ -280,36 +280,36 @@ export function OfferableSpace({ rows, canOpenSimulator }: { rows: WarehouseSpac
       {rows.length === 0 ? <EmptyNote>{S.empty}</EmptyNote> : (
         <div className="-mx-4 overflow-x-auto sm:mx-0">
           <table className="w-full min-w-[420px] text-sm">
-            <thead>
-              <tr className="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
-                <th className="px-3 py-2 font-medium">{M.warehouse}</th>
-                <th className="px-3 py-2 text-right font-medium">{M.freeArea}</th>
-                <th className="px-3 py-2 text-right font-medium">{M.emptySlots}</th>
-                <th className="px-3 py-2 text-right font-medium">{M.used}</th>
+            <thead className="table-head">
+              <tr className="text-left">
+                <th className="px-3 py-cell">{M.warehouse}</th>
+                <th className="px-3 py-cell text-right">{M.freeArea}</th>
+                <th className="px-3 py-cell text-right">{M.emptySlots}</th>
+                <th className="px-3 py-cell text-right">{M.used}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-border">
               {sorted.map((w) => (
                 <tr key={w.warehouseId}>
-                  <td className="max-w-[200px] px-3 py-2">
-                    <p className="truncate font-medium text-slate-800">{w.code}</p>
-                    <p className="truncate text-xs text-slate-500">{w.name}</p>
+                  <td className="max-w-[200px] px-3 py-cell">
+                    <p className="truncate font-medium text-foreground">{w.code}</p>
+                    <p className="truncate text-xs text-muted-foreground">{w.name}</p>
                   </td>
-                  <td className="px-3 py-2 text-right tabular-nums text-slate-800">
-                    {w.freeAreaM2 == null ? <span className="text-xs text-slate-400">{M.noSize}</span> : fmt.number(w.freeAreaM2, 1)}
+                  <td className="px-3 py-cell text-right tabular-nums text-foreground">
+                    {w.freeAreaM2 == null ? <span className="text-xs text-muted-foreground">{M.noSize}</span> : fmt.number(w.freeAreaM2, 1)}
                   </td>
-                  <td className="px-3 py-2 text-right tabular-nums text-slate-800">{fmt.number(w.slots.empty)}</td>
-                  <td className="px-3 py-2 text-right tabular-nums text-slate-600">{pct(w.usedAreaPct)}</td>
+                  <td className="px-3 py-cell text-right tabular-nums text-foreground">{fmt.number(w.slots.empty)}</td>
+                  <td className="px-3 py-cell text-right tabular-nums text-foreground-secondary">{pct(w.usedAreaPct)}</td>
                 </tr>
               ))}
             </tbody>
             {rows.length > 1 && (
               <tfoot>
-                <tr className="border-t border-slate-200 font-semibold text-slate-900">
-                  <td className="px-3 py-2">{M.total}</td>
-                  <td className="px-3 py-2 text-right tabular-nums">{fmt.number(totalFree, 1)}</td>
-                  <td className="px-3 py-2 text-right tabular-nums">{fmt.number(totalEmpty)}</td>
-                  <td className="px-3 py-2" />
+                <tr className="border-t border-border font-semibold text-foreground">
+                  <td className="px-3 py-cell">{M.total}</td>
+                  <td className="px-3 py-cell text-right tabular-nums">{fmt.number(totalFree, 1)}</td>
+                  <td className="px-3 py-cell text-right tabular-nums">{fmt.number(totalEmpty)}</td>
+                  <td className="px-3 py-cell" />
                 </tr>
               </tfoot>
             )}
@@ -338,7 +338,7 @@ export function NearFullList({
       subtitle={M.nearFullSub}
       icon={AlertTriangle}
       actions={(
-        <label className="flex items-center gap-2 text-xs text-slate-600" title={t(M.thresholdHint, { min: MIN_NEAR_FULL_PCT, max: MAX_NEAR_FULL_PCT })}>
+        <label className="flex items-center gap-2 text-xs text-foreground-secondary" title={t(M.thresholdHint, { min: MIN_NEAR_FULL_PCT, max: MAX_NEAR_FULL_PCT })}>
           {M.threshold}
           <span className="relative">
             <input
@@ -352,9 +352,9 @@ export function NearFullList({
               onChange={(e) => setDraft(e.target.value)}
               onBlur={commit}
               onKeyDown={(e) => { if (e.key === 'Enter') commit(); }}
-              className="h-8 w-[72px] rounded-md border border-slate-200 bg-white pl-2 pr-6 text-sm tabular-nums text-slate-800 outline-none focus:ring-2 focus:ring-green-600/30"
+              className="h-8 w-[72px] rounded-md border border-border bg-card pl-2 pr-6 text-sm tabular-nums text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring/30"
             />
-            <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-slate-400">%</span>
+            <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground">%</span>
           </span>
         </label>
       )}
@@ -362,14 +362,14 @@ export function NearFullList({
       {list.length === 0 ? (
         <EmptyNote className="py-8">{t(M.noneNearFull, { pct: pct(threshold) })}</EmptyNote>
       ) : (
-        <ul className="divide-y divide-slate-100">
+        <ul className="divide-y divide-border">
           {list.map(({ warehouse: w, pct: p, basis }) => (
             <li key={w.warehouseId} className="py-2.5">
               <div className="flex items-baseline justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-medium text-slate-800">{w.code} <span className="font-normal text-slate-500">· {w.name}</span></p>
+                  <p className="truncate text-sm font-medium text-foreground">{w.code} <span className="font-normal text-muted-foreground">· {w.name}</span></p>
                 </div>
-                <span className="shrink-0 rounded-full bg-amber-50 px-2 py-0.5 text-xs font-semibold tabular-nums text-amber-700">
+                <span className="shrink-0 rounded-full bg-warning-subtle px-2 py-0.5 text-xs font-semibold tabular-nums text-warning-foreground">
                   {pct(p)} {basis === 'area' ? M.basisArea : M.basisCapacity}
                 </span>
               </div>
@@ -378,7 +378,7 @@ export function NearFullList({
           ))}
         </ul>
       )}
-      <p className="mt-3 text-xs text-slate-400">{t(M.thresholdHint, { min: MIN_NEAR_FULL_PCT, max: MAX_NEAR_FULL_PCT })}</p>
+      <p className="mt-3 text-xs text-muted-foreground">{t(M.thresholdHint, { min: MIN_NEAR_FULL_PCT, max: MAX_NEAR_FULL_PCT })}</p>
     </Panel>
   );
 }

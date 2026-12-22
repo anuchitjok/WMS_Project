@@ -14,7 +14,7 @@ export default function RmaUsageLegacyRedirect() {
   useEffect(() => { router.replace('/issued-items'); }, [router]);
 
   return (
-    <div className="flex items-center justify-center h-full gap-3 text-slate-500">
+    <div className="flex items-center justify-center h-full gap-3 text-muted-foreground">
       <Loader2 className="w-5 h-5 animate-spin" />
       <span className="text-sm">{t(m.nav.redirecting, { page: m.nav.items.issuedItems })}</span>
     </div>

@@ -7,6 +7,9 @@ export const products = {
   readOnly: 'Read-only — creating, editing and importing products needs the Warehouse Manager or System Admin role.',
 
   kpi: {
+    scale: 'Catalogue',
+    attention: 'Needs attention',
+    allClear: 'Nothing needs attention',
     totalSku: 'Total SKU',
     totalSkuHint: 'Products in the Product Master, all statuses',
     active: 'Active',

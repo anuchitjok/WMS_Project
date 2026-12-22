@@ -61,7 +61,7 @@ const WarehouseScene3D = dynamic(() => import('./scene-3d'), {
 function SceneLoading() {
   const { m } = useT();
   return (
-    <div className="absolute inset-0 grid place-items-center text-sm text-slate-400">
+    <div className="absolute inset-0 grid place-items-center text-sm text-muted-foreground">
       <span className="flex items-center gap-2"><Loader2 className="h-4 w-4 animate-spin" /> {m.layout3d.view.loading}</span>
     </div>
   );
@@ -87,9 +87,9 @@ function NoWebGL() {
   return (
     <div className="absolute inset-0 grid place-items-center p-6 text-center">
       <div>
-        <AlertTriangle className="mx-auto h-8 w-8 text-amber-400" />
-        <p className="mt-2 text-sm font-medium text-slate-700">{m.layout3d.view.noWebglTitle}</p>
-        <p className="mt-1 text-xs text-slate-500">{m.layout3d.view.noWebglBody}</p>
+        <AlertTriangle className="mx-auto h-8 w-8 text-warning-foreground" />
+        <p className="mt-2 text-sm font-medium text-foreground-secondary">{m.layout3d.view.noWebglTitle}</p>
+        <p className="mt-1 text-xs text-muted-foreground">{m.layout3d.view.noWebglBody}</p>
       </div>
     </div>
   );
@@ -100,9 +100,9 @@ function NoWebGL() {
 function SlotTag({ slot }: { slot: SlotData }) {
   const { m } = useT();
   return (
-    <div className="whitespace-nowrap rounded-lg bg-blue-600 px-3 py-1.5 text-center text-white shadow-lg shadow-blue-600/30">
+    <div className="whitespace-nowrap rounded-lg bg-info px-3 py-1.5 text-center text-white shadow-lg shadow-info/30">
       <p className="font-mono text-sm font-semibold leading-tight">{slot.code}</p>
-      <p className="text-[11px] leading-tight text-blue-100">{m.layout3d.w3d.status[slotState3D(slot)]} · {slotUtil(slot)}%</p>
+      <p className="text-xs leading-tight text-info-foreground">{m.layout3d.w3d.status[slotState3D(slot)]} · {slotUtil(slot)}%</p>
     </div>
   );
 }
@@ -602,10 +602,10 @@ export function Warehouse3D({ warehouses, wh: whTree, onSelectWarehouse, loading
     return (
       <div className="space-y-3">
         {header}
-        <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center">
-          <Box className="mx-auto h-10 w-10 text-slate-300" />
-          <p className="mt-2 text-sm font-medium text-slate-600">{t(V.noRacks, { name: wh.name })}</p>
-          <p className="mt-1 text-xs text-slate-400">{V.noRacksHint}</p>
+        <div className="rounded-2xl border border-border bg-card p-10 text-center">
+          <Box className="mx-auto h-10 w-10 text-muted-foreground" />
+          <p className="mt-2 text-sm font-medium text-foreground-secondary">{t(V.noRacks, { name: wh.name })}</p>
+          <p className="mt-1 text-xs text-muted-foreground">{V.noRacksHint}</p>
         </div>
       </div>
     );
@@ -617,12 +617,12 @@ export function Warehouse3D({ warehouses, wh: whTree, onSelectWarehouse, loading
 
       {/* RQ13: this is the plan being drawn, not the stored one. Say so plainly. */}
       {previewPlan && (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-sky-200 bg-sky-50 px-3 py-2 text-xs text-sky-900">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-info-border bg-info-subtle px-3 py-2 text-xs text-info-foreground">
           <span className="inline-flex items-center gap-1.5 font-medium">
             <Eye className="h-4 w-4" /> {m.layout3d.floor.lifecycle.previewBanner}
           </span>
           {onExitPreview && (
-            <Button variant="outline" size="sm" className="h-7 bg-white text-xs" onClick={onExitPreview}>
+            <Button variant="outline" size="sm" className="h-7 bg-card text-xs" onClick={onExitPreview}>
               {m.layout3d.floor.lifecycle.previewExit}
             </Button>
           )}
@@ -633,7 +633,7 @@ export function Warehouse3D({ warehouses, wh: whTree, onSelectWarehouse, loading
 
       <div className="grid grid-cols-1 items-start gap-3 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <div ref={stageCallbackRef}
-          className="relative h-[460px] overflow-hidden rounded-2xl border border-slate-200 bg-slate-100 shadow-sm sm:h-[600px] xl:h-[max(540px,calc(100vh-400px))] [&:fullscreen]:h-screen [&:fullscreen]:rounded-none">
+          className="relative h-[460px] overflow-hidden rounded-2xl border border-border bg-muted shadow-sm sm:h-[600px] xl:h-[max(540px,calc(100vh-400px))] [&:fullscreen]:h-screen [&:fullscreen]:rounded-none">
           {gl === false ? <NoWebGL /> : gl === null ? null : (
             <SceneBoundary>
               <WarehouseScene3D
@@ -661,21 +661,21 @@ export function Warehouse3D({ warehouses, wh: whTree, onSelectWarehouse, loading
                 tooltip={selected ? <SlotTag slot={selected.slot} /> : null}
               />
               {barInScene && (
-                <div ref={barRef} className="absolute inset-x-3 top-3 z-50 rounded-2xl bg-white/70 p-1.5 shadow-md ring-1 ring-slate-200 backdrop-blur-sm">
+                <div ref={barRef} className="absolute inset-x-3 top-3 z-50 rounded-2xl bg-card/70 p-1.5 shadow-md ring-1 ring-border backdrop-blur-sm">
                   <PopupContainer.Provider value={fullscreen ? stageEl : null}>{filterBar}</PopupContainer.Provider>
                 </div>
               )}
               <CameraPresets active={preset} onPick={pickPreset} top={overlayTop}>
                 {canArrange && !arr && (
                   <button type="button" onClick={startArrange} title={W.arrange.startTitle}
-                    className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-lg bg-white/95 px-2.5 text-sm font-medium text-slate-700 shadow-md ring-1 ring-slate-200 hover:bg-white sm:px-3">
+                    className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-lg bg-card/95 px-2.5 text-sm font-medium text-foreground-secondary shadow-md ring-1 ring-border hover:bg-card sm:px-3" aria-label={W.arrange.startTitle}>
                     <Move className="h-4 w-4" /> {W.arrange.start}
                   </button>
                 )}
                 {/* Shaped floors have no roof frame yet (D6), so no roof switch either */}
                 {envMode === 'full' && !scene.floor.outline && (
-                  <label className="flex items-center gap-2 rounded-lg bg-white/95 px-3 py-1.5 text-xs text-slate-700 shadow-md ring-1 ring-slate-200">
-                    <input type="checkbox" checked={roof} onChange={(e) => setRoof(e.target.checked)} className="h-3.5 w-3.5 accent-emerald-700" />
+                  <label className="flex items-center gap-2 rounded-lg bg-card/95 px-3 py-1.5 text-xs text-foreground-secondary shadow-md ring-1 ring-border">
+                    <input type="checkbox" checked={roof} onChange={(e) => setRoof(e.target.checked)} className="h-3.5 w-3.5 accent-primary" />
                     {W.viewMode.roof}
                   </label>
                 )}
@@ -696,24 +696,24 @@ export function Warehouse3D({ warehouses, wh: whTree, onSelectWarehouse, loading
                   onReset={() => setResetAsk(true)} />
               )}
               {pickTask && PICK_STAGE.has(pickTask.status) && (
-                <div style={{ top: overlayTop + 52 }} className="absolute z-30 flex left-3 right-24 w-auto sm:inset-x-0 sm:mx-auto sm:w-fit max-w-[calc(100%-1.5rem)] items-start gap-3 rounded-lg bg-white/95 px-4 py-2 text-sm text-slate-700 shadow-md ring-1 ring-cyan-200" role="status">
-                  <span className="mt-1.5 h-2.5 w-2.5 flex-shrink-0 rounded-full bg-cyan-500" />
+                <div style={{ top: overlayTop + 52 }} className="absolute z-30 flex left-3 right-24 w-auto sm:inset-x-0 sm:mx-auto sm:w-fit max-w-[calc(100%-1.5rem)] items-start gap-3 rounded-lg bg-card/95 px-4 py-2 text-sm text-foreground-secondary shadow-md ring-1 ring-info" role="status">
+                  <span className="mt-1.5 h-2.5 w-2.5 flex-shrink-0 rounded-full bg-info" />
                   <span className="min-w-0">
                     <span className="block truncate">{t(W.tasks.showing, { ref: pickTask.refNumber, n: pickSlots.length })}</span>
                     {route && route.lengthM > 0 && (
-                      <span className="block truncate text-xs text-slate-500">
+                      <span className="block truncate text-xs text-muted-foreground">
                         {t(W.tasks.routeLen, { m: Math.round(route.lengthM).toLocaleString() })} · {W.tasks.routeNote}
                       </span>
                     )}
                     {route && route.unreachable.length > 0 && (
-                      <span className="block truncate text-xs text-amber-700">{t(W.tasks.unreachable, { n: route.unreachable.length })}</span>
+                      <span className="block truncate text-xs text-warning-foreground">{t(W.tasks.unreachable, { n: route.unreachable.length })}</span>
                     )}
                   </span>
-                  <button type="button" onClick={() => chooseTask(null)} className="mt-0.5 flex-shrink-0 text-xs font-medium text-cyan-700 underline">{W.tasks.clear}</button>
+                  <button type="button" onClick={() => chooseTask(null)} className="mt-0.5 flex-shrink-0 text-xs font-medium text-info-foreground underline">{W.tasks.clear}</button>
                 </div>
               )}
               {!pickSet && filtered && inFilter === 0 && (
-                <div style={{ top: overlayTop + 52 }} className="pointer-events-none absolute z-30 left-3 right-24 w-auto sm:inset-x-0 sm:mx-auto sm:w-fit rounded-lg bg-white/95 px-4 py-2 text-sm text-slate-600 shadow-md ring-1 ring-slate-200">
+                <div style={{ top: overlayTop + 52 }} className="pointer-events-none absolute z-30 left-3 right-24 w-auto sm:inset-x-0 sm:mx-auto sm:w-fit rounded-lg bg-card/95 px-4 py-2 text-sm text-foreground-secondary shadow-md ring-1 ring-border">
                   {W.filters.noMatch}
                 </div>
               )}
@@ -764,7 +764,7 @@ export function Warehouse3D({ warehouses, wh: whTree, onSelectWarehouse, loading
       <BottomSummary rack={selected?.rack ?? null} slot={selected?.slot ?? null} detail={slotDetail.detail}
         detailLoading={slotDetail.state === 'loading' && !slotDetail.detail} />
 
-      <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-400">
+      <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
         <Info className="h-3.5 w-3.5" />
         <span>{fromPlan === scene.racks.length ? V.posAllPlan : fromPlan > 0 ? t(V.posSome, { n: fromPlan, total: scene.racks.length }) : V.posNone}</span>
         {filtered && <span>· {t(W.filters.inFilter, { n: inFilter, total: scene.slots.length })}</span>}

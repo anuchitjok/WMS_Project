@@ -24,13 +24,13 @@ export function LanguageSwitcher({ compact = false, className }: { compact?: boo
         aria-label={`${m.nav.changeLanguage}: ${LOCALE_LABELS[locale]}`}
         title={m.nav.changeLanguage}
         className={cn(
-          'inline-flex h-9 items-center gap-1.5 rounded-lg px-2.5 text-sm font-medium text-slate-600 transition-colors',
-          'hover:bg-slate-100 hover:text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-green-400',
-          'data-[popup-open]:bg-slate-100',
+          'inline-flex h-9 items-center gap-1.5 rounded-lg px-2.5 text-sm font-medium text-foreground-secondary transition-colors',
+          'hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+          'data-[popup-open]:bg-muted',
           className,
         )}
       >
-        <Globe className="h-4 w-4 text-slate-500" aria-hidden="true" />
+        <Globe className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
         <span className="whitespace-nowrap">{compact ? LOCALE_SHORT[locale] : LOCALE_LABELS[locale]}</span>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="min-w-40">
@@ -39,10 +39,10 @@ export function LanguageSwitcher({ compact = false, className }: { compact?: boo
             key={l}
             onClick={() => choose(l)}
             lang={l}
-            className={cn('flex items-center justify-between gap-3', l === locale && 'font-semibold text-green-700')}
+            className={cn('flex items-center justify-between gap-3', l === locale && 'font-semibold text-primary')}
           >
             <span>{LOCALE_LABELS[l]}</span>
-            {l === locale && <Check className="h-4 w-4 text-green-600" aria-hidden="true" />}
+            {l === locale && <Check className="h-4 w-4 text-primary" aria-hidden="true" />}
           </DropdownMenuItem>
         ))}
       </DropdownMenuContent>

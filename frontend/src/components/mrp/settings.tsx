@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
-import { mrpApi } from '@/lib/api';
+import { mrpApi, localizeError} from '@/lib/api';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Field, Note, SELECT, Section, isForbidden } from './shared';
@@ -18,7 +18,7 @@ export function MrpSettings() {
   const [errors, setErrors] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
 
-  const load = () => mrpApi.config().then((r) => { setCfg(structuredClone(r.config)); setMeta(r); }).catch((e) => toast.error(e.message));
+  const load = () => mrpApi.config().then((r) => { setCfg(structuredClone(r.config)); setMeta(r); }).catch((e) => toast.error(localizeError(e)));
   useEffect(() => { load(); }, []);
 
   if (!cfg) return <Skeleton className="h-96" />;
@@ -114,15 +114,15 @@ export function MrpSettings() {
           <Field label="MOQ excess share" hint="e.g. 0.5 = flag when MOQ adds over 50%">{input(cfg.classification.moqExcessShare, (v) => setIn('classification', { moqExcessShare: v }), { inputMode: 'decimal' })}</Field>
           <Field label="Order now within (days)">{input(cfg.classification.urgentWithinDays, (v) => setIn('classification', { urgentWithinDays: v }), { inputMode: 'numeric' })}</Field>
         </div>
-        <label className="flex items-center gap-2 px-4 pb-3 text-sm text-slate-700">
+        <label className="flex items-center gap-2 px-4 pb-3 text-sm text-foreground-secondary">
           <input type="checkbox" checked={!!cfg.thresholdsApproved} onChange={(e) => set({ thresholdsApproved: e.target.checked })} /> These thresholds have been approved by the business
         </label>
       </Section>
 
-      {errors.length > 0 && <ul className="text-xs text-red-600 bg-red-50 border border-red-200 rounded-md px-3 py-2 list-disc list-inside space-y-0.5">{errors.map((e, i) => <li key={i}>{e}</li>)}</ul>}
+      {errors.length > 0 && <ul className="text-xs text-danger-foreground bg-danger-subtle border border-danger-border rounded-md px-3 py-2 list-disc list-inside space-y-0.5">{errors.map((e, i) => <li key={i}>{e}</li>)}</ul>}
       <div className="flex justify-end gap-2">
         <Button variant="outline" onClick={load}>Discard changes</Button>
-        <Button className="bg-green-600 hover:bg-green-700 text-white" disabled={saving} onClick={save}>{saving ? 'Saving…' : 'Save settings'}</Button>
+        <Button className="bg-primary hover:bg-primary-hover text-white" disabled={saving} onClick={save}>{saving ? 'Saving…' : 'Save settings'}</Button>
       </div>
     </div>
   );

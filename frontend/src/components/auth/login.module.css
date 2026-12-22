@@ -1,15 +1,33 @@
-/* Login page — HSNT WMS. Brand green follows globals.css (--primary #16a34a). */
+/* Login page — HSNT WMS. Brand green follows globals.css (--primary).
+ *
+ * This sheet stays a CSS module on purpose: the sign-in page is a marketing
+ * surface with gradients and a hero, and folding it into the shared utility
+ * layer would push a hundred one-off values into tokens every other page
+ * would then inherit. What it must not do is disagree with the tokens about
+ * the brand, so --brand reads the token.
+ *
+ * The literal #16a34a it used to carry is green-600, which gives white text
+ * 3.30:1 — below the 4.5:1 WCAG AA asks for. The token is green-700 at
+ * 5.02:1, and the page has three white-on-brand surfaces (lines 32, 227 and
+ * 556) that were failing because of it.
+ */
 
 .page {
-  --brand: #16a34a;
-  --brand-hover: #15803d;
+  --brand: var(--primary, #15803d);
+  --brand-hover: var(--primary-hover, #166534);
   --brand-bright: #22c55e;
   --brand-soft: #ecfdf3;
   --brand-tint: rgba(22, 163, 74, 0.1);
   --ink: #111827;
   --body: #374151;
-  --muted: #6b7280;
-  --faint: #9ca3af;
+  /* #6b7280 measured 4.39:1 on the sample tag's #f3f4f6 and 4.61:1 on the
+     panel - under the 4.5:1 AA asks of body text on at least one surface.
+     #5a6b7d is the same value --muted-foreground carries in globals.css and
+     clears every surface here: 5.48 on white, 5.23 on the panel, 4.98 on the
+     tag. --faint was #9ca3af at 2.42:1 on the panel, which the copyright line
+     actually sits on; it moves to the old --muted, still a step lighter. */
+  --muted: #5a6b7d;
+  --faint: #6b7280;
   --line: #e5e7eb;
   --field: #f6f8f7;
 
@@ -237,7 +255,7 @@
   line-height: 1.2;
 }
 .kpiLabel {
-  font-size: clamp(10px, 1.45cqw, 12px);
+  font-size: clamp(12px, 1.45cqw, 13px);
   color: var(--muted);
 }
 .kpiValue {
@@ -248,7 +266,7 @@
   color: var(--ink);
 }
 .kpiSub {
-  font-size: clamp(10px, 1.35cqw, 11.5px);
+  font-size: clamp(12px, 1.35cqw, 12.5px);
   font-weight: 600;
   color: var(--brand);
 }
@@ -305,7 +323,7 @@
   border-radius: 999px;
   background: #f3f4f6;
   border: 1px solid var(--line);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 500;
   color: var(--muted);
 }

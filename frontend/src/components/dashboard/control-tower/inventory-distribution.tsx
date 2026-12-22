@@ -53,8 +53,8 @@ export function InventoryDistribution({ data, loading, warehouseId }: { data: Da
             onSelect={(k) => router.push(HREF[k as StockKey])}
             center={
               <div>
-                <p className="text-2xl font-bold leading-none tabular-nums text-slate-900">{fmt.number(total)}</p>
-                <p className="mt-1 text-[11px] text-slate-500">{I.totalUnits}</p>
+                <p className="text-2xl font-bold leading-none tabular-nums text-foreground">{fmt.number(total)}</p>
+                <p className="mt-1 text-xs text-muted-foreground">{I.totalUnits}</p>
               </div>
             }
           />
@@ -67,13 +67,13 @@ export function InventoryDistribution({ data, loading, warehouseId }: { data: Da
                   onMouseEnter={() => setHover(s.key)}
                   onMouseLeave={() => setHover(null)}
                   title={I.openDetail}
-                  className={cn('group flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm transition-colors hover:bg-slate-50', hover === s.key && 'bg-slate-50')}
+                  className={cn('group flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm transition-colors hover:bg-muted', hover === s.key && 'bg-background')}
                 >
                   <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: s.color }} />
-                  <span className="min-w-0 flex-1 truncate text-slate-700">{s.label}</span>
-                  <span className="w-12 text-right text-xs tabular-nums text-slate-500">{fmt.percent(total ? s.value / total : 0, 1)}</span>
-                  <span className="w-12 text-right font-semibold tabular-nums text-slate-900">{fmt.number(s.value)}</span>
-                  <ChevronRight className="h-3.5 w-3.5 shrink-0 text-slate-300 group-hover:text-slate-500" />
+                  <span className="min-w-0 flex-1 truncate text-foreground-secondary">{s.label}</span>
+                  <span className="w-12 text-right text-xs tabular-nums text-muted-foreground">{fmt.percent(total ? s.value / total : 0, 1)}</span>
+                  <span className="w-12 text-right font-semibold tabular-nums text-foreground">{fmt.number(s.value)}</span>
+                  <ChevronRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground group-hover:text-muted-foreground" />
                 </button>
               </li>
             ))}
@@ -83,15 +83,15 @@ export function InventoryDistribution({ data, loading, warehouseId }: { data: Da
 
       {/* Low stock overview */}
       {data && (
-        <a href="#low-stock" className="mt-4 flex items-center justify-between gap-3 rounded-lg border border-slate-100 bg-slate-50/70 px-3 py-2.5 text-xs hover:border-slate-200">
-          <span className="font-semibold uppercase tracking-wide text-slate-500">{I.lowStockOverview}</span>
+        <a href="#low-stock" className="mt-4 flex items-center justify-between gap-3 rounded-lg border border-border bg-background/70 px-3 py-2.5 text-xs hover:border-border-strong">
+          <span className="font-semibold uppercase tracking-wide text-muted-foreground">{I.lowStockOverview}</span>
           {low && low.count > 0 ? (
-            <span className="text-right text-slate-700">
-              <span className="font-semibold text-red-600">{interpolate(I.productsBelowMin, { count: fmt.number(low.count) })}</span>
-              {low.count <= low.top.length && <span className="text-slate-500"> · {interpolate(I.totalShortage, { count: fmt.number(shortage) })}</span>}
+            <span className="text-right text-foreground-secondary">
+              <span className="font-semibold text-danger-foreground">{interpolate(I.productsBelowMin, { count: fmt.number(low.count) })}</span>
+              {low.count <= low.top.length && <span className="text-muted-foreground"> · {interpolate(I.totalShortage, { count: fmt.number(shortage) })}</span>}
             </span>
           ) : (
-            <span className="text-emerald-600">{I.healthy}</span>
+            <span className="text-primary">{I.healthy}</span>
           )}
         </a>
       )}

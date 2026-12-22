@@ -5,17 +5,20 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { BookCheck, ClipboardList, Plus, Search } from 'lucide-react';
 import { toast } from 'sonner';
-import { planningApi, warehouseApi } from '@/lib/api';
+import { planningApi, warehouseApi, localizeError} from '@/lib/api';
 import { PageHeader } from '@/components/layout/page-header';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Field, FlagPills, NumInput, PROJECT_TYPES, PlanStatusPill, RunStatusPill, SalesPill, SelectInput, TextInput } from '@/components/planning/shared';
 import { cn } from '@/lib/utils';
+import { keyActivate } from '@/lib/a11y';
+import { useT } from '@/i18n';
 
 const today = () => new Date().toISOString().slice(0, 10);
 
 export default function PlanningListPage() {
+  const { m } = useT();
   const router = useRouter();
   const [rows, setRows] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -25,31 +28,31 @@ export default function PlanningListPage() {
 
   const load = useCallback(async () => {
     setLoading(true);
-    try { setRows(await planningApi.list(filter)); } catch (e: any) { toast.error(e.message); } finally { setLoading(false); }
+    try { setRows(await planningApi.list(filter)); } catch (e: any) { toast.error(localizeError(e)); } finally { setLoading(false); }
   }, [filter]);
   useEffect(() => { load(); }, [load]);
   useEffect(() => { warehouseApi.list().then(setWarehouses).catch(() => setWarehouses([])); }, []);
 
   return (
-    <div className="p-6 space-y-5">
+    <div className="p-4 sm:p-6 space-y-5">
       <PageHeader
         title="Project Planning"
         subtitle="Plan manpower, materials, space, timeline and cost before a project starts. Planning only — nothing here reserves stock or creates orders."
         icon={ClipboardList}
         action={
           <div className="flex flex-wrap gap-2">
-            <Link href="/planning/templates" className="inline-flex h-9 items-center rounded-md border border-slate-200 bg-white px-3 text-sm text-slate-700 hover:bg-slate-50"><BookCheck className="h-4 w-4 mr-1.5" />Company templates</Link>
-            <Button className="bg-green-600 hover:bg-green-700 text-white" onClick={() => setOpen(true)}><Plus className="h-4 w-4 mr-1" />New project</Button>
+            <Link href="/planning/templates" className="inline-flex h-9 items-center rounded-md border border-border bg-card px-3 text-sm text-foreground-secondary hover:bg-muted"><BookCheck className="h-4 w-4 mr-1.5" />Company templates</Link>
+            <Button className="bg-primary hover:bg-primary-hover text-white" onClick={() => setOpen(true)}><Plus className="h-4 w-4 mr-1" />New project</Button>
           </div>
         }
       />
 
-      <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-3 flex flex-wrap gap-2 items-center">
+      <div className="bg-card rounded-xl border border-border shadow-sm p-3 flex flex-wrap gap-2 items-center">
         <div className="relative flex-1 min-w-[200px]">
-          <Search className="h-4 w-4 text-slate-400 absolute left-2.5 top-2.5" />
-          <TextInput aria-label="Search projects" className="pl-8" placeholder="Search by name or code" value={filter.search} onChange={(e) => setFilter({ ...filter, search: e.target.value })} />
+          <Search className="h-4 w-4 text-muted-foreground absolute left-2.5 top-2.5" />
+          <TextInput aria-label={m.common.a11y.searchProjects} className="pl-8" placeholder="Search by name or code" value={filter.search} onChange={(e) => setFilter({ ...filter, search: e.target.value })} />
         </div>
-        <SelectInput aria-label="Plan status" className="w-48" value={filter.status} onChange={(e) => setFilter({ ...filter, status: e.target.value })}>
+        <SelectInput aria-label={m.common.a11y.planStatus} className="w-48" value={filter.status} onChange={(e) => setFilter({ ...filter, status: e.target.value })}>
           <option value="">All active statuses</option>
           <option value="DRAFT">Draft</option>
           <option value="IN_REVIEW">In planning review</option>
@@ -57,44 +60,44 @@ export default function PlanningListPage() {
           <option value="PLAN_REJECTED">Plan rejected</option>
           <option value="ARCHIVED">Archived</option>
         </SelectInput>
-        <SelectInput aria-label="Purpose" className="w-44" value={filter.purpose} onChange={(e) => setFilter({ ...filter, purpose: e.target.value })}>
+        <SelectInput aria-label={m.common.a11y.purpose} className="w-44" value={filter.purpose} onChange={(e) => setFilter({ ...filter, purpose: e.target.value })}>
           <option value="">Plans and simulations</option>
           <option value="OPERATIONAL">Operational plans</option>
           <option value="SALES">Sales simulations</option>
         </SelectInput>
-        <SelectInput aria-label="Warehouse" className="w-48" value={filter.warehouseId} onChange={(e) => setFilter({ ...filter, warehouseId: e.target.value })}>
+        <SelectInput aria-label={m.common.a11y.warehouse} className="w-48" value={filter.warehouseId} onChange={(e) => setFilter({ ...filter, warehouseId: e.target.value })}>
           <option value="">All warehouses</option>
           {warehouses.map((w) => <option key={w.id} value={w.id}>{w.code} — {w.name}</option>)}
         </SelectInput>
       </div>
 
-      <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-x-auto">
+      <div className="bg-card rounded-xl border border-border shadow-sm overflow-x-auto">
         <table className="w-full text-sm min-w-[860px]">
-          <thead className="bg-slate-50 border-b border-slate-100">
-            <tr className="text-left text-xs uppercase text-slate-500">
-              <th className="px-4 py-3 font-medium">Project</th>
-              <th className="px-4 py-3 font-medium">Type</th>
-              <th className="px-4 py-3 font-medium">Warehouse</th>
-              <th className="px-4 py-3 font-medium">Dates</th>
-              <th className="px-4 py-3 font-medium">Plan status</th>
-              <th className="px-4 py-3 font-medium">Latest calculation</th>
+          <thead className="table-head border-b border-border">
+            <tr className="text-left">
+              <th className="px-4 py-cell">Project</th>
+              <th className="px-4 py-cell">Type</th>
+              <th className="px-4 py-cell">Warehouse</th>
+              <th className="px-4 py-cell">Dates</th>
+              <th className="px-4 py-cell">Plan status</th>
+              <th className="px-4 py-cell">Latest calculation</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-50">
-            {loading ? [...Array(4)].map((_, i) => <tr key={i}><td colSpan={6} className="px-4 py-3"><Skeleton className="h-6" /></td></tr>)
-              : rows.length === 0 ? <tr><td colSpan={6} className="px-4 py-12 text-center text-slate-400">No projects yet. Create one to start planning.</td></tr>
+          <tbody className="divide-y divide-border">
+            {loading ? [...Array(4)].map((_, i) => <tr key={i}><td colSpan={6} className="px-4 py-cell"><Skeleton className="h-6" /></td></tr>)
+              : rows.length === 0 ? <tr><td colSpan={6} className="px-4 py-10 text-center text-muted-foreground">No projects yet. Create one to start planning.</td></tr>
               : rows.map((p) => (
-                <tr key={p.id} className="hover:bg-slate-50/60 cursor-pointer" onClick={() => router.push(`/planning/project?id=${p.id}`)}>
-                  <td className="px-4 py-3">
-                    <Link href={`/planning/project?id=${p.id}`} className="font-medium text-slate-900 hover:text-green-700" onClick={(e) => e.stopPropagation()}>{p.name}</Link>
-                    <p className="text-xs text-slate-400 font-mono">{p.code}</p>
+                <tr key={p.id} className="hover:bg-muted/60 cursor-pointer" onClick={() => router.push(`/planning/project?id=${p.id}`)} tabIndex={0} onKeyDown={keyActivate}>
+                  <td className="px-4 py-cell">
+                    <Link href={`/planning/project?id=${p.id}`} className="-my-1 inline-flex min-h-6 items-center rounded px-1 -mx-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring font-medium text-foreground hover:text-primary" onClick={(e) => e.stopPropagation()}>{p.name}</Link>
+                    <p className="text-xs text-muted-foreground font-mono">{p.code}</p>
                   </td>
-                  <td className="px-4 py-3 text-slate-600">{PROJECT_TYPES[p.projectType] ?? p.projectType}</td>
-                  <td className="px-4 py-3 text-slate-600">{p.warehouse?.code ?? '—'}</td>
-                  <td className="px-4 py-3 text-slate-600 text-xs">{p.plannedStart?.slice(0, 10)} → {p.targetEnd?.slice(0, 10)}</td>
-                  <td className="px-4 py-3">{p.purpose === 'SALES' ? <SalesPill status={p.planStatus} /> : <PlanStatusPill status={p.planStatus} />}</td>
-                  <td className="px-4 py-3 space-y-1">
-                    {p.latestRun ? <><RunStatusPill status={p.latestRun.overallStatus} /><FlagPills flags={p.latestRun.flags.filter((f: string) => f !== 'INSUFFICIENT_DATA')} /></> : <span className="text-xs text-slate-400">Not calculated</span>}
+                  <td className="px-4 py-cell text-foreground-secondary">{PROJECT_TYPES[p.projectType] ?? p.projectType}</td>
+                  <td className="px-4 py-cell text-foreground-secondary">{p.warehouse?.code ?? '—'}</td>
+                  <td className="px-4 py-cell text-foreground-secondary text-xs">{p.plannedStart?.slice(0, 10)} → {p.targetEnd?.slice(0, 10)}</td>
+                  <td className="px-4 py-cell">{p.purpose === 'SALES' ? <SalesPill status={p.planStatus} /> : <PlanStatusPill status={p.planStatus} />}</td>
+                  <td className="px-4 py-cell space-y-1">
+                    {p.latestRun ? <><RunStatusPill status={p.latestRun.overallStatus} /><FlagPills flags={p.latestRun.flags.filter((f: string) => f !== 'INSUFFICIENT_DATA')} /></> : <span className="text-xs text-muted-foreground">Not calculated</span>}
                   </td>
                 </tr>
               ))}
@@ -108,6 +111,7 @@ export default function PlanningListPage() {
 }
 
 function CreateDialog({ open, onOpenChange, warehouses, onCreated }: { open: boolean; onOpenChange: (v: boolean) => void; warehouses: any[]; onCreated: (id: string) => void }) {
+  const { m } = useT();
   const [form, setForm] = useState<any>({ purpose: 'OPERATIONAL', name: '', projectType: 'REPAIR', warehouseId: '', plannedStart: today(), targetEnd: '', quantity: null, currency: 'THB', customer: '', priority: 'NORMAL', description: '' });
   const [saving, setSaving] = useState(false);
   const [templates, setTemplates] = useState<any[]>([]);
@@ -127,7 +131,7 @@ function CreateDialog({ open, onOpenChange, warehouses, onCreated }: { open: boo
       const p = await planningApi.create(dto);
       toast.success(`Project ${p.code} created`);
       onCreated(p.id);
-    } catch (e: any) { toast.error(e.message); } finally { setSaving(false); }
+    } catch (e: any) { toast.error(localizeError(e)); } finally { setSaving(false); }
   }
 
   return (
@@ -137,15 +141,15 @@ function CreateDialog({ open, onOpenChange, warehouses, onCreated }: { open: boo
           <DialogTitle>New planning project</DialogTitle>
           <DialogDescription>Start from a company template to get confirmed standard times, or from a blank workflow where you enter the times, workstations and yields.</DialogDescription>
         </DialogHeader>
-        <div className="grid sm:grid-cols-2 gap-2" role="radiogroup" aria-label="Purpose">
+        <div className="grid sm:grid-cols-2 gap-2" role="radiogroup" aria-label={m.common.a11y.purpose}>
           {([
             ['OPERATIONAL', 'Operational plan', 'Real work: checks live stock, can be submitted for approval.'],
             ['SALES', 'Sales simulation', 'For quotes and presentations: no stock check, never approved, never counts as demand.'],
           ] as const).map(([k, label, hint]) => (
             <button key={k} type="button" role="radio" aria-checked={form.purpose === k} onClick={() => set('purpose', k)}
-              className={cn('text-left rounded-lg border px-3 py-2', form.purpose === k ? 'border-green-500 bg-green-50 ring-1 ring-green-500' : 'border-slate-200 hover:bg-slate-50')}>
-              <span className="block text-sm font-medium text-slate-900">{label}</span>
-              <span className="block text-xs text-slate-500 mt-0.5">{hint}</span>
+              className={cn('text-left rounded-lg border px-3 py-2', form.purpose === k ? 'border-primary bg-accent ring-1 ring-ring' : 'border-border hover:bg-muted')}>
+              <span className="block text-sm font-medium text-foreground">{label}</span>
+              <span className="block text-xs text-muted-foreground mt-0.5">{hint}</span>
             </button>
           ))}
         </div>
@@ -153,7 +157,7 @@ function CreateDialog({ open, onOpenChange, warehouses, onCreated }: { open: boo
           <Field label="Start from" className="sm:col-span-2"
             hint={chosen ? `${chosen.stageCount} stages with confirmed standard values${chosen.materialCount ? ` and ${chosen.materialCount} material${chosen.materialCount > 1 ? 's' : ''} per unit` : ''}. Confirmed by ${chosen.confirmedBy ?? '—'}. You still enter quantity, dates, people and costs.`
               : templates.length ? 'Blank workflow: stage structure only.' : 'No confirmed company template yet — see Company templates.'}>
-            <SelectInput aria-label="Start from" value={form.companyTemplateId ?? ''} onChange={(e) => {
+            <SelectInput aria-label={m.common.a11y.startFrom} value={form.companyTemplateId ?? ''} onChange={(e) => {
               const t = templates.find((x) => x.id === e.target.value);
               setForm((f: any) => ({ ...f, companyTemplateId: e.target.value, ...(t ? { projectType: t.projectType } : {}) }));
             }}>
@@ -187,7 +191,7 @@ function CreateDialog({ open, onOpenChange, warehouses, onCreated }: { open: boo
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
-          <Button className="bg-green-600 hover:bg-green-700 text-white" disabled={!valid || saving} onClick={save}>{saving ? 'Creating…' : 'Create project'}</Button>
+          <Button className="bg-primary hover:bg-primary-hover text-white" disabled={!valid || saving} onClick={save}>{saving ? 'Creating…' : 'Create project'}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

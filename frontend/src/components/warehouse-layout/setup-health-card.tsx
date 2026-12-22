@@ -47,20 +47,20 @@ export function SetupHealthCard({ wh, placement, onRack, showMasterLink = true }
       <span className="ml-1 inline-flex flex-wrap items-center gap-1 align-middle">
         {shown.map((r) => onRack ? (
           <button key={r.id} type="button" onClick={() => onRack(r.id)}
-            className="rounded border border-amber-300 bg-white px-1.5 py-px font-mono text-[11px] text-amber-900 hover:border-amber-500 hover:bg-amber-100">
+            className="rounded border border-warning-border bg-card px-1.5 py-px font-mono text-xs text-warning-foreground hover:border-warning-border hover:bg-warning-subtle">
             {r.code}
           </button>
         ) : (
-          <span key={r.id} className="rounded border border-amber-200 bg-white px-1.5 py-px font-mono text-[11px] text-amber-900">{r.code}</span>
+          <span key={r.id} className="rounded border border-warning-border bg-card px-1.5 py-px font-mono text-xs text-warning-foreground">{r.code}</span>
         ))}
-        {item.racks.length > MAX_CODES && <span className="text-[11px] text-amber-800/70">{t(S.more, { n: item.racks.length - MAX_CODES })}</span>}
+        {item.racks.length > MAX_CODES && <span className="text-xs text-warning-foreground/70">{t(S.more, { n: item.racks.length - MAX_CODES })}</span>}
       </span>
     );
   };
   const section = (head: string, items: HealthItem<string>[]) => items.length > 0 && (
     <div className="min-w-0">
-      <p className="text-[11px] font-semibold uppercase tracking-wide text-amber-800/80">{head}</p>
-      <ul className="mt-1 space-y-1 pl-4 text-xs text-amber-900">
+      <p className="text-xs font-semibold uppercase tracking-wide text-warning-foreground/80">{head}</p>
+      <ul className="mt-1 space-y-1 pl-4 text-xs text-warning-foreground">
         {items.map((g) => (
           <li key={g.key} className="list-disc break-words leading-relaxed">{text(g.key, g.racks.length)}{codes(g)}</li>
         ))}
@@ -69,17 +69,17 @@ export function SetupHealthCard({ wh, placement, onRack, showMasterLink = true }
   );
 
   return (
-    <div className="rounded-2xl border border-amber-200 bg-amber-50/60 px-4 py-3">
+    <div className="rounded-2xl border border-warning-border bg-warning-subtle/60 px-4 py-3">
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
         <div className="flex min-w-0 items-start gap-2">
-          <AlertTriangle className="mt-0.5 h-4 w-4 flex-shrink-0 text-amber-600" />
+          <AlertTriangle className="mt-0.5 h-4 w-4 flex-shrink-0 text-warning-foreground" />
           <div className="min-w-0">
-            <p className="text-sm font-semibold text-amber-900">{t(h.missing.length ? S.title : S.titleCheck, { code: wh.code })}</p>
-            <p className="text-xs text-amber-800/80">{h.missing.length ? S.hint : ''} {onRack ? (showMasterLink ? S.clickZoom : S.clickOpen) : ''}</p>
+            <p className="text-sm font-semibold text-warning-foreground">{t(h.missing.length ? S.title : S.titleCheck, { code: wh.code })}</p>
+            <p className="text-xs text-warning-foreground/80">{h.missing.length ? S.hint : ''} {onRack ? (showMasterLink ? S.clickZoom : S.clickOpen) : ''}</p>
           </div>
         </div>
         {showMasterLink && (
-          <Link href="/warehouse-master" className="inline-flex items-center gap-1 text-xs font-medium text-emerald-700 underline-offset-2 hover:underline">
+          <Link href="/warehouse-master" className="inline-flex items-center gap-1 text-xs font-medium text-primary underline-offset-2 hover:underline">
             {S.open} <ExternalLink className="h-3 w-3" />
           </Link>
         )}

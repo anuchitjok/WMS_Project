@@ -7,7 +7,7 @@ import { Grid3x3, Pencil, Power, PowerOff, Trash2, Wand2, CheckSquare, Square } 
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { warehouseMasterApi } from '@/lib/api';
+import { warehouseMasterApi, localizeError} from '@/lib/api';
 import { warehouseSpaceApi, type BulkDeleteSlotsResult, type GenerateSlotsResult, type SlotChanges } from '@/lib/api-warehouse';
 import { labelOf, useT } from '@/i18n';
 import { cn } from '@/lib/utils';
@@ -15,6 +15,7 @@ import { PrintLocationLabelsButton } from '@/components/documents/print-location
 import { LengthInput, LengthUnitPicker, useLengthUnit } from '@/components/ui/length-input';
 import { formatLength, lengthUnitLabel } from '@/lib/length';
 import { Fact, Field, Pill, SLOT_STATUSES, SLOT_STATUS_STYLE, SLOT_TYPES, isPos, optNum, rackCategoryOf, selectClass } from './shared';
+import { keyActivate } from '@/lib/a11y';
 
 /**
  * "2.5 x 1 x 2.5 m" - stored centimetres shown in the unit the user picked (RQ1).
@@ -51,7 +52,7 @@ export function RackDetail({ rack, warehouse, canEditLayout, onEdit, onDelete, o
       await onChanged();
     } catch (err: any) {
       // 409: something still depends on this rack — show what the server says.
-      toast.error(err.message);
+      toast.error(localizeError(err));
     } finally { setBusyActive(false); }
   }
 
@@ -68,16 +69,16 @@ export function RackDetail({ rack, warehouse, canEditLayout, onEdit, onDelete, o
 
   return (
     <div className="space-y-4">
-      <section className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
-        <nav className="text-xs text-slate-500 mb-1">{warehouse.code} · {warehouse.name}</nav>
+      <section className="bg-card border border-border rounded-xl p-5 shadow-sm">
+        <nav className="text-xs text-muted-foreground mb-1">{warehouse.code} · {warehouse.name}</nav>
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
-              <h2 className="text-lg font-semibold text-slate-900">{rack.code}</h2>
+              <h2 className="text-lg font-semibold text-foreground">{rack.code}</h2>
               <Pill tone="green">{wm.category[cat]}</Pill>
               {!active && <Pill>{wm.detail.inactive}</Pill>}
             </div>
-            {(rack.name || rack.zone) && <p className="text-sm text-slate-600">{[rack.name, rack.zone && `${wm.detail.zone} ${rack.zone}`].filter(Boolean).join(' · ')}</p>}
+            {(rack.name || rack.zone) && <p className="text-sm text-foreground-secondary">{[rack.name, rack.zone && `${wm.detail.zone} ${rack.zone}`].filter(Boolean).join(' · ')}</p>}
           </div>
           {canEditLayout && (
             <div className="flex flex-wrap gap-2">
@@ -85,42 +86,42 @@ export function RackDetail({ rack, warehouse, canEditLayout, onEdit, onDelete, o
               <Button size="sm" variant="outline" className="gap-1.5" disabled={busyActive} onClick={toggleActive}>
                 {active ? <><PowerOff className="w-4 h-4" /> {wm.actions.deactivateRack}</> : <><Power className="w-4 h-4" /> {wm.actions.activateRack}</>}
               </Button>
-              <Button size="sm" variant="outline" className="gap-1.5 text-red-600 hover:text-red-700" onClick={onDelete}><Trash2 className="w-4 h-4" /> {wm.actions.deleteRack}</Button>
+              <Button size="sm" variant="outline" className="gap-1.5 text-danger-foreground hover:text-danger-foreground" onClick={onDelete}><Trash2 className="w-4 h-4" /> {wm.actions.deleteRack}</Button>
             </div>
           )}
         </div>
         {!active && (
-          <p className="mt-3 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-600">{wm.rack.inactiveNote}</p>
+          <p className="mt-3 rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground-secondary">{wm.rack.inactiveNote}</p>
         )}
-        {canEditLayout && active && <p className="mt-2 text-xs text-slate-500">{wm.rack.deactivateVsDelete}</p>}
+        {canEditLayout && active && <p className="mt-2 text-xs text-muted-foreground">{wm.rack.deactivateVsDelete}</p>}
         <dl className="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <Fact label={wm.rack.template}>{rack.rackTypeMaster ? `${rack.rackTypeMaster.code} · ${rack.rackTypeMaster.name}` : <span className="text-slate-500 font-normal">{wm.rack.noTemplate}</span>}</Fact>
+          <Fact label={wm.rack.template}>{rack.rackTypeMaster ? `${rack.rackTypeMaster.code} · ${rack.rackTypeMaster.name}` : <span className="text-muted-foreground font-normal">{wm.rack.noTemplate}</span>}</Fact>
           <Fact label={wm.rack.size}>
             {size.lengthCm != null && size.widthCm != null
-              ? <><Dims l={size.lengthCm} w={size.widthCm} h={size.heightCm} />{fromTemplate && <span className="block text-xs text-slate-500 font-normal">{wm.rack.sizeFromTemplate}</span>}</>
-              : <span className="text-slate-500 font-normal">{wm.warehouse.sizeUnknown}</span>}
+              ? <><Dims l={size.lengthCm} w={size.widthCm} h={size.heightCm} />{fromTemplate && <span className="block text-xs text-muted-foreground font-normal">{wm.rack.sizeFromTemplate}</span>}</>
+              : <span className="text-muted-foreground font-normal">{wm.warehouse.sizeUnknown}</span>}
           </Fact>
           <Fact label={wm.rack.grid}>{rack.levels} × {rack.columns} = {rack.levels * rack.columns}</Fact>
           <Fact label={wm.rack.slotSize}>
             {ss?.lengthCm != null && ss?.widthCm != null
               ? <><Dims l={ss.lengthCm} w={ss.widthCm} h={ss.heightCm} />
-                  <span className="block text-xs text-slate-500 font-normal">{t(m.space.unit.m2, { value: fmt.number(ss.areaM2, 3) })}{ss.volumeM3 != null ? ` · ${t(m.space.unit.m3, { value: fmt.number(ss.volumeM3, 3) })}` : ''}</span></>
-              : <span className="text-slate-500 font-normal text-xs">{wm.rack.slotSizeUnknown}</span>}
+                  <span className="block text-xs text-muted-foreground font-normal">{t(m.space.unit.m2, { value: fmt.number(ss.areaM2, 3) })}{ss.volumeM3 != null ? ` · ${t(m.space.unit.m3, { value: fmt.number(ss.volumeM3, 3) })}` : ''}</span></>
+              : <span className="text-muted-foreground font-normal text-xs">{wm.rack.slotSizeUnknown}</span>}
           </Fact>
         </dl>
       </section>
 
       {canEditLayout && <GeneratePanel rack={rack} onDone={onChanged} />}
 
-      <section className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
+      <section className="bg-card border border-border rounded-xl p-5 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-sm font-semibold text-slate-900 flex items-center gap-2"><Grid3x3 className="w-4 h-4 text-slate-400" /> {wm.rack.slotsTitle} <span className="text-slate-500 font-normal">({slots.length})</span></h3>
+          <h3 className="text-sm font-semibold text-foreground flex items-center gap-2"><Grid3x3 className="w-4 h-4 text-muted-foreground" /> {wm.rack.slotsTitle} <span className="text-muted-foreground font-normal">({slots.length})</span></h3>
           {canEditLayout && slots.length > 0 && (
             <div className="flex flex-wrap items-center gap-2">
-              <Button size="sm" variant={multi ? 'default' : 'outline'} className={cn('gap-1.5', multi && 'bg-green-600 hover:bg-green-700 text-white')} onClick={() => setMulti((v) => !v)}>
+              <Button size="sm" variant={multi ? 'default' : 'outline'} className={cn('gap-1.5', multi && 'bg-primary hover:bg-primary-hover text-white')} onClick={() => setMulti((v) => !v)}>
                 {multi ? <CheckSquare className="w-4 h-4" /> : <Square className="w-4 h-4" />} {wm.rack.multiSelect}
               </Button>
-              {selected.length > 1 && <span className="text-sm text-slate-600">{t(wm.rack.selectedCount, { count: selected.length })}</span>}
+              {selected.length > 1 && <span className="text-sm text-foreground-secondary">{t(wm.rack.selectedCount, { count: selected.length })}</span>}
               <Button size="sm" variant="outline" onClick={() => { setMulti(true); setSelected(slots.map((s) => s.id)); }}>{wm.rack.selectAll}</Button>
               {/* Empty = no stock in it now (stock history does not count, G3) */}
               <Button size="sm" variant="outline" disabled={!slots.some((s) => !(s._count?.stockItems > 0))}
@@ -129,7 +130,7 @@ export function RackDetail({ rack, warehouse, canEditLayout, onEdit, onDelete, o
             </div>
           )}
         </div>
-        <p className="mt-1 text-sm text-slate-500">{slots.length ? wm.rack.slotsHint : wm.rack.noSlots}</p>
+        <p className="mt-1 text-sm text-muted-foreground">{slots.length ? wm.rack.slotsHint : wm.rack.noSlots}</p>
         {slots.length > 0 && (
           <>
             <SlotGrid rack={rack} slots={slots} selected={selected} onPick={pick} />
@@ -182,25 +183,25 @@ function GeneratePanel({ rack, onDone }: { rack: any; onDone: () => Promise<void
       const r = await warehouseSpaceApi.generateSlots(rack.id, lv, cl, isPreview);
       if (isPreview) setPreview(r);
       else { toast.success(t(g.created, { count: r.created })); setPreview(null); await onDone(); }
-    } catch (err: any) { toast.error(err.message); } finally { setBusy(false); }
+    } catch (err: any) { toast.error(localizeError(err)); } finally { setBusy(false); }
   }
 
   const shown = preview?.slots.slice(0, 60) ?? [];
   return (
-    <section className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
-      <h3 className="text-sm font-semibold text-slate-900 flex items-center gap-2"><Wand2 className="w-4 h-4 text-slate-400" /> {g.title}</h3>
-      <p className="mt-1 text-sm text-slate-500">{t(g.hint, { example: `${rack.code}-01-08` })}</p>
-      <p className="mt-1 text-sm text-slate-500">{t(g.rackGrid, { levels: rackLv, columns: rackCl, n: rackLv * rackCl })}</p>
+    <section className="bg-card border border-border rounded-xl p-5 shadow-sm">
+      <h3 className="text-sm font-semibold text-foreground flex items-center gap-2"><Wand2 className="w-4 h-4 text-muted-foreground" /> {g.title}</h3>
+      <p className="mt-1 text-sm text-muted-foreground">{t(g.hint, { example: `${rack.code}-01-08` })}</p>
+      <p className="mt-1 text-sm text-muted-foreground">{t(g.rackGrid, { levels: rackLv, columns: rackCl, n: rackLv * rackCl })}</p>
       <div className="mt-3 flex flex-wrap items-end gap-3">
         <Field label={g.levels}><Input type="number" min={1} max={99} value={levels} onChange={(e) => { setLevels(e.target.value); setPreview(null); }} className="w-24" /></Field>
         <Field label={g.columns}><Input type="number" min={1} max={99} value={columns} onChange={(e) => { setColumns(e.target.value); setPreview(null); }} className="w-24" /></Field>
         <Button variant="outline" onClick={() => run(true)} disabled={busy || !valid}>{g.preview}</Button>
         {preview && preview.toCreate > 0 && (
-          <Button className="bg-green-600 hover:bg-green-700 text-white" onClick={() => run(false)} disabled={busy}>{t(g.create, { count: preview.toCreate })}</Button>
+          <Button className="bg-primary hover:bg-primary-hover text-white" onClick={() => run(false)} disabled={busy}>{t(g.create, { count: preview.toCreate })}</Button>
         )}
       </div>
       {offGrid && (
-        <div className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">
+        <div className="mt-3 rounded-lg bg-warning-subtle px-3 py-2 text-sm text-warning-foreground">
           <p>{t(g.offGrid, { levels: lv, columns: cl, rackLevels: rackLv, rackColumns: rackCl })}</p>
           <button type="button" onClick={useRackGrid} className="mt-1 text-xs font-medium underline">
             {t(g.useRackGrid, { levels: rackLv, columns: rackCl })}
@@ -208,15 +209,15 @@ function GeneratePanel({ rack, onDone }: { rack: any; onDone: () => Promise<void
         </div>
       )}
       {preview && (
-        <div className="mt-3 rounded-lg border border-slate-200 bg-slate-50/60 p-3">
-          <p className="text-sm text-slate-700">{t(g.summary, { total: preview.total, toCreate: preview.toCreate, existing: preview.existing })}</p>
-          {preview.toCreate === 0 && <p className="text-sm text-slate-500 mt-1">{g.nothingToCreate}</p>}
+        <div className="mt-3 rounded-lg border border-border bg-background/60 p-3">
+          <p className="text-sm text-foreground-secondary">{t(g.summary, { total: preview.total, toCreate: preview.toCreate, existing: preview.existing })}</p>
+          {preview.toCreate === 0 && <p className="text-sm text-muted-foreground mt-1">{g.nothingToCreate}</p>}
           <div className="mt-2 flex flex-wrap gap-1.5">
             {shown.map((s) => (
-              <span key={s.code} className={cn('rounded-md border px-1.5 py-0.5 text-xs tabular-nums', s.exists ? 'border-slate-200 bg-white text-slate-400 line-through' : 'border-green-200 bg-green-50 text-green-800')}
+              <span key={s.code} className={cn('rounded-md border px-1.5 py-0.5 text-xs tabular-nums', s.exists ? 'border-border bg-card text-muted-foreground line-through' : 'border-success-border bg-accent text-primary')}
                 title={s.exists ? g.exists : g.new}>{s.code}</span>
             ))}
-            {preview.slots.length > shown.length && <span className="text-xs text-slate-500 self-center">{t(g.moreCodes, { count: preview.slots.length - shown.length })}</span>}
+            {preview.slots.length > shown.length && <span className="text-xs text-muted-foreground self-center">{t(g.moreCodes, { count: preview.slots.length - shown.length })}</span>}
           </div>
         </div>
       )}
@@ -246,20 +247,20 @@ function SlotGrid({ rack, slots, selected, onPick }: { rack: any; slots: any[]; 
   return (
     <div className="mt-3 overflow-x-auto">
       <table className="border-separate border-spacing-1">
-        <thead>
+        <thead className="table-head">
           <tr>
             <th />
-            {cols.map((c) => <th key={c} className="text-xs font-medium text-slate-500 px-1">{t(wm.rack.column, { n: c })}</th>)}
+            {cols.map((c) => <th key={c} className="px-1">{t(wm.rack.column, { n: c })}</th>)}
           </tr>
         </thead>
         <tbody>
           {levels.map((lv) => (
             <tr key={lv}>
-              <th className="text-xs font-medium text-slate-500 pr-2 text-right whitespace-nowrap">{t(wm.rack.level, { n: String(lv).padStart(2, '0') })}</th>
+              <th className="text-xs font-medium text-muted-foreground pr-2 text-right whitespace-nowrap">{t(wm.rack.level, { n: String(lv).padStart(2, '0') })}</th>
               {cols.map((c) => {
                 const cell = byCell.get(`${lv}-${c}`) ?? [];
                 const s = cell[0];
-                if (!s) return <td key={c}><div className="h-12 min-w-[64px] rounded-md border border-dashed border-slate-200" /></td>;
+                if (!s) return <td key={c}><div className="h-12 min-w-[64px] rounded-md border border-dashed border-border" /></td>;
                 const isSel = cell.some((x) => selected.includes(x.id));
                 return (
                   <td key={c}>
@@ -268,7 +269,7 @@ function SlotGrid({ rack, slots, selected, onPick }: { rack: any; slots: any[]; 
                       title={`${s.code} · ${labelOf(wm.slotStatus, s.status)}`}
                       className={cn('h-12 min-w-[64px] w-full rounded-md border px-1.5 text-left transition-shadow',
                         SLOT_STATUS_STYLE[s.status] ?? SLOT_STATUS_STYLE.EMPTY,
-                        isSel && 'ring-2 ring-green-600 ring-offset-1')}>
+                        isSel && 'ring-2 ring-ring ring-offset-1')}>
                       <span className="block text-xs font-medium tabular-nums truncate">{short(s.code)}</span>
                       <span className="block text-xs opacity-80 truncate">
                         {(s._count?.stockItems ?? 0) > 0 ? `${s._count.stockItems}` : labelOf(wm.slotStatus, s.status)}
@@ -289,7 +290,7 @@ function SlotGrid({ rack, slots, selected, onPick }: { rack: any; slots: any[]; 
 function Legend() {
   const { m } = useT();
   return (
-    <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500">
+    <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
       <span>{m.warehouseMaster.rack.legend}:</span>
       {SLOT_STATUSES.map((s) => (
         <span key={s} className="inline-flex items-center gap-1">
@@ -306,29 +307,29 @@ function AllSlotsList({ slots, selected, onPick }: { slots: any[]; selected: str
   const wm = m.warehouseMaster;
   return (
     <details className="mt-4">
-      <summary className="cursor-pointer text-sm text-slate-600 hover:text-slate-800">{wm.rack.allSlots}</summary>
-      <div className="mt-2 overflow-x-auto rounded-lg border border-slate-200">
+      <summary className="cursor-pointer text-sm text-foreground-secondary hover:text-foreground">{wm.rack.allSlots}</summary>
+      <div className="mt-2 overflow-x-auto rounded-lg border border-border">
         <table className="w-full text-sm">
-          <thead className="bg-slate-50 text-xs uppercase text-slate-500">
+          <thead className="table-head">
             <tr>
-              <th className="text-left font-medium px-3 py-2">{wm.detail.code}</th>
-              <th className="text-left font-medium px-3 py-2">{wm.slot.position}</th>
-              <th className="text-left font-medium px-3 py-2">{wm.slot.type}</th>
-              <th className="text-left font-medium px-3 py-2">{wm.slot.status}</th>
-              <th className="text-right font-medium px-3 py-2">{wm.slot.capacity}</th>
-              <th className="text-right font-medium px-3 py-2">{wm.slot.stock}</th>
+              <th className="text-left px-3 py-cell">{wm.detail.code}</th>
+              <th className="text-left px-3 py-cell">{wm.slot.position}</th>
+              <th className="text-left px-3 py-cell">{wm.slot.type}</th>
+              <th className="text-left px-3 py-cell">{wm.slot.status}</th>
+              <th className="text-right px-3 py-cell">{wm.slot.capacity}</th>
+              <th className="text-right px-3 py-cell">{wm.slot.stock}</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100">
+          <tbody className="divide-y divide-border">
             {slots.map((s) => (
               <tr key={s.id} onClick={(e) => onPick(s.id, e.ctrlKey || e.metaKey || e.shiftKey)}
-                className={cn('cursor-pointer', selected.includes(s.id) ? 'bg-green-50' : 'hover:bg-slate-50')}>
-                <td className="px-3 py-1.5 font-medium text-slate-800">{s.code}</td>
-                <td className="px-3 py-1.5 text-slate-600">{t(wm.slot.positionValue, { level: s.level, column: s.column })}</td>
-                <td className="px-3 py-1.5 text-slate-600">{labelOf(wm.slotType, s.slotType)}</td>
-                <td className="px-3 py-1.5 text-slate-600">{labelOf(wm.slotStatus, s.status)}</td>
-                <td className="px-3 py-1.5 text-right tabular-nums">{s.capacity}</td>
-                <td className="px-3 py-1.5 text-right tabular-nums">{s._count?.stockItems ?? 0}</td>
+                className={cn('cursor-pointer', selected.includes(s.id) ? 'bg-accent' : 'hover:bg-muted')} tabIndex={0} onKeyDown={keyActivate}>
+                <td className="px-3 py-cell font-medium text-foreground">{s.code}</td>
+                <td className="px-3 py-cell text-foreground-secondary">{t(wm.slot.positionValue, { level: s.level, column: s.column })}</td>
+                <td className="px-3 py-cell text-foreground-secondary">{labelOf(wm.slotType, s.slotType)}</td>
+                <td className="px-3 py-cell text-foreground-secondary">{labelOf(wm.slotStatus, s.status)}</td>
+                <td className="px-3 py-cell text-right tabular-nums">{s.capacity}</td>
+                <td className="px-3 py-cell text-right tabular-nums">{s._count?.stockItems ?? 0}</td>
               </tr>
             ))}
           </tbody>
@@ -375,7 +376,7 @@ function SlotEditor({ slot, canEdit, onSaved, onDeleted }: { slot: any; canEdit:
       });
       toast.success(sl.saved);
       await onSaved();
-    } catch (err: any) { toast.error(err.message); } finally { setBusy(false); }
+    } catch (err: any) { toast.error(localizeError(err)); } finally { setBusy(false); }
   }
 
   async function del() {
@@ -386,14 +387,14 @@ function SlotEditor({ slot, canEdit, onSaved, onDeleted }: { slot: any; canEdit:
       await warehouseMasterApi.deleteSlot(slot.id);
       toast.success(sl.deleted);
       await onDeleted();
-    } catch (err: any) { toast.error(err.message); } finally { setBusy(false); setConfirmDel(false); }
+    } catch (err: any) { toast.error(localizeError(err)); } finally { setBusy(false); setConfirmDel(false); }
   }
 
   return (
-    <form onSubmit={save} className="mt-4 rounded-lg border border-green-200 bg-green-50/30 p-4 space-y-3">
+    <form onSubmit={save} className="mt-4 rounded-lg border border-success-border bg-accent/30 p-4 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h4 className="text-sm font-semibold text-slate-900">{t(sl.editTitle, { code: slot.code })}</h4>
-        <div className="flex items-center gap-2 text-xs text-slate-500">
+        <h4 className="text-sm font-semibold text-foreground">{t(sl.editTitle, { code: slot.code })}</h4>
+        <div className="flex items-center gap-2 text-xs text-muted-foreground">
           <LengthUnitPicker />
           <span>{t(sl.positionValue, { level: slot.level, column: slot.column })}</span>
           <Pill>{labelOf(m.warehouseMaster.slotStatus, slot.status)}</Pill>
@@ -418,19 +419,19 @@ function SlotEditor({ slot, canEdit, onSaved, onDeleted }: { slot: any; canEdit:
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             {!confirmDel ? (
-              <Button type="button" size="sm" variant="ghost" className="gap-1.5 text-red-600 hover:text-red-700" disabled={busy || stock > 0} onClick={() => setConfirmDel(true)}>
+              <Button type="button" size="sm" variant="ghost" className="gap-1.5 text-danger-foreground hover:text-danger-foreground" disabled={busy || stock > 0} onClick={() => setConfirmDel(true)}>
                 <Trash2 className="w-4 h-4" /> {sl.delete}
               </Button>
             ) : (
               <>
-                <span className="text-sm text-slate-600">{t(sl.deleteConfirm, { code: slot.code })}</span>
-                <Button type="button" size="sm" className="bg-red-600 hover:bg-red-700 text-white" disabled={busy} onClick={del}>{m.common.actions.delete}</Button>
+                <span className="text-sm text-foreground-secondary">{t(sl.deleteConfirm, { code: slot.code })}</span>
+                <Button type="button" size="sm" className="bg-destructive hover:bg-destructive/90 text-white" disabled={busy} onClick={del}>{m.common.actions.delete}</Button>
                 <Button type="button" size="sm" variant="outline" onClick={() => setConfirmDel(false)}>{m.common.actions.cancel}</Button>
               </>
             )}
-            {stock > 0 && <span className="text-xs text-slate-500">{sl.deleteBlocked}</span>}
+            {stock > 0 && <span className="text-xs text-muted-foreground">{sl.deleteBlocked}</span>}
           </div>
-          <Button type="submit" size="sm" className="bg-green-600 hover:bg-green-700 text-white" disabled={busy}>{busy ? m.common.actions.saving : m.common.actions.save}</Button>
+          <Button type="submit" size="sm" className="bg-primary hover:bg-primary-hover text-white" disabled={busy}>{busy ? m.common.actions.saving : m.common.actions.save}</Button>
         </div>
       )}
     </form>
@@ -451,7 +452,7 @@ function BulkDelete({ ids, onDone }: { ids: string[]; onDone: () => Promise<void
   async function check() {
     setBusy(true);
     try { setPlan(await warehouseSpaceApi.bulkDeleteSlots(ids, true)); }
-    catch (err: any) { toast.error(err.message); } finally { setBusy(false); }
+    catch (err: any) { toast.error(localizeError(err)); } finally { setBusy(false); }
   }
   async function run() {
     if (!plan) return;
@@ -462,38 +463,38 @@ function BulkDelete({ ids, onDone }: { ids: string[]; onDone: () => Promise<void
       if (r.blocked.length) toast.warning(t(sl.bulkDeleteSkipped, { count: r.blocked.length }));
       setPlan(null);
       await onDone();
-    } catch (err: any) { toast.error(err.message); setPlan(null); } finally { setBusy(false); }
+    } catch (err: any) { toast.error(localizeError(err)); setPlan(null); } finally { setBusy(false); }
   }
   const codes = (list: { code: string }[]) => (
     <span className="mt-1 flex flex-wrap gap-1">
-      {list.slice(0, MAX_CODES).map((x) => <span key={x.code} className="rounded border border-slate-200 bg-white px-1.5 py-px text-xs tabular-nums text-slate-700">{x.code}</span>)}
-      {list.length > MAX_CODES && <span className="text-xs text-slate-500 self-center">+{list.length - MAX_CODES}</span>}
+      {list.slice(0, MAX_CODES).map((x) => <span key={x.code} className="rounded border border-border bg-card px-1.5 py-px text-xs tabular-nums text-foreground-secondary">{x.code}</span>)}
+      {list.length > MAX_CODES && <span className="text-xs text-muted-foreground self-center">+{list.length - MAX_CODES}</span>}
     </span>
   );
 
   if (!plan) {
     return (
       <div className="mt-3 flex justify-end">
-        <Button type="button" size="sm" variant="outline" className="gap-1.5 text-red-600 hover:text-red-700" disabled={busy} onClick={check}>
+        <Button type="button" size="sm" variant="outline" className="gap-1.5 text-danger-foreground hover:text-danger-foreground" disabled={busy} onClick={check}>
           <Trash2 className="w-4 h-4" /> {t(sl.bulkDelete, { count: ids.length })}
         </Button>
       </div>
     );
   }
   return (
-    <div className="mt-3 rounded-lg border border-red-200 bg-red-50/40 p-4 space-y-2" role="alertdialog" aria-label={t(sl.bulkDeleteTitle, { count: ids.length })}>
-      <h4 className="text-sm font-semibold text-slate-900">{t(sl.bulkDeleteTitle, { count: ids.length })}</h4>
+    <div className="mt-3 rounded-lg border border-danger-border bg-danger-subtle/40 p-4 space-y-2" role="alertdialog" aria-label={t(sl.bulkDeleteTitle, { count: ids.length })}>
+      <h4 className="text-sm font-semibold text-foreground">{t(sl.bulkDeleteTitle, { count: ids.length })}</h4>
       {plan.deleted.length > 0
-        ? <div className="text-sm text-slate-700">{t(sl.bulkDeleteWill, { count: plan.deleted.length })}{codes(plan.deleted)}</div>
-        : <p className="text-sm text-slate-700">{sl.bulkDeleteNone}</p>}
+        ? <div className="text-sm text-foreground-secondary">{t(sl.bulkDeleteWill, { count: plan.deleted.length })}{codes(plan.deleted)}</div>
+        : <p className="text-sm text-foreground-secondary">{sl.bulkDeleteNone}</p>}
       {plan.blocked.length > 0 && (
-        <div className="text-sm text-amber-800">{sl.bulkDeleteBlocked}{codes(plan.blocked.map((b) => ({ code: `${b.code} (${b.stock})` })))}</div>
+        <div className="text-sm text-warning-foreground">{sl.bulkDeleteBlocked}{codes(plan.blocked.map((b) => ({ code: `${b.code} (${b.stock})` })))}</div>
       )}
-      <p className="text-xs text-slate-500">{sl.bulkDeleteKeep}</p>
+      <p className="text-xs text-muted-foreground">{sl.bulkDeleteKeep}</p>
       <div className="flex justify-end gap-2">
         <Button type="button" size="sm" variant="outline" disabled={busy} onClick={() => setPlan(null)}>{m.common.actions.cancel}</Button>
         {plan.deleted.length > 0 && (
-          <Button type="button" size="sm" className="bg-red-600 hover:bg-red-700 text-white" disabled={busy} onClick={run}>
+          <Button type="button" size="sm" className="bg-destructive hover:bg-destructive/90 text-white" disabled={busy} onClick={run}>
             {t(sl.bulkDeleteConfirm, { count: plan.deleted.length })}
           </Button>
         )}
@@ -534,16 +535,16 @@ function BulkEditor({ ids, onSaved }: { ids: string[]; onSaved: () => Promise<vo
       setForm({ slotType: '', capacity: '', maxWeight: '', maxQuantity: '' });
       setSize({});
       await onSaved();
-    } catch (err: any) { toast.error(err.message); } finally { setBusy(false); }
+    } catch (err: any) { toast.error(localizeError(err)); } finally { setBusy(false); }
   }
 
   return (
-    <form onSubmit={save} className="mt-4 rounded-lg border border-green-200 bg-green-50/30 p-4 space-y-3">
+    <form onSubmit={save} className="mt-4 rounded-lg border border-success-border bg-accent/30 p-4 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h4 className="text-sm font-semibold text-slate-900">{t(sl.bulkTitle, { count: ids.length })}</h4>
+        <h4 className="text-sm font-semibold text-foreground">{t(sl.bulkTitle, { count: ids.length })}</h4>
         <LengthUnitPicker />
       </div>
-      <p className="text-sm text-slate-500">{sl.bulkHint}</p>
+      <p className="text-sm text-muted-foreground">{sl.bulkHint}</p>
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
         <Field label={sl.type}>
           <select className={selectClass} value={form.slotType} onChange={F('slotType')}>
@@ -559,7 +560,7 @@ function BulkEditor({ ids, onSaved }: { ids: string[]; onSaved: () => Promise<vo
         <Field label={sl.height}><LengthInput value={size.heightCm} onChange={(cm) => setSize((s) => ({ ...s, heightCm: cm }))} /></Field>
       </div>
       <div className="flex justify-end">
-        <Button type="submit" size="sm" className="bg-green-600 hover:bg-green-700 text-white" disabled={busy}>{busy ? m.common.actions.saving : m.common.actions.save}</Button>
+        <Button type="submit" size="sm" className="bg-primary hover:bg-primary-hover text-white" disabled={busy}>{busy ? m.common.actions.saving : m.common.actions.save}</Button>
       </div>
     </form>
   );

@@ -386,42 +386,42 @@ export function LayoutCanvas({
     .filter(({ o, s }) => !!s && s.items > 0 && o.width * pxPerUnit >= 44 && o.height * pxPerUnit >= 18);
 
   return (
-    <div className="relative bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
-      <div className="absolute top-3 right-3 z-10 flex items-center gap-1 rounded-lg border border-slate-200 bg-white/95 p-1 shadow-sm backdrop-blur">
+    <div className="relative bg-card border border-border rounded-xl shadow-sm overflow-hidden">
+      <div className="absolute top-3 right-3 z-10 flex items-center gap-1 rounded-lg border border-border bg-card/95 p-1 shadow-sm backdrop-blur">
         <button type="button" onClick={() => { setMeasuring((v) => !v); setMeasure(null); }}
           title={measuring ? F.measure.stop : F.measure.start} aria-label={measuring ? F.measure.stop : F.measure.start}
           aria-pressed={measuring}
           className={cn('h-7 w-7 grid place-items-center rounded-md',
-            measuring ? 'bg-teal-50 text-teal-700' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900')}>
+            measuring ? 'bg-info-subtle text-info-foreground' : 'text-foreground-secondary hover:bg-muted hover:text-foreground')}>
           <Ruler className="h-4 w-4" />
         </button>
-        <span className="h-5 w-px bg-slate-200" />
+        <span className="h-5 w-px bg-border" />
         <button onClick={() => zoomButton(1 / 1.25)} title={F.zoom.in} aria-label={F.zoom.in}
-          className="h-7 w-7 grid place-items-center rounded-md text-slate-600 hover:bg-slate-100 hover:text-slate-900">
+          className="h-7 w-7 grid place-items-center rounded-md text-foreground-secondary hover:bg-muted hover:text-foreground">
           <ZoomIn className="h-4 w-4" />
         </button>
         <button onClick={() => zoomButton(1.25)} title={F.zoom.out} aria-label={F.zoom.out}
-          className="h-7 w-7 grid place-items-center rounded-md text-slate-600 hover:bg-slate-100 hover:text-slate-900">
+          className="h-7 w-7 grid place-items-center rounded-md text-foreground-secondary hover:bg-muted hover:text-foreground">
           <ZoomOut className="h-4 w-4" />
         </button>
         <button onClick={() => setView(fitView(layout))} title={F.zoom.fit} aria-label={F.zoom.fit}
-          className="h-7 w-7 grid place-items-center rounded-md text-slate-600 hover:bg-slate-100 hover:text-slate-900">
+          className="h-7 w-7 grid place-items-center rounded-md text-foreground-secondary hover:bg-muted hover:text-foreground">
           <Maximize2 className="h-4 w-4" />
         </button>
-        <span className="px-1.5 text-[11px] font-medium tabular-nums text-slate-400 select-none">{zoomPct}%</span>
+        <span className="px-1.5 text-xs font-medium tabular-nums text-muted-foreground select-none">{zoomPct}%</span>
       </div>
 
       {/* Ruler read-out. Separate from the plan so the figure stays legible at
           any zoom, and so it is still there when the two points are off-screen. */}
       {measuring && (
-        <div className="absolute top-3 left-3 z-10 flex items-center gap-2 rounded-lg border border-teal-200 bg-white/95 px-2.5 py-1.5 shadow-sm backdrop-blur">
-          <Ruler className="h-3.5 w-3.5 flex-shrink-0 text-teal-700" />
-          <span className="text-[11px] font-semibold tabular-nums text-teal-800">
+        <div className="absolute top-3 left-3 z-10 flex items-center gap-2 rounded-lg border border-info-border bg-card/95 px-2.5 py-1.5 shadow-sm backdrop-blur">
+          <Ruler className="h-3.5 w-3.5 flex-shrink-0 text-info-foreground" />
+          <span className="text-xs font-semibold tabular-nums text-info-foreground">
             {measure ? lengthLabel(metres(planDistance(measure.a, measure.b))) : '—'}
           </span>
           {measure && (
             <button type="button" onClick={() => setMeasure(null)}
-              className="text-[11px] text-slate-500 underline underline-offset-2 hover:text-slate-800">
+              className="text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground">
               {F.measure.clear}
             </button>
           )}
@@ -546,25 +546,25 @@ export function LayoutCanvas({
         {/* Scale indicator (RQ12). Recomputed from pxPerUnit on every render, so
             it stays true at any zoom. Inside the plan box, so the notice below
             the footer cannot push it over the drawing. */}
-        <div className="absolute bottom-3 left-3 select-none rounded-lg border border-slate-200 bg-white/90 px-2 py-1.5 shadow-sm backdrop-blur"
+        <div className="absolute bottom-3 left-3 select-none rounded-lg border border-border bg-card/90 px-2 py-1.5 shadow-sm backdrop-blur"
           title={scaleTitle}>
-          <p className="text-[10px] font-semibold tracking-wide text-slate-500">
+          <p className="text-xs font-semibold tracking-wide text-muted-foreground">
             {t(F.scale.ratio, { ratio: fmt.number(sc.ratio, 0) })}
           </p>
           <div className="mt-1 flex items-end gap-1.5">
             <div className="relative h-2" style={{ width: `${Math.round(sc.barPx)}px` }} role="img" aria-label={F.scale.bar}>
-              <div className="absolute inset-x-0 bottom-0 h-px bg-slate-400" />
-              <div className="absolute bottom-0 left-0 h-2 w-px bg-slate-400" />
-              <div className="absolute bottom-0 left-1/2 h-1.5 w-px bg-slate-300" />
-              <div className="absolute bottom-0 right-0 h-2 w-px bg-slate-400" />
+              <div className="absolute inset-x-0 bottom-0 h-px bg-border-strong" />
+              <div className="absolute bottom-0 left-0 h-2 w-px bg-border-strong" />
+              <div className="absolute bottom-0 left-1/2 h-1.5 w-px bg-border-strong" />
+              <div className="absolute bottom-0 right-0 h-2 w-px bg-border-strong" />
             </div>
-            <span className="text-[10px] leading-none tabular-nums text-slate-500">{lengthLabel(sc.barMetres)}</span>
+            <span className="text-xs leading-none tabular-nums text-muted-foreground">{lengthLabel(sc.barMetres)}</span>
           </div>
         </div>
       </div>
 
-      <div className="flex items-center justify-between gap-3 border-t border-slate-100 px-4 py-2 text-[11px] text-slate-400">
-        <span className={cn(measuring && 'font-medium text-teal-700')}>
+      <div className="flex items-center justify-between gap-3 border-t border-border px-4 py-2 text-xs text-muted-foreground">
+        <span className={cn(measuring && 'font-medium text-info-foreground')}>
           {measuring ? F.measure.banner : (editable ? F.hints.edit : F.hints.view)}
         </span>
         <span className="tabular-nums">
@@ -578,7 +578,7 @@ export function LayoutCanvas({
           drawing). What is NOT allowed is letting the user believe the goods
           followed. So: say it, and point at the screen that really moves stock. */}
       {movedStock && (
-        <div className="flex items-start gap-2 border-t border-amber-200 bg-amber-50 px-4 py-2.5 text-[11px] text-amber-900">
+        <div className="flex items-start gap-2 border-t border-warning-border bg-warning-subtle px-4 py-2.5 text-xs text-warning-foreground">
           <AlertTriangle className="mt-px h-3.5 w-3.5 flex-shrink-0" />
           <div className="min-w-0 flex-1">
             <p className="font-semibold">{F.moved.title}</p>
@@ -586,13 +586,13 @@ export function LayoutCanvas({
               {t(F.moved.body, { name: movedStock.name, items: fmt.number(movedStock.items, 0) })}
             </p>
             <Link href="/relocation"
-              className="mt-1 inline-block font-semibold underline underline-offset-2 hover:text-amber-950">
+              className="mt-1 inline-block font-semibold underline underline-offset-2 hover:text-warning-foreground">
               {t(F.moved.cta, { screen: m.nav.items.relocation })}
             </Link>
           </div>
           <button type="button" onClick={() => setMovedStock(null)}
             title={F.moved.dismiss} aria-label={F.moved.dismiss}
-            className="flex-shrink-0 rounded p-0.5 text-amber-700 hover:bg-amber-100">
+            className="flex-shrink-0 rounded p-0.5 text-warning-foreground hover:bg-warning-subtle">
             <X className="h-3.5 w-3.5" />
           </button>
         </div>

@@ -39,24 +39,24 @@ export function ColumnsMenu({ columns, order, hidden, onToggle, onShift, onReset
         <Columns3 className="w-3.5 h-3.5" /> {P.toolbar.columns}
       </Button>
       {open && (
-        <div className="absolute right-0 z-30 mt-1 w-[min(20rem,calc(100vw-2rem))] max-h-[70vh] overflow-y-auto rounded-xl border border-slate-200 bg-white p-3 shadow-lg">
-          <p className="text-xs text-slate-500 mb-2">{P.columnsMenu.hint}</p>
+        <div className="absolute right-0 z-30 mt-1 w-[min(20rem,calc(100vw-2rem))] max-h-[70vh] overflow-y-auto rounded-xl border border-border bg-card p-3 shadow-lg">
+          <p className="text-xs text-muted-foreground mb-2">{P.columnsMenu.hint}</p>
           {COLUMN_GROUPS.map((g) => {
             const ids = order.filter((id) => byId.get(id)?.group === g);
             return (
               <div key={g} className="mb-2">
-                <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500 py-1">{P.groups[g]}</p>
+                <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground py-1">{P.groups[g]}</p>
                 {ids.map((id, i) => (
                   <div key={id} className="flex items-center gap-2 py-0.5">
-                    <label className="flex flex-1 items-center gap-2 text-sm text-slate-700 cursor-pointer min-w-0">
-                      <input type="checkbox" className="accent-green-600" checked={!hidden.includes(id)} onChange={() => onToggle(id)} />
+                    <label className="flex flex-1 items-center gap-2 text-sm text-foreground-secondary cursor-pointer min-w-0">
+                      <input type="checkbox" className="accent-primary" checked={!hidden.includes(id)} onChange={() => onToggle(id)} />
                       <span className="truncate">{byId.get(id)?.label}</span>
                     </label>
-                    <button type="button" className="p-1 rounded text-slate-400 hover:text-slate-700 disabled:opacity-30" disabled={i === 0}
+                    <button type="button" className="p-1 rounded text-muted-foreground hover:text-foreground-secondary disabled:opacity-30" disabled={i === 0}
                       onClick={() => onShift(id, -1)} title={P.columnsMenu.moveUp} aria-label={P.columnsMenu.moveUp}>
                       <ChevronLeft className="w-3.5 h-3.5" />
                     </button>
-                    <button type="button" className="p-1 rounded text-slate-400 hover:text-slate-700 disabled:opacity-30" disabled={i === ids.length - 1}
+                    <button type="button" className="p-1 rounded text-muted-foreground hover:text-foreground-secondary disabled:opacity-30" disabled={i === ids.length - 1}
                       onClick={() => onShift(id, 1)} title={P.columnsMenu.moveDown} aria-label={P.columnsMenu.moveDown}>
                       <ChevronRight className="w-3.5 h-3.5" />
                     </button>

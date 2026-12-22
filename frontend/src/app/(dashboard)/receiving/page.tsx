@@ -10,7 +10,7 @@ import {
 import { useAuthStore } from '@/store/auth.store';
 import type { UserRole } from '@/types';
 import { toast } from 'sonner';
-import { receivingApi, warehouseApi, type ReceivingImportPreview } from '@/lib/api';
+import { receivingApi, warehouseApi, type ReceivingImportPreview, localizeError} from '@/lib/api';
 import { StatTile } from '@/components/ui/stat-tile';
 import { ReceivingStatusBadge } from '@/components/receiving/receiving-status-badge';
 import { InspectionWorkspace } from '@/components/receiving/inspection-workspace';
@@ -27,6 +27,8 @@ import {
 import { Select, SelectContent, SelectItem, SelectTrigger } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
 import { labelOf, useT } from '@/i18n';
+import { Field } from '@/components/ui/field';
+import { keyActivate } from '@/lib/a11y';
 
 // ─── Types & constants ────────────────────────────────────────────────────────
 
@@ -95,7 +97,7 @@ function ProcessFlow({ activeStage }: { activeStage: 'receive' | 'inspect' | 've
   const idx = STAGES.findIndex((s) => s.key === activeStage);
   const active = STAGES[idx];
   return (
-    <div className="flex items-center gap-1 bg-white border border-slate-200 rounded-xl px-4 py-3 shadow-sm">
+    <div className="flex items-center gap-1 bg-card border border-border rounded-xl px-4 py-3 shadow-sm">
       {STAGES.map((stage, i) => {
         const Icon = stage.icon;
         const done    = i < idx;
@@ -104,20 +106,20 @@ function ProcessFlow({ activeStage }: { activeStage: 'receive' | 'inspect' | 've
           <div key={stage.key} className="flex items-center gap-1 min-w-0">
             <div className={cn(
               'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors',
-              current ? 'bg-blue-600 text-white' : done ? 'bg-green-100 text-green-700' : 'text-slate-400',
+              current ? 'bg-info text-white' : done ? 'bg-accent text-primary' : 'text-muted-foreground',
             )}>
               <Icon className="h-3.5 w-3.5 flex-shrink-0" />
               <span className="hidden sm:inline whitespace-nowrap">{S[stage.key]}</span>
             </div>
             {i < STAGES.length - 1 && (
-              <ArrowRight className={cn('h-3.5 w-3.5 flex-shrink-0', i < idx ? 'text-green-400' : 'text-slate-300')} />
+              <ArrowRight className={cn('h-3.5 w-3.5 flex-shrink-0', i < idx ? 'text-primary' : 'text-muted-foreground')} />
             )}
           </div>
         );
       })}
-      <div className="ml-auto pl-3 border-l border-slate-200 hidden md:block">
-        <p className="text-xs text-slate-500">
-          <span className="font-medium text-blue-600">{active ? S[active.key] : ''}</span>
+      <div className="ml-auto pl-3 border-l border-border hidden md:block">
+        <p className="text-xs text-muted-foreground">
+          <span className="font-medium text-info-foreground">{active ? S[active.key] : ''}</span>
           {' — '}{active ? S[`${active.key}Desc`] : ''}
         </p>
       </div>
@@ -153,8 +155,8 @@ function GrRow({ gr, onInspectSubmit, inspectBusy }: GrRowProps) {
 
   return (
     <div className={cn(
-      'rounded-xl border bg-white shadow-sm overflow-hidden transition-shadow',
-      open ? 'shadow-md border-blue-200' : 'border-slate-200',
+      'rounded-xl border bg-card shadow-sm overflow-hidden transition-shadow',
+      open ? 'shadow-md border-info-border' : 'border-border',
     )}>
       {/* Row header */}
       <button
@@ -166,23 +168,23 @@ function GrRow({ gr, onInspectSubmit, inspectBusy }: GrRowProps) {
           {/* Status stripe */}
           <div className={cn(
             'w-1 self-stretch rounded-full flex-shrink-0',
-            finished && !hasDiscrepancy ? 'bg-green-400' :
-            hasDiscrepancy              ? 'bg-orange-400' :
-            'bg-amber-400',
+            finished && !hasDiscrepancy ? 'bg-primary' :
+            hasDiscrepancy              ? 'bg-warning' :
+            'bg-warning',
           )} />
 
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="font-mono text-sm font-bold text-green-700">{gr.refNumber}</span>
+              <span className="font-mono text-sm font-bold text-primary">{gr.refNumber}</span>
               <ReceivingStatusBadge status={gr.statusEnum?.toLowerCase() ?? gr.status} />
               {hasDiscrepancy && (
-                <span className="inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 bg-orange-100 text-orange-700 border border-orange-300 rounded-full font-semibold">
+                <span className="inline-flex items-center gap-1 text-xs px-1.5 py-0.5 bg-warning-subtle text-warning-foreground border border-warning-border rounded-full font-semibold">
                   <TriangleAlert className="h-2.5 w-2.5" />
                   {t(R.discrepancy, { count: gr.discrepancies.length })}
                 </span>
               )}
             </div>
-            <div className="mt-1 flex items-center gap-3 text-xs text-slate-500">
+            <div className="mt-1 flex items-center gap-3 text-xs text-muted-foreground">
               <span>{labelOf(m.receiving.sourceType, gr.sourceType)}</span>
               {gr.poNumber && <span className="font-mono">{t(R.po, { po: gr.poNumber })}</span>}
               <span>{t(R.itemsUnits, { items: items.length, units: fmt.number(units) })}</span>
@@ -201,17 +203,17 @@ function GrRow({ gr, onInspectSubmit, inspectBusy }: GrRowProps) {
 
           <div className="flex-shrink-0 flex items-center gap-2">
             {finished ? (
-              <span className="inline-flex items-center gap-1 text-xs text-green-600 font-medium">
+              <span className="inline-flex items-center gap-1 text-xs text-primary font-medium">
                 <CheckCircle2 className="h-3.5 w-3.5" /> {R.inspected}
               </span>
             ) : (
-              <span className="text-xs text-amber-600 font-medium flex items-center gap-1">
+              <span className="text-xs text-warning-foreground font-medium flex items-center gap-1">
                 <CircleDot className="h-3.5 w-3.5" /> {R.awaiting}
               </span>
             )}
             {open
-              ? <ChevronUp className="h-4 w-4 text-slate-400" />
-              : <ChevronDown className="h-4 w-4 text-slate-400" />}
+              ? <ChevronUp className="h-4 w-4 text-muted-foreground" />
+              : <ChevronDown className="h-4 w-4 text-muted-foreground" />}
           </div>
         </div>
       </button>
@@ -238,29 +240,29 @@ function InspectionSummary({ gr, onClose }: { gr: any; onClose: () => void }) {
   const S = m.receiving.summary;
   const items: any[] = gr.items ?? [];
   return (
-    <div className="border-t border-slate-200 bg-slate-50/40">
-      <div className="flex items-center gap-2 px-5 py-3 border-b border-slate-100 bg-white">
-        <CheckCircle2 className="h-4 w-4 text-green-600" />
-        <span className="text-sm font-semibold text-slate-800">{S.complete}</span>
+    <div className="border-t border-border bg-background/40">
+      <div className="flex items-center gap-2 px-5 py-3 border-b border-border bg-card">
+        <CheckCircle2 className="h-4 w-4 text-primary" />
+        <span className="text-sm font-semibold text-foreground">{S.complete}</span>
         {gr.discrepancies?.length > 0 && (
-          <span className="ml-2 text-xs text-orange-600 font-medium">{t(S.discrepanciesFiled, { count: gr.discrepancies.length })}</span>
+          <span className="ml-2 text-xs text-warning-foreground font-medium">{t(S.discrepanciesFiled, { count: gr.discrepancies.length })}</span>
         )}
-        <button onClick={onClose} className="ml-auto text-xs text-slate-400 hover:text-slate-600">{S.close}</button>
+        <button onClick={onClose} className="ml-auto text-xs text-muted-foreground hover:text-foreground-secondary">{S.close}</button>
       </div>
       <div className="px-5 py-4 space-y-2">
         {items.map((it: any) => (
-          <div key={it.id} className="flex items-center gap-3 bg-white rounded-lg border border-slate-200 px-3 py-2.5">
+          <div key={it.id} className="flex items-center gap-3 bg-card rounded-lg border border-border px-3 py-2.5">
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium text-slate-800 truncate">
-                <span className="font-mono text-xs text-slate-500 mr-1">{it.product?.code}</span>
+              <p className="text-sm font-medium text-foreground truncate">
+                <span className="font-mono text-xs text-muted-foreground mr-1">{it.product?.code}</span>
                 {it.product?.name}
               </p>
-              <p className="text-xs text-slate-400 mt-0.5">
+              <p className="text-xs text-muted-foreground mt-0.5">
                 {t(S.received, { qty: fmt.number(Number(it.quantity)) })}
                 {it.inspectedQty != null && ` · ${t(S.inspected, { qty: fmt.number(Number(it.inspectedQty)) })}`}
                 {it.serialNumber && ` · ${t(S.sn, { sn: it.serialNumber })}`}
               </p>
-              {it.inspectorNotes && <p className="text-xs text-slate-500 italic mt-0.5">"{it.inspectorNotes}"</p>}
+              {it.inspectorNotes && <p className="text-xs text-muted-foreground italic mt-0.5">"{it.inspectorNotes}"</p>}
             </div>
             {it.inspectionOutcome && <OutcomeChip outcome={it.inspectionOutcome} />}
             {!it.inspectionOutcome && it.condition && <OutcomeChip outcome={it.condition} />}
@@ -274,18 +276,18 @@ function InspectionSummary({ gr, onClose }: { gr: any; onClose: () => void }) {
 // ─── Outcome chip ─────────────────────────────────────────────────────────────
 
 const OUTCOME_STYLE: Record<string, string> = {
-  good:                 'bg-green-100 text-green-700 border-green-300',
-  doa:                  'bg-red-100 text-red-700 border-red-300',
-  damaged:              'bg-amber-100 text-amber-700 border-amber-300',
-  short_qty:            'bg-blue-100 text-blue-700 border-blue-300',
-  wrong_item:           'bg-purple-100 text-purple-700 border-purple-300',
-  missing_accessories:  'bg-orange-100 text-orange-700 border-orange-300',
+  good:                 'bg-accent text-primary border-success-border',
+  doa:                  'bg-danger-subtle text-danger-foreground border-danger-border',
+  damaged:              'bg-warning-subtle text-warning-foreground border-warning-border',
+  short_qty:            'bg-info-subtle text-info-foreground border-info-border',
+  wrong_item:           'bg-info-subtle text-info-foreground border-info-border',
+  missing_accessories:  'bg-warning-subtle text-warning-foreground border-warning-border',
 };
 function OutcomeChip({ outcome, count }: { outcome: string; count?: number }) {
   const { m } = useT();
-  const style = OUTCOME_STYLE[outcome] ?? 'bg-slate-100 text-slate-600 border-slate-200';
+  const style = OUTCOME_STYLE[outcome] ?? 'bg-muted text-foreground-secondary border-border';
   return (
-    <span className={cn('inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full border', style)}>
+    <span className={cn('inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full border', style)}>
       {count != null && <span>{count}×</span>}
       {labelOf(m.receiving.outcome, outcome)}
     </span>
@@ -326,13 +328,13 @@ function ImportReceivingDialog({ warehouses, onCreated }: { warehouses: any[]; o
       setPreview(p);
       toast.success(t(I.fileRead, { valid: p.summary.valid, total: p.summary.total }));
     } catch (e: any) {
-      toast.error(e.message); setFile(null); setPreview(null);
+      toast.error(localizeError(e)); setFile(null); setPreview(null);
     } finally { setBusy(false); }
   }
 
   async function downloadTemplate() {
     try { await receivingApi.importTemplate(); toast.success(I.templateDownloaded); }
-    catch (e: any) { toast.error(e.message); }
+    catch (e: any) { toast.error(localizeError(e)); }
   }
 
   async function confirm() {
@@ -345,7 +347,7 @@ function ImportReceivingDialog({ warehouses, onCreated }: { warehouses: any[]; o
       handleOpen(false);
       onCreated();
     } catch (e: any) {
-      toast.error(e.message);
+      toast.error(localizeError(e));
     } finally { setBusy(false); }
   }
 
@@ -366,9 +368,9 @@ function ImportReceivingDialog({ warehouses, onCreated }: { warehouses: any[]; o
         <div className="min-w-0 flex-1 overflow-y-auto px-4 sm:px-6 py-5 space-y-5">
           {/* Receipt header — applies to the whole file. Order: Source → Reference → Warehouse → Notes */}
           <FormSection icon={Truck} title={I.headerSection}>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="space-y-1 min-w-0">
-                <Label>{F.sourceType} <span className="text-red-500">*</span></Label>
+            <Field className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <Field className="space-y-1 min-w-0">
+                <Label>{F.sourceType} <span className="text-danger-foreground">*</span></Label>
                 <Select value={header.sourceType} onValueChange={(v) => setHeader((h) => ({ ...h, sourceType: v ?? 'Brand Owner' }))}>
                   <SelectTrigger className="w-full min-w-0">
                     <span className="flex flex-1 text-left truncate text-sm">{header.sourceType ? labelOf(m.receiving.sourceType, header.sourceType) : F.select}</span>
@@ -379,34 +381,34 @@ function ImportReceivingDialog({ warehouses, onCreated }: { warehouses: any[]; o
                     ))}
                   </SelectContent>
                 </Select>
-              </div>
-            </div>
+              </Field>
+            </Field>
           </FormSection>
 
           <FormSection icon={ClipboardList} title={F.sections.references}>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="space-y-1 min-w-0">
-                <Label>{F.poRef} <span className="text-slate-400 font-normal">{F.optional}</span></Label>
+              <Field className="space-y-1 min-w-0">
+                <Label>{F.poRef} <span className="text-muted-foreground font-normal">{F.optional}</span></Label>
                 <Input value={header.poNumber} onChange={(e) => setHeader((h) => ({ ...h, poNumber: e.target.value }))} placeholder="PO-2026-001" />
-              </div>
-              <div className="space-y-1 min-w-0">
-                <Label>{F.awb} <span className="text-slate-400 font-normal">{F.optional}</span></Label>
+              </Field>
+              <Field className="space-y-1 min-w-0">
+                <Label>{F.awb} <span className="text-muted-foreground font-normal">{F.optional}</span></Label>
                 <Input value={header.awbNumber} onChange={(e) => setHeader((h) => ({ ...h, awbNumber: e.target.value }))} placeholder="AWB-123456789" />
-              </div>
-              <div className="space-y-1 min-w-0">
-                <Label>{F.invoiceNo} <span className="text-slate-400 font-normal">{F.optional}</span></Label>
+              </Field>
+              <Field className="space-y-1 min-w-0">
+                <Label>{F.invoiceNo} <span className="text-muted-foreground font-normal">{F.optional}</span></Label>
                 <Input value={header.invoiceNumber} onChange={(e) => setHeader((h) => ({ ...h, invoiceNumber: e.target.value }))} placeholder="INV-2026-0001" />
-              </div>
-              <div className="space-y-1 min-w-0">
-                <Label>{F.rmaRef} <span className="text-slate-400 font-normal">{F.optional}</span></Label>
+              </Field>
+              <Field className="space-y-1 min-w-0">
+                <Label>{F.rmaRef} <span className="text-muted-foreground font-normal">{F.optional}</span></Label>
                 <Input value={header.sourceRef} onChange={(e) => setHeader((h) => ({ ...h, sourceRef: e.target.value }))} placeholder={F.rmaPlaceholder} />
-              </div>
+              </Field>
             </div>
           </FormSection>
 
           <FormSection icon={MapPin} title={F.sections.warehouse}>
-            <div className="space-y-1 min-w-0">
-              <Label>{I.defaultWarehouse} <span className="text-slate-400 font-normal">{I.defaultWarehouseHint}</span></Label>
+            <Field className="space-y-1 min-w-0">
+              <Label>{I.defaultWarehouse} <span className="text-muted-foreground font-normal">{I.defaultWarehouseHint}</span></Label>
               <Select value={header.warehouseId} onValueChange={(v) => setHeader((h) => ({ ...h, warehouseId: v ?? '' }))}>
                 <SelectTrigger className="w-full min-w-0">
                   <span className={cn('flex flex-1 text-left truncate text-sm', !selectedWarehouse && 'text-muted-foreground')}>
@@ -417,20 +419,20 @@ function ImportReceivingDialog({ warehouses, onCreated }: { warehouses: any[]; o
                   {warehouses.map((w) => <SelectItem key={w.id} value={w.id}>{w.name}</SelectItem>)}
                 </SelectContent>
               </Select>
-            </div>
+            </Field>
           </FormSection>
 
           <FormSection icon={Info} title={F.sections.notes}>
-            <div className="space-y-1 min-w-0">
-              <Label htmlFor="import-notes">{F.notes} <span className="text-slate-400 font-normal">{F.optional}</span></Label>
+            <Field className="space-y-1 min-w-0">
+              <Label htmlFor="import-notes">{F.notes} <span className="text-muted-foreground font-normal">{F.optional}</span></Label>
               <Textarea id="import-notes" rows={5} value={header.notes} onChange={(e) => setHeader((h) => ({ ...h, notes: e.target.value }))} placeholder={F.notesPlaceholder} className="field-sizing-fixed resize-y" />
-            </div>
+            </Field>
           </FormSection>
 
           {/* File */}
           <FormSection icon={Package} title={I.fileSection}>
             <div className="flex items-center justify-between gap-3 mb-3">
-              <p className="text-xs text-slate-500">{I.columns}</p>
+              <p className="text-xs text-muted-foreground">{I.columns}</p>
               <Button variant="outline" size="sm" onClick={downloadTemplate} className="gap-1.5 shrink-0">
                 <FileDown className="h-4 w-4" /> {I.template}
               </Button>
@@ -441,14 +443,14 @@ function ImportReceivingDialog({ warehouses, onCreated }: { warehouses: any[]; o
               onDrop={(e) => { e.preventDefault(); setDragOver(false); if (e.dataTransfer.files[0]) onFile(e.dataTransfer.files[0]); }}
               onClick={() => inputRef.current?.click()}
               className={cn('rounded-xl border-2 border-dashed p-8 text-center cursor-pointer transition-colors',
-                dragOver ? 'border-green-500 bg-green-50' : 'border-slate-300 hover:border-green-400 hover:bg-slate-50')}
-            >
+                dragOver ? 'border-primary bg-accent' : 'border-border-strong hover:border-primary hover:bg-muted')}
+             role="button" tabIndex={0} onKeyDown={keyActivate}>
               <input ref={inputRef} type="file" accept=".xlsx,.csv" hidden
                 onChange={(e) => e.target.files?.[0] && onFile(e.target.files[0])} />
-              <Upload className="h-8 w-8 mx-auto text-slate-400 mb-2" />
-              <p className="text-sm font-medium text-slate-700">{I.drop}</p>
-              <p className="text-xs text-slate-400 mt-1">{I.fileTypes}</p>
-              {file && <p className="text-xs text-green-600 mt-2 font-medium">{file.name}</p>}
+              <Upload className="h-8 w-8 mx-auto text-muted-foreground mb-2" />
+              <p className="text-sm font-medium text-foreground-secondary">{I.drop}</p>
+              <p className="text-xs text-muted-foreground mt-1">{I.fileTypes}</p>
+              {file && <p className="text-xs text-primary mt-2 font-medium">{file.name}</p>}
             </div>
           </FormSection>
 
@@ -456,12 +458,12 @@ function ImportReceivingDialog({ warehouses, onCreated }: { warehouses: any[]; o
           {preview && (
             <FormSection icon={CheckCircle2} title={I.review}>
               <div className="flex flex-wrap items-center gap-2 mb-3 text-xs">
-                <span className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-medium">{t(I.total, { count: preview.summary.total })}</span>
-                <span className="px-2 py-0.5 rounded-md bg-green-100 text-green-700 font-medium">{t(I.valid, { count: preview.summary.valid })}</span>
-                <span className="px-2 py-0.5 rounded-md bg-red-100 text-red-700 font-medium">{t(I.issues, { count: preview.summary.invalid })}</span>
+                <span className="px-2 py-0.5 rounded-md bg-muted text-foreground-secondary font-medium">{t(I.total, { count: preview.summary.total })}</span>
+                <span className="px-2 py-0.5 rounded-md bg-accent text-primary font-medium">{t(I.valid, { count: preview.summary.valid })}</span>
+                <span className="px-2 py-0.5 rounded-md bg-danger-subtle text-danger-foreground font-medium">{t(I.issues, { count: preview.summary.invalid })}</span>
               </div>
               {preview.alreadyImported && (
-                <div className="mb-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900" data-testid="already-received">
+                <div className="mb-3 rounded-lg border border-warning-border bg-warning-subtle p-3 text-sm text-warning-foreground" data-testid="already-received">
                   <p className="font-medium">
                     {t(I.alreadyReceived, {
                       ref: preview.alreadyImported.refNumber ? t(I.alreadyRef, { ref: preview.alreadyImported.refNumber }) : '',
@@ -477,25 +479,25 @@ function ImportReceivingDialog({ warehouses, onCreated }: { warehouses: any[]; o
                 </div>
               )}
               {/* The file's own columns scroll inside this box, so a wide file never widens the dialog. */}
-              <div className="max-w-full overflow-auto rounded-lg border border-slate-200 max-h-[320px]">
+              <div className="max-w-full overflow-auto rounded-lg border border-border max-h-[320px]">
                 <table className="w-full text-xs">
-                  <thead className="sticky top-0">
-                    <tr className="bg-slate-50 border-b border-slate-100">
-                      <th className="text-left px-2 py-1.5 font-medium text-slate-600">#</th>
-                      <th className="text-left px-2 py-1.5 font-medium text-slate-600">{I.colStatus}</th>
-                      {preview.columns.map((c) => <th key={c} className="text-left px-2 py-1.5 font-medium text-slate-600">{c}</th>)}
-                      <th className="text-left px-2 py-1.5 font-medium text-slate-600">{I.colErrors}</th>
+                  <thead className="sticky top-0 z-10 table-head">
+                    <tr className="border-b border-border">
+                      <th className="text-left px-2 py-cell">#</th>
+                      <th className="text-left px-2 py-cell">{I.colStatus}</th>
+                      {preview.columns.map((c) => <th key={c} className="text-left px-2 py-cell">{c}</th>)}
+                      <th className="text-left px-2 py-cell">{I.colErrors}</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-50">
+                  <tbody className="divide-y divide-border">
                     {preview.rows.map((r) => (
-                      <tr key={r.rowNumber} className={r.valid ? '' : 'bg-red-50'}>
-                        <td className="px-2 py-1.5 text-slate-400">{r.rowNumber}</td>
-                        <td className="px-2 py-1.5">
-                          {r.valid ? <CheckCircle2 className="h-4 w-4 text-green-600" /> : <AlertTriangle className="h-4 w-4 text-red-600" />}
+                      <tr key={r.rowNumber} className={r.valid ? '' : 'bg-danger-subtle'}>
+                        <td className="px-2 py-cell text-muted-foreground">{r.rowNumber}</td>
+                        <td className="px-2 py-cell">
+                          {r.valid ? <CheckCircle2 className="h-4 w-4 text-primary" /> : <AlertTriangle className="h-4 w-4 text-danger-foreground" />}
                         </td>
-                        {preview.columns.map((c) => <td key={c} className="px-2 py-1.5 text-slate-700">{String(r.data[c] ?? '')}</td>)}
-                        <td className="px-2 py-1.5 text-red-600">{r.errors.join('; ')}</td>
+                        {preview.columns.map((c) => <td key={c} className="px-2 py-cell text-foreground-secondary">{String(r.data[c] ?? '')}</td>)}
+                        <td className="px-2 py-cell text-danger-foreground">{r.errors.join('; ')}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -509,7 +511,7 @@ function ImportReceivingDialog({ warehouses, onCreated }: { warehouses: any[]; o
           <Button
             onClick={confirm}
             disabled={busy || !preview || preview.summary.valid === 0 || (!!preview.alreadyImported && !reimport)}
-            className="bg-green-600 hover:bg-green-700 text-white disabled:opacity-50"
+            className="bg-primary hover:bg-primary-hover text-white disabled:opacity-50"
           >
             <CheckCircle2 className="h-4 w-4 mr-1.5" />
             {busy ? I.working : t(I.confirm, { count: preview?.summary.valid ?? 0 })}
@@ -538,7 +540,7 @@ function ReverseReceiptDialog({ gr, onDone }: { gr: any; onDone: () => void }) {
       setOpen(false); setReason('');
       onDone();
     } catch (e: any) {
-      toast.error(e.message);
+      toast.error(localizeError(e));
     } finally { setBusy(false); }
   }
 
@@ -553,18 +555,18 @@ function ReverseReceiptDialog({ gr, onDone }: { gr: any; onDone: () => void }) {
         <DialogHeader>
           <DialogTitle>{t(V.title, { ref: gr.refNumber })}</DialogTitle>
         </DialogHeader>
-        <div className="space-y-3 text-sm">
-          <p className="text-slate-600">{t(V.body, { count: gr.items?.length ?? 0 })}</p>
-          <p className="text-xs text-slate-500">{V.rule}</p>
-          <div className="space-y-1">
-            <Label htmlFor="reverse-reason">{V.reason} <span className="text-red-500">*</span></Label>
+        <Field className="space-y-3 text-sm">
+          <p className="text-foreground-secondary">{t(V.body, { count: gr.items?.length ?? 0 })}</p>
+          <p className="text-xs text-muted-foreground">{V.rule}</p>
+          <Field className="space-y-1">
+            <Label htmlFor="reverse-reason">{V.reason} <span className="text-danger-foreground">*</span></Label>
             <Input id="reverse-reason" value={reason} maxLength={500} onChange={(e) => setReason(e.target.value)} placeholder={V.reasonPlaceholder} />
-            {!ok && reason.length > 0 && <p className="text-xs text-slate-500">{V.minChars}</p>}
-          </div>
-        </div>
+            {!ok && reason.length > 0 && <p className="text-xs text-muted-foreground">{V.minChars}</p>}
+          </Field>
+        </Field>
         <DialogFooter>
           <Button variant="outline" onClick={() => setOpen(false)}>{V.keep}</Button>
-          <Button onClick={submit} disabled={!ok || busy} className="bg-red-600 hover:bg-red-700 text-white">
+          <Button onClick={submit} disabled={!ok || busy} className="bg-destructive hover:bg-destructive/90 text-white">
             {busy ? V.working : V.confirm}
           </Button>
         </DialogFooter>
@@ -683,7 +685,7 @@ function ReceiveDialog({ products, warehouses, brands, vendors, onCreated }: {
       handleOpen(false);
       onCreated();
     } catch (e: any) {
-      toast.error(e.message);
+      toast.error(localizeError(e));
     } finally {
       setBusy(false);
     }
@@ -691,7 +693,7 @@ function ReceiveDialog({ products, warehouses, brands, vendors, onCreated }: {
 
   return (
     <Dialog open={open} onOpenChange={handleOpen}>
-      <DialogTrigger render={<Button className="bg-green-600 hover:bg-green-700 text-white gap-1.5" />}>
+      <DialogTrigger render={<Button className="bg-primary hover:bg-primary-hover text-white gap-1.5" />}>
         <PackagePlus className="h-4 w-4" /> {F.receiveGoods}
       </DialogTrigger>
       {/* Same width/scroll convention as the import dialog above. */}
@@ -703,7 +705,7 @@ function ReceiveDialog({ products, warehouses, brands, vendors, onCreated }: {
           {/* Source */}
           <FormSection icon={Truck} title={F.sections.source}>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="space-y-1 min-w-0">
+              <Field className="space-y-1 min-w-0">
                 <Label>{F.sourceType}</Label>
                 <Select value={form.sourceType} onValueChange={(v) => handleSourceTypeChange(v ?? 'Brand Owner')}>
                   <SelectTrigger className="w-full min-w-0">
@@ -717,11 +719,11 @@ function ReceiveDialog({ products, warehouses, brands, vendors, onCreated }: {
                     ))}
                   </SelectContent>
                 </Select>
-              </div>
+              </Field>
               {form.sourceType === 'Brand Owner' && (
-                <div className="space-y-1 min-w-0">
-                  <Label>{F.brand} <span className="text-red-500">*</span>
-                    <span className="ml-2 text-xs font-normal text-slate-400">{F.brandHint}</span>
+                <Field className="space-y-1 min-w-0">
+                  <Label>{F.brand} <span className="text-danger-foreground">*</span>
+                    <span className="ml-2 text-xs font-normal text-muted-foreground">{F.brandHint}</span>
                   </Label>
                   <Select value={form.brandId} onValueChange={handleBrandChange}>
                     <SelectTrigger className="w-full min-w-0">
@@ -733,13 +735,13 @@ function ReceiveDialog({ products, warehouses, brands, vendors, onCreated }: {
                       {brands.map((b) => <SelectItem key={b.id} value={b.id}>{b.name}</SelectItem>)}
                     </SelectContent>
                   </Select>
-                </div>
+                </Field>
               )}
 
               {form.sourceType === 'Vendor' && (
-                <div className="space-y-1 min-w-0">
+                <Field className="space-y-1 min-w-0">
                   <Label>{F.vendor} *
-                    <span className="ml-2 text-xs font-normal text-slate-400">{F.vendorHint}</span>
+                    <span className="ml-2 text-xs font-normal text-muted-foreground">{F.vendorHint}</span>
                   </Label>
                   <Select value={form.vendorId} onValueChange={(v) => setForm((f) => ({ ...f, vendorId: v ?? '' }))}>
                     <SelectTrigger className="w-full min-w-0">
@@ -751,16 +753,16 @@ function ReceiveDialog({ products, warehouses, brands, vendors, onCreated }: {
                       {vendors.map((v) => <SelectItem key={v.id} value={v.id}>{v.name}</SelectItem>)}
                     </SelectContent>
                   </Select>
-                </div>
+                </Field>
               )}
             </div>
           </FormSection>
 
           {/* Product */}
           <FormSection icon={Package} title={F.sections.product}>
-            <div className="space-y-1 min-w-0">
-              <Label>{F.product} <span className="text-red-500">*</span>
-                <span className="ml-2 text-xs font-normal text-slate-400">{F.productHint}</span>
+            <Field className="space-y-1 min-w-0">
+              <Label>{F.product} <span className="text-danger-foreground">*</span>
+                <span className="ml-2 text-xs font-normal text-muted-foreground">{F.productHint}</span>
               </Label>
               <SearchableSelect
                 value={form.productId}
@@ -771,15 +773,15 @@ function ReceiveDialog({ products, warehouses, brands, vendors, onCreated }: {
                 searchPlaceholder={F.searchProductInput}
               />
               {form.sourceType === 'Brand Owner' && form.brandId && filteredProducts.length === 0 && (
-                <p className="text-xs text-amber-600 mt-1">{F.noBrandProducts}</p>
+                <p className="text-xs text-warning-foreground mt-1">{F.noBrandProducts}</p>
               )}
-            </div>
+            </Field>
             {selectedProduct && (
-              <div className="mt-3 rounded-lg border border-green-200 bg-green-50 p-4">
+              <div className="mt-3 rounded-lg border border-success-border bg-accent p-4">
                 <div className="flex items-center gap-1.5 mb-3">
-                  <ShieldCheck className="h-4 w-4 text-green-600 flex-shrink-0" />
-                  <span className="text-xs font-semibold text-green-700 uppercase tracking-wide">{F.masterInfo}</span>
-                  <span className="ml-auto text-[10px] text-green-600 bg-green-100 px-2 py-0.5 rounded-full font-medium">{F.readOnly}</span>
+                  <ShieldCheck className="h-4 w-4 text-primary flex-shrink-0" />
+                  <span className="text-xs font-semibold text-primary uppercase tracking-wide">{F.masterInfo}</span>
+                  <span className="ml-auto text-xs text-primary bg-accent px-2 py-0.5 rounded-full font-medium">{F.readOnly}</span>
                 </div>
                 <div className="grid grid-cols-2 md:grid-cols-3 gap-x-6 gap-y-2.5">
                   {[
@@ -791,16 +793,16 @@ function ReceiveDialog({ products, warehouses, brands, vendors, onCreated }: {
                     { label: F.uom, value: selectedProduct.unit },
                   ].map(({ label, value, mono }) => (
                     <div key={label} className="min-w-0">
-                      <p className="text-[10px] uppercase tracking-wide text-green-600 font-semibold mb-0.5">{label}</p>
-                      <p className={cn('text-sm text-slate-800 truncate', mono && 'font-mono', !value && 'text-slate-400 italic')}>
+                      <p className="text-xs uppercase tracking-wide text-primary font-semibold mb-0.5">{label}</p>
+                      <p className={cn('text-sm text-foreground truncate', mono && 'font-mono', !value && 'text-muted-foreground italic')}>
                         {value || '—'}
                       </p>
                     </div>
                   ))}
                   {selectedProduct.description && (
                     <div className="col-span-2 md:col-span-3 min-w-0">
-                      <p className="text-[10px] uppercase tracking-wide text-green-600 font-semibold mb-0.5">{F.description}</p>
-                      <p className="text-sm text-slate-800 truncate">{selectedProduct.description}</p>
+                      <p className="text-xs uppercase tracking-wide text-primary font-semibold mb-0.5">{F.description}</p>
+                      <p className="text-sm text-foreground truncate">{selectedProduct.description}</p>
                     </div>
                   )}
                   <div className="col-span-2 md:col-span-3 flex gap-3 pt-0.5">
@@ -810,7 +812,7 @@ function ReceiveDialog({ products, warehouses, brands, vendors, onCreated }: {
                     ].map(({ active, term }) => (
                       <span key={term} className={cn(
                         'inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full font-medium border',
-                        active ? 'bg-green-100 text-green-700 border-green-300' : 'bg-slate-100 text-slate-400 border-slate-200',
+                        active ? 'bg-accent text-primary border-success-border' : 'bg-muted text-muted-foreground border-border',
                       )}>
                         <ShieldCheck className="h-3 w-3" />{term} {active ? F.required : F.notRequired}
                       </span>
@@ -824,23 +826,23 @@ function ReceiveDialog({ products, warehouses, brands, vendors, onCreated }: {
           {/* Receiving Details */}
           <FormSection icon={Info} title={F.sections.details}>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="space-y-1 min-w-0">
-                <Label>{F.quantity} <span className="text-red-500">*</span></Label>
+              <Field className="space-y-1 min-w-0">
+                <Label>{F.quantity} <span className="text-danger-foreground">*</span></Label>
                 <Input type="number" min={1} value={form.quantity} onChange={(e) => setForm((f) => ({ ...f, quantity: Number(e.target.value) }))} />
-              </div>
-              <div className="space-y-1 min-w-0">
+              </Field>
+              <Field className="space-y-1 min-w-0">
                 <Label>{F.serialNumber}
-                  {selectedProduct?.serialControlled ? <span className="text-red-500 ml-0.5">*</span> : <span className="text-slate-400 font-normal ml-1">{F.optional}</span>}
+                  {selectedProduct?.serialControlled ? <span className="text-danger-foreground ml-0.5">*</span> : <span className="text-muted-foreground font-normal ml-1">{F.optional}</span>}
                 </Label>
                 <Input
                   value={form.serialNumber}
                   onChange={(e) => setForm((f) => ({ ...f, serialNumber: e.target.value }))}
                   placeholder={selectedProduct?.serialControlled ? F.requiredForProduct : 'SN-001234'}
-                  className={cn(selectedProduct?.serialControlled && !form.serialNumber && 'border-amber-400')}
+                  className={cn(selectedProduct?.serialControlled && !form.serialNumber && 'border-warning-border')}
                 />
-              </div>
-              <div className="space-y-1 min-w-0">
-                <Label>{F.condition} <span className="text-red-500">*</span></Label>
+              </Field>
+              <Field className="space-y-1 min-w-0">
+                <Label>{F.condition} <span className="text-danger-foreground">*</span></Label>
                 <Select value={form.itemCondition} onValueChange={(v) => setForm((f) => ({ ...f, itemCondition: (v as ItemCondition) ?? 'NEW' }))}>
                   <SelectTrigger className="w-full min-w-0">
                     <span className="flex flex-1 text-left truncate text-sm">{F.itemCondition[form.itemCondition]}</span>
@@ -849,47 +851,47 @@ function ReceiveDialog({ products, warehouses, brands, vendors, onCreated }: {
                     {ITEM_CONDITIONS.map((c) => <SelectItem key={c} value={c}>{F.itemCondition[c]}</SelectItem>)}
                   </SelectContent>
                 </Select>
-              </div>
+              </Field>
             </div>
           </FormSection>
 
           {/* Reference */}
           <FormSection icon={ClipboardList} title={F.sections.references}>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="space-y-1 min-w-0">
-                <Label>{F.poRef} <span className="text-slate-400 font-normal">{F.optional}</span></Label>
+              <Field className="space-y-1 min-w-0">
+                <Label>{F.poRef} <span className="text-muted-foreground font-normal">{F.optional}</span></Label>
                 <Input value={form.poNumber} onChange={(e) => setForm((f) => ({ ...f, poNumber: e.target.value }))} placeholder="PO-2026-001" />
-              </div>
-              <div className="space-y-1 min-w-0">
+              </Field>
+              <Field className="space-y-1 min-w-0">
                 <Label>{F.batchNumber}
-                  {selectedProduct?.batchControlled ? <span className="text-red-500 ml-0.5">*</span> : <span className="text-slate-400 font-normal ml-1">{F.optional}</span>}
+                  {selectedProduct?.batchControlled ? <span className="text-danger-foreground ml-0.5">*</span> : <span className="text-muted-foreground font-normal ml-1">{F.optional}</span>}
                 </Label>
                 <Input
                   value={form.batchNumber}
                   onChange={(e) => setForm((f) => ({ ...f, batchNumber: e.target.value }))}
                   placeholder={selectedProduct?.batchControlled ? F.requiredForProduct : 'LOT-2026-001'}
-                  className={cn(selectedProduct?.batchControlled && !form.batchNumber && 'border-amber-400')}
+                  className={cn(selectedProduct?.batchControlled && !form.batchNumber && 'border-warning-border')}
                 />
-              </div>
-              <div className="space-y-1 min-w-0">
-                <Label>{F.awb} <span className="text-slate-400 font-normal">{F.optional}</span></Label>
+              </Field>
+              <Field className="space-y-1 min-w-0">
+                <Label>{F.awb} <span className="text-muted-foreground font-normal">{F.optional}</span></Label>
                 <Input value={form.awbNumber} onChange={(e) => setForm((f) => ({ ...f, awbNumber: e.target.value }))} placeholder="AWB-123456789" />
-              </div>
-              <div className="space-y-1 min-w-0">
-                <Label>{F.invoiceNo} <span className="text-slate-400 font-normal">{F.optional}</span></Label>
+              </Field>
+              <Field className="space-y-1 min-w-0">
+                <Label>{F.invoiceNo} <span className="text-muted-foreground font-normal">{F.optional}</span></Label>
                 <Input value={form.invoiceNumber} onChange={(e) => setForm((f) => ({ ...f, invoiceNumber: e.target.value }))} placeholder="INV-2026-0001" />
-              </div>
-              <div className="space-y-1 min-w-0 md:col-span-2">
-                <Label>{F.rmaRef} <span className="text-slate-400 font-normal">{F.optional}</span></Label>
+              </Field>
+              <Field className="space-y-1 min-w-0 md:col-span-2">
+                <Label>{F.rmaRef} <span className="text-muted-foreground font-normal">{F.optional}</span></Label>
                 <Input value={form.rmaReference} onChange={(e) => setForm((f) => ({ ...f, rmaReference: e.target.value }))} placeholder={F.rmaPlaceholder} />
-              </div>
+              </Field>
             </div>
           </FormSection>
 
           {/* Warehouse */}
           <FormSection icon={MapPin} title={F.sections.warehouse}>
-            <div className="space-y-1 min-w-0">
-              <Label>{F.warehouse} <span className="text-slate-400 font-normal">{F.warehouseHint}</span></Label>
+            <Field className="space-y-1 min-w-0">
+              <Label>{F.warehouse} <span className="text-muted-foreground font-normal">{F.warehouseHint}</span></Label>
               <Select value={form.warehouseId} onValueChange={(v) => setForm((f) => ({ ...f, warehouseId: v ?? '' }))}>
                 <SelectTrigger className="w-full min-w-0">
                   <span className={cn('flex flex-1 text-left truncate text-sm', !selectedWarehouse && 'text-muted-foreground')}>
@@ -900,21 +902,21 @@ function ReceiveDialog({ products, warehouses, brands, vendors, onCreated }: {
                   {warehouses.map((w) => <SelectItem key={w.id} value={w.id}>{w.name}</SelectItem>)}
                 </SelectContent>
               </Select>
-            </div>
+            </Field>
           </FormSection>
 
           {/* Notes — last */}
           <FormSection icon={Info} title={F.sections.notes}>
-            <div className="space-y-1 min-w-0">
-              <Label htmlFor="receive-notes">{F.notes} <span className="text-slate-400 font-normal">{F.optional}</span></Label>
+            <Field className="space-y-1 min-w-0">
+              <Label htmlFor="receive-notes">{F.notes} <span className="text-muted-foreground font-normal">{F.optional}</span></Label>
               <Textarea id="receive-notes" rows={5} value={form.notes} onChange={(e) => setForm((f) => ({ ...f, notes: e.target.value }))} placeholder={F.notesPlaceholder} className="field-sizing-fixed resize-y" />
-            </div>
+            </Field>
           </FormSection>
         </div>
         {/* Plain div footer — see the import dialog. */}
         <div className="shrink-0 flex flex-col-reverse gap-2 border-t bg-muted/50 px-6 py-4 sm:flex-row sm:items-center sm:justify-end">
-          {missingForReceive.length > 0 && <p className="text-xs text-amber-700 sm:mr-auto">{t(F.stillNeeded, { list: missingForReceive.join(', ') })}</p>}
-          <Button onClick={submit} disabled={missingForReceive.length > 0 || busy} className="bg-green-600 hover:bg-green-700 text-white disabled:opacity-50">
+          {missingForReceive.length > 0 && <p className="text-xs text-warning-foreground sm:mr-auto">{t(F.stillNeeded, { list: missingForReceive.join(', ') })}</p>}
+          <Button onClick={submit} disabled={missingForReceive.length > 0 || busy} className="bg-primary hover:bg-primary-hover text-white disabled:opacity-50">
             {busy ? F.creating : F.submit}
           </Button>
         </div>
@@ -1004,20 +1006,20 @@ export default function ReceivingPage() {
   }, [rows, query, sourceLabel]);
 
   const tabs: { key: Tab; label: string; count: number; dot?: string }[] = [
-    { key: 'queue', label: RV.tabs.queue, count: stats.awaitingInspection, dot: stats.awaitingInspection > 0 ? 'bg-amber-400' : undefined },
+    { key: 'queue', label: RV.tabs.queue, count: stats.awaitingInspection, dot: stats.awaitingInspection > 0 ? 'bg-warning' : undefined },
     { key: 'all',   label: RV.tabs.all, count: rows.length },
   ];
 
   return (
-    <div className="p-6 space-y-5">
+    <div className="p-4 sm:p-6 space-y-5">
       {/* Page header */}
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div>
-          <h1 className="text-xl font-bold text-slate-900 flex items-center gap-2">
-            <ClipboardList className="h-5 w-5 text-green-600" />
+          <h1 className="text-xl font-bold text-foreground flex items-center gap-2">
+            <ClipboardList className="h-5 w-5 text-primary" />
             {RV.title}
           </h1>
-          <p className="text-sm text-slate-500 mt-0.5">{RV.subtitle}</p>
+          <p className="text-sm text-muted-foreground mt-0.5">{RV.subtitle}</p>
         </div>
         <div className="flex items-center gap-2">
           <ImportReceivingDialog warehouses={warehouses} onCreated={load} />
@@ -1039,29 +1041,32 @@ export default function ReceivingPage() {
 
       {/* Tab bar + search */}
       <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-        <div className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5 self-start">
+        <div className="inline-flex rounded-lg border border-border bg-background p-0.5 self-start">
           {tabs.map((t) => (
             <button
               key={t.key}
               onClick={() => setTab(t.key)}
               className={cn(
                 'px-3 py-1.5 text-xs font-medium rounded-md transition-colors flex items-center gap-1.5',
-                tab === t.key ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-700',
+                tab === t.key ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground-secondary',
               )}
             >
               {t.dot && <span className={cn('w-1.5 h-1.5 rounded-full', t.dot)} />}
               {t.label}
               <span className={cn(
-                'rounded-full px-1.5 py-0.5 text-[10px] font-semibold',
-                t.key === 'queue' && t.count > 0 ? 'bg-amber-100 text-amber-700'
-                  : tab === t.key ? 'bg-green-100 text-green-700'
-                  : 'bg-slate-200 text-slate-500',
+                'rounded-full px-1.5 py-0.5 text-xs font-semibold',
+                t.key === 'queue' && t.count > 0 ? 'bg-warning-subtle text-warning-foreground'
+                  : tab === t.key ? 'bg-accent text-primary'
+                  // --border is a border colour, not a surface: muted-foreground
+                  // on it measures 4.44:1. --muted is the subtle surface token
+                  // and gives 5.00:1 with the same text colour.
+                  : 'bg-muted text-muted-foreground',
               )}>{t.count}</span>
             </button>
           ))}
         </div>
         <div className="relative flex-1 min-w-0 max-w-sm">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
@@ -1078,7 +1083,7 @@ export default function ReceivingPage() {
             ? [...Array(3)].map((_, i) => <Skeleton key={i} className="h-24 rounded-xl" />)
             : queueRows.length === 0
             ? (
-              <div className="bg-white rounded-xl border border-slate-200 shadow-sm">
+              <div className="bg-card rounded-xl border border-border shadow-sm">
                 <EmptyState
                   icon={CheckCircle2}
                   title={RV.empty.queueTitle}
@@ -1094,23 +1099,23 @@ export default function ReceivingPage() {
 
       {/* ── All Records tab ── */}
       {tab === 'all' && (
-        <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div className="bg-card rounded-xl border border-border shadow-sm overflow-x-auto">
           <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b border-slate-100 bg-slate-50">
-                <th className="text-left px-4 py-3 font-medium text-slate-600">{RV.table.grNo}</th>
-                <th className="text-left px-4 py-3 font-medium text-slate-600">{RV.table.source}</th>
-                <th className="text-left px-4 py-3 font-medium text-slate-600">{RV.table.items}</th>
-                <th className="text-left px-4 py-3 font-medium text-slate-600">{RV.table.outcomes}</th>
-                <th className="text-left px-4 py-3 font-medium text-slate-600">{RV.table.status}</th>
-                <th className="text-left px-4 py-3 font-medium text-slate-600">{RV.table.received}</th>
-                {canReverse && <th className="px-4 py-3" />}
+            <thead className="table-head">
+              <tr className="border-b border-border">
+                <th className="text-left px-4 py-cell">{RV.table.grNo}</th>
+                <th className="text-left px-4 py-cell">{RV.table.source}</th>
+                <th className="text-left px-4 py-cell">{RV.table.items}</th>
+                <th className="text-left px-4 py-cell">{RV.table.outcomes}</th>
+                <th className="text-left px-4 py-cell">{RV.table.status}</th>
+                <th className="text-left px-4 py-cell">{RV.table.received}</th>
+                {canReverse && <th className="px-4 py-cell" />}
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-50">
+            <tbody className="divide-y divide-border">
               {loading
                 ? [...Array(5)].map((_, i) => (
-                  <tr key={i}>{[...Array(canReverse ? 7 : 6)].map((_, j) => <td key={j} className="px-4 py-3"><Skeleton className="h-4" /></td>)}</tr>
+                  <tr key={i}>{[...Array(canReverse ? 7 : 6)].map((_, j) => <td key={j} className="px-4 py-cell"><Skeleton className="h-4" /></td>)}</tr>
                 ))
                 : allRows.length === 0
                 ? (
@@ -1125,21 +1130,21 @@ export default function ReceivingPage() {
                     return m;
                   }, {});
                   return (
-                    <tr key={gr.id} className="hover:bg-slate-50 transition-colors">
-                      <td className="px-4 py-3 font-mono text-xs font-bold text-green-700">{gr.refNumber}</td>
-                      <td className="px-4 py-3 text-slate-600">{labelOf(RV.sourceType, gr.sourceType)}</td>
-                      <td className="px-4 py-3 text-slate-500 text-xs">{m.common.units.items.replace('{count}', String(gr.items?.length ?? 0))}</td>
-                      <td className="px-4 py-3">
+                    <tr key={gr.id} className="hover:bg-muted transition-colors">
+                      <td className="px-4 py-cell font-mono text-xs font-bold text-primary">{gr.refNumber}</td>
+                      <td className="px-4 py-cell text-foreground-secondary">{labelOf(RV.sourceType, gr.sourceType)}</td>
+                      <td className="px-4 py-cell text-muted-foreground text-xs">{m.common.units.items.replace('{count}', String(gr.items?.length ?? 0))}</td>
+                      <td className="px-4 py-cell">
                         <div className="flex gap-1 flex-wrap">
                           {Object.entries(outcomes).map(([o, c]) => <OutcomeChip key={o} outcome={o} count={c as number} />)}
                         </div>
                       </td>
-                      <td className="px-4 py-3">
+                      <td className="px-4 py-cell">
                         <ReceivingStatusBadge status={gr.statusEnum?.toLowerCase() ?? gr.status} />
                       </td>
-                      <td className="px-4 py-3 text-xs text-slate-400">{fmt.dateTime(gr.receivedDate)}</td>
+                      <td className="px-4 py-cell text-xs text-muted-foreground">{fmt.dateTime(gr.receivedDate)}</td>
                       {canReverse && (
-                        <td className="px-4 py-3 text-right">
+                        <td className="px-4 py-cell text-right">
                           {canBeReversed(gr) && gr.receivedById !== user?.id
                             ? <ReverseReceiptDialog gr={gr} onDone={load} />
                             : null}
@@ -1163,8 +1168,8 @@ function FormSection({
 }: { icon: React.ComponentType<{ className?: string }>; title: string; children: React.ReactNode }) {
   return (
     <div className="space-y-3">
-      <div className="flex items-center gap-2 text-slate-700">
-        <Icon className="h-4 w-4 text-green-600" />
+      <div className="flex items-center gap-2 text-foreground-secondary">
+        <Icon className="h-4 w-4 text-primary" />
         <h3 className="text-sm font-semibold">{title}</h3>
       </div>
       {children}
