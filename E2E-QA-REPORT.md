@@ -112,14 +112,27 @@ them, and inflating them would break the prose.
 
 ## 6. Remaining risks and limitations
 
-**Pre-existing, not introduced here — 166 failed requests per page load.**
-Next.js prefetches RSC segment files (`__next.!….txt`) that a static export
-never generates, so each sidebar link 404s. The baseline sidebar used `<Link>`
-the same way; this PR adds ~4 routes to a list of 38, so it increases the count
-by about a tenth rather than causing it. Navigation still works — Next falls
-back to a full load. Left alone deliberately: the fix touches Next 16 prefetch
-semantics, and this repo's `AGENTS.md` warns that its Next.js differs from what
-I know. Worth a focused look later.
+**Correction — the "166 prefetch 404s" reported here earlier were not 404s.**
+This section previously said Next.js prefetches RSC segment files that a static
+export never generates, so every sidebar link 404s. That was wrong, and it was
+wrong because the claim was read off a request list rather than tested.
+
+Measured on production at `61534c8`: **34 of 34** segment files
+(`__next.!….txt`, `__next._tree.txt`, `__next._head.txt`) return **200 with a
+real body** — 390 to 5,392 bytes each. A deliberately bogus URL
+(`__next.!THIS_DOES_NOT_EXIST.txt`) returns 404 from the same probe, so the
+check does detect a real 404; there simply are none. A clean load of
+`/work-queue` reports **zero console errors**.
+
+What was misread: alongside the prefetches Next sends a `HEAD` to each route,
+which the browser logs as `200 [FAILED: net::ERR_ABORTED]`. `ERR_ABORTED` is
+the client cancelling a request it no longer needs — not a server error and not
+a failure. Counting those lines as failures produced the "166".
+
+What is actually true: a dashboard load issues about **66 segment prefetches**
+plus ~44 chunks. They all succeed, they are what makes navigation instant, and
+they are cached by the CDN. That is prefetching working, not a defect. There is
+nothing here to fix.
 
 **The preview cannot exercise the API** (§1). Either add the preview domain to
 the backend's allowed origins, or accept that preview deployments are for
