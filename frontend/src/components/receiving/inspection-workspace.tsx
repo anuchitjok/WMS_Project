@@ -10,6 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
 import { labelOf, useT, type Messages } from '@/i18n';
+import { Field } from '@/components/ui/field';
 
 type InspMsgs = Messages['receiving']['inspection'];
 const IMPACT: Record<string, keyof InspMsgs> = {
@@ -250,7 +251,7 @@ export function InspectionWorkspace({ gr, onSubmit, onClose, busy }: InspectionW
                   </div>
 
                   {/* Inspect qty — editable */}
-                  <div className="space-y-1">
+                  <Field className="space-y-1">
                     <Label className="text-xs">{I.inspectQty} <span className="text-danger-foreground">*</span></Label>
                     <Input
                       type="number"
@@ -260,10 +261,10 @@ export function InspectionWorkspace({ gr, onSubmit, onClose, busy }: InspectionW
                       onChange={(e) => update(item.id, { inspectedQty: Number(e.target.value) })}
                       className="h-9 font-mono"
                     />
-                  </div>
+                  </Field>
 
                   {/* Serial */}
-                  <div className="space-y-1">
+                  <Field className="space-y-1">
                     <Label className="text-xs">
                       {I.serialNo} {isSerial
                         ? <span className="text-danger-foreground">*</span>
@@ -275,10 +276,10 @@ export function InspectionWorkspace({ gr, onSubmit, onClose, busy }: InspectionW
                       placeholder={isSerial ? I.requiredShort : '—'}
                       className={cn('h-9 font-mono text-xs', isSerial && !s.serial && 'border-warning-border')}
                     />
-                  </div>
+                  </Field>
 
                   {/* Batch */}
-                  <div className="space-y-1">
+                  <Field className="space-y-1">
                     <Label className="text-xs">
                       {I.lotBatch} {isBatch
                         ? <span className="text-danger-foreground">*</span>
@@ -290,11 +291,11 @@ export function InspectionWorkspace({ gr, onSubmit, onClose, busy }: InspectionW
                       placeholder={isBatch ? I.requiredShort : '—'}
                       className={cn('h-9 font-mono text-xs', isBatch && !s.batch && 'border-warning-border')}
                     />
-                  </div>
+                  </Field>
                 </div>
 
                 {/* Inspector notes */}
-                <div className="space-y-1">
+                <Field className="space-y-1">
                   <Label className="text-xs text-muted-foreground">
                     <Info className="inline h-3 w-3 mr-1" />{I.notes} <span className="text-muted-foreground">{F.optional}</span>
                   </Label>
@@ -304,7 +305,7 @@ export function InspectionWorkspace({ gr, onSubmit, onClose, busy }: InspectionW
                     placeholder={I.notesPlaceholder}
                     className="h-9 text-sm"
                   />
-                </div>
+                </Field>
 
                 {/* ── Outcome selector ── */}
                 <div className="space-y-2">

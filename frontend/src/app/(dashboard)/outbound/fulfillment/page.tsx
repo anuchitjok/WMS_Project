@@ -25,6 +25,7 @@ import { cn, hasUnsavedChanges } from '@/lib/utils';
 import Link from 'next/link';
 import { INTL_LOCALE, getT, labelOf, useT, type Locale, type Messages } from '@/i18n';
 import { DeliveryMethodBadge } from '@/components/requests/delivery-method-badge';
+import { Field } from '@/components/ui/field';
 
 type FMsgs = Messages['fulfillment'];
 
@@ -635,10 +636,10 @@ function ExceptionModal({ taskId, onClose, onConfirm }: {
               ))}
             </div>
           </div>
-          <div>
+          <Field>
             <Label className="text-xs mb-1 block">{F.reasonNotes}</Label>
             <Input placeholder={F.reasonPlaceholder} value={reason} onChange={(e) => setReason(e.target.value)} />
-          </div>
+          </Field>
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>{m.common.actions.cancel}</Button>
@@ -869,18 +870,18 @@ export default function FulfillmentBoardPage() {
           </DialogHeader>
           <div className="space-y-3">
             <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-1"><Label className="text-xs">{F.packing.cartonCount}</Label>
+              <Field className="space-y-1"><Label className="text-xs">{F.packing.cartonCount}</Label>
                 <Input type="number" min={1} value={packForm.cartonCount}
                   onChange={(e) => setPackForm((f) => ({ ...f, cartonCount: Number(e.target.value) }))} />
-              </div>
-              <div className="space-y-1"><Label className="text-xs">{F.packing.totalWeight}</Label>
+              </Field>
+              <Field className="space-y-1"><Label className="text-xs">{F.packing.totalWeight}</Label>
                 <Input type="number" min={0} value={packForm.totalWeight}
                   onChange={(e) => setPackForm((f) => ({ ...f, totalWeight: e.target.value }))} />
-              </div>
+              </Field>
             </div>
-            <div className="space-y-1"><Label className="text-xs">{F.packing.notes}</Label>
+            <Field className="space-y-1"><Label className="text-xs">{F.packing.notes}</Label>
               <Input value={packForm.notes} onChange={(e) => setPackForm((f) => ({ ...f, notes: e.target.value }))} />
-            </div>
+            </Field>
             <div className="space-y-1">
               {packTask?.items?.map((it: any) => (
                 <div key={it.id} className="flex items-center justify-between text-xs bg-background rounded-lg px-3 py-2 border border-border">
@@ -911,37 +912,37 @@ export default function FulfillmentBoardPage() {
           </DialogHeader>
           <div className="space-y-3">
             <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-1"><Label className="text-xs">{F.shipping.carrier}</Label>
+              <Field className="space-y-1"><Label className="text-xs">{F.shipping.carrier}</Label>
                 <Input value={shipForm.carrier}
                   onChange={(e) => setShipForm((f) => ({ ...f, carrier: e.target.value }))}
                   placeholder="DHL, FedEx, J&T…" />
-              </div>
-              <div className="space-y-1"><Label className="text-xs">{F.shipping.carrierBrand}</Label>
+              </Field>
+              <Field className="space-y-1"><Label className="text-xs">{F.shipping.carrierBrand}</Label>
                 <Input value={shipForm.carrierBrand}
                   onChange={(e) => setShipForm((f) => ({ ...f, carrierBrand: e.target.value }))} />
-              </div>
-              <div className="space-y-1"><Label className="text-xs">{F.shipping.tracking}</Label>
+              </Field>
+              <Field className="space-y-1"><Label className="text-xs">{F.shipping.tracking}</Label>
                 <Input value={shipForm.trackingNumber}
                   onChange={(e) => setShipForm((f) => ({ ...f, trackingNumber: e.target.value }))} />
-              </div>
-              <div className="space-y-1"><Label className="text-xs">{F.shipping.awb}</Label>
+              </Field>
+              <Field className="space-y-1"><Label className="text-xs">{F.shipping.awb}</Label>
                 <Input value={shipForm.awbNumber}
                   onChange={(e) => setShipForm((f) => ({ ...f, awbNumber: e.target.value }))} />
-              </div>
-              <div className="space-y-1 col-span-2"><Label className="text-xs">{F.shipping.warehouseNumber}</Label>
+              </Field>
+              <Field className="space-y-1 col-span-2"><Label className="text-xs">{F.shipping.warehouseNumber}</Label>
                 <Input value={shipForm.warehouseNumber}
                   onChange={(e) => setShipForm((f) => ({ ...f, warehouseNumber: e.target.value }))} />
                 <p className="text-[11px] text-muted-foreground">{F.shipping.logisticsLater}</p>
-              </div>
+              </Field>
             </div>
-            <div className="space-y-1"><Label className="text-xs">{F.shipping.receiver}</Label>
+            <Field className="space-y-1"><Label className="text-xs">{F.shipping.receiver}</Label>
               <Input value={shipForm.receiverName}
                 onChange={(e) => setShipForm((f) => ({ ...f, receiverName: e.target.value }))} />
-            </div>
-            <div className="space-y-1"><Label className="text-xs">{F.shipping.notes}</Label>
+            </Field>
+            <Field className="space-y-1"><Label className="text-xs">{F.shipping.notes}</Label>
               <Input value={shipForm.notes}
                 onChange={(e) => setShipForm((f) => ({ ...f, notes: e.target.value }))} />
-            </div>
+            </Field>
             <p className="text-xs text-warning-foreground bg-warning-subtle border border-warning-border rounded px-3 py-2">
               ⚠ {F.shipping.warning}
             </p>

@@ -10,6 +10,7 @@ import type { DashboardOverview } from '@/lib/api';
 import { FLOW_COLORS, GroupedBarChart, Legend } from './charts';
 import { FLOW_KEYS } from './format';
 import { EmptyNote, Panel } from './panel';
+import { keyActivate } from '@/lib/a11y';
 
 export function WarehousePerformance({
   data, loading, onSelectWarehouse,
@@ -61,7 +62,7 @@ export function WarehousePerformance({
                     key={r.id ?? 'unassigned'}
                     className={r.id ? 'cursor-pointer hover:bg-muted' : undefined}
                     onClick={r.id ? () => onSelectWarehouse(r.id!) : undefined}
-                  >
+                   tabIndex={0} onKeyDown={keyActivate}>
                     <td className="max-w-[160px] py-2 pr-2">
                       <span className="block truncate font-medium text-foreground" title={r.name ?? undefined}>{name(r)}</span>
                       {r.name && <span className="block truncate text-[11px] text-muted-foreground">{r.name}</span>}

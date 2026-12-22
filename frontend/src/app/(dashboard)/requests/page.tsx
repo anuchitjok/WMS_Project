@@ -21,6 +21,8 @@ import { toast } from 'sonner';
 import { requestsApiP4, DELIVERY_METHODS, type DeliveryMethod } from '@/lib/api-requests';
 import { DeliveryMethodBadge } from '@/components/requests/delivery-method-badge';
 import { PickList } from '@/components/ui/pick-list';
+import { Field } from '@/components/ui/field';
+import { keyActivate } from '@/lib/a11y';
 
 // ── Lifecycle timeline row ──────────────────────────────────────────────────────
 function TimelineRow({ label, who, at, done, tone = 'slate' }: {
@@ -179,7 +181,7 @@ function SearchableDropdown({
               <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
               <input
                 autoFocus
-                className="w-full pl-8 pr-3 py-1.5 text-sm border border-border rounded-md outline-none focus:ring-ring focus:ring-1 focus:ring-ring/20"
+                className="w-full pl-8 pr-3 py-1.5 text-sm border border-border rounded-md outline-none focus-visible:ring-ring focus-visible:ring-1 focus-visible:ring-ring/20"
                 placeholder={m.common.search.placeholder}
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
@@ -199,7 +201,7 @@ function SearchableDropdown({
                       ? 'bg-accent text-primary'
                       : 'hover:bg-muted text-foreground-secondary'
                   }`}
-                >
+                 role="button" tabIndex={0} onKeyDown={keyActivate}>
                   {renderOption ? renderOption(o) : (
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-medium">{o.label}</span>
@@ -269,7 +271,7 @@ function ItemCard({
         {/* Row 1: Brand | SKU */}
         <div className="grid gap-4 md:grid-cols-2">
           {/* Brand */}
-          <div className="space-y-1.5">
+          <Field className="space-y-1.5">
             <Label className="text-sm font-medium">
               {R.brand} <span className="text-danger-foreground">*</span>
             </Label>
@@ -307,7 +309,7 @@ function ItemCard({
             {brands.some((b) => b.disabled) && (
               <p className="text-xs text-muted-foreground">{R.brandGreyHint}</p>
             )}
-          </div>
+          </Field>
 
           {/* SKU */}
           <div className="space-y-1.5">
@@ -355,7 +357,7 @@ function ItemCard({
         {/* Row 2: Quantity | Available Stock */}
         <div className="grid gap-4 md:grid-cols-2">
           {/* Quantity */}
-          <div className="space-y-1.5">
+          <Field className="space-y-1.5">
             <Label className="text-sm font-medium">
               {R.quantity} <span className="text-danger-foreground">*</span>
             </Label>
@@ -365,9 +367,9 @@ function ItemCard({
               max={selectedProduct?.availableQty ?? undefined}
               value={item.quantity}
               onChange={(e) => onUpdate({ quantity: Number(e.target.value) })}
-              className={overQty ? 'border-danger-border focus:border-destructive' : ''}
+              className={overQty ? 'border-danger-border focus-visible:border-destructive' : ''}
             />
-          </div>
+          </Field>
 
           {/* Available Stock display */}
           <div className="space-y-1.5">
@@ -710,7 +712,7 @@ export default function RequestsPage() {
                   </div>
                 </div>
                 {/* RMA Case Number */}
-                <div className="space-y-1.5">
+                <Field className="space-y-1.5">
                   <Label className="text-sm font-medium">
                     {R.rmaCase} <span className="text-danger-foreground">*</span>
                   </Label>
@@ -719,7 +721,7 @@ export default function RequestsPage() {
                     value={rmaCaseNumber}
                     onChange={(e) => setRmaCaseNumber(e.target.value)}
                   />
-                </div>
+                </Field>
                 {/* P4 4.7: Delivery method — Collect (default) / Ship. No address fields yet (on hold). */}
                 <div className="col-span-2 space-y-1.5">
                   <Label className="text-sm font-medium">{R.deliveryMethod}</Label>
@@ -758,23 +760,23 @@ export default function RequestsPage() {
                     </p>
 
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                      <div className="space-y-1.5">
+                      <Field className="space-y-1.5">
                         <Label className="text-sm font-medium">{R.shipTo.name}</Label>
                         <Input value={shipTo.name} placeholder={R.shipTo.namePlaceholder}
                           onChange={(e) => setShipTo((v) => ({ ...v, name: e.target.value }))} />
-                      </div>
-                      <div className="space-y-1.5">
+                      </Field>
+                      <Field className="space-y-1.5">
                         <Label className="text-sm font-medium">{R.shipTo.phone}</Label>
                         <Input value={shipTo.phone} placeholder={R.shipTo.phonePlaceholder} inputMode="tel"
                           onChange={(e) => setShipTo((v) => ({ ...v, phone: e.target.value }))} />
-                      </div>
+                      </Field>
                     </div>
 
-                    <div className="space-y-1.5">
+                    <Field className="space-y-1.5">
                       <Label className="text-sm font-medium">{R.shipTo.address}</Label>
                       <Input value={shipTo.address} placeholder={R.shipTo.addressPlaceholder}
                         onChange={(e) => setShipTo((v) => ({ ...v, address: e.target.value }))} />
-                    </div>
+                    </Field>
 
                     <div className="space-y-1.5">
                       <Label className="text-sm font-medium">{R.shipTo.place}</Label>
@@ -809,11 +811,11 @@ export default function RequestsPage() {
                       )}
                     </div>
 
-                    <div className="space-y-1.5">
+                    <Field className="space-y-1.5">
                       <Label className="text-sm font-medium">{R.shipTo.note}</Label>
                       <Input value={shipTo.note} placeholder={R.shipTo.notePlaceholder}
                         onChange={(e) => setShipTo((v) => ({ ...v, note: e.target.value }))} />
-                    </div>
+                    </Field>
                   </div>
                 )}
               </div>
@@ -872,7 +874,7 @@ export default function RequestsPage() {
                     placeholder={R.remarksPlaceholder}
                     value={remark}
                     onChange={(e) => setRemark(e.target.value)}
-                    className="w-full px-3 py-2.5 text-sm border border-input rounded-md bg-background resize-none focus:outline-none focus:ring-2 focus:ring-ring/30 focus:ring-ring transition-colors"
+                    className="w-full px-3 py-2.5 text-sm border border-input rounded-md bg-background resize-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30 focus-visible:ring-ring transition-colors"
                   />
                   <p className="text-right text-xs text-muted-foreground">{remark.length} / 500</p>
                 </CardContent>

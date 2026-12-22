@@ -10,6 +10,7 @@ import { AppHeader } from '@/components/layout/app-header';
 import { cn } from '@/lib/utils';
 import { LanguageSwitcher } from '@/components/layout/language-switcher';
 import { useT } from '@/i18n';
+import { keyActivate } from '@/lib/a11y';
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
@@ -55,6 +56,12 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
   return (
     <div className="flex h-screen overflow-hidden bg-background print:block print:h-auto print:overflow-visible print:bg-card">
+      {/* WCAG 2.4.1 Bypass Blocks — first focusable element on the page, so a
+          keyboard user does not tab through 40 navigation links to reach content. */}
+      <a href="#main-content" className="skip-link rounded-lg bg-primary px-3 py-2 text-sm font-medium text-primary-foreground shadow-sm">
+        {m.nav.skipToContent}
+      </a>
+
       {/* Desktop sidebar */}
       <div className="hidden lg:block flex-shrink-0 print:hidden">
         <Sidebar />
@@ -65,7 +72,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         <div
           className={cn('absolute inset-0 bg-foreground/50 transition-opacity', mobileOpen ? 'opacity-100' : 'opacity-0')}
           onClick={() => setMobileOpen(false)}
-        />
+         role="button" tabIndex={0} onKeyDown={keyActivate}/>
         <div className={cn('absolute left-0 top-0 h-full transition-transform duration-200', mobileOpen ? 'translate-x-0' : '-translate-x-full')}>
           <Sidebar />
         </div>
@@ -88,7 +95,10 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         {/* Desktop sticky header */}
         <div className="print:hidden"><AppHeader /></div>
 
-        <main className="flex-1 overflow-y-auto print:overflow-visible">{children}</main>
+        <main id="main-content" tabIndex={-1} className="flex-1 overflow-y-auto outline-none print:overflow-visible">{children}</main>
+
+        {/* WCAG 4.1.3 Status Messages — async outcomes are announced here. */}
+        <div id="wms-live-region" role="status" aria-live="polite" aria-atomic="true" className="sr-only" />
       </div>
     </div>
   );

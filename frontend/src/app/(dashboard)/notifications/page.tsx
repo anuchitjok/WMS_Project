@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import { useT } from '@/i18n';
+import { keyActivate } from '@/lib/a11y';
 
 const TYPE_ICONS: Record<string, string> = {
   REQUEST_SUBMITTED: '📋', REQUEST_APPROVED: '✅', REQUEST_REJECTED: '❌',
@@ -56,7 +57,7 @@ export default function NotificationsPage() {
           : !data?.data?.length ? <div className="p-12 text-center text-muted-foreground"><Bell className="h-10 w-10 mx-auto mb-3 opacity-20" /><p>{N.empty}</p></div>
           : data.data.map((n: any) => (
             <div key={n.id} onClick={() => read(n)}
-              className={cn('flex gap-4 p-4 hover:bg-muted cursor-pointer transition-colors', !n.isRead && 'bg-accent/30 border-l-4 border-primary')}>
+              className={cn('flex gap-4 p-4 hover:bg-muted cursor-pointer transition-colors', !n.isRead && 'bg-accent/30 border-l-4 border-primary')} role="button" tabIndex={0} onKeyDown={keyActivate}>
               <span className="text-xl flex-shrink-0 mt-0.5">{TYPE_ICONS[n.type] ?? '💬'}</span>
               <div className="flex-1 min-w-0">
                 <div className="flex items-start justify-between gap-2">

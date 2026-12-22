@@ -10,6 +10,8 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Field, PROJECT_TYPES, Pill, SelectInput, TextInput, fmt } from '@/components/planning/shared';
+import { keyActivate } from '@/lib/a11y';
+import { useT } from '@/i18n';
 
 const STATUS: Record<string, [string, string]> = {
   DRAFT: ['Draft — not confirmed', 'bg-background text-foreground-secondary border-border'],
@@ -26,6 +28,7 @@ const WEEKDAY = ['', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
  * person, then offered when a new project is created. Never holds costs.
  */
 export default function CompanyTemplatesPage() {
+  const { m } = useT();
   const [data, setData] = useState<{ rows: any[]; userId: string; canManage: boolean; canApprove: boolean } | null>(null);
   const [status, setStatus] = useState('');
   const [openId, setOpenId] = useState<string | null>(null);
@@ -50,7 +53,7 @@ export default function CompanyTemplatesPage() {
       </div>
 
       <div className="flex flex-wrap gap-2 items-center">
-        <SelectInput aria-label="Template status" className="w-56" value={status} onChange={(e) => setStatus(e.target.value)}>
+        <SelectInput aria-label={m.common.a11y.templateStatus} className="w-56" value={status} onChange={(e) => setStatus(e.target.value)}>
           <option value="">Drafts and confirmed</option>
           <option value="CONFIRMED">Confirmed only</option>
           <option value="DRAFT">Drafts awaiting confirmation</option>
@@ -69,7 +72,7 @@ export default function CompanyTemplatesPage() {
               </thead>
               <tbody className="divide-y divide-border">
                 {data.rows.map((t) => (
-                  <tr key={t.id} className="hover:bg-muted cursor-pointer" onClick={() => setOpenId(t.id)}>
+                  <tr key={t.id} className="hover:bg-muted cursor-pointer" onClick={() => setOpenId(t.id)} tabIndex={0} onKeyDown={keyActivate}>
                     <td className="px-4 py-3"><p className="font-medium text-foreground">{t.name}</p><p className="text-xs text-muted-foreground font-mono">{t.code}</p></td>
                     <td className="px-4 py-3 text-foreground-secondary">{PROJECT_TYPES[t.projectType] ?? t.projectType}</td>
                     <td className="px-4 py-3 text-foreground-secondary"><span className="line-clamp-1">{t.stageNames.join(' → ')}</span></td>

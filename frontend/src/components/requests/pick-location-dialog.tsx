@@ -299,7 +299,7 @@ export function PickLocationDialog({ requestId, refNumber, onClose, onApproved }
                                           <input type="number" min={0} step="any" inputMode="decimal" value={taken}
                                             disabled={busy} aria-label={t(P.takeFrom, { where })}
                                             onChange={(e) => setSpot(l, s, Number(e.target.value) || 0)}
-                                            className="h-8 w-16 rounded-md border border-border-strong px-2 text-center text-sm tabular-nums focus:ring-ring focus:outline-none focus:ring-1 focus:ring-ring" />
+                                            className="h-8 w-16 rounded-md border border-border-strong px-2 text-center text-sm tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-1 focus-visible:ring-ring" />
                                           <button type="button" className={stepBtn} disabled={busy || st.left <= EPS || taken >= s.total - EPS} aria-label={P.more1}
                                             onClick={() => setSpot(l, s, taken + 1)}><Plus className="h-3.5 w-3.5" /></button>
                                           <span className="ml-1 text-xs text-muted-foreground">/ {fmt.number(s.total)}</span>

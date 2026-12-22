@@ -11,6 +11,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Field } from '@/components/ui/field';
+import { useT } from '@/i18n';
 
 interface StepDraft { roleKey: string; stepName: string; timeoutHours: string }
 interface RuleDraft { id?: string; name: string; entityType: string; priority: string; isActive: boolean; steps: StepDraft[] }
@@ -19,6 +21,7 @@ const EMPTY: RuleDraft = { name: '', entityType: 'WithdrawalRequest', priority: 
 const ENTITY_LABEL: Record<string, string> = { WithdrawalRequest: 'Withdrawal request' };
 
 export default function ApprovalRulesPage() {
+  const { m } = useT();
   const [rules, setRules] = useState<any[]>([]);
   const [roles, setRoles] = useState<any[]>([]);
   const [entityTypes, setEntityTypes] = useState<string[]>(['WithdrawalRequest']);
@@ -148,8 +151,8 @@ export default function ApprovalRulesPage() {
           {draft && (
             <div className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div className="space-y-1 sm:col-span-2"><Label>Name</Label><Input value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} placeholder="e.g. Two-step for withdrawals" /></div>
-                <div className="space-y-1"><Label>Priority</Label><Input inputMode="numeric" value={draft.priority} onChange={(e) => setDraft({ ...draft, priority: e.target.value })} /></div>
+                <Field className="space-y-1 sm:col-span-2"><Label>Name</Label><Input value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} placeholder="e.g. Two-step for withdrawals" /></Field>
+                <Field className="space-y-1"><Label>Priority</Label><Input inputMode="numeric" value={draft.priority} onChange={(e) => setDraft({ ...draft, priority: e.target.value })} /></Field>
               </div>
               <div className="space-y-1">
                 <Label>Applies to</Label>
@@ -168,9 +171,9 @@ export default function ApprovalRulesPage() {
                       {roles.map((r) => <option key={r.key} value={r.key}>{r.name}</option>)}
                     </select>
                     <Input className="h-8 w-24" inputMode="numeric" placeholder="Hours" title="Timeout (hours, optional)" value={s.timeoutHours} onChange={(e) => setStep(i, { timeoutHours: e.target.value })} />
-                    <button className="p-1 text-muted-foreground hover:text-foreground-secondary disabled:opacity-30" disabled={i === 0} onClick={() => move(i, -1)} aria-label="Move up"><ArrowUp className="h-4 w-4" /></button>
-                    <button className="p-1 text-muted-foreground hover:text-foreground-secondary disabled:opacity-30" disabled={i === draft.steps.length - 1} onClick={() => move(i, 1)} aria-label="Move down"><ArrowDown className="h-4 w-4" /></button>
-                    <button className="p-1 text-muted-foreground hover:text-danger-foreground disabled:opacity-30" disabled={draft.steps.length === 1} onClick={() => setDraft({ ...draft, steps: draft.steps.filter((_, j) => j !== i) })} aria-label="Remove step"><Trash2 className="h-4 w-4" /></button>
+                    <button className="p-1 text-muted-foreground hover:text-foreground-secondary disabled:opacity-30" disabled={i === 0} onClick={() => move(i, -1)} aria-label={m.common.a11y.moveUp}><ArrowUp className="h-4 w-4" /></button>
+                    <button className="p-1 text-muted-foreground hover:text-foreground-secondary disabled:opacity-30" disabled={i === draft.steps.length - 1} onClick={() => move(i, 1)} aria-label={m.common.a11y.moveDown}><ArrowDown className="h-4 w-4" /></button>
+                    <button className="p-1 text-muted-foreground hover:text-danger-foreground disabled:opacity-30" disabled={draft.steps.length === 1} onClick={() => setDraft({ ...draft, steps: draft.steps.filter((_, j) => j !== i) })} aria-label={m.common.a11y.removeStep}><Trash2 className="h-4 w-4" /></button>
                   </div>
                 ))}
                 {draft.steps.length < 10 && (

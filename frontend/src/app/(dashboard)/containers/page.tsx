@@ -27,6 +27,7 @@ import { inventoryApi, warehouseApi, localizeError } from '@/lib/api';
 import { containersApi, type ContainerDetail, type ContainerRow, type ContainerStatus, type ContainerType } from '@/lib/api-containers';
 import { useT } from '@/i18n';
 import { cn } from '@/lib/utils';
+import { Field } from '@/components/ui/field';
 
 const SELECT_CLS = 'h-9 w-full rounded-md border border-border bg-card px-2 text-sm disabled:bg-background disabled:text-muted-foreground';
 const TYPES: ContainerType[] = ['BOX', 'CARTON', 'CRATE', 'TOTE', 'PALLET'];
@@ -254,11 +255,11 @@ function CreateDialog({ warehouses, busy, onClose, onCreate }: {
         <p className="text-xs text-muted-foreground">{C.createHint}</p>
 
         <div className="mt-2 space-y-3">
-          <div>
+          <Field>
             <Label htmlFor="new-box-name" className="text-xs font-semibold text-foreground-secondary">{C.name}</Label>
             <Input id="new-box-name" className="mt-1 h-9" value={name} disabled={busy}
               onChange={(e) => setName(e.target.value)} />
-          </div>
+          </Field>
           <div>
             <Label htmlFor="new-box-kind" className="text-xs font-semibold text-foreground-secondary">{C.kind}</Label>
             <select id="new-box-kind" className={cn(SELECT_CLS, 'mt-1')} value={type} disabled={busy}
@@ -458,11 +459,11 @@ function BoxDialog({ box, boxes, warehouses, busy, onClose, onPrint, onChanged, 
           <section className="rounded-xl border border-border p-3">
             <Label className="text-xs font-semibold text-foreground-secondary">{C.secInfo}</Label>
             <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-[1fr_12rem_auto] sm:items-end">
-              <div>
+              <Field>
                 <Label htmlFor="box-name" className="text-xs text-muted-foreground">{C.name}</Label>
                 <Input id="box-name" className="mt-1 h-9" value={draft.name} disabled={busy}
                   onChange={(e) => setDraft((d) => ({ ...d, name: e.target.value }))} />
-              </div>
+              </Field>
               <div>
                 <Label htmlFor="box-kind" className="text-xs text-muted-foreground">{C.kind}</Label>
                 <select id="box-kind" className={cn(SELECT_CLS, 'mt-1')} value={draft.type} disabled={busy}

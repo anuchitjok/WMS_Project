@@ -12,6 +12,7 @@ import { useT } from '@/i18n';
 import type { DashboardOverview } from '@/lib/api';
 import { balanceHref } from './format';
 import { EmptyNote, Panel } from './panel';
+import { keyActivate } from '@/lib/a11y';
 
 export function LowStockItems({ data, loading, warehouseId }: { data: DashboardOverview | null; loading: boolean; warehouseId?: string }) {
   const { m, fmt } = useT();
@@ -58,7 +59,7 @@ export function LowStockItems({ data, loading, warehouseId }: { data: DashboardO
                     key={p.id}
                     className="cursor-pointer hover:bg-muted"
                     onClick={() => router.push(balanceHref({ warehouseId, q: p.code }))}
-                  >
+                   tabIndex={0} onKeyDown={keyActivate}>
                     <td className="max-w-[200px] px-2 py-2.5">
                       <span className="block truncate font-medium text-foreground">{p.code}</span>
                       <span className="block truncate text-[11px] text-muted-foreground" title={p.name}>{p.name}</span>

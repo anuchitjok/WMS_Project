@@ -52,6 +52,7 @@ export const nav: Messages['nav'] = {
   },
   signOut: 'ออกจากระบบ',
   toggleMenu: 'เปิด/ปิดเมนู',
+  skipToContent: 'ข้ามไปยังเนื้อหา',
   language: 'ภาษา',
   changeLanguage: 'เปลี่ยนภาษา',
   loading: 'กำลังโหลด…',

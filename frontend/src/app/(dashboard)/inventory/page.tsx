@@ -21,6 +21,7 @@ import { ColumnManagerButton, useColumnPrefs, type ColumnDef } from '@/component
 import { StockDetailDrawer } from '@/components/inventory/stock-detail-drawer';
 import { typeLabel } from '@/lib/product-terms';
 import { getT, labelOf, useT, type Messages } from '@/i18n';
+import { keyActivate } from '@/lib/a11y';
 
 // ─── Columns (user-configurable: show/hide + drag reorder) ────────────────────
 // Locked columns (sku, qty, status) carry the row's identity/state and cannot be hidden.
@@ -290,7 +291,7 @@ function InventoryRow({ item, isSelected, onSelect, visibleColumns, colSpan }: {
           isAging ? 'border-l-2 border-l-amber-400' : 'border-l-2 border-l-transparent',
         )}
         onClick={onSelect}
-      >
+       tabIndex={0} onKeyDown={keyActivate}>
         <td className="px-2 py-2.5 w-8">
           <button onClick={(e) => { e.stopPropagation(); setExpanded((v) => !v); }} className="text-muted-foreground hover:text-foreground-secondary">
             {expanded ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}

@@ -49,7 +49,7 @@ export function SearchBox({ index, warehouseId, onPick }: {
           else if (e.key === 'Enter' && res.hits[active]) { e.preventDefault(); pick(res.hits[active]); }
           else if (e.key === 'Escape') setOpen(false);
         }}
-        className="h-8 w-full rounded-md border border-border bg-card pl-8 pr-8 text-sm text-foreground placeholder:text-muted-foreground focus:ring-ring focus:outline-none focus:ring-2 focus:ring-ring/20 [&::-webkit-search-cancel-button]:hidden"
+        className="h-8 w-full rounded-md border border-border bg-card pl-8 pr-8 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-2 focus-visible:ring-ring/20 [&::-webkit-search-cancel-button]:hidden"
       />
       {q && (
         <button type="button" aria-label={T.clearSearch} onClick={() => { setQ(''); setOpen(false); }}

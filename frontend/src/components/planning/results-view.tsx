@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Explain, FLAG, FlagPills, Pill, RUN_STATUS, RunStatusPill, Section, Stat, fmt, money } from './shared';
+import { keyActivate } from '@/lib/a11y';
 
 const VIEWS = [
   ['risks', 'Risks & actions'], ['manpower', 'Manpower & labour'], ['materials', 'Materials & stock'], ['space', 'Warehouse & capacity'],
@@ -303,7 +304,7 @@ function WorkflowView({ r }: { r: any }) {
             <tbody className="divide-y divide-border">
               {r.stages.map((s: any) => (
                 <Fragment key={s.key}>
-                  <tr className="cursor-pointer hover:bg-muted/60" onClick={() => setOpen(open === s.key ? null : s.key)}>
+                  <tr className="cursor-pointer hover:bg-muted/60" onClick={() => setOpen(open === s.key ? null : s.key)} tabIndex={0} onKeyDown={keyActivate}>
                     <td className="px-3 py-2.5 font-medium text-foreground">{s.name}{s.isBottleneck && <span className="ml-1.5 text-[11px] text-warning-foreground">bottleneck</span>}</td>
                     <td className="px-3 py-2.5">{s.inputQty}</td><td className="px-3 py-2.5">{s.reworkQty}</td><td className="px-3 py-2.5">{s.scrapQty}</td>
                     <td className="px-3 py-2.5">{fmt(s.laborMinutesPerUnit)}</td><td className="px-3 py-2.5">{fmt(s.capacityPerDay)}</td>

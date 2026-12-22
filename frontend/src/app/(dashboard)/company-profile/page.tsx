@@ -8,6 +8,7 @@ import { PageHeader } from '@/components/layout/page-header';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Field, Section, TextInput } from '@/components/planning/shared';
+import { useT } from '@/i18n';
 
 const MAX_BYTES = 1024 * 1024;
 const FIELDS = ['legalName', 'displayName', 'address', 'phone', 'email', 'website', 'taxId', 'defaultTerms'] as const;
@@ -29,6 +30,7 @@ function imageSize(file: File): Promise<{ width: number; height: number }> {
  * Never a customer's details. Editable only with the settings permission.
  */
 export default function CompanyProfilePage() {
+  const { m } = useT();
   const [p, setP] = useState<any>(null);
   const [form, setForm] = useState<Form | null>(null);
   const [logo, setLogo] = useState<string | null>(null);
@@ -106,7 +108,7 @@ export default function CompanyProfilePage() {
             {p.hasLogo && <p className="text-xs text-muted-foreground">{p.logoMime === 'image/png' ? 'PNG' : 'JPEG'} · {p.logoWidth} × {p.logoHeight} px · updated {String(p.logoUpdatedAt).slice(0, 10)}</p>}
             {!ro && (
               <div className="flex flex-wrap gap-2">
-                <input ref={fileRef} type="file" accept="image/png,image/jpeg" className="hidden" aria-label="Logo file" onChange={(e) => pick(e.target.files?.[0])} />
+                <input ref={fileRef} type="file" accept="image/png,image/jpeg" className="hidden" aria-label={m.common.a11y.logoFile} onChange={(e) => pick(e.target.files?.[0])} />
                 <Button variant="outline" disabled={busy} onClick={() => fileRef.current?.click()}><Upload className="h-4 w-4 mr-1.5" />{p.hasLogo ? 'Replace logo' : 'Upload logo'}</Button>
                 {p.hasLogo && <Button variant="outline" disabled={busy} onClick={remove}><Trash2 className="h-4 w-4 mr-1.5" />Remove</Button>}
               </div>
@@ -137,14 +139,14 @@ export default function CompanyProfilePage() {
           <Field label="Legal name" hint="Required for documents — e.g. the registered company name"><TextInput value={form.legalName} maxLength={200} disabled={ro} onChange={(e) => set('legalName', e.target.value)} /></Field>
           <Field label="Display name (optional)" hint="Short trading name used as the heading"><TextInput value={form.displayName} maxLength={120} disabled={ro} onChange={(e) => set('displayName', e.target.value)} /></Field>
           <Field label="Address" className="sm:col-span-2">
-            <textarea aria-label="Address" className="w-full min-h-[64px] rounded-md border border-border px-2.5 py-1.5 text-sm disabled:bg-background" maxLength={500} disabled={ro} value={form.address} onChange={(e) => set('address', e.target.value)} />
+            <textarea aria-label={m.common.a11y.address} className="w-full min-h-[64px] rounded-md border border-border px-2.5 py-1.5 text-sm disabled:bg-background" maxLength={500} disabled={ro} value={form.address} onChange={(e) => set('address', e.target.value)} />
           </Field>
           <Field label="Phone"><TextInput value={form.phone} maxLength={60} disabled={ro} onChange={(e) => set('phone', e.target.value)} /></Field>
           <Field label="E-mail"><TextInput type="email" value={form.email} maxLength={120} disabled={ro} onChange={(e) => set('email', e.target.value)} /></Field>
           <Field label="Website"><TextInput value={form.website} maxLength={200} disabled={ro} onChange={(e) => set('website', e.target.value)} /></Field>
           <Field label="Tax ID / registration no."><TextInput value={form.taxId} maxLength={40} disabled={ro} onChange={(e) => set('taxId', e.target.value)} /></Field>
           <Field label="Default commercial terms" className="sm:col-span-2" hint="One term per line, e.g. payment or delivery conditions your company actually uses. A project can replace them. Leave empty to print no terms.">
-            <textarea aria-label="Default commercial terms" className="w-full min-h-[96px] rounded-md border border-border px-2.5 py-1.5 text-sm disabled:bg-background" maxLength={4000} disabled={ro} value={form.defaultTerms} onChange={(e) => set('defaultTerms', e.target.value)} />
+            <textarea aria-label={m.common.a11y.defaultCommercialTerms} className="w-full min-h-[96px] rounded-md border border-border px-2.5 py-1.5 text-sm disabled:bg-background" maxLength={4000} disabled={ro} value={form.defaultTerms} onChange={(e) => set('defaultTerms', e.target.value)} />
           </Field>
         </div>
         {!ro && (

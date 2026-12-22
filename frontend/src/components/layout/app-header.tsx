@@ -24,7 +24,7 @@ export function AppHeader() {
           type="search"
           placeholder={m.common.search.placeholder}
           aria-label={m.common.actions.search}
-          className="h-10 w-full rounded-xl border border-border bg-background pl-9 pr-3 text-sm text-foreground-secondary placeholder:text-muted-foreground transition-colors outline-none focus:ring-ring focus:bg-card focus:ring-2 focus:ring-ring/20"
+          className="h-10 w-full rounded-xl border border-border bg-background pl-9 pr-3 text-sm text-foreground-secondary placeholder:text-muted-foreground transition-colors outline-none focus-visible:ring-ring focus-visible:bg-card focus-visible:ring-2 focus-visible:ring-ring/20"
         />
       </div>
 

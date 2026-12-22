@@ -6,6 +6,7 @@ import { SortableContext, useSortable, verticalListSortingStrategy, arrayMove } 
 import { CSS } from '@dnd-kit/utilities';
 import { Settings2, GripVertical, RotateCcw, Lock } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { keyActivate } from '@/lib/a11y';
 
 export interface ColumnDef {
   key: string;
@@ -152,7 +153,7 @@ export function ColumnManagerButton({
 
       {open && (
         <>
-          <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} />
+          <div className="fixed inset-0 z-40" onClick={() => setOpen(false)}  role="button" tabIndex={0} onKeyDown={keyActivate}/>
           <div className="absolute right-0 top-full mt-2 z-50 w-64 bg-card border border-border rounded-xl shadow-lg p-2">
             <div className="flex items-center justify-between px-2 py-1 mb-1">
               <p className="text-[10px] font-bold uppercase tracking-wide text-muted-foreground">Show / Reorder Columns</p>

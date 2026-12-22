@@ -9,6 +9,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { PlanDetail } from './plan-detail';
 import { EXCEPTION_LABEL, MOVEMENT_LABEL, PLANNING_STATUS, Pager, Pill, SELECT, StatusPill, TD, TH, THEAD, THEAD_ROW, fmtDate, fmtMoney, fmtQty, isForbidden } from './shared';
+import { keyActivate } from '@/lib/a11y';
 
 // Planning workspace: every line of one run, filterable/sortable/paged, with drill-down.
 
@@ -124,7 +125,7 @@ export function MrpWorkspace({ runId, onRunChange }: { runId: string | null; onR
               {loading && !res ? [...Array(5)].map((_, i) => <tr key={i}><td colSpan={cols.length} className="px-4 py-3"><Skeleton className="h-6" /></td></tr>)
                 : res?.data?.length === 0 ? <tr><td colSpan={cols.length} className="px-4 py-10 text-center text-muted-foreground">No lines match these filters</td></tr>
                 : res?.data?.map((l: any) => (
-                  <tr key={l.id} className="hover:bg-muted cursor-pointer" onClick={() => openLine(l)}>
+                  <tr key={l.id} className="hover:bg-muted cursor-pointer" onClick={() => openLine(l)} tabIndex={0} onKeyDown={keyActivate}>
                     <td className={TD}><div className="font-mono text-foreground">{l.sku}</div><div className="text-xs text-muted-foreground truncate max-w-[220px]">{l.description}</div></td>
                     <td className={TD}><StatusPill status={l.planningStatus} /></td>
                     <td className={`${TD} text-right`}>{fmtQty(l.available)}</td>

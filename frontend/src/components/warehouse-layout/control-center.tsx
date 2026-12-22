@@ -23,6 +23,7 @@ import { cn, formatDate } from '@/lib/utils';
 import { getT, labelOf, useT, type Messages } from '@/i18n';
 import { useAuthStore } from '@/store/auth.store';
 import type { UserRole } from '@/types';
+import { Field } from '@/components/ui/field';
 import {
   type SlotData, type RackData, type WarehouseData,
   slotItems, isOccupied, isBlocked, slotUtil, rackMetrics,
@@ -253,7 +254,7 @@ function LocationPanel({ wh, rack, slot, detail, detailState, onRetry, onAction,
 
 // ─── Dialogs (shared Dialog component) ──────────────────────────────────────────
 
-const selectCls = 'h-9 w-full rounded-md border border-border bg-card px-3 text-sm focus:outline-none focus:ring-2 focus:ring-ring/30';
+const selectCls = 'h-9 w-full rounded-md border border-border bg-card px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30';
 
 function CreateRackDialog({ wh, open, onClose, onDone }: { wh: WarehouseData | null; open: boolean; onClose: () => void; onDone: () => void }) {
   const { m, t } = useT();
@@ -287,16 +288,16 @@ function CreateRackDialog({ wh, open, onClose, onDone }: { wh: WarehouseData | n
         <DialogHeader><DialogTitle>{wh ? t(C.newRackIn, { name: wh.name }) : C.newRack}</DialogTitle></DialogHeader>
         <form onSubmit={submit} className="space-y-3">
           <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1"><Label>{C.rackCode}</Label><Input placeholder="R-01" value={form.code} onChange={set('code')} autoFocus /></div>
-            <div className="space-y-1"><Label>{C.name}</Label><Input placeholder="A01" value={form.name} onChange={set('name')} /></div>
-            <div className="space-y-1"><Label>{C.zone}</Label><Input placeholder="ZONE-A" value={form.zone} onChange={set('zone')} /></div>
+            <Field className="space-y-1"><Label>{C.rackCode}</Label><Input placeholder="R-01" value={form.code} onChange={set('code')} autoFocus /></Field>
+            <Field className="space-y-1"><Label>{C.name}</Label><Input placeholder="A01" value={form.name} onChange={set('name')} /></Field>
+            <Field className="space-y-1"><Label>{C.zone}</Label><Input placeholder="ZONE-A" value={form.zone} onChange={set('zone')} /></Field>
             <div className="space-y-1"><Label>{C.type}</Label>
               <select className={selectCls} value={form.rackType} onChange={set('rackType')}>
                 {['STANDARD', 'DRIVE_IN', 'PUSH_BACK', 'CANTILEVER', 'FLOW', 'MEZZANINE', 'PALLET'].map((v) => <option key={v} value={v}>{labelOf(L.rackType, v)}</option>)}
               </select>
             </div>
-            <div className="space-y-1"><Label>{C.levels}</Label><Input type="number" min={1} value={form.levels} onChange={set('levels')} /></div>
-            <div className="space-y-1"><Label>{C.columns}</Label><Input type="number" min={1} value={form.columns} onChange={set('columns')} /></div>
+            <Field className="space-y-1"><Label>{C.levels}</Label><Input type="number" min={1} value={form.levels} onChange={set('levels')} /></Field>
+            <Field className="space-y-1"><Label>{C.columns}</Label><Input type="number" min={1} value={form.columns} onChange={set('columns')} /></Field>
           </div>
           <p className="text-xs text-muted-foreground">{C.createHint}</p>
           {error && <p className="text-xs text-danger-foreground">{error}</p>}
@@ -348,13 +349,13 @@ function EditSlotDialog({ slot, onClose, onDone }: { slot: SlotData | null; onCl
         <DialogHeader><DialogTitle>{t(C.editLocation, { code: slot?.code ?? '' })}</DialogTitle></DialogHeader>
         <form onSubmit={submit} className="space-y-3">
           <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1 col-span-2"><Label>{C.name}</Label><Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></div>
+            <Field className="space-y-1 col-span-2"><Label>{C.name}</Label><Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></Field>
             <div className="space-y-1"><Label>{C.slotType}</Label>
               <select className={selectCls} value={form.slotType} onChange={(e) => setForm({ ...form, slotType: e.target.value })}>
                 {['STANDARD', 'PALLET', 'BULK', 'COLD', 'HAZMAT', 'OVERSIZE'].map((v) => <option key={v} value={v}>{labelOf(L.slotType, v)}</option>)}
               </select>
             </div>
-            <div className="space-y-1"><Label>{C.capacity}</Label><Input type="number" min={1} value={form.capacity} onChange={(e) => setForm({ ...form, capacity: e.target.value })} /></div>
+            <Field className="space-y-1"><Label>{C.capacity}</Label><Input type="number" min={1} value={form.capacity} onChange={(e) => setForm({ ...form, capacity: e.target.value })} /></Field>
           </div>
           <label className="flex items-start gap-2 text-sm text-foreground-secondary">
             <input type="checkbox" className="mt-0.5" checked={form.blocked} onChange={(e) => setForm({ ...form, blocked: e.target.checked })} />

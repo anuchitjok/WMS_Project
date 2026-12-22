@@ -15,6 +15,7 @@ import { DiscardChangesDialog } from '@/components/ui/discard-changes-dialog';
 import { useDiscardGuard } from '@/hooks/use-discard-guard';
 import { cn, hasUnsavedChanges } from '@/lib/utils';
 import { getT, useT } from '@/i18n';
+import { Field } from '@/components/ui/field';
 
 const BLANK_BRAND_FORM = { name: '', contact: '' };
 const BLANK_VENDOR_FORM = { code: '', name: '', contact: '', email: '' };
@@ -102,9 +103,9 @@ function BrandTab() {
           <DialogContent className="max-w-md">
             <DialogHeader><DialogTitle>{B.brand.createTitle}</DialogTitle></DialogHeader>
             <div className="space-y-3">
-              <div className="space-y-1"><Label>{B.cols.code}</Label><Input value={B.brand.codeAuto} disabled className="text-muted-foreground bg-background" /></div>
-              <div className="space-y-1"><Label>{B.cols.name} <span className="text-danger-foreground">*</span></Label><Input value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} placeholder={B.brand.namePlaceholder} /></div>
-              <div className="space-y-1"><Label>{B.cols.contact} <span className="text-muted-foreground font-normal">{B.optional}</span></Label><Input value={form.contact} onChange={(e) => setForm((f) => ({ ...f, contact: e.target.value }))} placeholder={B.brand.contactPlaceholder} /></div>
+              <Field className="space-y-1"><Label>{B.cols.code}</Label><Input value={B.brand.codeAuto} disabled className="text-muted-foreground bg-background" /></Field>
+              <Field className="space-y-1"><Label>{B.cols.name} <span className="text-danger-foreground">*</span></Label><Input value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} placeholder={B.brand.namePlaceholder} /></Field>
+              <Field className="space-y-1"><Label>{B.cols.contact} <span className="text-muted-foreground font-normal">{B.optional}</span></Label><Input value={form.contact} onChange={(e) => setForm((f) => ({ ...f, contact: e.target.value }))} placeholder={B.brand.contactPlaceholder} /></Field>
             </div>
             <DialogFooter><Button onClick={create} disabled={!form.name.trim()} className="bg-primary hover:bg-primary-hover text-white">{m.common.actions.create}</Button></DialogFooter>
           </DialogContent>
@@ -149,8 +150,8 @@ function BrandTab() {
           <DialogHeader><DialogTitle>{t(B.brand.editTitle, { code: edit?.code })}</DialogTitle></DialogHeader>
           {edit && (
             <div className="space-y-3">
-              <div className="space-y-1"><Label>{B.cols.name}</Label><Input value={edit.name} onChange={(e) => setEdit((b: any) => ({ ...b, name: e.target.value }))} /></div>
-              <div className="space-y-1"><Label>{B.cols.contact}</Label><Input value={edit.contact ?? ''} onChange={(e) => setEdit((b: any) => ({ ...b, contact: e.target.value }))} /></div>
+              <Field className="space-y-1"><Label>{B.cols.name}</Label><Input value={edit.name} onChange={(e) => setEdit((b: any) => ({ ...b, name: e.target.value }))} /></Field>
+              <Field className="space-y-1"><Label>{B.cols.contact}</Label><Input value={edit.contact ?? ''} onChange={(e) => setEdit((b: any) => ({ ...b, contact: e.target.value }))} /></Field>
             </div>
           )}
           <DialogFooter><Button onClick={save} className="bg-primary hover:bg-primary-hover text-white">{m.common.actions.save}</Button></DialogFooter>
@@ -225,11 +226,11 @@ function FamilyTab() {
           <DialogContent className="max-w-md">
             <DialogHeader><DialogTitle>{F.createTitle}</DialogTitle></DialogHeader>
             <div className="space-y-3">
-              <div className="space-y-1"><Label>{B.cols.code}</Label><Input value={F.codeAuto} disabled className="text-muted-foreground bg-background" /></div>
-              <div className="space-y-1">
+              <Field className="space-y-1"><Label>{B.cols.code}</Label><Input value={F.codeAuto} disabled className="text-muted-foreground bg-background" /></Field>
+              <Field className="space-y-1">
                 <Label htmlFor="pf-name">{B.cols.name} <span className="text-danger-foreground">*</span></Label>
                 <Input id="pf-name" value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} placeholder={F.namePlaceholder} />
-              </div>
+              </Field>
               <div className="space-y-1">
                 <Label htmlFor="pf-parent">{F.parent} <span className="text-muted-foreground font-normal">{B.optional}</span></Label>
                 <select id="pf-parent" className={SELECT} value={form.parentId} onChange={(e) => setForm((f) => ({ ...f, parentId: e.target.value }))}>
@@ -237,10 +238,10 @@ function FamilyTab() {
                   {parentChoices().map((r) => <option key={r.id} value={r.id}>{r.code} · {r.name}</option>)}
                 </select>
               </div>
-              <div className="space-y-1">
+              <Field className="space-y-1">
                 <Label htmlFor="pf-desc">{F.description} <span className="text-muted-foreground font-normal">{B.optional}</span></Label>
                 <Input id="pf-desc" value={form.description} onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))} />
-              </div>
+              </Field>
             </div>
             <DialogFooter><Button onClick={create} disabled={!form.name.trim()} className="bg-primary hover:bg-primary-hover text-white">{m.common.actions.create}</Button></DialogFooter>
           </DialogContent>
@@ -287,10 +288,10 @@ function FamilyTab() {
           <DialogHeader><DialogTitle>{t(F.editTitle, { code: edit?.code })}</DialogTitle></DialogHeader>
           {edit && (
             <div className="space-y-3">
-              <div className="space-y-1">
+              <Field className="space-y-1">
                 <Label htmlFor="pf-ename">{B.cols.name}</Label>
                 <Input id="pf-ename" value={edit.name} onChange={(e) => setEdit((f: any) => ({ ...f, name: e.target.value }))} />
-              </div>
+              </Field>
               <div className="space-y-1">
                 <Label htmlFor="pf-eparent">{F.parent}</Label>
                 <select id="pf-eparent" className={SELECT} value={edit.parentId ?? ''} onChange={(e) => setEdit((f: any) => ({ ...f, parentId: e.target.value }))}>
@@ -298,10 +299,10 @@ function FamilyTab() {
                   {parentChoices(edit.id).map((r) => <option key={r.id} value={r.id}>{r.code} · {r.name}</option>)}
                 </select>
               </div>
-              <div className="space-y-1">
+              <Field className="space-y-1">
                 <Label htmlFor="pf-edesc">{F.description}</Label>
                 <Input id="pf-edesc" value={edit.description ?? ''} onChange={(e) => setEdit((f: any) => ({ ...f, description: e.target.value }))} />
-              </div>
+              </Field>
             </div>
           )}
           <DialogFooter><Button onClick={save} className="bg-primary hover:bg-primary-hover text-white">{m.common.actions.save}</Button></DialogFooter>
@@ -358,10 +359,10 @@ function VendorTab() {
           <DialogContent className="max-w-md">
             <DialogHeader><DialogTitle>{B.vendor.createTitle}</DialogTitle></DialogHeader>
             <div className="space-y-3">
-              <div className="space-y-1"><Label>{B.cols.code} <span className="text-danger-foreground">*</span></Label><Input value={form.code} onChange={(e) => setForm((f) => ({ ...f, code: e.target.value }))} placeholder={B.vendor.codePlaceholder} /></div>
-              <div className="space-y-1"><Label>{B.cols.name} <span className="text-danger-foreground">*</span></Label><Input value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} placeholder={B.vendor.namePlaceholder} /></div>
-              <div className="space-y-1"><Label>{B.cols.contact} <span className="text-muted-foreground font-normal">{B.optional}</span></Label><Input value={form.contact} onChange={(e) => setForm((f) => ({ ...f, contact: e.target.value }))} placeholder={B.vendor.contactPlaceholder} /></div>
-              <div className="space-y-1"><Label>{B.cols.email} <span className="text-muted-foreground font-normal">{B.optional}</span></Label><Input value={form.email} onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))} placeholder={B.vendor.emailPlaceholder} /></div>
+              <Field className="space-y-1"><Label>{B.cols.code} <span className="text-danger-foreground">*</span></Label><Input value={form.code} onChange={(e) => setForm((f) => ({ ...f, code: e.target.value }))} placeholder={B.vendor.codePlaceholder} /></Field>
+              <Field className="space-y-1"><Label>{B.cols.name} <span className="text-danger-foreground">*</span></Label><Input value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} placeholder={B.vendor.namePlaceholder} /></Field>
+              <Field className="space-y-1"><Label>{B.cols.contact} <span className="text-muted-foreground font-normal">{B.optional}</span></Label><Input value={form.contact} onChange={(e) => setForm((f) => ({ ...f, contact: e.target.value }))} placeholder={B.vendor.contactPlaceholder} /></Field>
+              <Field className="space-y-1"><Label>{B.cols.email} <span className="text-muted-foreground font-normal">{B.optional}</span></Label><Input value={form.email} onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))} placeholder={B.vendor.emailPlaceholder} /></Field>
             </div>
             <DialogFooter><Button onClick={create} disabled={!form.code.trim() || !form.name.trim()} className="bg-primary hover:bg-primary-hover text-white">{m.common.actions.create}</Button></DialogFooter>
           </DialogContent>
@@ -408,9 +409,9 @@ function VendorTab() {
           <DialogHeader><DialogTitle>{t(B.vendor.editTitle, { code: edit?.code })}</DialogTitle></DialogHeader>
           {edit && (
             <div className="space-y-3">
-              <div className="space-y-1"><Label>{B.cols.name}</Label><Input value={edit.name} onChange={(e) => setEdit((v: any) => ({ ...v, name: e.target.value }))} /></div>
-              <div className="space-y-1"><Label>{B.cols.contact}</Label><Input value={edit.contact ?? ''} onChange={(e) => setEdit((v: any) => ({ ...v, contact: e.target.value }))} /></div>
-              <div className="space-y-1"><Label>{B.cols.email}</Label><Input value={edit.email ?? ''} onChange={(e) => setEdit((v: any) => ({ ...v, email: e.target.value }))} /></div>
+              <Field className="space-y-1"><Label>{B.cols.name}</Label><Input value={edit.name} onChange={(e) => setEdit((v: any) => ({ ...v, name: e.target.value }))} /></Field>
+              <Field className="space-y-1"><Label>{B.cols.contact}</Label><Input value={edit.contact ?? ''} onChange={(e) => setEdit((v: any) => ({ ...v, contact: e.target.value }))} /></Field>
+              <Field className="space-y-1"><Label>{B.cols.email}</Label><Input value={edit.email ?? ''} onChange={(e) => setEdit((v: any) => ({ ...v, email: e.target.value }))} /></Field>
             </div>
           )}
           <DialogFooter><Button onClick={save} className="bg-primary hover:bg-primary-hover text-white">{m.common.actions.save}</Button></DialogFooter>

@@ -117,7 +117,7 @@ export default function SystemMasterPage() {
                   {tab === 'reasons' && <td className="px-4 py-3 text-xs">{r.category}</td>}
                   <td className="px-4 py-3 font-mono text-xs">{r.code}{r.isSystem && <span className="ml-1.5 text-[11px] text-muted-foreground">system</span>}</td>
                   <td className="px-4 py-2">
-                    <Input className="h-8 border-transparent hover:border-border-strong focus:border-border-strong" defaultValue={tab === 'reasons' ? r.description : r.name} onBlur={(e) => rename(r, e.target.value)} />
+                    <Input className="h-8 border-transparent hover:border-border-strong focus-visible:border-border-strong" defaultValue={tab === 'reasons' ? r.description : r.name} onBlur={(e) => rename(r, e.target.value)} />
                   </td>
                   <td className="px-4 py-3">
                     <Badge variant="outline" className={`rounded-full ${r.isActive ? 'bg-accent text-primary border-success-border' : 'bg-muted text-muted-foreground'}`}>{r.isActive ? 'Active' : 'Inactive'}</Badge>

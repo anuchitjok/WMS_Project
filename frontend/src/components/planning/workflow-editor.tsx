@@ -9,6 +9,7 @@ import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Check, Field, NumInput, Pill, RunStatusPill, Section, SelectInput, TextInput, fmt } from './shared';
 import { STAGE_ICON } from './results-view';
+import { useT } from '@/i18n';
 
 type Inputs = Record<string, any>;
 type SetInputs = (fn: (i: Inputs) => Inputs) => void;
@@ -100,6 +101,7 @@ export function WorkflowEditor({ inputs, set, readOnly, templates, run, dirty, b
   /** Latest stored run of this scenario (or null). */
   run: any; dirty: boolean; busy: boolean; canRun: boolean; onRun: () => void; plannedStart: string; targetEnd: string;
 }) {
+  const { m } = useT();
   const stages: any[] = useMemo(() => inputs.stages ?? [], [inputs.stages]);
   const ops = useStageOps(set);
   const [view, setView] = useState<'flow' | 'table'>('flow');
@@ -169,7 +171,7 @@ export function WorkflowEditor({ inputs, set, readOnly, templates, run, dirty, b
         title="Project workflow"
         hint="Every unit passes every stage. Stages after the same stage run in parallel. Click a stage to edit it."
         action={
-          <div className="flex rounded-lg bg-muted p-0.5 shrink-0" role="tablist" aria-label="Workflow view">
+          <div className="flex rounded-lg bg-muted p-0.5 shrink-0" role="tablist" aria-label={m.common.a11y.workflowView}>
             {([['flow', 'Flow', Network], ['table', 'Table', Table2]] as const).map(([k, label, Icon]) => (
               <button key={k} type="button" role="tab" aria-selected={view === k} onClick={() => setView(k)}
                 className={cn('h-7 px-2.5 rounded-md text-xs inline-flex items-center gap-1.5', view === k ? 'bg-card text-primary font-medium shadow-sm' : 'text-muted-foreground hover:text-foreground')}>
@@ -183,7 +185,7 @@ export function WorkflowEditor({ inputs, set, readOnly, templates, run, dirty, b
           {!readOnly && (
             <>
               <Button size="sm" variant="outline" onClick={() => addStage()}><Plus className="h-3.5 w-3.5" />Stage</Button>
-              <SelectInput aria-label="Apply template" className="w-44 h-7 text-xs" value="" onChange={(e) => applyTemplate(e.target.value)}>
+              <SelectInput aria-label={m.common.a11y.applyTemplate} className="w-44 h-7 text-xs" value="" onChange={(e) => applyTemplate(e.target.value)}>
                 <option value="">Apply template…</option>
                 {templates.filter((t) => t.stages.length).map((t) => <option key={t.key} value={t.key}>{t.name}</option>)}
               </SelectInput>
@@ -297,6 +299,7 @@ function FlowDiagram({ stages, level, selected, onSelect, results, quantity, pla
   stages: any[]; level: Map<string, number>; selected: number | null; onSelect: (i: number) => void; results: Map<string, any>;
   quantity: number | null | undefined; plannedStart: string; targetEnd: string;
 }) {
+  const { m } = useT();
   const wrapRef = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
   const [zoom, setZoom] = useState<number | null>(null); // null = opening view, -1 = fit to screen
@@ -379,17 +382,17 @@ function FlowDiagram({ stages, level, selected, onSelect, results, quantity, pla
   return (
     <div className="relative">
       <div className="absolute right-2 top-2 z-10 flex items-center gap-1 rounded-lg border border-border bg-card/95 p-0.5 shadow-sm">
-        <Button size="icon-xs" variant="ghost" aria-label="Zoom out" onClick={() => setScale(scale - 0.1)}><Minus /></Button>
+        <Button size="icon-xs" variant="ghost" aria-label={m.common.a11y.zoomOut} onClick={() => setScale(scale - 0.1)}><Minus /></Button>
         <span className="w-10 text-center text-[11px] tabular-nums text-muted-foreground" aria-live="polite">{Math.round(scale * 100)}%</span>
-        <Button size="icon-xs" variant="ghost" aria-label="Zoom in" onClick={() => setScale(scale + 0.1)}><Plus /></Button>
-        <Button size="xs" variant="ghost" aria-label="Fit to screen" onClick={() => setZoom(-1)}><Maximize2 />Fit</Button>
+        <Button size="icon-xs" variant="ghost" aria-label={m.common.a11y.zoomIn} onClick={() => setScale(scale + 0.1)}><Plus /></Button>
+        <Button size="xs" variant="ghost" aria-label={m.common.a11y.fitToScreen} onClick={() => setZoom(-1)}><Maximize2 />Fit</Button>
       </div>
       <div
         ref={wrapRef}
         className="overflow-auto rounded-lg border border-border bg-background/70 cursor-grab active:cursor-grabbing select-none"
         style={{ maxHeight: vertical ? '70vh' : 560 }}
         onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={endDrag} onPointerCancel={endDrag}
-        aria-label="Workflow diagram"
+        aria-label={m.common.a11y.workflowDiagram}
       >
         <div style={{ width: layout.W * scale + PAD * 2, height: layout.H * scale + PAD * 2 + 28, margin: '0 auto', position: 'relative' }}>
           <div style={{ position: 'absolute', left: PAD, top: PAD + 28, width: layout.W, height: layout.H, transform: `scale(${scale})`, transformOrigin: '0 0' }}>
@@ -434,6 +437,7 @@ function Terminal({ box, icon: Icon, title, sub }: { box: Box; icon: typeof Flag
 }
 
 function StageNode({ box, stage: s, index, selected, onSelect, result }: { box: Box; stage: any; index: number; selected: boolean; onSelect: (i: number) => void; result?: any }) {
+  const { m } = useT();
   const Icon = STAGE_ICON[s.key] ?? Circle;
   const miss = missingRequired(s);
   const bottleneck = !!result?.isBottleneck;
@@ -469,7 +473,7 @@ function StageNode({ box, stage: s, index, selected, onSelect, result }: { box: 
       <div className="flex items-center gap-1.5 mt-1 text-[10px]">
         {result && <span className="text-muted-foreground truncate">≈ {fmt(result.capacityFinalUnitsPerDay, 1)} units/day</span>}
         {bottleneck && <span className="rounded bg-warning-subtle px-1 font-medium text-warning-foreground">Bottleneck</span>}
-        {s.isQualityGate && <ShieldCheck className="h-3.5 w-3.5 text-primary ml-auto shrink-0" aria-label="Quality gate" />}
+        {s.isQualityGate && <ShieldCheck className="h-3.5 w-3.5 text-primary ml-auto shrink-0" aria-label={m.common.a11y.qualityGate} />}
       </div>
     </button>
   );
@@ -481,6 +485,7 @@ function StageTable({ stages, selected, onSelect, readOnly, ops, onMove, onRemov
   stages: any[]; selected: number | null; onSelect: (i: number) => void; readOnly: boolean; ops: ReturnType<typeof useStageOps>;
   onMove: (i: number, d: -1 | 1) => void; onRemove: (i: number) => void; results: Map<string, any>;
 }) {
+  const { m } = useT();
   const cell = 'h-8 text-xs px-2';
   return (
     <div className="overflow-x-auto rounded-lg border border-border">
@@ -535,8 +540,8 @@ function StageTable({ stages, selected, onSelect, readOnly, ops, onMove, onRemov
                     <Button size="icon-xs" variant="ghost" aria-label={`Edit all settings of ${s.name}`} onClick={() => onSelect(i)}><SlidersHorizontal /></Button>
                     {!readOnly && (
                       <>
-                        <Button size="icon-xs" variant="ghost" aria-label="Move up" disabled={i === 0} onClick={() => onMove(i, -1)}><ArrowUp /></Button>
-                        <Button size="icon-xs" variant="ghost" aria-label="Move down" disabled={i === stages.length - 1} onClick={() => onMove(i, 1)}><ArrowDown /></Button>
+                        <Button size="icon-xs" variant="ghost" aria-label={m.common.a11y.moveUp} disabled={i === 0} onClick={() => onMove(i, -1)}><ArrowUp /></Button>
+                        <Button size="icon-xs" variant="ghost" aria-label={m.common.a11y.moveDown} disabled={i === stages.length - 1} onClick={() => onMove(i, 1)}><ArrowDown /></Button>
                         <Button size="icon-xs" variant="ghost" aria-label={`Remove ${s.name}`} onClick={() => onRemove(i)}><Trash2 className="text-muted-foreground" /></Button>
                       </>
                     )}
@@ -558,6 +563,7 @@ function StagePanel({ idx, stages, readOnly, ops, result, onClose, onMove, onRem
   idx: number; stages: any[]; readOnly: boolean; ops: ReturnType<typeof useStageOps>; result?: any;
   onClose: () => void; onMove: (i: number, d: -1 | 1) => void; onRemove: (i: number) => void; onAddAfter: (key: string) => void;
 }) {
+  const { m } = useT();
   const s = stages[idx];
   // Snapshot when the panel opens, so Cancel can undo this panel's edits only.
   const [snapshot] = useState(() => structuredClone(s));
@@ -590,7 +596,7 @@ function StagePanel({ idx, stages, readOnly, ops, result, onClose, onMove, onRem
             {s.isQualityGate && <Pill className="bg-card text-foreground-secondary border-border">Quality gate</Pill>}
           </div>
         </div>
-        <Button size="icon-sm" variant="ghost" aria-label="Close stage settings" onClick={onClose}><X /></Button>
+        <Button size="icon-sm" variant="ghost" aria-label={m.common.a11y.closeStageSettings} onClick={onClose}><X /></Button>
       </header>
 
       <div className="p-4 space-y-3">
@@ -660,8 +666,8 @@ function StagePanel({ idx, stages, readOnly, ops, result, onClose, onMove, onRem
           <>
             <div className="flex flex-wrap items-center gap-1 border-t border-border pt-3">
               <Button size="xs" variant="ghost" onClick={() => onAddAfter(s.key)}><Plus />Next stage</Button>
-              <Button size="icon-xs" variant="ghost" aria-label="Move earlier" disabled={idx === 0} onClick={() => onMove(idx, -1)}><ArrowUp /></Button>
-              <Button size="icon-xs" variant="ghost" aria-label="Move later" disabled={idx === stages.length - 1} onClick={() => onMove(idx, 1)}><ArrowDown /></Button>
+              <Button size="icon-xs" variant="ghost" aria-label={m.common.a11y.moveEarlier} disabled={idx === 0} onClick={() => onMove(idx, -1)}><ArrowUp /></Button>
+              <Button size="icon-xs" variant="ghost" aria-label={m.common.a11y.moveLater} disabled={idx === stages.length - 1} onClick={() => onMove(idx, 1)}><ArrowDown /></Button>
               <Button size="xs" variant="ghost" className="ml-auto text-muted-foreground" onClick={() => onRemove(idx)}><Trash2 />Remove</Button>
             </div>
             <div className="flex items-center gap-2">

@@ -52,6 +52,7 @@ export const nav: Messages['nav'] = {
   },
   signOut: '退出登录',
   toggleMenu: '切换菜单',
+  skipToContent: '跳到主要内容',
   language: '语言',
   changeLanguage: '切换语言',
   loading: '加载中…',

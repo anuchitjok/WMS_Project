@@ -153,7 +153,7 @@ export function PickList({
           onKeyDown={onKey}
           className={cn(
             'w-full rounded-lg border border-border bg-card px-3 py-2 pr-16 text-sm outline-none',
-            'focus:ring-ring focus:ring-2 focus:ring-ring/20',
+            'focus-visible:ring-ring focus-visible:ring-2 focus-visible:ring-ring/20',
             'disabled:cursor-not-allowed disabled:bg-background disabled:text-muted-foreground',
           )}
         />

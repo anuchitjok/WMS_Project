@@ -12,6 +12,7 @@ import { Input } from '@/components/ui/input';
 import { ReasonCodeField, reasonFilled, type ReasonValue } from '@/components/reason-code-field';
 import { StockPicker, type PickedStock } from '@/components/inventory/stock-picker';
 import { labelOf, useT } from '@/i18n';
+import { keyActivate } from '@/lib/a11y';
 
 // Same list the server accepts (stock-state ON_HAND_UNCOMMITTED).
 const SCRAPPABLE = ['AVAILABLE', 'QUARANTINE', 'DAMAGED', 'DOA', 'RTV_PENDING', 'RETURNED_UNUSED'];
@@ -169,8 +170,8 @@ export default function ScrapPage() {
 
       {/* Dispose modal — disposal is the step that removes the goods from stock */}
       {disposeTarget && (
-        <div className="fixed inset-0 z-50 bg-foreground/40 flex items-center justify-center p-4" onClick={() => setDisposeTarget(null)}>
-          <div role="dialog" aria-label={S.dispose.dialog} className="bg-card rounded-2xl shadow-2xl w-full max-w-md p-6" onClick={(e) => e.stopPropagation()}>
+        <div className="fixed inset-0 z-50 bg-foreground/40 flex items-center justify-center p-4" onClick={() => setDisposeTarget(null)} role="button" tabIndex={0} onKeyDown={keyActivate}>
+          <div role="dialog" aria-label={S.dispose.dialog} className="bg-card rounded-2xl shadow-2xl w-full max-w-md p-6" onClick={(e) => e.stopPropagation()} tabIndex={0} onKeyDown={keyActivate}>
             <div className="flex justify-between items-center mb-4">
               <h2 className="font-bold text-lg">{t(S.dispose.title, { ref: disposeTarget.refNumber })}</h2>
               <button aria-label={m.common.actions.close} onClick={() => setDisposeTarget(null)}><X className="w-5 h-5 text-muted-foreground" /></button>

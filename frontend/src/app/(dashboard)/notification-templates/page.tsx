@@ -12,6 +12,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Field } from '@/components/ui/field';
 
 const typeLabel = (t: string) => t.split('_').map((w) => w[0] + w.slice(1).toLowerCase()).join(' ');
 
@@ -120,10 +121,10 @@ export default function NotificationTemplatesPage() {
                 Variables:{' '}
                 {draft.variables.map((v) => <code key={v} className="mr-1.5 rounded bg-muted px-1.5 py-0.5 font-mono text-[11px] text-foreground-secondary">{`{{${v}}}`}</code>)}
               </div>
-              <div className="space-y-1"><Label>Title</Label><Input value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} /></div>
-              <div className="space-y-1"><Label>Message</Label><Textarea rows={3} value={draft.body} onChange={(e) => setDraft({ ...draft, body: e.target.value })} /></div>
-              <div className="space-y-1"><Label>Email subject <span className="text-muted-foreground font-normal">(optional)</span></Label><Input value={draft.emailSubject} onChange={(e) => setDraft({ ...draft, emailSubject: e.target.value })} /></div>
-              <div className="space-y-1"><Label>Email body <span className="text-muted-foreground font-normal">(optional — plain text)</span></Label><Textarea rows={4} value={draft.emailBody} onChange={(e) => setDraft({ ...draft, emailBody: e.target.value })} /></div>
+              <Field className="space-y-1"><Label>Title</Label><Input value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} /></Field>
+              <Field className="space-y-1"><Label>Message</Label><Textarea rows={3} value={draft.body} onChange={(e) => setDraft({ ...draft, body: e.target.value })} /></Field>
+              <Field className="space-y-1"><Label>Email subject <span className="text-muted-foreground font-normal">(optional)</span></Label><Input value={draft.emailSubject} onChange={(e) => setDraft({ ...draft, emailSubject: e.target.value })} /></Field>
+              <Field className="space-y-1"><Label>Email body <span className="text-muted-foreground font-normal">(optional — plain text)</span></Label><Textarea rows={4} value={draft.emailBody} onChange={(e) => setDraft({ ...draft, emailBody: e.target.value })} /></Field>
               <label className="flex items-center gap-2 text-sm text-foreground-secondary">
                 <input type="checkbox" checked={draft.isActive} onChange={(e) => setDraft({ ...draft, isActive: e.target.checked })} /> Use this wording (off = built-in default)
               </label>

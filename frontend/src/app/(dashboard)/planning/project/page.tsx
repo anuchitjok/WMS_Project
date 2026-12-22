@@ -16,6 +16,7 @@ import { Field, FlagPills, PROJECT_TYPES, Pill, PlanStatusPill, RunStatusPill, S
 import { Inputs, MaterialsEditor, SetupEditor, SpaceCostEditor } from '@/components/planning/inputs-editor';
 import { WorkflowEditor } from '@/components/planning/workflow-editor';
 import { ResultsView } from '@/components/planning/results-view';
+import { useT } from '@/i18n';
 
 type Mode = 'dashboard' | 'inputs' | 'compare' | 'history';
 const MODES: [Mode, string, LucideIcon][] = [
@@ -262,6 +263,7 @@ const PRIORITY_CLS: Record<string, string> = {
 
 /** Read-only project summary shown beside the dashboard. Editing happens under Edit inputs → Project. */
 function ProjectCard({ p, quantity, userName, onEdit }: { p: any; quantity?: number | null; userName: (id?: string | null) => string; onEdit?: () => void }) {
+  const { m } = useT();
   const rows: [string, React.ReactNode][] = [
     ['Project ID', <span key="c" className="font-mono">{p.code}</span>],
     ['Purpose', p.purpose === 'SALES' ? 'Sales simulation' : 'Operational plan'],
@@ -281,7 +283,7 @@ function ProjectCard({ p, quantity, userName, onEdit }: { p: any; quantity?: num
   ];
   return (
     <Section title="Project information" action={onEdit && (
-      <button onClick={onEdit} className="h-7 w-7 grid place-items-center rounded-md text-muted-foreground hover:bg-muted hover:text-primary" aria-label="Edit project information"><Pencil className="h-3.5 w-3.5" /></button>
+      <button onClick={onEdit} className="h-7 w-7 grid place-items-center rounded-md text-muted-foreground hover:bg-muted hover:text-primary" aria-label={m.common.a11y.editProjectInformation}><Pencil className="h-3.5 w-3.5" /></button>
     )}>
       <dl className="space-y-2">
         {rows.map(([k, v]) => (
@@ -534,13 +536,14 @@ function SaveTemplateDialog({ p, run, onClose }: { p: any; run: any; onClose: ()
 function DecisionDialog({ open, onClose, title, description, confirm, onConfirm, requireNote, busy }: {
   open: boolean; onClose: () => void; title: string; description: string; confirm: string; onConfirm: (note: string) => void; requireNote?: boolean; busy: boolean;
 }) {
+  const { m } = useT();
   const [note, setNote] = useState('');
   return (
     <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader><DialogTitle>{title}</DialogTitle><DialogDescription>{description}</DialogDescription></DialogHeader>
         <Field label={requireNote ? 'Reason' : 'Note (optional)'}>
-          <textarea aria-label="Note" className="w-full min-h-[72px] rounded-md border border-border px-2.5 py-1.5 text-sm" maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} />
+          <textarea aria-label={m.common.a11y.note} className="w-full min-h-[72px] rounded-md border border-border px-2.5 py-1.5 text-sm" maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} />
         </Field>
         <DialogFooter><Button variant="outline" onClick={onClose}>Cancel</Button><Button className="bg-primary hover:bg-primary-hover text-white" disabled={busy || (requireNote && !note.trim())} onClick={() => { onConfirm(note.trim()); setNote(''); }}>{confirm}</Button></DialogFooter>
       </DialogContent>

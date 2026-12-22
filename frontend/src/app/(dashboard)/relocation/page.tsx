@@ -18,6 +18,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { useAuthStore } from '@/store/auth.store';
 import { cn, formatDate } from '@/lib/utils';
 import { labelOf, useT } from '@/i18n';
+import { keyActivate } from '@/lib/a11y';
 
 const STATUSES = ['PENDING_APPROVAL', 'APPROVED', 'COMPLETED', 'REJECTED', 'CANCELLED'] as const;
 const OPEN = ['PENDING_APPROVAL', 'APPROVED'];
@@ -115,7 +116,7 @@ function RelocationInner() {
             ) : rows.map((r) => {
               const first = r.lines[0];
               return (
-                <tr key={r.id} className="cursor-pointer hover:bg-muted" onClick={() => setOpenId(r.id)}>
+                <tr key={r.id} className="cursor-pointer hover:bg-muted" onClick={() => setOpenId(r.id)} tabIndex={0} onKeyDown={keyActivate}>
                   <td className="px-4 py-3 font-mono text-xs font-semibold text-info-foreground whitespace-nowrap">{r.refNumber}</td>
                   <td className="px-4 py-3 whitespace-nowrap">{r.warehouse?.code}</td>
                   <td className="px-4 py-3 whitespace-nowrap">

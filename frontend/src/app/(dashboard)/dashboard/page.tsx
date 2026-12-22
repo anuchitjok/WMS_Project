@@ -76,7 +76,27 @@ function DashboardShell() {
 
   return (
     <div className="min-h-full space-y-4 bg-background p-3 sm:p-5">
-      <div role="tablist" aria-label={T.ariaLabel} className="grid grid-cols-2 gap-2 sm:max-w-3xl">
+      <div
+        role="tablist"
+        aria-label={T.ariaLabel}
+        className="grid grid-cols-2 gap-2 sm:max-w-3xl"
+        onKeyDown={(e) => {
+          // WCAG 4.1.2 — a role="tablist" promises arrow-key navigation with a
+          // single tab stop. Previously the roles were announced but no key
+          // handling existed, so the promise was not kept.
+          const i = tabs.findIndex((t) => t.value === view);
+          const next =
+            e.key === 'ArrowRight' || e.key === 'ArrowDown' ? (i + 1) % tabs.length
+            : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? (i - 1 + tabs.length) % tabs.length
+            : e.key === 'Home' ? 0
+            : e.key === 'End' ? tabs.length - 1
+            : -1;
+          if (next < 0) return;
+          e.preventDefault();
+          setView(tabs[next].value);
+          document.getElementById(`dashboard-tab-${tabs[next].value}`)?.focus();
+        }}
+      >
         {tabs.map((tab) => {
           const active = view === tab.value;
           return (
@@ -87,6 +107,7 @@ function DashboardShell() {
               id={`dashboard-tab-${tab.value}`}
               aria-selected={active}
               aria-controls="dashboard-tabpanel"
+              tabIndex={active ? 0 : -1}
               onClick={() => setView(tab.value)}
               className={cn(
                 'flex min-w-0 items-start gap-2.5 rounded-xl border px-3 py-2.5 text-left transition-colors',
@@ -103,7 +124,7 @@ function DashboardShell() {
         })}
       </div>
 
-      <div role="tabpanel" id="dashboard-tabpanel" aria-labelledby={`dashboard-tab-${view}`}>
+      <div role="tabpanel" id="dashboard-tabpanel" tabIndex={0} aria-labelledby={`dashboard-tab-${view}`} className="outline-none">
         {view === 'space' ? <WarehouseSpaceView /> : <OperationsControlTower />}
       </div>
     </div>

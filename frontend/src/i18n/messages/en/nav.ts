@@ -51,6 +51,7 @@ export const nav = {
   },
   signOut: 'Sign out',
   toggleMenu: 'Toggle menu',
+  skipToContent: 'Skip to content',
   language: 'Language',
   changeLanguage: 'Change language',
   loading: 'Loading…',

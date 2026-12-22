@@ -4,6 +4,7 @@ import { useMemo } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Check, Field, NumInput, Section, SelectInput, TextInput } from './shared';
+import { useT } from '@/i18n';
 
 export type Inputs = Record<string, any>;
 type Set = (fn: (i: Inputs) => Inputs) => void;
@@ -16,6 +17,7 @@ const patch = (set: Set, key: string) => (k: string, v: unknown) => set((i) => (
 export function SetupEditor({ inputs, set, warehouses, defaultWarehouseId, readOnly, canCost, currency, sales }: {
   inputs: Inputs; set: Set; warehouses: any[]; defaultWarehouseId: string | null; readOnly: boolean; canCost: boolean; currency: string; sales?: boolean;
 }) {
+  const { m } = useT();
   const cal = inputs.calendar ?? {};
   const lab = inputs.labor ?? {};
   const setCal = patch(set, 'calendar');
@@ -72,7 +74,7 @@ export function SetupEditor({ inputs, set, warehouses, defaultWarehouseId, readO
           </div>
           <Field label="Holidays" hint="One date per line (YYYY-MM-DD)">
             <textarea
-              aria-label="Holidays"
+              aria-label={m.common.a11y.holidays}
               className="w-full min-h-[64px] rounded-md border border-border px-2.5 py-1.5 text-sm font-mono"
               disabled={readOnly}
               value={(cal.holidays ?? []).join('\n')}
@@ -116,6 +118,7 @@ export function SetupEditor({ inputs, set, warehouses, defaultWarehouseId, readO
 
 // ── Materials ────────────────────────────────────────────────────────────────
 export function MaterialsEditor({ inputs, set, readOnly, products, canCost, currency, sales }: { inputs: Inputs; set: Set; readOnly: boolean; products: any[]; canCost: boolean; currency: string; sales?: boolean }) {
+  const { m } = useT();
   const mats: any[] = inputs.materials ?? [];
   const inbound: any[] = inputs.manualInbound ?? [];
   const stages: any[] = inputs.stages ?? [];
@@ -168,7 +171,7 @@ export function MaterialsEditor({ inputs, set, readOnly, products, canCost, curr
                 <Field label="Units / pallet"><NumInput value={m.unitsPerPallet} disabled={readOnly} onChange={(v) => updM(idx, 'unitsPerPallet', v)} /></Field>
                 <div className="flex items-end gap-1">
                   {canCost && <Field label={`Unit cost (${currency})`} hint="Manual estimate"><NumInput value={m.unitCostOverride} disabled={readOnly} onChange={(v) => updM(idx, 'unitCostOverride', v)} /></Field>}
-                  {!readOnly && <Button size="icon-sm" variant="ghost" aria-label="Remove material" className="mb-1" onClick={() => set((i) => ({ ...i, materials: i.materials.filter((_: any, j: number) => j !== idx) }))}><Trash2 className="h-4 w-4 text-muted-foreground" /></Button>}
+                  {!readOnly && <Button size="icon-sm" variant="ghost" aria-label={m.common.a11y.removeMaterial} className="mb-1" onClick={() => set((i) => ({ ...i, materials: i.materials.filter((_: any, j: number) => j !== idx) }))}><Trash2 className="h-4 w-4 text-muted-foreground" /></Button>}
                 </div>
               </div>
             ))}
@@ -187,7 +190,7 @@ export function MaterialsEditor({ inputs, set, readOnly, products, canCost, curr
                 <Field label="Expected date"><TextInput type="date" value={x.expectedDate} disabled={readOnly} onChange={(e) => updI(idx, 'expectedDate', e.target.value)} /></Field>
                 <div className="flex items-end gap-1">
                   <Field label="Reference" className="flex-1"><TextInput value={x.reference} disabled={readOnly} onChange={(e) => updI(idx, 'reference', e.target.value)} /></Field>
-                  {!readOnly && <Button size="icon-sm" variant="ghost" aria-label="Remove expected supply" className="mb-1" onClick={() => set((i) => ({ ...i, manualInbound: i.manualInbound.filter((_: any, j: number) => j !== idx) }))}><Trash2 className="h-4 w-4 text-muted-foreground" /></Button>}
+                  {!readOnly && <Button size="icon-sm" variant="ghost" aria-label={m.common.a11y.removeExpectedSupply} className="mb-1" onClick={() => set((i) => ({ ...i, manualInbound: i.manualInbound.filter((_: any, j: number) => j !== idx) }))}><Trash2 className="h-4 w-4 text-muted-foreground" /></Button>}
                 </div>
               </div>
             ))}
@@ -200,6 +203,7 @@ export function MaterialsEditor({ inputs, set, readOnly, products, canCost, curr
 
 // ── Space & cost ─────────────────────────────────────────────────────────────
 export function SpaceCostEditor({ inputs, set, readOnly, canCost, currency }: { inputs: Inputs; set: Set; readOnly: boolean; canCost: boolean; currency: string }) {
+  const { m } = useT();
   const sp = inputs.space ?? {};
   const co = inputs.costs ?? {};
   const setSp = patch(set, 'space');
@@ -248,9 +252,9 @@ export function SpaceCostEditor({ inputs, set, readOnly, canCost, currency }: { 
             <p className="text-xs font-medium text-foreground-secondary">Other project costs</p>
             {others.map((o, idx) => (
               <div key={idx} className="flex gap-2 items-center">
-                <TextInput aria-label="Cost label" className="flex-1" value={o.label} disabled={readOnly} onChange={(e) => setCo('otherCosts', others.map((x, j) => (j === idx ? { ...x, label: e.target.value } : x)))} />
+                <TextInput aria-label={m.common.a11y.costLabel} className="flex-1" value={o.label} disabled={readOnly} onChange={(e) => setCo('otherCosts', others.map((x, j) => (j === idx ? { ...x, label: e.target.value } : x)))} />
                 <NumInput ariaLabel="Cost amount" className="w-40" value={o.amount} disabled={readOnly} onChange={(v) => setCo('otherCosts', others.map((x, j) => (j === idx ? { ...x, amount: v } : x)))} />
-                {!readOnly && <Button size="icon-sm" variant="ghost" aria-label="Remove cost" onClick={() => setCo('otherCosts', others.filter((_, j) => j !== idx))}><Trash2 className="h-4 w-4 text-muted-foreground" /></Button>}
+                {!readOnly && <Button size="icon-sm" variant="ghost" aria-label={m.common.a11y.removeCost} onClick={() => setCo('otherCosts', others.filter((_, j) => j !== idx))}><Trash2 className="h-4 w-4 text-muted-foreground" /></Button>}
               </div>
             ))}
             {!readOnly && <Button size="sm" variant="outline" className="h-8" onClick={() => setCo('otherCosts', [...others, { label: '', amount: null }])}><Plus className="h-3.5 w-3.5 mr-1" />Cost line</Button>}

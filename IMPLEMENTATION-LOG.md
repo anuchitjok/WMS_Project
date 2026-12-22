@@ -121,3 +121,39 @@ Neutral mappings were chosen to be **colour-exact** (`slate-50` ≡ `--backgroun
 | `npm run check:design` — palette rules | **pass** (0 raw palette classes, 0 `bg-white`) |
 | `npm run check:design` — type scale / native dialogs | 264 known issues, owned by P5 and P3 |
 
+---
+## P1 — Accessibility baseline ✅
+
+### What changed
+
+| Item | Detail |
+|---|---|
+| `components/ui/field.tsx` (new) | `Field` publishes one `useId()` on context; `Label`, `Input`, `Textarea` and `SelectTrigger` adopt `htmlFor` / `id` / `aria-describedby` / `aria-invalid` / `aria-required` when the prop is not given. An explicit prop always wins, so forms that were already wired correctly are untouched. Also ships `FieldErrorSummary` for P3. |
+| Label association | **120 field blocks** wrapped across 16 files by a conservative codemod (only wrappers holding exactly one `Label` **and** exactly one control, so a generated id can never be applied twice) |
+| Skip link | `Skip to content` is now the first focusable element; `<main id="main-content" tabIndex={-1}>` is the target (WCAG 2.4.1) |
+| Live region | `<div role="status" aria-live="polite">` in the dashboard shell (WCAG 4.1.3) |
+| Keyboard operability | **35 clickable `div` / `tr` / `span` / `li`** given `tabIndex` + `onKeyDown` via the new `lib/a11y.ts` `keyActivate` helper, which re-dispatches the element's own click so existing handlers run unchanged, and ignores keys aimed at controls nested inside. Verified: **0 remaining non-operable click targets** |
+| ARIA tab contract | The dashboard tablist announced `role="tab"` without key handling. Now has Left/Right/Up/Down/Home/End, roving `tabIndex`, and a focusable tabpanel (WCAG 4.1.2) |
+| Focus visibility | `focus:ring-ring focus:outline-none` rendered **no visible ring** (colour without width) and suppressed the outline for keyboard users. All 20 files normalised to `focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring`. Menu/select primitives keep `:focus` — base-ui uses it for item highlight |
+| Heading order | `/r` had two `<h1>`; the second is now `<h2>` |
+| **Touch targets** | Control heights are now density tokens: `h-control` (36px), `h-control-sm` (32px), `h-control-lg` (44px). `@media (pointer: coarse)` raises them to 44/40/48px, so a tablet gets WCAG 2.5.5 targets automatically. The former 24px `xs` and `icon-xs` sizes now resolve to the 32px step — **no call site had to change** |
+| i18n | `nav.skipToContent` + a `common.a11y` namespace of **30 accessible names**, in en/th/zh-CN. Hardcoded English `aria-label`s: **30 → 0**. The dialog close button's `"Close"` is translated |
+
+### Verification
+
+| Check | Result |
+|---|---|
+| `npx tsc --noEmit` | **pass** |
+| `npm run build` | **pass** — 15.9s |
+| `npm run check:i18n` | **pass** — 3,805 strings, th 100%, zh-CN 100% |
+| Clickable elements without keyboard access | **0** (was 21) |
+| Untranslated `aria-label` | **0** (was 30) |
+| `aria-live` regions | 2 (was 1) |
+
+### Honest limitation
+
+Label association was applied by structural codemod to the 120 wrappers that
+matched the safe pattern. Blocks holding one label and **several** controls
+(e.g. the length/width/height triple) were deliberately skipped — a single
+generated id cannot serve three inputs. Those are handled per-form in P3.
+

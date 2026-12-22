@@ -15,6 +15,7 @@ import { PrintLocationLabelsButton } from '@/components/documents/print-location
 import { LengthInput, LengthUnitPicker, useLengthUnit } from '@/components/ui/length-input';
 import { formatLength, lengthUnitLabel } from '@/lib/length';
 import { Fact, Field, Pill, SLOT_STATUSES, SLOT_STATUS_STYLE, SLOT_TYPES, isPos, optNum, rackCategoryOf, selectClass } from './shared';
+import { keyActivate } from '@/lib/a11y';
 
 /**
  * "2.5 x 1 x 2.5 m" - stored centimetres shown in the unit the user picked (RQ1).
@@ -322,7 +323,7 @@ function AllSlotsList({ slots, selected, onPick }: { slots: any[]; selected: str
           <tbody className="divide-y divide-border">
             {slots.map((s) => (
               <tr key={s.id} onClick={(e) => onPick(s.id, e.ctrlKey || e.metaKey || e.shiftKey)}
-                className={cn('cursor-pointer', selected.includes(s.id) ? 'bg-accent' : 'hover:bg-muted')}>
+                className={cn('cursor-pointer', selected.includes(s.id) ? 'bg-accent' : 'hover:bg-muted')} tabIndex={0} onKeyDown={keyActivate}>
                 <td className="px-3 py-1.5 font-medium text-foreground">{s.code}</td>
                 <td className="px-3 py-1.5 text-foreground-secondary">{t(wm.slot.positionValue, { level: s.level, column: s.column })}</td>
                 <td className="px-3 py-1.5 text-foreground-secondary">{labelOf(wm.slotType, s.slotType)}</td>

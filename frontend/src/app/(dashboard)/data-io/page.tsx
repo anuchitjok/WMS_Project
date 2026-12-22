@@ -11,6 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { cn } from '@/lib/utils';
 import { getT, labelOf, useT } from '@/i18n';
 import { useAuthStore } from '@/store/auth.store';
+import { keyActivate } from '@/lib/a11y';
 
 // Values are the API's import/export type keys; labels come from the dataio messages.
 const IMPORT_TYPES = ['products', 'inventory', 'users', 'warehouse', 'serials'] as const;
@@ -121,7 +122,7 @@ export default function DataIOPage() {
             onClick={() => inputRef.current?.click()}
             className={cn('rounded-xl border-2 border-dashed p-10 text-center cursor-pointer transition-colors',
               dragOver ? 'border-primary bg-accent' : 'border-border-strong hover:border-primary hover:bg-muted')}
-          >
+           role="button" tabIndex={0} onKeyDown={keyActivate}>
             <input ref={inputRef} type="file" accept=".xlsx,.csv" hidden
               onChange={(e) => e.target.files?.[0] && handleFile(e.target.files[0])} />
             <Upload className="h-9 w-9 mx-auto text-muted-foreground mb-2" />

@@ -352,7 +352,7 @@ export function NearFullList({
               onChange={(e) => setDraft(e.target.value)}
               onBlur={commit}
               onKeyDown={(e) => { if (e.key === 'Enter') commit(); }}
-              className="h-8 w-[72px] rounded-md border border-border bg-card pl-2 pr-6 text-sm tabular-nums text-foreground outline-none focus:ring-2 focus:ring-ring/30"
+              className="h-8 w-[72px] rounded-md border border-border bg-card pl-2 pr-6 text-sm tabular-nums text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring/30"
             />
             <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground">%</span>
           </span>

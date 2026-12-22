@@ -14,7 +14,7 @@ import { useSmartStore, type CameraView } from '../store';
 import { SLOT_STATUSES, type SlotStatus, type SmartWarehouseData } from '../types';
 import { SearchBox } from './search-box';
 
-const selectCls = 'h-8 max-w-[11rem] rounded-md border border-border bg-card px-2 text-sm text-foreground-secondary focus:ring-ring focus:outline-none focus:ring-2 focus:ring-ring/20 disabled:opacity-50';
+const selectCls = 'h-8 max-w-[11rem] rounded-md border border-border bg-card px-2 text-sm text-foreground-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-2 focus-visible:ring-ring/20 disabled:opacity-50';
 const ALL = '';
 const SOME = '__some';
 

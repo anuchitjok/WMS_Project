@@ -78,7 +78,7 @@ export function Pill({ tone = 'slate', children }: { tone?: 'green' | 'slate' | 
   );
 }
 
-export const selectClass = 'w-full h-9 border border-border rounded-lg px-3 text-sm bg-card focus:outline-none focus:ring-2 focus:ring-ring/30';
+export const selectClass = 'w-full h-9 border border-border rounded-lg px-3 text-sm bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30';
 
 /** Label + value row used in detail panels. */
 export function Fact({ label, children }: { label: string; children: React.ReactNode }) {

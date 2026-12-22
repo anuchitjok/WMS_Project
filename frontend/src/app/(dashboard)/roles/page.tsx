@@ -17,6 +17,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from '@/components/ui/dialog';
 import { getT, humanize, useT, type Messages } from '@/i18n';
 import { cn } from '@/lib/utils';
+import { Field } from '@/components/ui/field';
 
 type RolesMessages = Messages['roles'];
 interface Perm { id: string; code: string; module: string; action: string; description?: string | null }
@@ -172,9 +173,9 @@ export default function RolesPage() {
               <DialogContent className="sm:max-w-md">
                 <DialogHeader><DialogTitle>{R.newPermission.title}</DialogTitle></DialogHeader>
                 <div className="space-y-3">
-                  <div className="space-y-1"><Label>{R.newPermission.module}</Label><Input value={newPerm.module} onChange={(e) => setNewPerm((p) => ({ ...p, module: e.target.value }))} placeholder="inventory" /></div>
-                  <div className="space-y-1"><Label>{R.newPermission.action}</Label><Input value={newPerm.action} onChange={(e) => setNewPerm((p) => ({ ...p, action: e.target.value }))} placeholder="export" /></div>
-                  <div className="space-y-1"><Label>{R.newPermission.description}</Label><Input value={newPerm.description} onChange={(e) => setNewPerm((p) => ({ ...p, description: e.target.value }))} /></div>
+                  <Field className="space-y-1"><Label>{R.newPermission.module}</Label><Input value={newPerm.module} onChange={(e) => setNewPerm((p) => ({ ...p, module: e.target.value }))} placeholder="inventory" /></Field>
+                  <Field className="space-y-1"><Label>{R.newPermission.action}</Label><Input value={newPerm.action} onChange={(e) => setNewPerm((p) => ({ ...p, action: e.target.value }))} placeholder="export" /></Field>
+                  <Field className="space-y-1"><Label>{R.newPermission.description}</Label><Input value={newPerm.description} onChange={(e) => setNewPerm((p) => ({ ...p, description: e.target.value }))} /></Field>
                   <p className="text-xs text-muted-foreground">{R.newPermission.hint}</p>
                 </div>
                 <DialogFooter><Button className="bg-primary hover:bg-primary-hover text-white" onClick={createPerm}>{R.newPermission.create}</Button></DialogFooter>
@@ -185,9 +186,9 @@ export default function RolesPage() {
               <DialogContent className="sm:max-w-md">
                 <DialogHeader><DialogTitle>{R.newRole.title}</DialogTitle></DialogHeader>
                 <div className="space-y-3">
-                  <div className="space-y-1"><Label>{R.newRole.key}</Label><Input value={newRole.key} onChange={(e) => setNewRole((r) => ({ ...r, key: e.target.value }))} placeholder="STORE_KEEPER" /></div>
-                  <div className="space-y-1"><Label>{R.newRole.name}</Label><Input value={newRole.name} onChange={(e) => setNewRole((r) => ({ ...r, name: e.target.value }))} placeholder="Store Keeper" /></div>
-                  <div className="space-y-1"><Label>{R.newRole.description}</Label><Input value={newRole.description} onChange={(e) => setNewRole((r) => ({ ...r, description: e.target.value }))} /></div>
+                  <Field className="space-y-1"><Label>{R.newRole.key}</Label><Input value={newRole.key} onChange={(e) => setNewRole((r) => ({ ...r, key: e.target.value }))} placeholder="STORE_KEEPER" /></Field>
+                  <Field className="space-y-1"><Label>{R.newRole.name}</Label><Input value={newRole.name} onChange={(e) => setNewRole((r) => ({ ...r, name: e.target.value }))} placeholder="Store Keeper" /></Field>
+                  <Field className="space-y-1"><Label>{R.newRole.description}</Label><Input value={newRole.description} onChange={(e) => setNewRole((r) => ({ ...r, description: e.target.value }))} /></Field>
                 </div>
                 <DialogFooter><Button className="bg-primary hover:bg-primary-hover text-white" onClick={createRole}>{R.newRole.create}</Button></DialogFooter>
               </DialogContent>

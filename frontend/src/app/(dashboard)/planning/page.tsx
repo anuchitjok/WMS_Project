@@ -12,10 +12,13 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Field, FlagPills, NumInput, PROJECT_TYPES, PlanStatusPill, RunStatusPill, SalesPill, SelectInput, TextInput } from '@/components/planning/shared';
 import { cn } from '@/lib/utils';
+import { keyActivate } from '@/lib/a11y';
+import { useT } from '@/i18n';
 
 const today = () => new Date().toISOString().slice(0, 10);
 
 export default function PlanningListPage() {
+  const { m } = useT();
   const router = useRouter();
   const [rows, setRows] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -47,9 +50,9 @@ export default function PlanningListPage() {
       <div className="bg-card rounded-xl border border-border shadow-sm p-3 flex flex-wrap gap-2 items-center">
         <div className="relative flex-1 min-w-[200px]">
           <Search className="h-4 w-4 text-muted-foreground absolute left-2.5 top-2.5" />
-          <TextInput aria-label="Search projects" className="pl-8" placeholder="Search by name or code" value={filter.search} onChange={(e) => setFilter({ ...filter, search: e.target.value })} />
+          <TextInput aria-label={m.common.a11y.searchProjects} className="pl-8" placeholder="Search by name or code" value={filter.search} onChange={(e) => setFilter({ ...filter, search: e.target.value })} />
         </div>
-        <SelectInput aria-label="Plan status" className="w-48" value={filter.status} onChange={(e) => setFilter({ ...filter, status: e.target.value })}>
+        <SelectInput aria-label={m.common.a11y.planStatus} className="w-48" value={filter.status} onChange={(e) => setFilter({ ...filter, status: e.target.value })}>
           <option value="">All active statuses</option>
           <option value="DRAFT">Draft</option>
           <option value="IN_REVIEW">In planning review</option>
@@ -57,12 +60,12 @@ export default function PlanningListPage() {
           <option value="PLAN_REJECTED">Plan rejected</option>
           <option value="ARCHIVED">Archived</option>
         </SelectInput>
-        <SelectInput aria-label="Purpose" className="w-44" value={filter.purpose} onChange={(e) => setFilter({ ...filter, purpose: e.target.value })}>
+        <SelectInput aria-label={m.common.a11y.purpose} className="w-44" value={filter.purpose} onChange={(e) => setFilter({ ...filter, purpose: e.target.value })}>
           <option value="">Plans and simulations</option>
           <option value="OPERATIONAL">Operational plans</option>
           <option value="SALES">Sales simulations</option>
         </SelectInput>
-        <SelectInput aria-label="Warehouse" className="w-48" value={filter.warehouseId} onChange={(e) => setFilter({ ...filter, warehouseId: e.target.value })}>
+        <SelectInput aria-label={m.common.a11y.warehouse} className="w-48" value={filter.warehouseId} onChange={(e) => setFilter({ ...filter, warehouseId: e.target.value })}>
           <option value="">All warehouses</option>
           {warehouses.map((w) => <option key={w.id} value={w.id}>{w.code} — {w.name}</option>)}
         </SelectInput>
@@ -84,7 +87,7 @@ export default function PlanningListPage() {
             {loading ? [...Array(4)].map((_, i) => <tr key={i}><td colSpan={6} className="px-4 py-3"><Skeleton className="h-6" /></td></tr>)
               : rows.length === 0 ? <tr><td colSpan={6} className="px-4 py-12 text-center text-muted-foreground">No projects yet. Create one to start planning.</td></tr>
               : rows.map((p) => (
-                <tr key={p.id} className="hover:bg-muted/60 cursor-pointer" onClick={() => router.push(`/planning/project?id=${p.id}`)}>
+                <tr key={p.id} className="hover:bg-muted/60 cursor-pointer" onClick={() => router.push(`/planning/project?id=${p.id}`)} tabIndex={0} onKeyDown={keyActivate}>
                   <td className="px-4 py-3">
                     <Link href={`/planning/project?id=${p.id}`} className="font-medium text-foreground hover:text-primary" onClick={(e) => e.stopPropagation()}>{p.name}</Link>
                     <p className="text-xs text-muted-foreground font-mono">{p.code}</p>
@@ -108,6 +111,7 @@ export default function PlanningListPage() {
 }
 
 function CreateDialog({ open, onOpenChange, warehouses, onCreated }: { open: boolean; onOpenChange: (v: boolean) => void; warehouses: any[]; onCreated: (id: string) => void }) {
+  const { m } = useT();
   const [form, setForm] = useState<any>({ purpose: 'OPERATIONAL', name: '', projectType: 'REPAIR', warehouseId: '', plannedStart: today(), targetEnd: '', quantity: null, currency: 'THB', customer: '', priority: 'NORMAL', description: '' });
   const [saving, setSaving] = useState(false);
   const [templates, setTemplates] = useState<any[]>([]);
@@ -137,7 +141,7 @@ function CreateDialog({ open, onOpenChange, warehouses, onCreated }: { open: boo
           <DialogTitle>New planning project</DialogTitle>
           <DialogDescription>Start from a company template to get confirmed standard times, or from a blank workflow where you enter the times, workstations and yields.</DialogDescription>
         </DialogHeader>
-        <div className="grid sm:grid-cols-2 gap-2" role="radiogroup" aria-label="Purpose">
+        <div className="grid sm:grid-cols-2 gap-2" role="radiogroup" aria-label={m.common.a11y.purpose}>
           {([
             ['OPERATIONAL', 'Operational plan', 'Real work: checks live stock, can be submitted for approval.'],
             ['SALES', 'Sales simulation', 'For quotes and presentations: no stock check, never approved, never counts as demand.'],
@@ -153,7 +157,7 @@ function CreateDialog({ open, onOpenChange, warehouses, onCreated }: { open: boo
           <Field label="Start from" className="sm:col-span-2"
             hint={chosen ? `${chosen.stageCount} stages with confirmed standard values${chosen.materialCount ? ` and ${chosen.materialCount} material${chosen.materialCount > 1 ? 's' : ''} per unit` : ''}. Confirmed by ${chosen.confirmedBy ?? '—'}. You still enter quantity, dates, people and costs.`
               : templates.length ? 'Blank workflow: stage structure only.' : 'No confirmed company template yet — see Company templates.'}>
-            <SelectInput aria-label="Start from" value={form.companyTemplateId ?? ''} onChange={(e) => {
+            <SelectInput aria-label={m.common.a11y.startFrom} value={form.companyTemplateId ?? ''} onChange={(e) => {
               const t = templates.find((x) => x.id === e.target.value);
               setForm((f: any) => ({ ...f, companyTemplateId: e.target.value, ...(t ? { projectType: t.projectType } : {}) }));
             }}>

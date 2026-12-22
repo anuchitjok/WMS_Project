@@ -16,6 +16,7 @@ import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@
 import { formatDate, cn } from '@/lib/utils';
 import { StockDetailDrawer } from '@/components/inventory/stock-detail-drawer';
 import { getT, labelOf, useT } from '@/i18n';
+import { Field } from '@/components/ui/field';
 
 const REPORTS: ReportType[] = ['master-data', 'balance', 'receive'];
 
@@ -124,7 +125,7 @@ function ReportViewer({ report, warehouses, initialStockId, initialWarehouseId, 
     <div className="space-y-4">
       {/* Filter bar */}
       <div className="flex flex-wrap items-end gap-3 bg-card rounded-xl border border-border shadow-sm p-4">
-        <div className="space-y-1 min-w-[180px]">
+        <Field className="space-y-1 min-w-[180px]">
           <Label className="text-xs">{RP.filter.warehouse}</Label>
           <Select value={warehouseId} onValueChange={(v) => setWarehouseId(v ?? '')}>
             <SelectTrigger className="w-full">
@@ -137,22 +138,22 @@ function ReportViewer({ report, warehouses, initialStockId, initialWarehouseId, 
               {warehouses.map((w) => <SelectItem key={w.id} value={w.id}>{w.name}</SelectItem>)}
             </SelectContent>
           </Select>
-        </div>
-        <div className="space-y-1">
+        </Field>
+        <Field className="space-y-1">
           <Label className="text-xs">{RP.filter.from}</Label>
           <Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className="w-[150px]" />
-        </div>
-        <div className="space-y-1">
+        </Field>
+        <Field className="space-y-1">
           <Label className="text-xs">{RP.filter.to}</Label>
           <Input type="date" value={to} onChange={(e) => setTo(e.target.value)} className="w-[150px]" />
-        </div>
-        <div className="space-y-1 flex-1 min-w-[180px]">
+        </Field>
+        <Field className="space-y-1 flex-1 min-w-[180px]">
           <Label className="text-xs">{RP.filter.search}</Label>
           <div className="relative">
             <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={RP.filter.searchPlaceholder} className="pl-8" />
           </div>
-        </div>
+        </Field>
         <Button variant="outline" onClick={load} disabled={loading} className="gap-1.5">
           <RefreshCw className={cn('h-4 w-4', loading && 'animate-spin')} /> {RP.filter.apply}
         </Button>

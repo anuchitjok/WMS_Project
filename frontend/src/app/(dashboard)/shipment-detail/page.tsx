@@ -12,6 +12,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { labelOf, useT } from '@/i18n';
+import { Field } from '@/components/ui/field';
 
 const STATUS_ICONS: Record<string, React.ReactNode> = {
   ALLOCATED: <Circle className="h-4 w-4 text-muted-foreground" />,
@@ -107,7 +108,7 @@ function ShipmentDetailInner() {
   if (!task) return <div className="p-6 text-muted-foreground">{S.notFound}</div>;
 
   return (
-    <div className="p-6 space-y-6 max-w-4xl mx-auto">
+    <Field className="p-6 space-y-6 max-w-4xl mx-auto">
       <PageHeader title={t(S.title, { ref: task.refNumber })} subtitle={t(S.subtitle, { ref: task.requestRef ?? '—', status: st(task.status) })} icon={Truck}
         action={task.status === 'SHIPPED' ? <Button onClick={markDelivered} className="bg-primary hover:bg-primary-hover text-white">{S.markDelivered}</Button> : undefined}
       />
@@ -146,7 +147,7 @@ function ShipmentDetailInner() {
 
       {/* LOG-001 — the shipping details, and LOG-002's label */}
       {task.shipment && (
-        <div className="bg-card rounded-xl border border-border shadow-sm">
+        <Field className="bg-card rounded-xl border border-border shadow-sm">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-3">
             <h3 className="font-semibold text-foreground">{S.logistics}</h3>
             <div className="flex gap-2">
@@ -162,16 +163,16 @@ function ShipmentDetailInner() {
           </div>
 
           {editing ? (
-            <div className="space-y-3 p-4">
-              <div className="grid gap-3 sm:grid-cols-2">
+            <Field className="space-y-3 p-4">
+              <Field className="grid gap-3 sm:grid-cols-2">
                 {LOGI.map(({ key, label }) => (
-                  <div key={key} className="space-y-1">
+                  <Field key={key} className="space-y-1">
                     <Label className="text-xs">{label}</Label>
                     <Input value={form[key]}
                       onChange={(e) => setForm((f) => ({ ...f, [key]: e.target.value }))} />
-                  </div>
+                  </Field>
                 ))}
-              </div>
+              </Field>
               <p className="text-xs text-muted-foreground">{S.logisticsHint}</p>
               <div className="flex justify-end gap-2">
                 <Button size="sm" variant="outline" disabled={busy} onClick={() => setEditing(false)}>
@@ -181,7 +182,7 @@ function ShipmentDetailInner() {
                   {busy ? m.common.actions.saving : m.common.actions.save}
                 </Button>
               </div>
-            </div>
+            </Field>
           ) : (
             <dl className="grid gap-x-6 gap-y-3 p-4 sm:grid-cols-3">
               {LOGI.map(({ key, label }) => (
@@ -194,7 +195,7 @@ function ShipmentDetailInner() {
               ))}
             </dl>
           )}
-        </div>
+        </Field>
       )}
 
       {/* Items */}
@@ -267,7 +268,7 @@ function ShipmentDetailInner() {
           </div>
         </div>
       )}
-    </div>
+    </Field>
   );
 }
 

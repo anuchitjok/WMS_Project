@@ -19,6 +19,7 @@ import { useDiscardGuard } from '@/hooks/use-discard-guard';
 import { cn, hasUnsavedChanges } from '@/lib/utils';
 import { getT, labelOf, useT } from '@/i18n';
 import { BrandQuickAdd } from './brand-quick-add';
+import { Field } from '@/components/ui/field';
 
 export const PRODUCT_TYPES = ['SPARE_PART', 'FINISHED_GOODS'];
 export const PRODUCT_STATUSES = ['ACTIVE', 'INACTIVE', 'DISCONTINUED'];
@@ -175,19 +176,19 @@ export function ProductFormDialog({ open, product, brands, onBrandCreated, onClo
             <section className="space-y-3">
               <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{F.groupItem}</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-x-5 gap-y-4">
-                <div className="space-y-1">
+                <Field className="space-y-1">
                   <Label htmlFor="pf-sku">{F.sku}{!editId && ' *'}</Label>
                   <Input id="pf-sku" value={form.partNumber} onChange={onText('partNumber')} placeholder={editId ? product?.code : undefined} />
                   <Hint>{editId ? F.skuEditHint : F.skuHint}</Hint>
                   {editId && product?.code && <Hint>{t(F.internalCode, { code: product.code })}</Hint>}
-                </div>
-                <div className="space-y-1 md:row-span-2">
+                </Field>
+                <Field className="space-y-1 md:row-span-2">
                   <Label htmlFor="pf-desc">{F.description} *</Label>
                   <Textarea id="pf-desc" value={form.description} onChange={onText('description')} rows={3} className="resize-y" />
                   <Hint>{F.descriptionHint}</Hint>
                   {editId && product?.name && product.name !== form.description && <Hint>{t(F.legacyName, { name: product.name })}</Hint>}
-                </div>
-                <div className="space-y-1">
+                </Field>
+                <Field className="space-y-1">
                   <div className="flex items-center justify-between gap-2">
                     <Label>{F.brand}</Label>
                   </div>
@@ -202,8 +203,8 @@ export function ProductFormDialog({ open, product, brands, onBrandCreated, onClo
                     </SelectContent>
                   </Select>
                   <BrandQuickAdd onCreated={(b) => { onBrandCreated(b); set('brandId', b.id); }} />
-                </div>
-                <div className="space-y-1">
+                </Field>
+                <Field className="space-y-1">
                   <Label>{F.family}</Label>
                   <Select
                     items={families.map((f) => ({ value: f.id, label: `${f.code} · ${f.name}` }))}
@@ -216,13 +217,13 @@ export function ProductFormDialog({ open, product, brands, onBrandCreated, onClo
                     </SelectContent>
                   </Select>
                   <Hint>{F.familyHint}</Hint>
-                </div>
-                <div className="space-y-1">
+                </Field>
+                <Field className="space-y-1">
                   <Label htmlFor="pf-model">{F.model}</Label>
                   <Input id="pf-model" value={form.model} onChange={onText('model')} />
                   <Hint>{F.modelHint}</Hint>
-                </div>
-                <div className="space-y-1">
+                </Field>
+                <Field className="space-y-1">
                   <Label>{F.status}</Label>
                   <Select value={form.productStatus} onValueChange={(v) => set('productStatus', (v as string) ?? 'ACTIVE')}>
                     <SelectTrigger>
@@ -235,8 +236,8 @@ export function ProductFormDialog({ open, product, brands, onBrandCreated, onClo
                     </SelectContent>
                   </Select>
                   <Hint>{F.statusHint}</Hint>
-                </div>
-                <div className="space-y-1">
+                </Field>
+                <Field className="space-y-1">
                   <Label>{F.type}</Label>
                   <Select value={form.productType} onValueChange={(v) => set('productType', (v as string) ?? 'SPARE_PART')}>
                     <SelectTrigger><span className="flex flex-1 text-left text-sm">{labelOf(P.type, form.productType)}</span></SelectTrigger>
@@ -244,12 +245,12 @@ export function ProductFormDialog({ open, product, brands, onBrandCreated, onClo
                       {PRODUCT_TYPES.map((x) => <SelectItem key={x} value={x}>{labelOf(P.type, x)}</SelectItem>)}
                     </SelectContent>
                   </Select>
-                </div>
-                <div className="space-y-1">
+                </Field>
+                <Field className="space-y-1">
                   <Label htmlFor="pf-parttype">{F.partType}</Label>
                   <Input id="pf-parttype" value={form.partType} onChange={onText('partType')} />
                   <Hint>{F.partTypeHint}</Hint>
-                </div>
+                </Field>
                 <div className="space-y-1">
                   <Label>{F.cost}</Label>
                   {numInput('unitCost')}
@@ -292,11 +293,11 @@ export function ProductFormDialog({ open, product, brands, onBrandCreated, onClo
               </button>
               {moreOpen && (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-x-5 gap-y-4 px-4 pb-4">
-                  <div className="space-y-1">
+                  <Field className="space-y-1">
                     <Label htmlFor="pf-uom">{F.uom} *</Label>
                     {uoms && uoms.length > 0 ? (
                       <select id="pf-uom" value={editId || uoms.some((u) => u.code === form.unit) ? form.unit : ''} onChange={(e) => set('unit', e.target.value)}
-                        className="h-9 w-full rounded-md border border-border-strong bg-card px-2 text-sm text-foreground-secondary focus:ring-ring focus:outline-none">
+                        className="h-9 w-full rounded-md border border-border-strong bg-card px-2 text-sm text-foreground-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                         <option value="" disabled>{F.uomSelect}</option>
                         {editId && form.unit && !uoms.some((u) => u.code === form.unit) && <option value={form.unit}>{t(F.uomNotListed, { unit: form.unit })}</option>}
                         {uoms.map((u) => <option key={u.code} value={u.code}>{u.code} — {u.name}</option>)}
@@ -305,10 +306,10 @@ export function ProductFormDialog({ open, product, brands, onBrandCreated, onClo
                       <Input id="pf-uom" value={form.unit} onChange={onText('unit')} placeholder={F.uomPlaceholder} />
                     )}
                     <Hint>{F.uomHint}</Hint>
-                  </div>
-                  <div className="space-y-1"><Label htmlFor="pf-cat">{F.category}</Label><Input id="pf-cat" value={form.category} onChange={onText('category')} /></div>
-                  <div className="space-y-1"><Label htmlFor="pf-mfr">{F.manufacturer}</Label><Input id="pf-mfr" value={form.manufacturer} onChange={onText('manufacturer')} /><Hint>{F.manufacturerHint}</Hint></div>
-                  <div className="space-y-1"><Label htmlFor="pf-vpn">{F.vendorPart}</Label><Input id="pf-vpn" value={form.vendorPartNumber} onChange={onText('vendorPartNumber')} /><Hint>{F.vendorPartHint}</Hint></div>
+                  </Field>
+                  <Field className="space-y-1"><Label htmlFor="pf-cat">{F.category}</Label><Input id="pf-cat" value={form.category} onChange={onText('category')} /></Field>
+                  <Field className="space-y-1"><Label htmlFor="pf-mfr">{F.manufacturer}</Label><Input id="pf-mfr" value={form.manufacturer} onChange={onText('manufacturer')} /><Hint>{F.manufacturerHint}</Hint></Field>
+                  <Field className="space-y-1"><Label htmlFor="pf-vpn">{F.vendorPart}</Label><Input id="pf-vpn" value={form.vendorPartNumber} onChange={onText('vendorPartNumber')} /><Hint>{F.vendorPartHint}</Hint></Field>
                   <div className="space-y-1"><Label>{F.minStock}</Label>{numInput('minStock')}<Hint>{F.minStockHint}</Hint></div>
                   <div className="space-y-1">
                     <div className="flex flex-wrap items-center justify-between gap-2">

@@ -170,7 +170,7 @@ function SlotSearch({ warehouseId, slots, racks, onPick, onPickRack }: {
         }}
         placeholder={S.placeholder}
         aria-label={S.aria}
-        className="h-12 w-full rounded-xl border border-border bg-card pl-10 pr-9 text-sm text-foreground shadow-sm outline-none placeholder:text-muted-foreground focus:ring-ring focus:ring-2 focus:ring-ring"
+        className="h-12 w-full rounded-xl border border-border bg-card pl-10 pr-9 text-sm text-foreground shadow-sm outline-none placeholder:text-muted-foreground focus-visible:ring-ring focus-visible:ring-2 focus-visible:ring-ring"
       />
       {q && (
         <button type="button" onClick={() => { setQ(''); setStock([]); }} aria-label={S.clear}

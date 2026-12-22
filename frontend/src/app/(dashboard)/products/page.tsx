@@ -23,6 +23,7 @@ import { ProductFormDialog, PRODUCT_STATUSES, PRODUCT_TYPES } from '@/components
 import { ProductImportDialog } from '@/components/products/product-import-dialog';
 import { ColumnsMenu } from '@/components/products/columns-menu';
 import { COLUMN_GROUPS, useColumnPrefs, type ColumnGroup, type ColumnMeta } from '@/components/products/use-column-prefs';
+import { keyActivate } from '@/lib/a11y';
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -512,7 +513,7 @@ function EnterpriseRow({ row, cols, isSelected, canWrite, onSelect, onEdit, onSt
           row.isLowStock ? 'border-l-2 border-l-yellow-400' : 'border-l-2 border-l-transparent',
         )}
         onClick={onSelect}
-      >
+       tabIndex={0} onKeyDown={keyActivate}>
         <td className="px-2 py-2.5 w-8">
           <button onClick={(e) => { e.stopPropagation(); setExpanded((v) => !v); }} className="text-muted-foreground hover:text-foreground-secondary" aria-label={R.expand} aria-expanded={expanded}>
             {expanded ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}
@@ -833,7 +834,7 @@ function EnterpriseMasterTab({ brands, warehouses, canWrite, userId, onBrandCrea
 
       {selectedId && (
         <>
-          <div className="fixed inset-0 z-40 bg-foreground/20" onClick={() => setSelectedId(null)} />
+          <div className="fixed inset-0 z-40 bg-foreground/20" onClick={() => setSelectedId(null)}  role="button" tabIndex={0} onKeyDown={keyActivate}/>
           <ProductDetailDrawer productId={selectedId} canWrite={canWrite} onClose={() => setSelectedId(null)} onEdit={openEdit} />
         </>
       )}
@@ -971,7 +972,7 @@ function StockRegisterTab({ warehouses, brands, canWrite }: { warehouses: any[];
                 : rows.length === 0 ? <tr><td colSpan={COLS.length} className="px-4 py-12 text-center text-muted-foreground">{R.empty}</td></tr>
                 : rows.map((r, i) => (
                   <tr key={r.id} onClick={() => setSelected(r)}
-                    className={cn('cursor-pointer transition-colors', i % 2 === 1 ? 'bg-background/60' : 'bg-card', selected?.id === r.id ? 'bg-accent ring-1 ring-inset ring-ring' : 'hover:bg-accent/40')}>
+                    className={cn('cursor-pointer transition-colors', i % 2 === 1 ? 'bg-background/60' : 'bg-card', selected?.id === r.id ? 'bg-accent ring-1 ring-inset ring-ring' : 'hover:bg-accent/40')} tabIndex={0} onKeyDown={keyActivate}>
                     {COLS.map((c) => <td key={c.key} className="px-3 py-2 whitespace-nowrap">{c.render(r)}</td>)}
                   </tr>
                 ))}

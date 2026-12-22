@@ -21,6 +21,7 @@ import { DeliveryMethodBadge } from '@/components/requests/delivery-method-badge
 import { REQUEST_STATUS_COLORS } from '@/lib/utils';
 import type { RequestStatus } from '@/types';
 import { labelOf, useT } from '@/i18n';
+import { keyActivate } from '@/lib/a11y';
 
 const PENDING: string[] = ['SUBMITTED', 'PENDING_APPROVAL'];
 const TH = 'text-left px-4 py-3 text-xs uppercase tracking-wide font-medium text-muted-foreground';
@@ -28,8 +29,8 @@ const TH = 'text-left px-4 py-3 text-xs uppercase tracking-wide font-medium text
 function Modal({ title, onClose, children, footer }: { title: string; onClose: () => void; children: React.ReactNode; footer: React.ReactNode }) {
   const { m } = useT();
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-foreground-secondary/40 p-4" onClick={onClose}>
-      <div className="w-full max-w-md rounded-xl bg-card shadow-xl" onClick={(e) => e.stopPropagation()}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-foreground-secondary/40 p-4" onClick={onClose} role="button" tabIndex={0} onKeyDown={keyActivate}>
+      <div className="w-full max-w-md rounded-xl bg-card shadow-xl" onClick={(e) => e.stopPropagation()} role="button" tabIndex={0} onKeyDown={keyActivate}>
         <div className="flex items-center justify-between border-b border-border px-5 py-3">
           <h3 className="font-semibold text-foreground">{title}</h3>
           <button className="text-muted-foreground hover:text-foreground-secondary" onClick={onClose} aria-label={m.common.actions.close}><X className="h-4 w-4" /></button>
@@ -277,7 +278,7 @@ export default function ApprovalsWorkspacePage() {
             rows={3}
             maxLength={500}
             placeholder={A.reasonPlaceholder}
-            className="w-full resize-none rounded-md border border-border-strong px-3 py-2 text-sm focus:ring-ring focus:outline-none focus:ring-1 focus:ring-ring"
+            className="w-full resize-none rounded-md border border-border-strong px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-1 focus-visible:ring-ring"
           />
           <p className="text-xs text-muted-foreground">{A.reasonHint}</p>
         </Modal>
@@ -316,7 +317,7 @@ export default function ApprovalsWorkspacePage() {
                 rows={3}
                 maxLength={500}
                 placeholder={A.reasonPlaceholder}
-                className="w-full resize-none rounded-md border border-border-strong px-3 py-2 text-sm focus:ring-ring focus:outline-none focus:ring-1 focus:ring-ring"
+                className="w-full resize-none rounded-md border border-border-strong px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-1 focus-visible:ring-ring"
               />
               <p className="text-xs text-muted-foreground">{A.bulkReasonHint}</p>
             </>

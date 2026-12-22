@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import Link from 'next/link';
 import { useT } from '@/i18n';
+import { keyActivate } from '@/lib/a11y';
 
 const TYPE_ICONS: Record<string, string> = {
   REQUEST_SUBMITTED: '📋', REQUEST_APPROVED: '✅', REQUEST_REJECTED: '❌',
@@ -201,7 +202,7 @@ export function NotificationBell() {
         className="fixed inset-0 z-[9998]"
         aria-hidden="true"
         onClick={() => setOpen(false)}
-      />
+       role="button" tabIndex={0} onKeyDown={keyActivate}/>
 
       <div
         ref={dropRef}
@@ -275,7 +276,7 @@ export function NotificationBell() {
                   onKeyDown={(e) => e.key === 'Enter' && readOne(n)}
                   className={cn(
                     'px-4 py-3 cursor-pointer transition-colors',
-                    'hover:bg-muted focus:outline-none focus-visible:bg-muted',
+                    'hover:bg-muted focus-visible:outline-none focus-visible:bg-muted',
                     !n.isRead && 'bg-accent/60 border-l-2 border-primary',
                   )}
                 >
@@ -347,7 +348,7 @@ export function NotificationBell() {
         aria-expanded={open}
         aria-haspopup="dialog"
         className={cn(
-          'relative p-2 rounded-lg transition-colors focus:outline-none',
+          'relative p-2 rounded-lg transition-colors focus-visible:outline-none',
           'hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring',
           open && 'bg-muted',
         )}

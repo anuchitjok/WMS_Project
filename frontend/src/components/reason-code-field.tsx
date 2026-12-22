@@ -5,6 +5,7 @@ import { masterDataApi, type ReasonCategory } from '@/lib/api';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useT } from '@/i18n';
+import { Field } from '@/components/ui/field';
 
 export interface ReasonValue { reasonCode?: string; reason?: string }
 
@@ -36,10 +37,10 @@ export function ReasonCodeField({
 
   if (codes.length === 0) {
     return (
-      <div className="space-y-1">
+      <Field className="space-y-1">
         <Label>{label}</Label>
         <Input value={value.reason ?? ''} placeholder={placeholder} onChange={(e) => onChange({ reason: e.target.value })} />
-      </div>
+      </Field>
     );
   }
 
@@ -47,7 +48,7 @@ export function ReasonCodeField({
     <div className="space-y-1">
       <Label>{label}</Label>
       <select
-        className="h-9 w-full rounded-md border border-border bg-card px-3 text-sm focus:outline-none focus:ring-2 focus:ring-ring/30"
+        className="h-9 w-full rounded-md border border-border bg-card px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30"
         value={value.reasonCode ?? ''}
         onChange={(e) => onChange({ reasonCode: e.target.value || undefined })}
       >

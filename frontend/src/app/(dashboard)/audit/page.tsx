@@ -99,7 +99,7 @@ export default function AuditPage() {
         <div className="space-y-1 min-w-[150px]">
           <label className="text-xs text-muted-foreground">Show</label>
           <select value={category} onChange={(e) => { setPage(1); setAction(''); setCategory(e.target.value as typeof category); }}
-            className="h-9 w-full rounded-md border border-border-strong bg-card px-2 text-sm text-foreground-secondary focus:ring-ring focus:outline-none">
+            className="h-9 w-full rounded-md border border-border-strong bg-card px-2 text-sm text-foreground-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
             <option value="transactions">Transactions</option>
             <option value="notifications">Notifications sent</option>
             <option value="all">Everything</option>
@@ -108,7 +108,7 @@ export default function AuditPage() {
         <div className="space-y-1 min-w-[170px]">
           <label className="text-xs text-muted-foreground">Action</label>
           <select value={action} onChange={(e) => { setPage(1); setAction(e.target.value); }}
-            className="h-9 w-full rounded-md border border-border-strong bg-card px-2 text-sm text-foreground-secondary focus:ring-ring focus:outline-none">
+            className="h-9 w-full rounded-md border border-border-strong bg-card px-2 text-sm text-foreground-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
             <option value="">All actions</option>
             {actions.map((a) => <option key={a} value={a}>{humanAction(a)}</option>)}
           </select>
@@ -116,7 +116,7 @@ export default function AuditPage() {
         <div className="space-y-1 min-w-[150px]">
           <label className="text-xs text-muted-foreground">Entity</label>
           <select value={entityType} onChange={(e) => { setPage(1); setEntityType(e.target.value); }}
-            className="h-9 w-full rounded-md border border-border-strong bg-card px-2 text-sm text-foreground-secondary focus:ring-ring focus:outline-none">
+            className="h-9 w-full rounded-md border border-border-strong bg-card px-2 text-sm text-foreground-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
             <option value="">All entities</option>
             {entityTypes.map((t) => <option key={t} value={t}>{t}</option>)}
           </select>

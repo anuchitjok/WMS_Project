@@ -14,6 +14,7 @@ import { PageHeader } from '@/components/layout/page-header';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useT } from '@/i18n';
+import { keyActivate } from '@/lib/a11y';
 
 export default function WarehouseReturnsPage() {
   const [rows, setRows] = useState<any[]>([]);
@@ -95,8 +96,8 @@ export default function WarehouseReturnsPage() {
 
       {/* Confirmation modal — Mark DOA routes goods to RTV and cannot be undone */}
       {doaTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-foreground-secondary/40 p-4" onClick={() => setDoaTarget(null)}>
-          <div className="w-full max-w-md rounded-xl bg-card shadow-xl" onClick={(e) => e.stopPropagation()}>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-foreground-secondary/40 p-4" onClick={() => setDoaTarget(null)} role="button" tabIndex={0} onKeyDown={keyActivate}>
+          <div className="w-full max-w-md rounded-xl bg-card shadow-xl" onClick={(e) => e.stopPropagation()} role="button" tabIndex={0} onKeyDown={keyActivate}>
             <div className="flex items-center justify-between border-b border-border px-5 py-3">
               <h3 className="font-semibold text-foreground flex items-center gap-2"><AlertTriangle className="h-4 w-4 text-danger-foreground" /> {t(W.doaTitle, { ref: doaTarget.refNumber })}</h3>
               <button className="text-muted-foreground hover:text-foreground-secondary" onClick={() => setDoaTarget(null)} aria-label={m.common.actions.close}><X className="h-4 w-4" /></button>

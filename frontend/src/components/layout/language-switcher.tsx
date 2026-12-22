@@ -25,7 +25,7 @@ export function LanguageSwitcher({ compact = false, className }: { compact?: boo
         title={m.nav.changeLanguage}
         className={cn(
           'inline-flex h-9 items-center gap-1.5 rounded-lg px-2.5 text-sm font-medium text-foreground-secondary transition-colors',
-          'hover:bg-muted hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+          'hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
           'data-[popup-open]:bg-muted',
           className,
         )}

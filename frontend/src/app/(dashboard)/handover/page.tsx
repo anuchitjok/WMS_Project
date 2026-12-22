@@ -13,6 +13,7 @@ import { REQUEST_STATUS_COLORS } from '@/lib/utils';
 import type { RequestStatus } from '@/types';
 import { labelOf, useT } from '@/i18n';
 import { RequestQrButton } from '@/components/documents/request-qr-dialog';
+import { keyActivate } from '@/lib/a11y';
 
 export default function HandoverPage() {
   const [rows, setRows] = useState<any[]>([]);
@@ -87,8 +88,8 @@ export default function HandoverPage() {
 
       {/* Confirmation modal — handover issues stock to RMA and cannot be undone */}
       {confirmTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-foreground-secondary/40 p-4" onClick={() => setConfirmTarget(null)}>
-          <div className="w-full max-w-md rounded-xl bg-card shadow-xl" onClick={(e) => e.stopPropagation()}>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-foreground-secondary/40 p-4" onClick={() => setConfirmTarget(null)} role="button" tabIndex={0} onKeyDown={keyActivate}>
+          <div className="w-full max-w-md rounded-xl bg-card shadow-xl" onClick={(e) => e.stopPropagation()} role="button" tabIndex={0} onKeyDown={keyActivate}>
             <div className="flex items-center justify-between border-b border-border px-5 py-3">
               <h3 className="font-semibold text-foreground">{t(H.modalTitle, { ref: confirmTarget.refNumber })}</h3>
               <button className="text-muted-foreground hover:text-foreground-secondary" onClick={() => setConfirmTarget(null)} aria-label={m.common.actions.close}><X className="h-4 w-4" /></button>

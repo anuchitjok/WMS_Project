@@ -20,6 +20,7 @@ import { getT, labelOf, useT, type Messages } from '@/i18n';
 import { governanceApi, type UsersCapabilities } from '@/lib/api-governance';
 import { useAuthStore } from '@/store/auth.store';
 import { ImportUsersDialog } from './import-users-dialog';
+import { Field } from '@/components/ui/field';
 
 const ENUM_ROLES = ['SYSTEM_ADMIN', 'WAREHOUSE_MANAGER', 'WAREHOUSE_SUPERVISOR', 'WAREHOUSE_STAFF', 'REQUESTER', 'DEPT_APPROVER', 'RTV_OFFICER', 'AUDITOR'];
 
@@ -210,15 +211,15 @@ export default function UsersPage() {
           <DialogContent className="sm:max-w-2xl max-h-[90vh] overflow-y-auto">
             <DialogHeader><DialogTitle>{U.createTitle}</DialogTitle></DialogHeader>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div className="space-y-1 min-w-0"><Label>{U.fields.username}</Label><Input value={form.username} onChange={(e) => setForm((f: any) => ({ ...f, username: e.target.value }))} /></div>
-              <div className="space-y-1 min-w-0"><Label>{U.fields.fullName}</Label><Input value={form.fullName} onChange={(e) => setForm((f: any) => ({ ...f, fullName: e.target.value }))} /></div>
-              <div className="space-y-1 min-w-0"><Label>{U.fields.email}</Label><Input value={form.email} onChange={(e) => setForm((f: any) => ({ ...f, email: e.target.value }))} /></div>
-              <div className="space-y-1 min-w-0"><Label>{U.fields.department}</Label><Input value={form.department} onChange={(e) => setForm((f: any) => ({ ...f, department: e.target.value }))} /></div>
+              <Field className="space-y-1 min-w-0"><Label>{U.fields.username}</Label><Input value={form.username} onChange={(e) => setForm((f: any) => ({ ...f, username: e.target.value }))} /></Field>
+              <Field className="space-y-1 min-w-0"><Label>{U.fields.fullName}</Label><Input value={form.fullName} onChange={(e) => setForm((f: any) => ({ ...f, fullName: e.target.value }))} /></Field>
+              <Field className="space-y-1 min-w-0"><Label>{U.fields.email}</Label><Input value={form.email} onChange={(e) => setForm((f: any) => ({ ...f, email: e.target.value }))} /></Field>
+              <Field className="space-y-1 min-w-0"><Label>{U.fields.department}</Label><Input value={form.department} onChange={(e) => setForm((f: any) => ({ ...f, department: e.target.value }))} /></Field>
               <div className="space-y-1 min-w-0">
                 <Label>{U.fields.rbacRole}</Label>
                 {roleSelect(form.roleId, (v) => setForm((f: any) => ({ ...f, roleId: v })))}
               </div>
-              <div className="space-y-1 min-w-0">
+              <Field className="space-y-1 min-w-0">
                 <Label>{U.fields.legacyRole}</Label>
                 <Select value={form.role} onValueChange={(v) => setForm((f: any) => ({ ...f, role: v ?? 'REQUESTER' }))}>
                   <SelectTrigger className="w-full min-w-0">
@@ -226,8 +227,8 @@ export default function UsersPage() {
                   </SelectTrigger>
                   <SelectContent>{ENUM_ROLES.map((r) => <SelectItem key={r} value={r}>{labelOf(m.nav.roles, r)}</SelectItem>)}</SelectContent>
                 </Select>
-              </div>
-              <div className="space-y-1 sm:col-span-2"><Label>{U.fields.passwordCreate}</Label><Input type="text" value={form.password} onChange={(e) => setForm((f: any) => ({ ...f, password: e.target.value }))} placeholder="Welcome@123" /></div>
+              </Field>
+              <Field className="space-y-1 sm:col-span-2"><Label>{U.fields.passwordCreate}</Label><Input type="text" value={form.password} onChange={(e) => setForm((f: any) => ({ ...f, password: e.target.value }))} placeholder="Welcome@123" /></Field>
               <div className="sm:col-span-2 space-y-1">
                 <Label>{U.fields.warehouses}</Label>
                 <WarehouseChips warehouses={warehouses} selected={form.warehouseIds} onToggle={(id) => setForm((f: any) => ({ ...f, warehouseIds: toggleWh(f.warehouseIds, id) }))} />
@@ -318,17 +319,17 @@ export default function UsersPage() {
           <DialogHeader><DialogTitle>{t(U.edit.title, { username: editUser?.username ?? '' })}</DialogTitle></DialogHeader>
           {editUser && (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div className="space-y-1 min-w-0"><Label>{U.fields.loginUsername}</Label><Input value={editUser.username ?? ''} onChange={(e) => setEditUser((u: any) => ({ ...u, username: e.target.value }))} /></div>
-              <div className="space-y-1 min-w-0"><Label>{U.fields.fullName}</Label><Input value={editUser.fullName} onChange={(e) => setEditUser((u: any) => ({ ...u, fullName: e.target.value }))} /></div>
-              <div className="space-y-1 min-w-0"><Label>{U.fields.email}</Label><Input value={editUser.email ?? ''} onChange={(e) => setEditUser((u: any) => ({ ...u, email: e.target.value }))} /></div>
-              <div className="space-y-1 min-w-0"><Label>{U.fields.department}</Label><Input value={editUser.department ?? ''} onChange={(e) => setEditUser((u: any) => ({ ...u, department: e.target.value }))} /></div>
+              <Field className="space-y-1 min-w-0"><Label>{U.fields.loginUsername}</Label><Input value={editUser.username ?? ''} onChange={(e) => setEditUser((u: any) => ({ ...u, username: e.target.value }))} /></Field>
+              <Field className="space-y-1 min-w-0"><Label>{U.fields.fullName}</Label><Input value={editUser.fullName} onChange={(e) => setEditUser((u: any) => ({ ...u, fullName: e.target.value }))} /></Field>
+              <Field className="space-y-1 min-w-0"><Label>{U.fields.email}</Label><Input value={editUser.email ?? ''} onChange={(e) => setEditUser((u: any) => ({ ...u, email: e.target.value }))} /></Field>
+              <Field className="space-y-1 min-w-0"><Label>{U.fields.department}</Label><Input value={editUser.department ?? ''} onChange={(e) => setEditUser((u: any) => ({ ...u, department: e.target.value }))} /></Field>
               <div className="space-y-1 min-w-0 sm:col-span-2">
                 <Label>{U.fields.rbacRole}</Label>
                 {roleSelect(editUser.roleId, (v) => setEditUser((u: any) => ({ ...u, roleId: v })))}
               </div>
 
               {/* Password — set a new one directly, or reset to a temporary password */}
-              <div className="space-y-1 min-w-0 sm:col-span-2 border-t pt-3">
+              <Field className="space-y-1 min-w-0 sm:col-span-2 border-t pt-3">
                 <Label>{U.fields.password}</Label>
                 <div className="flex flex-wrap items-center gap-2">
                   <Input type="text" className="flex-1 min-w-[180px]" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder={U.edit.passwordPlaceholder} />
@@ -337,7 +338,7 @@ export default function UsersPage() {
                   </Button>
                 </div>
                 <p className="text-xs text-muted-foreground">{U.edit.passwordHint}</p>
-              </div>
+              </Field>
 
               <div className="sm:col-span-2 space-y-1">
                 <Label>{U.fields.warehouses}</Label>
@@ -362,10 +363,10 @@ export default function UsersPage() {
                     <Label className="text-xs">{U.edit.role}</Label>
                     {roleSelect(addForm.roleId, (v) => setAddForm((f) => ({ ...f, roleId: v })), 'h-8 w-full min-w-0')}
                   </div>
-                  <div className="space-y-1">
+                  <Field className="space-y-1">
                     <Label className="text-xs">{U.edit.expiresOptional}</Label>
                     <Input type="date" className="h-8 w-[150px]" value={addForm.expiresAt} onChange={(e) => setAddForm((f) => ({ ...f, expiresAt: e.target.value }))} />
-                  </div>
+                  </Field>
                   <Button size="sm" className="h-8 bg-foreground-secondary hover:bg-foreground-secondary text-white" onClick={addAssignment} disabled={!addForm.roleId}>{U.edit.add}</Button>
                 </div>
               </div>

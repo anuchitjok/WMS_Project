@@ -13,6 +13,7 @@ import { formatLength, lengthUnitLabel } from '@/lib/length';
 import { Fact, Pill, rackCategoryOf, selectClass } from './shared';
 import { PrintLocationLabelsButton } from '@/components/documents/print-location-labels-button';
 import { SetupHealthCard } from '@/components/warehouse-layout/setup-health-card';
+import { keyActivate } from '@/lib/a11y';
 
 export function WarehouseDetail({ warehouse, space, rackTypes, isAdmin, canEditLayout, onEdit, onToggleActive, onAddRack, onSetup, onSelectRack }: {
   warehouse: any;
@@ -141,7 +142,7 @@ export function WarehouseDetail({ warehouse, space, rackTypes, isAdmin, canEditL
                   const s = r.effectiveSize ?? r;
                   const known = s.lengthCm != null && s.widthCm != null;
                   return (
-                    <tr key={r.id} className={cn('hover:bg-muted cursor-pointer', r.isActive === false && 'text-muted-foreground')} onClick={() => onSelectRack(r.id)}>
+                    <tr key={r.id} className={cn('hover:bg-muted cursor-pointer', r.isActive === false && 'text-muted-foreground')} onClick={() => onSelectRack(r.id)} tabIndex={0} onKeyDown={keyActivate}>
                       <td className="px-5 py-2 font-medium text-foreground">
                         {r.code}{r.name ? <span className="ml-1 text-muted-foreground font-normal">· {r.name}</span> : null}
                         {r.isActive === false && <span className="ml-2 align-middle"><Pill>{wm.detail.inactive}</Pill></span>}

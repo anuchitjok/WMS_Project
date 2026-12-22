@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { getT, useT } from '@/i18n';
+import { Field } from '@/components/ui/field';
 
 /**
  * Plan 2.3: create a Brand without leaving the product form. Uses the existing
@@ -48,15 +49,15 @@ export function BrandQuickAdd({ onCreated }: { onCreated: (brand: { id: string; 
         <button type="button" onClick={() => setOpen(false)} className="text-muted-foreground hover:text-foreground-secondary" aria-label={m.common.actions.close}><X className="w-4 h-4" /></button>
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-        <div className="space-y-1">
+        <Field className="space-y-1">
           <Label className="text-xs">{F.brandCode}</Label>
           <Input value={code} onChange={(e) => setCode(e.target.value)} placeholder="BR-####" className="h-8 text-sm" />
           <p className="text-[11px] text-muted-foreground">{F.brandCodeHint}</p>
-        </div>
-        <div className="space-y-1">
+        </Field>
+        <Field className="space-y-1">
           <Label className="text-xs">{F.brandName} *</Label>
           <Input value={name} onChange={(e) => setName(e.target.value)} className="h-8 text-sm" />
-        </div>
+        </Field>
       </div>
       <div className="flex justify-end">
         <Button type="button" size="sm" className="h-8 bg-primary hover:bg-primary-hover text-white" disabled={busy || !name.trim()} onClick={add}>

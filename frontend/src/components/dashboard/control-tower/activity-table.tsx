@@ -12,6 +12,7 @@ import { classifyActivity, type ActivityDomain } from '@/lib/activity-timeline';
 import { useT } from '@/i18n';
 import type { ActivityEvent } from '@/lib/api';
 import { EmptyNote, Panel } from './panel';
+import { keyActivate } from '@/lib/a11y';
 
 const FILTERS = ['ALL', 'RECEIVING', 'PUTAWAY', 'FULFILLMENT', 'SHIPMENT', 'APPROVAL', 'RMA'] as const;
 type Filter = (typeof FILTERS)[number];
@@ -98,7 +99,7 @@ export function ActivityTable({ events, loading }: { events: ActivityEvent[] | n
                 const res = resultOf(e.action);
                 const href = DOMAIN_HREF[meta.domain];
                 return (
-                  <tr key={e.id} className={cn(href && 'cursor-pointer hover:bg-muted')} onClick={href ? () => router.push(href) : undefined}>
+                  <tr key={e.id} className={cn(href && 'cursor-pointer hover:bg-muted')} onClick={href ? () => router.push(href) : undefined} tabIndex={0} onKeyDown={keyActivate}>
                     <td className="whitespace-nowrap px-2 py-2.5 tabular-nums text-muted-foreground" title={fmt.dateTime(e.createdAt)}>
                       <span className="block text-foreground-secondary">{fmt.time(e.createdAt)}</span>
                       <span className="block text-[11px] text-muted-foreground">{fmt.date(e.createdAt)}</span>

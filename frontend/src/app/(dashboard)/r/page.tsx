@@ -117,7 +117,7 @@ function Header({ data, loading, onRefresh }: { data: Loaded; loading: boolean; 
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{R.heading}</p>
-          <h1 className="font-mono text-xl sm:text-2xl font-semibold text-foreground break-all">{data.refNumber}</h1>
+          <h2 className="font-mono text-xl sm:text-2xl font-semibold text-foreground break-all">{data.refNumber}</h2>
         </div>
         <Button variant="outline" size="icon" className="h-10 w-10 shrink-0" onClick={onRefresh} disabled={loading} aria-label={R.refresh}>
           <RefreshCw className={cn('h-4 w-4', loading && 'animate-spin')} />

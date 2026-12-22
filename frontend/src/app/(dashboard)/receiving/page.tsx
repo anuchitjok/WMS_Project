@@ -27,6 +27,8 @@ import {
 import { Select, SelectContent, SelectItem, SelectTrigger } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
 import { labelOf, useT } from '@/i18n';
+import { Field } from '@/components/ui/field';
+import { keyActivate } from '@/lib/a11y';
 
 // ─── Types & constants ────────────────────────────────────────────────────────
 
@@ -366,8 +368,8 @@ function ImportReceivingDialog({ warehouses, onCreated }: { warehouses: any[]; o
         <div className="min-w-0 flex-1 overflow-y-auto px-4 sm:px-6 py-5 space-y-5">
           {/* Receipt header — applies to the whole file. Order: Source → Reference → Warehouse → Notes */}
           <FormSection icon={Truck} title={I.headerSection}>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="space-y-1 min-w-0">
+            <Field className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <Field className="space-y-1 min-w-0">
                 <Label>{F.sourceType} <span className="text-danger-foreground">*</span></Label>
                 <Select value={header.sourceType} onValueChange={(v) => setHeader((h) => ({ ...h, sourceType: v ?? 'Brand Owner' }))}>
                   <SelectTrigger className="w-full min-w-0">
@@ -379,33 +381,33 @@ function ImportReceivingDialog({ warehouses, onCreated }: { warehouses: any[]; o
                     ))}
                   </SelectContent>
                 </Select>
-              </div>
-            </div>
+              </Field>
+            </Field>
           </FormSection>
 
           <FormSection icon={ClipboardList} title={F.sections.references}>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="space-y-1 min-w-0">
+              <Field className="space-y-1 min-w-0">
                 <Label>{F.poRef} <span className="text-muted-foreground font-normal">{F.optional}</span></Label>
                 <Input value={header.poNumber} onChange={(e) => setHeader((h) => ({ ...h, poNumber: e.target.value }))} placeholder="PO-2026-001" />
-              </div>
-              <div className="space-y-1 min-w-0">
+              </Field>
+              <Field className="space-y-1 min-w-0">
                 <Label>{F.awb} <span className="text-muted-foreground font-normal">{F.optional}</span></Label>
                 <Input value={header.awbNumber} onChange={(e) => setHeader((h) => ({ ...h, awbNumber: e.target.value }))} placeholder="AWB-123456789" />
-              </div>
-              <div className="space-y-1 min-w-0">
+              </Field>
+              <Field className="space-y-1 min-w-0">
                 <Label>{F.invoiceNo} <span className="text-muted-foreground font-normal">{F.optional}</span></Label>
                 <Input value={header.invoiceNumber} onChange={(e) => setHeader((h) => ({ ...h, invoiceNumber: e.target.value }))} placeholder="INV-2026-0001" />
-              </div>
-              <div className="space-y-1 min-w-0">
+              </Field>
+              <Field className="space-y-1 min-w-0">
                 <Label>{F.rmaRef} <span className="text-muted-foreground font-normal">{F.optional}</span></Label>
                 <Input value={header.sourceRef} onChange={(e) => setHeader((h) => ({ ...h, sourceRef: e.target.value }))} placeholder={F.rmaPlaceholder} />
-              </div>
+              </Field>
             </div>
           </FormSection>
 
           <FormSection icon={MapPin} title={F.sections.warehouse}>
-            <div className="space-y-1 min-w-0">
+            <Field className="space-y-1 min-w-0">
               <Label>{I.defaultWarehouse} <span className="text-muted-foreground font-normal">{I.defaultWarehouseHint}</span></Label>
               <Select value={header.warehouseId} onValueChange={(v) => setHeader((h) => ({ ...h, warehouseId: v ?? '' }))}>
                 <SelectTrigger className="w-full min-w-0">
@@ -417,14 +419,14 @@ function ImportReceivingDialog({ warehouses, onCreated }: { warehouses: any[]; o
                   {warehouses.map((w) => <SelectItem key={w.id} value={w.id}>{w.name}</SelectItem>)}
                 </SelectContent>
               </Select>
-            </div>
+            </Field>
           </FormSection>
 
           <FormSection icon={Info} title={F.sections.notes}>
-            <div className="space-y-1 min-w-0">
+            <Field className="space-y-1 min-w-0">
               <Label htmlFor="import-notes">{F.notes} <span className="text-muted-foreground font-normal">{F.optional}</span></Label>
               <Textarea id="import-notes" rows={5} value={header.notes} onChange={(e) => setHeader((h) => ({ ...h, notes: e.target.value }))} placeholder={F.notesPlaceholder} className="field-sizing-fixed resize-y" />
-            </div>
+            </Field>
           </FormSection>
 
           {/* File */}
@@ -442,7 +444,7 @@ function ImportReceivingDialog({ warehouses, onCreated }: { warehouses: any[]; o
               onClick={() => inputRef.current?.click()}
               className={cn('rounded-xl border-2 border-dashed p-8 text-center cursor-pointer transition-colors',
                 dragOver ? 'border-primary bg-accent' : 'border-border-strong hover:border-primary hover:bg-muted')}
-            >
+             role="button" tabIndex={0} onKeyDown={keyActivate}>
               <input ref={inputRef} type="file" accept=".xlsx,.csv" hidden
                 onChange={(e) => e.target.files?.[0] && onFile(e.target.files[0])} />
               <Upload className="h-8 w-8 mx-auto text-muted-foreground mb-2" />
@@ -553,15 +555,15 @@ function ReverseReceiptDialog({ gr, onDone }: { gr: any; onDone: () => void }) {
         <DialogHeader>
           <DialogTitle>{t(V.title, { ref: gr.refNumber })}</DialogTitle>
         </DialogHeader>
-        <div className="space-y-3 text-sm">
+        <Field className="space-y-3 text-sm">
           <p className="text-foreground-secondary">{t(V.body, { count: gr.items?.length ?? 0 })}</p>
           <p className="text-xs text-muted-foreground">{V.rule}</p>
-          <div className="space-y-1">
+          <Field className="space-y-1">
             <Label htmlFor="reverse-reason">{V.reason} <span className="text-danger-foreground">*</span></Label>
             <Input id="reverse-reason" value={reason} maxLength={500} onChange={(e) => setReason(e.target.value)} placeholder={V.reasonPlaceholder} />
             {!ok && reason.length > 0 && <p className="text-xs text-muted-foreground">{V.minChars}</p>}
-          </div>
-        </div>
+          </Field>
+        </Field>
         <DialogFooter>
           <Button variant="outline" onClick={() => setOpen(false)}>{V.keep}</Button>
           <Button onClick={submit} disabled={!ok || busy} className="bg-destructive hover:bg-destructive/90 text-white">
@@ -703,7 +705,7 @@ function ReceiveDialog({ products, warehouses, brands, vendors, onCreated }: {
           {/* Source */}
           <FormSection icon={Truck} title={F.sections.source}>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="space-y-1 min-w-0">
+              <Field className="space-y-1 min-w-0">
                 <Label>{F.sourceType}</Label>
                 <Select value={form.sourceType} onValueChange={(v) => handleSourceTypeChange(v ?? 'Brand Owner')}>
                   <SelectTrigger className="w-full min-w-0">
@@ -717,9 +719,9 @@ function ReceiveDialog({ products, warehouses, brands, vendors, onCreated }: {
                     ))}
                   </SelectContent>
                 </Select>
-              </div>
+              </Field>
               {form.sourceType === 'Brand Owner' && (
-                <div className="space-y-1 min-w-0">
+                <Field className="space-y-1 min-w-0">
                   <Label>{F.brand} <span className="text-danger-foreground">*</span>
                     <span className="ml-2 text-xs font-normal text-muted-foreground">{F.brandHint}</span>
                   </Label>
@@ -733,11 +735,11 @@ function ReceiveDialog({ products, warehouses, brands, vendors, onCreated }: {
                       {brands.map((b) => <SelectItem key={b.id} value={b.id}>{b.name}</SelectItem>)}
                     </SelectContent>
                   </Select>
-                </div>
+                </Field>
               )}
 
               {form.sourceType === 'Vendor' && (
-                <div className="space-y-1 min-w-0">
+                <Field className="space-y-1 min-w-0">
                   <Label>{F.vendor} *
                     <span className="ml-2 text-xs font-normal text-muted-foreground">{F.vendorHint}</span>
                   </Label>
@@ -751,14 +753,14 @@ function ReceiveDialog({ products, warehouses, brands, vendors, onCreated }: {
                       {vendors.map((v) => <SelectItem key={v.id} value={v.id}>{v.name}</SelectItem>)}
                     </SelectContent>
                   </Select>
-                </div>
+                </Field>
               )}
             </div>
           </FormSection>
 
           {/* Product */}
           <FormSection icon={Package} title={F.sections.product}>
-            <div className="space-y-1 min-w-0">
+            <Field className="space-y-1 min-w-0">
               <Label>{F.product} <span className="text-danger-foreground">*</span>
                 <span className="ml-2 text-xs font-normal text-muted-foreground">{F.productHint}</span>
               </Label>
@@ -773,7 +775,7 @@ function ReceiveDialog({ products, warehouses, brands, vendors, onCreated }: {
               {form.sourceType === 'Brand Owner' && form.brandId && filteredProducts.length === 0 && (
                 <p className="text-xs text-warning-foreground mt-1">{F.noBrandProducts}</p>
               )}
-            </div>
+            </Field>
             {selectedProduct && (
               <div className="mt-3 rounded-lg border border-success-border bg-accent p-4">
                 <div className="flex items-center gap-1.5 mb-3">
@@ -824,11 +826,11 @@ function ReceiveDialog({ products, warehouses, brands, vendors, onCreated }: {
           {/* Receiving Details */}
           <FormSection icon={Info} title={F.sections.details}>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="space-y-1 min-w-0">
+              <Field className="space-y-1 min-w-0">
                 <Label>{F.quantity} <span className="text-danger-foreground">*</span></Label>
                 <Input type="number" min={1} value={form.quantity} onChange={(e) => setForm((f) => ({ ...f, quantity: Number(e.target.value) }))} />
-              </div>
-              <div className="space-y-1 min-w-0">
+              </Field>
+              <Field className="space-y-1 min-w-0">
                 <Label>{F.serialNumber}
                   {selectedProduct?.serialControlled ? <span className="text-danger-foreground ml-0.5">*</span> : <span className="text-muted-foreground font-normal ml-1">{F.optional}</span>}
                 </Label>
@@ -838,8 +840,8 @@ function ReceiveDialog({ products, warehouses, brands, vendors, onCreated }: {
                   placeholder={selectedProduct?.serialControlled ? F.requiredForProduct : 'SN-001234'}
                   className={cn(selectedProduct?.serialControlled && !form.serialNumber && 'border-warning-border')}
                 />
-              </div>
-              <div className="space-y-1 min-w-0">
+              </Field>
+              <Field className="space-y-1 min-w-0">
                 <Label>{F.condition} <span className="text-danger-foreground">*</span></Label>
                 <Select value={form.itemCondition} onValueChange={(v) => setForm((f) => ({ ...f, itemCondition: (v as ItemCondition) ?? 'NEW' }))}>
                   <SelectTrigger className="w-full min-w-0">
@@ -849,18 +851,18 @@ function ReceiveDialog({ products, warehouses, brands, vendors, onCreated }: {
                     {ITEM_CONDITIONS.map((c) => <SelectItem key={c} value={c}>{F.itemCondition[c]}</SelectItem>)}
                   </SelectContent>
                 </Select>
-              </div>
+              </Field>
             </div>
           </FormSection>
 
           {/* Reference */}
           <FormSection icon={ClipboardList} title={F.sections.references}>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="space-y-1 min-w-0">
+              <Field className="space-y-1 min-w-0">
                 <Label>{F.poRef} <span className="text-muted-foreground font-normal">{F.optional}</span></Label>
                 <Input value={form.poNumber} onChange={(e) => setForm((f) => ({ ...f, poNumber: e.target.value }))} placeholder="PO-2026-001" />
-              </div>
-              <div className="space-y-1 min-w-0">
+              </Field>
+              <Field className="space-y-1 min-w-0">
                 <Label>{F.batchNumber}
                   {selectedProduct?.batchControlled ? <span className="text-danger-foreground ml-0.5">*</span> : <span className="text-muted-foreground font-normal ml-1">{F.optional}</span>}
                 </Label>
@@ -870,25 +872,25 @@ function ReceiveDialog({ products, warehouses, brands, vendors, onCreated }: {
                   placeholder={selectedProduct?.batchControlled ? F.requiredForProduct : 'LOT-2026-001'}
                   className={cn(selectedProduct?.batchControlled && !form.batchNumber && 'border-warning-border')}
                 />
-              </div>
-              <div className="space-y-1 min-w-0">
+              </Field>
+              <Field className="space-y-1 min-w-0">
                 <Label>{F.awb} <span className="text-muted-foreground font-normal">{F.optional}</span></Label>
                 <Input value={form.awbNumber} onChange={(e) => setForm((f) => ({ ...f, awbNumber: e.target.value }))} placeholder="AWB-123456789" />
-              </div>
-              <div className="space-y-1 min-w-0">
+              </Field>
+              <Field className="space-y-1 min-w-0">
                 <Label>{F.invoiceNo} <span className="text-muted-foreground font-normal">{F.optional}</span></Label>
                 <Input value={form.invoiceNumber} onChange={(e) => setForm((f) => ({ ...f, invoiceNumber: e.target.value }))} placeholder="INV-2026-0001" />
-              </div>
-              <div className="space-y-1 min-w-0 md:col-span-2">
+              </Field>
+              <Field className="space-y-1 min-w-0 md:col-span-2">
                 <Label>{F.rmaRef} <span className="text-muted-foreground font-normal">{F.optional}</span></Label>
                 <Input value={form.rmaReference} onChange={(e) => setForm((f) => ({ ...f, rmaReference: e.target.value }))} placeholder={F.rmaPlaceholder} />
-              </div>
+              </Field>
             </div>
           </FormSection>
 
           {/* Warehouse */}
           <FormSection icon={MapPin} title={F.sections.warehouse}>
-            <div className="space-y-1 min-w-0">
+            <Field className="space-y-1 min-w-0">
               <Label>{F.warehouse} <span className="text-muted-foreground font-normal">{F.warehouseHint}</span></Label>
               <Select value={form.warehouseId} onValueChange={(v) => setForm((f) => ({ ...f, warehouseId: v ?? '' }))}>
                 <SelectTrigger className="w-full min-w-0">
@@ -900,15 +902,15 @@ function ReceiveDialog({ products, warehouses, brands, vendors, onCreated }: {
                   {warehouses.map((w) => <SelectItem key={w.id} value={w.id}>{w.name}</SelectItem>)}
                 </SelectContent>
               </Select>
-            </div>
+            </Field>
           </FormSection>
 
           {/* Notes — last */}
           <FormSection icon={Info} title={F.sections.notes}>
-            <div className="space-y-1 min-w-0">
+            <Field className="space-y-1 min-w-0">
               <Label htmlFor="receive-notes">{F.notes} <span className="text-muted-foreground font-normal">{F.optional}</span></Label>
               <Textarea id="receive-notes" rows={5} value={form.notes} onChange={(e) => setForm((f) => ({ ...f, notes: e.target.value }))} placeholder={F.notesPlaceholder} className="field-sizing-fixed resize-y" />
-            </div>
+            </Field>
           </FormSection>
         </div>
         {/* Plain div footer — see the import dialog. */}

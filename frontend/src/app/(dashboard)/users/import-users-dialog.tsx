@@ -11,6 +11,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
+import { keyActivate } from '@/lib/a11y';
 
 interface PreviewRow { rowNumber: number; data: Record<string, any>; errors: string[]; notes?: string[]; valid: boolean }
 interface Preview {
@@ -84,7 +85,7 @@ export function ImportUsersDialog({ open, onOpenChange, onImported }: { open: bo
               onClick={() => inputRef.current?.click()}
               className={cn('rounded-xl border-2 border-dashed p-6 text-center cursor-pointer transition-colors',
                 dragOver ? 'border-primary bg-accent' : 'border-border-strong hover:border-primary hover:bg-muted')}
-            >
+             role="button" tabIndex={0} onKeyDown={keyActivate}>
               <input ref={inputRef} type="file" accept=".xlsx,.csv" hidden onChange={(e) => e.target.files?.[0] && handleFile(e.target.files[0])} />
               <Upload className="h-7 w-7 mx-auto text-muted-foreground mb-2" />
               <p className="text-sm font-medium text-foreground-secondary">{D.drop}</p>

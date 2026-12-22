@@ -10,6 +10,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { formatDate } from '@/lib/utils';
+import { keyActivate } from '@/lib/a11y';
 
 const ACTIVE = ['OPEN', 'IN_PROGRESS', 'REVIEW'];
 
@@ -62,7 +63,7 @@ export default function CycleCountPage() {
               : sessions.length === 0 ? <p className="p-8 text-center text-muted-foreground text-sm">No sessions</p>
               : sessions.map((s) => (
                 <div key={s.id} onClick={() => loadSession(s.id)}
-                  className={`p-3 cursor-pointer hover:bg-muted transition-colors ${selected?.id === s.id ? 'bg-accent border-l-4 border-primary' : ''}`}>
+                  className={`p-3 cursor-pointer hover:bg-muted transition-colors ${selected?.id === s.id ? 'bg-accent border-l-4 border-primary' : ''}`} role="button" tabIndex={0} onKeyDown={keyActivate}>
                   <p className="font-mono text-xs font-semibold text-primary">{s.refNumber}</p>
                   <div className="flex items-center justify-between mt-1">
                     <Badge variant="outline" className={STATUS_COLORS[s.status]}>{s.status}</Badge>

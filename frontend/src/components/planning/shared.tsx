@@ -81,7 +81,7 @@ export function Section({ title, hint, children, action, className }: { title: s
   );
 }
 
-const inputCls = 'h-9 w-full rounded-md border border-border bg-card px-2.5 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring/30 focus:ring-ring disabled:bg-background disabled:text-muted-foreground';
+const inputCls = 'h-9 w-full rounded-md border border-border bg-card px-2.5 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30 focus-visible:ring-ring disabled:bg-background disabled:text-muted-foreground';
 
 export function Field({ label, hint, children, className }: { label: string; hint?: string; children: React.ReactNode; className?: string }) {
   return (
