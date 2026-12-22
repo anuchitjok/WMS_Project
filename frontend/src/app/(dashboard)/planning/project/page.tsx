@@ -116,7 +116,7 @@ function Workspace() {
     try { await fn(); toast.success(msg); setDialog(null); await load(scenarioId); } catch (e: any) { toast.error(localizeError(e)); } finally { setBusy(false); }
   }
 
-  if (!id) return <div className="p-4 sm:p-6 text-muted-foreground">No project selected. <Link className="text-primary" href="/planning">Back to projects</Link></div>;
+  if (!id) return <div className="p-4 sm:p-6 text-muted-foreground">No project selected. <Link className="-my-1 inline-flex min-h-6 items-center rounded px-1 -mx-1 text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" href="/planning">Back to projects</Link></div>;
   if (loading || !p) return <div className="p-6 space-y-3"><Skeleton className="h-16" /><Skeleton className="h-64" /></div>;
 
   const userName = (uid?: string | null) => p.users.find((u: any) => u.id === uid)?.fullName ?? '—';

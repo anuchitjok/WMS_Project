@@ -200,7 +200,10 @@ function Row({ icon: Icon, label, sub, meta, badge, depth, hasChildren, open, on
       style={{ paddingLeft: 6 + depth * 18 }}
     >
       {hasChildren ? (
-        <button type="button" onClick={(e) => { e.stopPropagation(); onToggle?.(); }} className="p-0.5 text-muted-foreground hover:text-foreground-secondary" aria-expanded={open}>
+        <button type="button" onClick={(e) => { e.stopPropagation(); onToggle?.(); }}
+          // 20x20 and unnamed before: a bare chevron. 24px is what WCAG 2.5.8
+          // asks, and the node's own label is what the control acts on.
+          className="min-h-6 min-w-6 inline-flex items-center justify-center rounded p-0.5 text-muted-foreground hover:text-foreground-secondary" aria-expanded={open} aria-label={label}>
           <ChevronRight className={cn('w-4 h-4 transition-transform', open && 'rotate-90')} />
         </button>
       ) : <span className="w-5" />}

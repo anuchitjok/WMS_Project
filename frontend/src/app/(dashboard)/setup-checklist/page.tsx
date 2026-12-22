@@ -88,7 +88,7 @@ export default function SetupChecklistPage() {
                     </ul>
                   )}
                 </div>
-                <Link href={s.href} className="shrink-0 inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline">
+                <Link href={s.href} className="shrink-0 -my-1 inline-flex min-h-6 items-center gap-1 rounded px-1 -mx-1 text-xs font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                   {S.open} <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
               </div>
