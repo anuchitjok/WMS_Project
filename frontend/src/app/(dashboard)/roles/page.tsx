@@ -232,7 +232,7 @@ export default function RolesPage() {
                   const count = isSuper ? total : (matrix[r.id]?.size ?? 0);
                   const dirty = dirtyRoles.includes(r.id);
                   return (
-                    <th key={r.id} className="sticky top-0 z-20 border-b border-border px-3 py-cell.5 text-center align-top min-w-[132px] font-normal">
+                    <th key={r.id} className="sticky top-0 z-20 border-b border-border px-3 py-cell text-center align-top min-w-[132px] font-normal">
                       <div className={cn('text-sm font-semibold text-foreground leading-tight', !r.isActive && 'opacity-50 line-through')}>{r.name}</div>
                       <div className="mt-1 text-xs text-muted-foreground tabular-nums">{isSuper ? R.fullAccess : t(R.count, { count, total })}</div>
                       <div className="mt-1 flex flex-wrap justify-center gap-1">
@@ -319,7 +319,7 @@ export default function RolesPage() {
                 {roles.map((r) => {
                   const dirty = dirtyRoles.includes(r.id);
                   return (
-                    <td key={r.id} className="sticky bottom-0 z-20 bg-background border-t border-border px-3 py-cell.5 text-center">
+                    <td key={r.id} className="sticky bottom-0 z-20 bg-background border-t border-border px-3 py-cell text-center">
                       {r.key !== SUPER && (
                         <Button size="sm" className="h-8 bg-primary hover:bg-primary-hover text-white" title={t(R.saveRole, { role: r.name })}
                           disabled={!dirty || savingRole === r.id} onClick={() => saveRole(r)}>

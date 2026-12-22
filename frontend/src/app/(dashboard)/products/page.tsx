@@ -543,13 +543,13 @@ function EnterpriseRow({ row, cols, isSelected, canWrite, onSelect, onEdit, onSt
         )}
         onClick={onSelect}
        tabIndex={0} onKeyDown={keyActivate}>
-        <td className="px-2 py-cell.5 w-8">
+        <td className="px-2 py-cell w-8">
           <button onClick={(e) => { e.stopPropagation(); setExpanded((v) => !v); }} className="text-muted-foreground hover:text-foreground-secondary" aria-label={R.expand} aria-expanded={expanded}>
             {expanded ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}
           </button>
         </td>
         {cols.map((c) => <td key={c.id} className={cn('px-3 py-2.5 text-xs', c.td)}>{c.render(row)}</td>)}
-        <td className="px-3 py-cell.5">
+        <td className="px-3 py-cell">
           <div className="flex items-center gap-1">
             <button onClick={(e) => { e.stopPropagation(); onSelect(); }}
               className="p-1 rounded hover:bg-accent text-muted-foreground hover:text-primary" title={R.viewDetail} aria-label={R.viewDetail}>
@@ -806,14 +806,14 @@ function EnterpriseMasterTab({ brands, warehouses, canWrite, userId, onBrandCrea
                     </span>
                   </th>
                 ))}
-                <th className="px-3 py-cell.5 border-b border-border w-20 text-center">{P.cols.actions}</th>
+                <th className="px-3 py-cell border-b border-border w-20 text-center">{P.cols.actions}</th>
               </tr>
             </thead>
             <tbody>
               {loading
                 ? [...Array(8)].map((_, i) => (
                     <tr key={i} className="border-b border-border">
-                      {[...Array(colCount)].map((_, j) => <td key={j} className="px-3 py-cell.5"><Skeleton className="h-3.5" /></td>)}
+                      {[...Array(colCount)].map((_, j) => <td key={j} className="px-3 py-cell"><Skeleton className="h-3.5" /></td>)}
                     </tr>
                   ))
                 : rows.length === 0
@@ -993,7 +993,7 @@ function StockRegisterTab({ warehouses, brands, canWrite }: { warehouses: any[];
           <table className="w-full text-xs min-w-[1200px]">
             <thead className="sticky top-0 z-10 table-head">
               <tr>
-                {COLS.map((c) => <th key={c.key} className="text-left px-3 py-cell.5 whitespace-nowrap border-b border-border">{c.label}</th>)}
+                {COLS.map((c) => <th key={c.key} className="text-left px-3 py-cell whitespace-nowrap border-b border-border">{c.label}</th>)}
               </tr>
             </thead>
             <tbody className="divide-y divide-border">

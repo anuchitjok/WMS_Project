@@ -49,7 +49,7 @@ function Summary() {
   if (error) return (
     <div className="p-4 sm:p-6 space-y-3">
       <p className="text-sm text-danger-foreground">{error}</p>
-      <Link href={id ? `/planning/project?id=${id}` : '/planning'} className="text-sm text-primary hover:underline">Back to the project</Link>
+      <Link href={id ? `/planning/project?id=${id}` : '/planning'} className="-my-1 inline-flex min-h-6 items-center rounded px-1 -mx-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring text-sm text-primary hover:underline">Back to the project</Link>
     </div>
   );
   if (!s) return <div className="p-4 sm:p-6"><Skeleton className="h-[600px] max-w-[210mm] mx-auto" /></div>;
@@ -174,8 +174,8 @@ function Summary() {
                       <td className="px-4 py-cell text-right whitespace-nowrap">{money(quote.vatAmount, quote.currency)}</td>
                     </tr>
                     <tr className="bg-accent">
-                      <td className="px-4 py-cell.5 font-semibold text-foreground">Total including VAT</td>
-                      <td className="px-4 py-cell.5 text-right text-lg font-bold text-primary whitespace-nowrap">{money(quote.priceIncludingVat, quote.currency)}</td>
+                      <td className="px-4 py-cell font-semibold text-foreground">Total including VAT</td>
+                      <td className="px-4 py-cell text-right text-lg font-bold text-primary whitespace-nowrap">{money(quote.priceIncludingVat, quote.currency)}</td>
                     </tr>
                   </>
                 ) : null}
@@ -239,7 +239,7 @@ function Summary() {
                   <td className="py-cell pr-3 whitespace-nowrap text-xs">{longDate(x.startDate)}</td>
                   <td className="py-cell pr-3 whitespace-nowrap text-xs">{longDate(x.finishDate)}</td>
                   <td className="py-cell pr-3 text-right">{fmt(x.workingDays, 1)}</td>
-                  <td className="hidden sm:table-cell print:table-cell py-cell.5 pr-2">
+                  <td className="hidden sm:table-cell print:table-cell py-cell pr-2">
                     <div className="relative h-3 rounded bg-muted">
                       {s.targetEnd && <div className="absolute inset-y-[-3px] w-px bg-border-strong" style={{ left: `${Math.min(100, pos(s.targetEnd) + 100 / span)}%` }} title="Requested date" />}
                       <div className="absolute inset-y-0 rounded bg-primary" style={{ left: `${pos(x.startDate)}%`, width: `${Math.max(1.5, pos(x.finishDate) + 100 / span - pos(x.startDate))}%` }} />

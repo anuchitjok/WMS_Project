@@ -68,7 +68,7 @@ export default function CompanyTemplatesPage() {
           ) : (
             <table className="w-full text-sm min-w-[720px]">
               <thead className="table-head">
-                <tr><th className="px-4 py-cell.5">Template</th><th className="px-4 py-cell.5">Type</th><th className="px-4 py-cell.5">Stages</th><th className="px-4 py-cell.5">Status</th><th className="px-4 py-cell.5">Confirmed</th></tr>
+                <tr><th className="px-4 py-cell">Template</th><th className="px-4 py-cell">Type</th><th className="px-4 py-cell">Stages</th><th className="px-4 py-cell">Status</th><th className="px-4 py-cell">Confirmed</th></tr>
               </thead>
               <tbody className="divide-y divide-border">
                 {data.rows.map((t) => (

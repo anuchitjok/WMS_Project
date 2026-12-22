@@ -127,7 +127,7 @@ function Workspace() {
   return (
     <div className="p-4 sm:p-6 space-y-4">
       <nav className="flex items-center gap-1.5 text-xs text-muted-foreground">
-        <Link href="/planning" className="text-primary hover:underline">Project Planning</Link>
+        <Link href="/planning" className="-my-1 inline-flex min-h-6 items-center rounded px-1 -mx-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring text-primary hover:underline">Project Planning</Link>
         <ChevronRight className="h-3.5 w-3.5" />
         <span className="text-foreground-secondary truncate">{p.name}</span>
       </nav>
@@ -431,18 +431,18 @@ function History({ p, userName, onOpen }: { p: any; userName: (id?: string | nul
       <div className="overflow-x-auto">
         <table className="w-full text-sm min-w-[760px]">
           <thead className="table-head"><tr className="text-left">
-            {['Run', 'Scenario', 'When', 'By', 'Result', 'Flags', ''].map((h) => <th key={h} className="px-3 py-cell.5">{h}</th>)}
+            {['Run', 'Scenario', 'When', 'By', 'Result', 'Flags', ''].map((h) => <th key={h} className="px-3 py-cell">{h}</th>)}
           </tr></thead>
           <tbody className="divide-y divide-border">
             {p.runs.map((r: any) => (
               <tr key={r.id}>
-                <td className="px-3 py-cell.5">#{r.runNumber}{p.approvedRunId === r.id && <Pill className="ml-1.5 bg-accent border-success-border text-primary">{p.planStatus === 'PLAN_APPROVED' ? 'approved' : 'submitted'}</Pill>}</td>
-                <td className="px-3 py-cell.5">{p.scenarios.find((s: any) => s.id === r.scenarioId)?.name}</td>
-                <td className="px-3 py-cell.5 text-xs">{new Date(r.createdAt).toLocaleString()}</td>
-                <td className="px-3 py-cell.5 text-xs">{userName(r.createdById)}</td>
-                <td className="px-3 py-cell.5"><RunStatusPill status={r.overallStatus} /></td>
-                <td className="px-3 py-cell.5"><FlagPills flags={r.flags} /></td>
-                <td className="px-3 py-cell.5 whitespace-nowrap text-right">
+                <td className="px-3 py-cell">#{r.runNumber}{p.approvedRunId === r.id && <Pill className="ml-1.5 bg-accent border-success-border text-primary">{p.planStatus === 'PLAN_APPROVED' ? 'approved' : 'submitted'}</Pill>}</td>
+                <td className="px-3 py-cell">{p.scenarios.find((s: any) => s.id === r.scenarioId)?.name}</td>
+                <td className="px-3 py-cell text-xs">{new Date(r.createdAt).toLocaleString()}</td>
+                <td className="px-3 py-cell text-xs">{userName(r.createdById)}</td>
+                <td className="px-3 py-cell"><RunStatusPill status={r.overallStatus} /></td>
+                <td className="px-3 py-cell"><FlagPills flags={r.flags} /></td>
+                <td className="px-3 py-cell whitespace-nowrap text-right">
                   {verify[r.id] && <span className={cn('text-xs mr-2', verify[r.id].resultMatches && verify[r.id].inputsIntact ? 'text-primary' : 'text-warning-foreground')}>
                     {verify[r.id].resultMatches && verify[r.id].inputsIntact ? 'Reproduced exactly' : verify[r.id].sameEngine ? 'Differs' : 'Older engine version'}
                   </span>}

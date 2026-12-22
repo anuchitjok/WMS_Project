@@ -124,11 +124,11 @@ function BrandTab() {
       <div className="bg-card rounded-xl border border-border shadow-sm overflow-x-auto">
         <table className="w-full text-sm">
           <thead className="table-head"><tr className="border-b border-border">
-            <SortableTh sortKey="code" sort={sort} onSort={toggleSort} className="px-4 py-3">{B.cols.code}</SortableTh>
-            <SortableTh sortKey="name" sort={sort} onSort={toggleSort} className="px-4 py-3">{B.cols.name}</SortableTh>
-            <SortableTh sortKey="contact" sort={sort} onSort={toggleSort} className="px-4 py-3">{B.cols.contact}</SortableTh>
-            <SortableTh sortKey="products" sort={sort} onSort={toggleSort} align="center" className="px-4 py-3">{B.cols.products}</SortableTh>
-            <SortableTh sortKey="status" sort={sort} onSort={toggleSort} className="px-4 py-3">{B.cols.status}</SortableTh>
+            <SortableTh sortKey="code" sort={sort} onSort={toggleSort} className="px-4 py-cell">{B.cols.code}</SortableTh>
+            <SortableTh sortKey="name" sort={sort} onSort={toggleSort} className="px-4 py-cell">{B.cols.name}</SortableTh>
+            <SortableTh sortKey="contact" sort={sort} onSort={toggleSort} className="px-4 py-cell">{B.cols.contact}</SortableTh>
+            <SortableTh sortKey="products" sort={sort} onSort={toggleSort} align="center" className="px-4 py-cell">{B.cols.products}</SortableTh>
+            <SortableTh sortKey="status" sort={sort} onSort={toggleSort} className="px-4 py-cell">{B.cols.status}</SortableTh>
             <th className="text-left px-4 py-cell">{B.cols.actions}</th>
           </tr></thead>
           <tbody className="divide-y divide-border">

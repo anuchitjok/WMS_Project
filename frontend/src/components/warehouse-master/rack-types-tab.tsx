@@ -67,17 +67,17 @@ export function RackTypesTab({ rackTypes, loading, isAdmin, onChanged }: { rackT
             <tbody className="divide-y divide-border">
               {rows.map((r) => (
                 <tr key={r.id} className={cn(!r.isActive && 'text-muted-foreground')}>
-                  <td className="px-5 py-cell.5"><p className="font-medium text-foreground">{r.code}</p><p className="text-xs text-muted-foreground">{r.name}</p></td>
-                  <td className="px-3 py-cell.5 text-foreground-secondary">{m.warehouseMaster.category[r.category] ?? r.category}</td>
-                  <td className="px-3 py-cell.5 tabular-nums text-foreground-secondary">
+                  <td className="px-5 py-cell"><p className="font-medium text-foreground">{r.code}</p><p className="text-xs text-muted-foreground">{r.name}</p></td>
+                  <td className="px-3 py-cell text-foreground-secondary">{m.warehouseMaster.category[r.category] ?? r.category}</td>
+                  <td className="px-3 py-cell tabular-nums text-foreground-secondary">
                     {formatLength(r.lengthCm, unit, { withUnit: false, format: fmt.number })} × {formatLength(r.widthCm, unit, { withUnit: false, format: fmt.number })} × {formatLength(r.heightCm, unit, { format: fmt.number })}
                   </td>
-                  <td className="px-3 py-cell.5 tabular-nums text-foreground-secondary">{r.levels} × {r.columns}</td>
-                  <td className="px-3 py-cell.5 text-right tabular-nums">{r.slotCapacity}</td>
-                  <td className="px-3 py-cell.5 text-right tabular-nums">{r._count?.racks ?? 0}</td>
-                  <td className="px-3 py-cell.5">{r.isActive ? <Pill tone="green">{rt.active}</Pill> : <Pill>{rt.inactive}</Pill>}</td>
+                  <td className="px-3 py-cell tabular-nums text-foreground-secondary">{r.levels} × {r.columns}</td>
+                  <td className="px-3 py-cell text-right tabular-nums">{r.slotCapacity}</td>
+                  <td className="px-3 py-cell text-right tabular-nums">{r._count?.racks ?? 0}</td>
+                  <td className="px-3 py-cell">{r.isActive ? <Pill tone="green">{rt.active}</Pill> : <Pill>{rt.inactive}</Pill>}</td>
                   {isAdmin && (
-                    <td className="px-5 py-cell.5 text-right whitespace-nowrap">
+                    <td className="px-5 py-cell text-right whitespace-nowrap">
                       <Button size="sm" variant="ghost" className="gap-1" onClick={() => setModal({ mode: 'edit', data: r })}><Pencil className="w-4 h-4" /> {m.common.actions.edit}</Button>
                       <Button size="sm" variant="ghost" className="gap-1" onClick={() => toggle(r)}>
                         {r.isActive ? <><PowerOff className="w-4 h-4" /> {rt.deactivate}</> : <><Power className="w-4 h-4" /> {rt.activate}</>}

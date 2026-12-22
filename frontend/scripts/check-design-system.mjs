@@ -33,6 +33,17 @@ const RULES = [
     level: 'error',
   },
   {
+    // The P5 codemod rewrote `py-2` inside `py-2.5` and left `py-cell.5`, a
+    // class Tailwind never generates - 64 table cells across 11 files rendered
+    // with no vertical padding, and nothing caught it: tsc does not read class
+    // strings, the build does not validate them, and this guard only looked for
+    // classes that were banned, not for ones that do not exist.
+    id: 'malformed-token-class',
+    re: /\b(?:py-cell|px-cell|h-control(?:-sm|-lg)?|h-row|text-label|text-body)\.[0-9]/g,
+    message: 'Design-token utility with a fractional suffix. No such class exists, so it applies nothing.',
+    level: 'error',
+  },
+  {
     id: 'raw-white-surface',
     re: /\bbg-white\b/g,
     message: 'Use bg-card for surfaces (identical colour, themeable).',

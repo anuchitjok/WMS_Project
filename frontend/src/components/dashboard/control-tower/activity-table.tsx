@@ -108,19 +108,19 @@ export function ActivityTable({ events, loading }: { events: ActivityEvent[] | n
                 const href = DOMAIN_HREF[meta.domain];
                 return (
                   <tr key={e.id} className={cn(href && 'cursor-pointer hover:bg-muted')} onClick={href ? () => router.push(href) : undefined} tabIndex={0} onKeyDown={keyActivate}>
-                    <td className="whitespace-nowrap px-2 py-cell.5 tabular-nums text-muted-foreground" title={fmt.dateTime(e.createdAt)}>
+                    <td className="whitespace-nowrap px-2 py-cell tabular-nums text-muted-foreground" title={fmt.dateTime(e.createdAt)}>
                       <span className="block text-foreground-secondary">{fmt.time(e.createdAt)}</span>
                       <span className="block text-xs text-muted-foreground">{fmt.date(e.createdAt)}</span>
                     </td>
-                    <td className="max-w-[160px] truncate px-2 py-cell.5 font-mono text-xs text-foreground-secondary" title={e.ref ?? undefined}>{e.ref ?? '—'}</td>
-                    <td className="px-2 py-cell.5">
+                    <td className="max-w-[160px] truncate px-2 py-cell font-mono text-xs text-foreground-secondary" title={e.ref ?? undefined}>{e.ref ?? '—'}</td>
+                    <td className="px-2 py-cell">
                       <span className="flex items-center gap-2">
                         <span className={cn('h-2 w-2 shrink-0 rounded-full', DOMAIN_DOT[meta.domain])} />
                         <span className="truncate text-foreground">{(m.status.action as Record<string, string>)[e.action] ?? meta.label}</span>
                       </span>
                     </td>
-                    <td className="max-w-[160px] truncate px-2 py-cell.5 text-foreground-secondary">{e.user?.fullName ?? m.common.states.system}</td>
-                    <td className="px-2 py-cell.5 text-center">
+                    <td className="max-w-[160px] truncate px-2 py-cell text-foreground-secondary">{e.user?.fullName ?? m.common.states.system}</td>
+                    <td className="px-2 py-cell text-center">
                       <span className={cn('inline-block rounded-full px-2 py-0.5 text-xs font-semibold', RESULT_CLS[res])}>{A.result[res]}</span>
                     </td>
                   </tr>

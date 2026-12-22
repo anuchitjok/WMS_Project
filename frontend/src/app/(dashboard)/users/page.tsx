@@ -261,12 +261,12 @@ export default function UsersPage() {
       <div className="bg-card rounded-xl border border-border shadow-sm overflow-x-auto">
         <table className="w-full text-sm">
           <thead className="table-head"><tr className="border-b border-border">
-            <SortableTh sortKey="name" sort={sort} onSort={toggleSort} className="px-4 py-3">{U.cols.name}</SortableTh>
-            <SortableTh sortKey="username" sort={sort} onSort={toggleSort} className="px-4 py-3">{U.cols.username}</SortableTh>
-            <SortableTh sortKey="role" sort={sort} onSort={toggleSort} className="px-4 py-3">{U.cols.role}</SortableTh>
+            <SortableTh sortKey="name" sort={sort} onSort={toggleSort} className="px-4 py-cell">{U.cols.name}</SortableTh>
+            <SortableTh sortKey="username" sort={sort} onSort={toggleSort} className="px-4 py-cell">{U.cols.username}</SortableTh>
+            <SortableTh sortKey="role" sort={sort} onSort={toggleSort} className="px-4 py-cell">{U.cols.role}</SortableTh>
             <th className="text-left px-4 py-cell">{U.cols.warehouses}</th>
-            <SortableTh sortKey="lastLogin" sort={sort} onSort={toggleSort} className="px-4 py-3">{U.cols.lastLogin}</SortableTh>
-            <SortableTh sortKey="status" sort={sort} onSort={toggleSort} className="px-4 py-3">{U.cols.status}</SortableTh>
+            <SortableTh sortKey="lastLogin" sort={sort} onSort={toggleSort} className="px-4 py-cell">{U.cols.lastLogin}</SortableTh>
+            <SortableTh sortKey="status" sort={sort} onSort={toggleSort} className="px-4 py-cell">{U.cols.status}</SortableTh>
             <th className="text-left px-4 py-cell">{U.cols.actions}</th>
           </tr></thead>
           <tbody className="divide-y divide-border">

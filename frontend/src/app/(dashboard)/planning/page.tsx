@@ -89,7 +89,7 @@ export default function PlanningListPage() {
               : rows.map((p) => (
                 <tr key={p.id} className="hover:bg-muted/60 cursor-pointer" onClick={() => router.push(`/planning/project?id=${p.id}`)} tabIndex={0} onKeyDown={keyActivate}>
                   <td className="px-4 py-cell">
-                    <Link href={`/planning/project?id=${p.id}`} className="font-medium text-foreground hover:text-primary" onClick={(e) => e.stopPropagation()}>{p.name}</Link>
+                    <Link href={`/planning/project?id=${p.id}`} className="-my-1 inline-flex min-h-6 items-center rounded px-1 -mx-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring font-medium text-foreground hover:text-primary" onClick={(e) => e.stopPropagation()}>{p.name}</Link>
                     <p className="text-xs text-muted-foreground font-mono">{p.code}</p>
                   </td>
                   <td className="px-4 py-cell text-foreground-secondary">{PROJECT_TYPES[p.projectType] ?? p.projectType}</td>

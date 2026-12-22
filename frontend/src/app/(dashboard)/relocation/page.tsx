@@ -100,13 +100,13 @@ function RelocationInner() {
         <table className="w-full text-sm">
           <thead className="table-head">
             <tr>
-              <SortableTh sortKey="ref" sort={sort} onSort={toggleSort} className="px-4 py-3">{R.col.ref}</SortableTh>
-              <SortableTh sortKey="warehouse" sort={sort} onSort={toggleSort} className="px-4 py-3">{R.col.warehouse}</SortableTh>
+              <SortableTh sortKey="ref" sort={sort} onSort={toggleSort} className="px-4 py-cell">{R.col.ref}</SortableTh>
+              <SortableTh sortKey="warehouse" sort={sort} onSort={toggleSort} className="px-4 py-cell">{R.col.warehouse}</SortableTh>
               <th className="px-4 py-cell">{R.col.items}</th>
               <th className="px-4 py-cell">{R.col.route}</th>
-              <SortableTh sortKey="status" sort={sort} onSort={toggleSort} className="px-4 py-3">{R.col.status}</SortableTh>
-              <SortableTh sortKey="requestedBy" sort={sort} onSort={toggleSort} className="px-4 py-3">{R.col.requestedBy}</SortableTh>
-              <SortableTh sortKey="created" sort={sort} onSort={toggleSort} className="px-4 py-3">{R.col.created}</SortableTh>
+              <SortableTh sortKey="status" sort={sort} onSort={toggleSort} className="px-4 py-cell">{R.col.status}</SortableTh>
+              <SortableTh sortKey="requestedBy" sort={sort} onSort={toggleSort} className="px-4 py-cell">{R.col.requestedBy}</SortableTh>
+              <SortableTh sortKey="created" sort={sort} onSort={toggleSort} className="px-4 py-cell">{R.col.created}</SortableTh>
             </tr>
           </thead>
           <tbody className="divide-y divide-border">

@@ -299,17 +299,17 @@ function WorkflowView({ r }: { r: any }) {
         <div className="overflow-x-auto">
           <table className="w-full text-sm min-w-[900px]">
             <thead className="table-head"><tr className="text-left">
-              {['Stage', 'Input', 'Rework', 'Scrap', 'Min/unit', 'Capacity/day', 'Duration (h)', 'Start', 'Finish', 'Start bound by', 'Queue est.'].map((h) => <th key={h} className="px-3 py-cell.5">{h}</th>)}
+              {['Stage', 'Input', 'Rework', 'Scrap', 'Min/unit', 'Capacity/day', 'Duration (h)', 'Start', 'Finish', 'Start bound by', 'Queue est.'].map((h) => <th key={h} className="px-3 py-cell">{h}</th>)}
             </tr></thead>
             <tbody className="divide-y divide-border">
               {r.stages.map((s: any) => (
                 <Fragment key={s.key}>
                   <tr className="cursor-pointer hover:bg-muted/60" onClick={() => setOpen(open === s.key ? null : s.key)} tabIndex={0} onKeyDown={keyActivate}>
-                    <td className="px-3 py-cell.5 font-medium text-foreground">{s.name}{s.isBottleneck && <span className="ml-1.5 text-xs text-warning-foreground">bottleneck</span>}</td>
-                    <td className="px-3 py-cell.5">{s.inputQty}</td><td className="px-3 py-cell.5">{s.reworkQty}</td><td className="px-3 py-cell.5">{s.scrapQty}</td>
-                    <td className="px-3 py-cell.5">{fmt(s.laborMinutesPerUnit)}</td><td className="px-3 py-cell.5">{fmt(s.capacityPerDay)}</td>
-                    <td className="px-3 py-cell.5">{fmt(s.durationClockHours)}</td><td className="px-3 py-cell.5 text-xs">{s.startDate}</td><td className="px-3 py-cell.5 text-xs">{s.finishDate}</td>
-                    <td className="px-3 py-cell.5 text-xs">{bound(s.startBoundBy)}</td><td className="px-3 py-cell.5">{s.queueEstimate}</td>
+                    <td className="px-3 py-cell font-medium text-foreground">{s.name}{s.isBottleneck && <span className="ml-1.5 text-xs text-warning-foreground">bottleneck</span>}</td>
+                    <td className="px-3 py-cell">{s.inputQty}</td><td className="px-3 py-cell">{s.reworkQty}</td><td className="px-3 py-cell">{s.scrapQty}</td>
+                    <td className="px-3 py-cell">{fmt(s.laborMinutesPerUnit)}</td><td className="px-3 py-cell">{fmt(s.capacityPerDay)}</td>
+                    <td className="px-3 py-cell">{fmt(s.durationClockHours)}</td><td className="px-3 py-cell text-xs">{s.startDate}</td><td className="px-3 py-cell text-xs">{s.finishDate}</td>
+                    <td className="px-3 py-cell text-xs">{bound(s.startBoundBy)}</td><td className="px-3 py-cell">{s.queueEstimate}</td>
                   </tr>
                   {open === s.key && (
                     <tr><td colSpan={11} className="px-3 py-cell bg-background/60 space-y-2">

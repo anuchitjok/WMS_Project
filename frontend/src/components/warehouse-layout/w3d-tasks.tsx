@@ -84,7 +84,7 @@ export function TaskPanel({ open, flow, stock, tab, onTab, selectedTaskId, onSel
         {tab === 'pending' && putaway > 0 && (
           <li className="flex items-center justify-between gap-2 rounded-lg border border-border px-3 py-2 text-sm">
             <span className="flex items-center gap-2 text-foreground-secondary"><PackageCheck className="h-4 w-4 text-warning-foreground" />{m.layout3d.w3d.tower.kpi.putaway}</span>
-            <Link href="/putaway" className="text-xs font-medium text-primary underline-offset-2 hover:underline">
+            <Link href="/putaway" className="-my-1 inline-flex min-h-6 items-center rounded px-1 -mx-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring text-xs font-medium text-primary underline-offset-2 hover:underline">
               {t(T.rowsN, { n: putaway.toLocaleString() })}
             </Link>
           </li>
@@ -178,7 +178,7 @@ function TaskRow({ t, open, onToggle, locate, onGoSlot, stopOf }: {
             );
           })}
           <li className="pt-1">
-            <Link href="/outbound/fulfillment" className="text-xs font-medium text-primary underline-offset-2 hover:underline">{T.openFulfillment}</Link>
+            <Link href="/outbound/fulfillment" className="-my-1 inline-flex min-h-6 items-center rounded px-1 -mx-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring text-xs font-medium text-primary underline-offset-2 hover:underline">{T.openFulfillment}</Link>
           </li>
         </ol>
       )}

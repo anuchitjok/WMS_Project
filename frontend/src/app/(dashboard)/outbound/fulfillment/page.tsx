@@ -363,11 +363,14 @@ function SortTh({
 }) {
   const active = current === field;
   return (
-    <th className={cn('px-3 py-3 text-left', className)}>
+    <th className={cn('px-3 py-cell text-left', className)}>
       <button
         onClick={() => onSort(field)}
+        // The sort control is the target, not the cell: min-h-6 keeps it at the
+        // 24px WCAG 2.5.8 asks. It measured 16px.
         className={cn(
-          'flex items-center gap-1 text-xs font-semibold uppercase tracking-wide whitespace-nowrap group',
+          'flex min-h-6 items-center gap-1 text-xs font-semibold uppercase tracking-wide whitespace-nowrap group',
+          'rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
           active ? 'text-foreground' : 'text-muted-foreground hover:text-foreground-secondary',
         )}
       >
@@ -534,17 +537,17 @@ function ActionQueueTable({
               <thead className="table-head">
                 <tr className="border-b border-border">
                   <SortTh label={F.col.requestTime} field="time" current={sortField} asc={sortAsc} onSort={onSort} className="w-[110px]" />
-                  <th className="px-3 py-cell.5 text-left w-[130px]">{F.col.orderNo}</th>
-                  <th className="px-3 py-cell.5 text-left w-[120px]">{F.col.status}</th>
+                  <th className="px-3 py-cell text-left w-[130px]">{F.col.orderNo}</th>
+                  <th className="px-3 py-cell text-left w-[120px]">{F.col.status}</th>
                   <SortTh label={F.col.sla} field="sla"  current={sortField} asc={sortAsc} onSort={onSort} className="w-[72px]" />
-                  <th className="px-3 py-cell.5 text-center w-[56px]">{F.col.items}</th>
-                  <th className="px-3 py-cell.5 text-left w-[96px]">
+                  <th className="px-3 py-cell text-center w-[56px]">{F.col.items}</th>
+                  <th className="px-3 py-cell text-left w-[96px]">
                     {ownerColHeader(selectedLane, F)}
                   </th>
-                  <th className="px-3 py-cell.5 text-left w-[140px]">
+                  <th className="px-3 py-cell text-left w-[140px]">
                     {extraColHeader(selectedLane, F)}
                   </th>
-                  <th className="px-3 py-cell.5 text-left">{F.col.action}</th>
+                  <th className="px-3 py-cell text-left">{F.col.action}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">

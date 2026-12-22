@@ -222,7 +222,7 @@ function WarehouseCard({ w, canEditSize, threshold }: { w: WarehouseSpaceSummary
         <div className="mt-3 rounded-md bg-background px-2.5 py-2 text-xs text-foreground-secondary">
           <p className="flex items-center gap-1.5 font-medium text-foreground-secondary"><PencilRuler className="h-3.5 w-3.5 text-muted-foreground" /> {C.noSize}</p>
           {canEditSize
-            ? <Link href="/warehouse-master" className="mt-1 inline-block font-medium text-primary underline-offset-2 hover:underline">{C.enterSize}</Link>
+            ? <Link href="/warehouse-master" className="mt-1 inline-flex min-h-6 items-center rounded px-1 -mx-1 font-medium text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{C.enterSize}</Link>
             : <p className="mt-0.5 text-muted-foreground">{C.noSizeHint}</p>}
         </div>
       )}

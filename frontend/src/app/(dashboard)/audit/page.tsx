@@ -163,7 +163,7 @@ export default function AuditPage() {
               <tr><td colSpan={5} className="px-4 py-10 text-center text-muted-foreground">No audit records match these filters</td></tr>
             ) : logs.map((log) => (
               <tr key={log.id} className="hover:bg-muted">
-                <td className={`px-4 py-3 font-medium ${actionTone(log.action)}`}>{humanAction(log.action)}</td>
+                <td className={`px-4 py-cell font-medium ${actionTone(log.action)}`}>{humanAction(log.action)}</td>
                 <td className="px-4 py-cell text-foreground-secondary">{log.user?.fullName ?? 'System'}</td>
                 <td className="px-4 py-cell text-sm text-muted-foreground">{log.entityType ?? '—'}</td>
                 <td className="px-4 py-cell text-sm text-foreground-secondary max-w-md">

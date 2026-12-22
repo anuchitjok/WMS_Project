@@ -292,7 +292,7 @@ function InventoryRow({ item, isSelected, onSelect, visibleColumns, colSpan }: {
         )}
         onClick={onSelect}
        tabIndex={0} onKeyDown={keyActivate}>
-        <td className="px-2 py-cell.5 w-8">
+        <td className="px-2 py-cell w-8">
           <button onClick={(e) => { e.stopPropagation(); setExpanded((v) => !v); }} className="text-muted-foreground hover:text-foreground-secondary">
             {expanded ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}
           </button>
@@ -300,7 +300,7 @@ function InventoryRow({ item, isSelected, onSelect, visibleColumns, colSpan }: {
         {visibleColumns.map((col) => (
           <td key={col.key} className={CELL_CLASS[col.key as ColKey]}>{CELL_RENDERERS[col.key as ColKey](item, ctx)}</td>
         ))}
-        <td className="px-3 py-cell.5 text-center">
+        <td className="px-3 py-cell text-center">
           <button onClick={(e) => { e.stopPropagation(); onSelect(); }} className="p-1 rounded hover:bg-accent text-muted-foreground hover:text-primary" title={m.inventory.viewDetail}>
             <Eye className="w-3.5 h-3.5" />
           </button>
@@ -500,14 +500,14 @@ export default function InventoryPage() {
                 <tr>
                   <th className="w-8 border-b border-border" />
                   {visibleColumns.map((col) => (
-                    <th key={col.key} className="text-left px-3 py-cell.5 whitespace-nowrap border-b border-r border-border">{col.label}</th>
+                    <th key={col.key} className="text-left px-3 py-cell whitespace-nowrap border-b border-r border-border">{col.label}</th>
                   ))}
-                  <th className="px-3 py-cell.5 border-b border-border w-16 text-center">{I.cols.actions}</th>
+                  <th className="px-3 py-cell border-b border-border w-16 text-center">{I.cols.actions}</th>
                 </tr>
               </thead>
               <tbody>
                 {loading
-                  ? [...Array(10)].map((_, i) => <tr key={i} className="border-b border-border">{[...Array(colSpan)].map((_, j) => <td key={j} className="px-3 py-cell.5"><Skeleton className="h-3.5" /></td>)}</tr>)
+                  ? [...Array(10)].map((_, i) => <tr key={i} className="border-b border-border">{[...Array(colSpan)].map((_, j) => <td key={j} className="px-3 py-cell"><Skeleton className="h-3.5" /></td>)}</tr>)
                   : data.length === 0
                   ? <tr><td colSpan={colSpan} className="px-4 py-10 text-center text-muted-foreground">{I.empty}</td></tr>
                   : data.map((item) => (

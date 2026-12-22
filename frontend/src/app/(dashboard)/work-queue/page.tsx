@@ -82,9 +82,9 @@ export default function WorkQueuePage() {
                     <td className="px-4 py-cell text-foreground-secondary whitespace-nowrap">{stageLabel(i.stage)}</td>
                     <td className="px-4 py-cell font-mono text-xs font-semibold text-primary">{i.ref}</td>
                     <td className="px-4 py-cell text-foreground-secondary">{i.summary}</td>
-                    <td className="px-4 py-cell"><Link href={i.href} className="text-primary underline underline-offset-2">{i.nextAction}</Link></td>
+                    <td className="px-4 py-cell"><Link href={i.href} className="-my-1 inline-flex min-h-6 items-center rounded px-1 -mx-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring text-primary underline underline-offset-2">{i.nextAction}</Link></td>
                     <td className="px-4 py-cell text-foreground-secondary">{i.owner}</td>
-                    <td className={cn('px-4 py-3 whitespace-nowrap tabular-nums', w.hours >= 48 ? 'text-danger-foreground font-medium' : w.hours >= 24 ? 'text-warning-foreground' : 'text-foreground-secondary')}>{w.text}</td>
+                    <td className={cn('px-4 py-cell whitespace-nowrap tabular-nums', w.hours >= 48 ? 'text-danger-foreground font-medium' : w.hours >= 24 ? 'text-warning-foreground' : 'text-foreground-secondary')}>{w.text}</td>
                   </tr>
                 );
               })}

@@ -1057,7 +1057,10 @@ export default function ReceivingPage() {
                 'rounded-full px-1.5 py-0.5 text-xs font-semibold',
                 t.key === 'queue' && t.count > 0 ? 'bg-warning-subtle text-warning-foreground'
                   : tab === t.key ? 'bg-accent text-primary'
-                  : 'bg-border text-muted-foreground',
+                  // --border is a border colour, not a surface: muted-foreground
+                  // on it measures 4.44:1. --muted is the subtle surface token
+                  // and gives 5.00:1 with the same text colour.
+                  : 'bg-muted text-muted-foreground',
               )}>{t.count}</span>
             </button>
           ))}

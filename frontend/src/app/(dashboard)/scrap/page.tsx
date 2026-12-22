@@ -216,13 +216,13 @@ export default function ScrapPage() {
         <table className="w-full text-sm">
           <thead className="table-head">
             <tr className="border-b border-border">
-              <SortableTh sortKey="ref" sort={sort} onSort={toggleSort} className="px-4 py-3">{S.col.ref}</SortableTh>
-              <SortableTh sortKey="product" sort={sort} onSort={toggleSort} className="px-4 py-3">{S.col.product}</SortableTh>
-              <SortableTh sortKey="reason" sort={sort} onSort={toggleSort} className="px-4 py-3">{S.col.reason}</SortableTh>
-              <SortableTh sortKey="disposal" sort={sort} onSort={toggleSort} className="px-4 py-3">{S.col.disposal}</SortableTh>
-              <SortableTh sortKey="qty" sort={sort} onSort={toggleSort} className="px-4 py-3">{S.col.qty}</SortableTh>
-              <SortableTh sortKey="requestedBy" sort={sort} onSort={toggleSort} className="px-4 py-3">{S.col.requestedBy}</SortableTh>
-              <SortableTh sortKey="status" sort={sort} onSort={toggleSort} className="px-4 py-3">{S.col.status}</SortableTh>
+              <SortableTh sortKey="ref" sort={sort} onSort={toggleSort} className="px-4 py-cell">{S.col.ref}</SortableTh>
+              <SortableTh sortKey="product" sort={sort} onSort={toggleSort} className="px-4 py-cell">{S.col.product}</SortableTh>
+              <SortableTh sortKey="reason" sort={sort} onSort={toggleSort} className="px-4 py-cell">{S.col.reason}</SortableTh>
+              <SortableTh sortKey="disposal" sort={sort} onSort={toggleSort} className="px-4 py-cell">{S.col.disposal}</SortableTh>
+              <SortableTh sortKey="qty" sort={sort} onSort={toggleSort} className="px-4 py-cell">{S.col.qty}</SortableTh>
+              <SortableTh sortKey="requestedBy" sort={sort} onSort={toggleSort} className="px-4 py-cell">{S.col.requestedBy}</SortableTh>
+              <SortableTh sortKey="status" sort={sort} onSort={toggleSort} className="px-4 py-cell">{S.col.status}</SortableTh>
               <th className="text-left px-4 py-cell">{S.col.actions}</th>
             </tr>
           </thead>
