@@ -144,7 +144,7 @@ export function RunDialog({ open, onClose, onDone }: { open: boolean; onClose: (
       const r = await mrpApi.run({ warehouseId: warehouseId || undefined, note: note || undefined });
       toast.success(`Planning run ${r.runNumber} finished (${r.lineCount} lines)`);
       onDone(r.id);
-    } catch (e: any) { toast.error(isForbidden(e) ? 'You do not have permission to run planning' : e.message); }
+    } catch (e: any) { toast.error(isForbidden(e) ? 'You do not have permission to run planning' : localizeError(e)); }
     finally { setBusy(false); }
   }
   return (

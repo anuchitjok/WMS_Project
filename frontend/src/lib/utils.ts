@@ -1,8 +1,32 @@
 import { clsx, type ClassValue } from 'clsx';
-import { twMerge } from 'tailwind-merge';
+import { extendTailwindMerge } from 'tailwind-merge';
 import type { StockStatus, RequestStatus, RequestStage } from '@/types';
 import { currentLocale, makeFormatters } from '@/i18n';
 import { statusClasses } from '@/lib/status';
+
+/**
+ * tailwind-merge has to be told about the utilities this project adds in
+ * `globals.css`, or it guesses wrong and silently drops a class.
+ *
+ * `text-label` is a font size. Out of the box tailwind-merge reads any
+ * `text-*` it does not recognise as a *colour*, so `cn('text-primary-foreground',
+ * 'text-label')` returned just `text-label` — which is how the dashboard's
+ * "Try again" button ended up with slate-900 text on green at 3.56:1 instead
+ * of white at 5.02:1. The same would have happened to every small primary
+ * button in the app.
+ *
+ * `h-control*`, `py-cell` and `h-row` are the density measurements, and they
+ * must displace a plain `h-*` / `py-*` rather than sit beside it.
+ */
+const twMerge = extendTailwindMerge({
+  extend: {
+    classGroups: {
+      'font-size': [{ text: ['label', 'body'] }],
+      h: ['h-control', 'h-control-sm', 'h-control-lg', 'h-row'],
+      'py': ['py-cell'],
+    },
+  },
+});
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));

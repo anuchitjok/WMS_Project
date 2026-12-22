@@ -1,5 +1,6 @@
 'use client';
 
+import { localizeError } from '@/lib/api';
 // Location label printing (plan P5 5.4): per slot, per rack or per warehouse.
 import { useState } from 'react';
 import { Loader2, Printer } from 'lucide-react';
@@ -31,7 +32,7 @@ export function PrintLocationLabelsButton({
       await printLocationLabels(target, fileName);
       toast.success(getT().m.documents.labels.done);
     } catch (e) {
-      toast.error((e as Error).message);
+      toast.error(localizeError(e));
     } finally {
       setBusy(false);
     }

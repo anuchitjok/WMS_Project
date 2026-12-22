@@ -13,7 +13,7 @@ import { CheckCircle2, ClipboardList, ExternalLink, Lock, MapPin, PackageCheck, 
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import { documentsApi } from '@/lib/api';
+import { documentsApi, localizeError } from '@/lib/api';
 import { documentsRefApi, type RefView, type SlipRow, type ReceiptState } from '@/lib/api-documents';
 import { getT, labelOf, useT } from '@/i18n';
 import { cn } from '@/lib/utils';
@@ -216,7 +216,7 @@ function ReceiptPanel({ data, onChanged }: { data: Loaded; onChanged: () => void
       toast.success(res.alreadyConfirmed ? mm.documents.receive.already : mm.documents.receive.done);
       setAsking(false);
     } catch (e) {
-      toast.error((e as Error).message);
+      toast.error(localizeError(e));
       setAsking(false);
     } finally {
       setBusy(false);

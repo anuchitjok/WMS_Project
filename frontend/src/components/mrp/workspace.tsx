@@ -64,7 +64,7 @@ export function MrpWorkspace({ runId, onRunChange }: { runId: string | null; onR
   }
   async function exportCsv() {
     if (!run) return;
-    try { await mrpApi.exportCsv(run.id, run.runNumber); } catch (e: any) { toast.error(isForbidden(e) || /403/.test(e.message) ? 'You do not have permission to export' : e.message); }
+    try { await mrpApi.exportCsv(run.id, run.runNumber); } catch (e: any) { toast.error(isForbidden(e) || /403/.test(localizeError(e)) ? 'You do not have permission to export' : localizeError(e)); }
   }
 
   if (!runs.length) return <p className="text-sm text-muted-foreground py-10 text-center">No planning runs yet — start one from the Overview tab.</p>;

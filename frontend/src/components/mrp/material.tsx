@@ -133,12 +133,12 @@ function ForecastView({ productId, warehouseId }: { productId: string; warehouse
       await mrpApi.createOverride({ productId, warehouseId: warehouseId || null, periodStart: draft.periodStart, mode: draft.mode, quantity: Number(draft.quantity), reason: draft.reason, category: draft.category || undefined });
       toast.success(data.overrideRequiresApproval ? 'Override submitted for approval' : 'Override saved');
       setDraft(null); load();
-    } catch (e: any) { toast.error(isForbidden(e) ? 'You do not have permission to override forecasts' : e.message); }
+    } catch (e: any) { toast.error(isForbidden(e) ? 'You do not have permission to override forecasts' : localizeError(e)); }
   }
   async function submitDecision() {
     if (!decide) return;
     try { await mrpApi.decideOverride(decide.o.id, decide.approve, decide.note || undefined); toast.success(decide.approve ? 'Override approved' : 'Override rejected'); setDecide(null); load(); }
-    catch (e: any) { toast.error(isForbidden(e) ? 'You cannot decide this override' : e.message); }
+    catch (e: any) { toast.error(isForbidden(e) ? 'You cannot decide this override' : localizeError(e)); }
   }
   async function cancel(o: any) {
     try { await mrpApi.cancelOverride(o.id); toast.success('Override cancelled'); load(); } catch (e: any) { toast.error(localizeError(e)); }

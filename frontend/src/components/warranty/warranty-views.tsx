@@ -159,7 +159,7 @@ export function WarrantyRules() {
 
   async function act(fn: () => Promise<any>, ok: string) {
     try { await fn(); toast.success(ok); load(); if (versions) setVersions(null); }
-    catch (e: any) { toast.error(isForbidden(e) ? 'Not allowed — a rule must be activated by someone other than its author, with warranty manage rights' : e.message); }
+    catch (e: any) { toast.error(isForbidden(e) ? 'Not allowed — a rule must be activated by someone other than its author, with warranty manage rights' : localizeError(e)); }
   }
 
   return (
@@ -291,7 +291,7 @@ export function WarrantyHistory() {
     try {
       await warrantyApi.recordDate({ serialNumber: serial.trim(), dateType: rec.dateType, date: rec.date, reference: rec.reference || undefined, source: rec.source || undefined, notes: rec.notes || undefined });
       toast.success('Date recorded'); setRec(null); load();
-    } catch (e: any) { toast.error(isForbidden(e) ? 'You do not have permission to record warranty dates' : e.message); }
+    } catch (e: any) { toast.error(isForbidden(e) ? 'You do not have permission to record warranty dates' : localizeError(e)); }
   }
 
   return (

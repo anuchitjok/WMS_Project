@@ -100,7 +100,12 @@
   --background: #f8fafc;             /* slate-50  — app canvas */
   --foreground: #0f172a;             /* slate-900 — primary text        17.9:1 */
   --foreground-secondary: #475569;   /* slate-600 — secondary text       7.6:1 */
-  --muted-foreground: #64748b;       /* slate-500 — labels, metadata     4.8:1 */
+  /* Was slate-500 #64748b. That is 4.76:1 on a white card but only 4.55:1 on
+   * the canvas and 4.34:1 on --muted — and muted text lives on --muted, in
+   * table headers and sunken panels. Checking it against white alone hid a
+   * real AA failure. #5a6b7d clears 4.5:1 on all three surfaces
+   * (5.48 / 5.24 / 5.00) and still reads as muted beside --foreground. */
+  --muted-foreground: #5a6b7d;       /* labels, metadata — 5.0:1 on --muted */
   --card: #ffffff;
   --card-foreground: #0f172a;
   --popover: #ffffff;

@@ -33,7 +33,7 @@ export function PageHeader({ title, subtitle, icon: Icon, action, breadcrumbs = 
                 {i === trail.length - 1 ? (
                   <span aria-current="page" className="text-foreground-secondary">{c.label}</span>
                 ) : (
-                  <Link href={c.href} className="rounded hover:text-foreground-secondary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                  <Link href={c.href} className="-my-1 inline-flex min-h-6 items-center rounded px-1 -mx-1 hover:text-foreground-secondary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                     {c.label}
                   </Link>
                 )}

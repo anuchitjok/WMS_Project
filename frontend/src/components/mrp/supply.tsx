@@ -106,7 +106,7 @@ function ImportDialog({ open, onClose, onDone }: { open: boolean; onClose: () =>
 
   async function check(f: File) {
     setFile(f); setBusy(true);
-    try { setPreview(await mrpApi.supplyPreview(f)); } catch (e: any) { toast.error(isForbidden(e) ? 'You do not have permission to import supply' : e.message); setPreview(null); }
+    try { setPreview(await mrpApi.supplyPreview(f)); } catch (e: any) { toast.error(isForbidden(e) ? 'You do not have permission to import supply' : localizeError(e)); setPreview(null); }
     finally { setBusy(false); }
   }
   async function commit() {

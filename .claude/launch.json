@@ -23,6 +23,18 @@
       ],
       "cwd": "frontend",
       "port": 4173
+    },
+    {
+      "name": "wms-baseline",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "--yes",
+        "serve",
+        ".baseline-out",
+        "-l",
+        "4174"
+      ],
+      "port": 4174
     }
   ]
 }
