@@ -17,7 +17,11 @@ const files = [];
   for (const e of fs.readdirSync(d, { withFileTypes: true })) {
     const p = path.join(d, e.name);
     if (e.isDirectory()) walk(p);
-    else if (/\.(tsx|ts)$/.test(e.name)) files.push(p);
+    // Test files are skipped: they are not UI. utils.test.ts deliberately feeds
+    // cn() raw palette classes like text-red-500 to prove that ordinary
+    // tailwind-merge still works, and those fixtures are the point of the test,
+    // not a design-system violation.
+    else if (/\.(tsx|ts)$/.test(e.name) && !/\.test\.(tsx|ts)$/.test(e.name)) files.push(p);
   }
 })(SRC);
 
