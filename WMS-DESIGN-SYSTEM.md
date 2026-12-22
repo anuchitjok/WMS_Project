@@ -713,7 +713,7 @@ and `no-noninteractive-element-interactions` set to error.
   it during a redesign is how it ships unbranded.
 - **It does not introduce a component library, CSS-in-JS, a theming package, an icon set, an
   animation library or a form library.** Everything specified here is buildable with the
-  dependencies already in `package.json` — and it *removes* one unused dependency (`shadcn` as
+  dependencies already in `package.json` — and it adds none (an attempt to remove `shadcn` was reverted: see the implementation log; it supplies CSS variants via `@import`, not JS) (`shadcn` as
   a runtime import) while finally using another (`@tanstack/react-table`).
 - **It does not chase visual distinction.** `top-design` was deliberately not used as a lens
   (audit §1.1). Operators do not want a memorable interface; they want an invisible one.

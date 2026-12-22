@@ -416,7 +416,7 @@ quietly.**
 | Never modify database schemas | **0 files** matching `backend/`, `database/`, `app/`, `*.sql`, `schema.prisma` in the diff |
 | Never modify API contracts | **0 exports removed from `lib/api.ts`.** Two added: `downloadFromUrl()`, `labelsApi.container()` — both call endpoints that already existed |
 | Do not delete existing functionality | 13 deleted files were each confirmed unreferenced first; no route rendered any of them |
-| Avoid unnecessary dependencies | **One removed** (`shadcn`, 0 imports), **none added.** The design guard is zero-dependency |
+| Avoid unnecessary dependencies | **None added, none removed.** The design guard is zero-dependency. A removal of `shadcn` was attempted and **reverted during final QA** — it is imported by `globals.css`, not by any module, and dropping it broke the CI build |
 | Keep changes reviewable | 10 commits, one per phase, each with its reasoning in the message |
 | Preserve existing migration work | The diff outside `frontend/` is four markdown files, one `.gitignore` line and two `launch.json` preview entries |
 | Do not overwrite unrelated changes | Work confined to its own worktree and branch throughout |

@@ -7,7 +7,7 @@
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ShieldCheck, Save, Copy, Power, Trash2, Plus, Search, ChevronRight, ChevronsDownUp, ChevronsUpDown, Undo2 } from 'lucide-react';
 import { toast } from 'sonner';
-import { rolesApi, localizeError} from '@/lib/api';
+import { rolesApi, localizeError } from '@/lib/api';
 import { PageHeader } from '@/components/layout/page-header';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -148,11 +148,10 @@ export default function RolesPage() {
     try { await rolesApi.createPermission(newPerm); toast.success(getT().m.roles.toast.permissionCreated); setPermOpen(false); setNewPerm({ module: '', action: '', description: '' }); load(); }
     catch (e: any) { toast.error(localizeError(e)); }
   }
-  const [cloneTarget, setCloneTarget] = useState<string | null>(null);
   const confirmClone = useConfirm();
   async function clone(id: string, name?: string) {
     if (!name) return;
-    try { await rolesApi.clone(id, name); toast.success(getT().m.roles.toast.cloned); setCloneTarget(null); load(); }
+    try { await rolesApi.clone(id, name); toast.success(getT().m.roles.toast.cloned); load(); }
     catch (e: any) { toast.error(localizeError(e)); throw e; }
   }
   async function toggleActive(id: string) {
@@ -242,7 +241,7 @@ export default function RolesPage() {
                         {dirty && <Badge variant="outline" className="rounded-full text-xs bg-warning-subtle text-warning-foreground border-warning-border">{R.unsaved}</Badge>}
                       </div>
                       <div className="mt-1.5 flex justify-center gap-0.5">
-                        <button type="button" title={R.actions.clone} aria-label={R.actions.clone} onClick={() => { setCloneTarget(r.id); confirmClone.ask((name) => clone(r.id, name)); }} className="p-1 rounded text-muted-foreground hover:bg-muted hover:text-foreground"><Copy className="h-3.5 w-3.5" /></button>
+                        <button type="button" title={R.actions.clone} aria-label={R.actions.clone} onClick={() => confirmClone.ask((name) => clone(r.id, name))} className="p-1 rounded text-muted-foreground hover:bg-muted hover:text-foreground"><Copy className="h-3.5 w-3.5" /></button>
                         {!isSuper && <button type="button" title={R.actions.toggle} aria-label={R.actions.toggle} onClick={() => toggleActive(r.id)} className="p-1 rounded text-muted-foreground hover:bg-muted hover:text-foreground"><Power className="h-3.5 w-3.5" /></button>}
                         {!r.isSystem && <button type="button" title={R.actions.delete} aria-label={R.actions.delete} onClick={() => removeRole(r.id)} className="p-1 rounded text-danger-foreground hover:bg-danger-subtle hover:text-danger-foreground"><Trash2 className="h-3.5 w-3.5" /></button>}
                       </div>
@@ -339,7 +338,7 @@ export default function RolesPage() {
       <ConfirmDialog
         open={confirmClone.open}
         busy={confirmClone.busy}
-        onCancel={() => { confirmClone.cancel(); setCloneTarget(null); }}
+        onCancel={confirmClone.cancel}
         onConfirm={confirmClone.confirm}
         tone="info"
         title={m.common.confirm.cloneRole.title}

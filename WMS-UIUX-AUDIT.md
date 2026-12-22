@@ -545,8 +545,14 @@ Also `components/auth/warehouse-hero.tsx` (+ its CSS module),
 These are the source of most of the purple and indigo in the colour census — i.e. part of the
 measured colour sprawl is in code nobody renders. Live code still uses purple/violet in 7 files.
 
-Also dead: the `@tanstack/react-table` dependency (F-06) and `shadcn` as a runtime dependency
-(0 imports).
+Also dead: the `@tanstack/react-table` dependency (F-06).
+
+> **Correction (final QA).** This finding originally also listed `shadcn` as a dead runtime
+> dependency on the strength of "0 imports". That was wrong: the scan read JS/TS `import`
+> statements only, and `globals.css` pulls in `shadcn/tailwind.css`, which defines the
+> `data-open` / `data-closed` / `data-active` / `data-disabled` / `data-horizontal` variants
+> used 51 times. Removing it passed every local check and broke the CI build on a fresh
+> install. The dependency stands.
 
 ---
 
