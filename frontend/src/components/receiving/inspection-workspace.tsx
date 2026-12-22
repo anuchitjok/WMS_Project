@@ -34,60 +34,60 @@ const OUTCOMES: {
   {
     id: 'good',
     icon: CheckCircle2,
-    color: 'text-slate-600',
-    border: 'border-slate-200 bg-white hover:border-green-400 hover:bg-green-50',
-    activeColor: 'text-green-700',
-    activeBorder: 'border-green-500 bg-green-50 ring-2 ring-green-200',
+    color: 'text-foreground-secondary',
+    border: 'border-border bg-card hover:border-primary hover:bg-accent',
+    activeColor: 'text-primary',
+    activeBorder: 'border-primary bg-accent ring-2 ring-ring',
     stockResult: 'PENDING_INSPECTION',
     severity: 'success',
   },
   {
     id: 'doa',
     icon: XCircle,
-    color: 'text-slate-600',
-    border: 'border-slate-200 bg-white hover:border-red-400 hover:bg-red-50',
-    activeColor: 'text-red-700',
-    activeBorder: 'border-red-500 bg-red-50 ring-2 ring-red-200',
+    color: 'text-foreground-secondary',
+    border: 'border-border bg-card hover:border-danger-border hover:bg-danger-subtle',
+    activeColor: 'text-danger-foreground',
+    activeBorder: 'border-destructive bg-danger-subtle ring-2 ring-danger',
     stockResult: 'RTV_PENDING',
     severity: 'error',
   },
   {
     id: 'damaged',
     icon: AlertTriangle,
-    color: 'text-slate-600',
-    border: 'border-slate-200 bg-white hover:border-amber-400 hover:bg-amber-50',
-    activeColor: 'text-amber-700',
-    activeBorder: 'border-amber-500 bg-amber-50 ring-2 ring-amber-200',
+    color: 'text-foreground-secondary',
+    border: 'border-border bg-card hover:border-warning-border hover:bg-warning-subtle',
+    activeColor: 'text-warning-foreground',
+    activeBorder: 'border-warning-border bg-warning-subtle ring-2 ring-warning',
     stockResult: 'QUARANTINE',
     severity: 'warning',
   },
   {
     id: 'short_qty',
     icon: MinusCircle,
-    color: 'text-slate-600',
-    border: 'border-slate-200 bg-white hover:border-blue-400 hover:bg-blue-50',
-    activeColor: 'text-blue-700',
-    activeBorder: 'border-blue-500 bg-blue-50 ring-2 ring-blue-200',
+    color: 'text-foreground-secondary',
+    border: 'border-border bg-card hover:border-info-border hover:bg-info-subtle',
+    activeColor: 'text-info-foreground',
+    activeBorder: 'border-info-border bg-info-subtle ring-2 ring-info',
     stockResult: 'PENDING_INSPECTION',
     severity: 'info',
   },
   {
     id: 'wrong_item',
     icon: RotateCcw,
-    color: 'text-slate-600',
-    border: 'border-slate-200 bg-white hover:border-purple-400 hover:bg-purple-50',
-    activeColor: 'text-purple-700',
-    activeBorder: 'border-purple-500 bg-purple-50 ring-2 ring-purple-200',
+    color: 'text-foreground-secondary',
+    border: 'border-border bg-card hover:border-info-border hover:bg-info-subtle',
+    activeColor: 'text-info-foreground',
+    activeBorder: 'border-info-border bg-info-subtle ring-2 ring-info',
     stockResult: 'QUARANTINE',
     severity: 'error',
   },
   {
     id: 'missing_accessories',
     icon: Package,
-    color: 'text-slate-600',
-    border: 'border-slate-200 bg-white hover:border-orange-400 hover:bg-orange-50',
-    activeColor: 'text-orange-700',
-    activeBorder: 'border-orange-500 bg-orange-50 ring-2 ring-orange-200',
+    color: 'text-foreground-secondary',
+    border: 'border-border bg-card hover:border-warning-border hover:bg-warning-subtle',
+    activeColor: 'text-warning-foreground',
+    activeBorder: 'border-warning-border bg-warning-subtle ring-2 ring-warning',
     stockResult: 'QUARANTINE',
     severity: 'warning',
   },
@@ -111,10 +111,10 @@ function ImpactPreview({ outcome, qty }: { outcome: Outcome; qty: number }) {
   const I = m.receiving.inspection;
   const Icon = cfg.icon;
   const colors = {
-    success: 'bg-green-50 border-green-200 text-green-800',
-    error:   'bg-red-50   border-red-200   text-red-800',
-    warning: 'bg-amber-50 border-amber-200 text-amber-800',
-    info:    'bg-blue-50  border-blue-200  text-blue-800',
+    success: 'bg-accent border-success-border text-primary',
+    error:   'bg-danger-subtle   border-danger-border   text-danger-foreground',
+    warning: 'bg-warning-subtle border-warning-border text-warning-foreground',
+    info:    'bg-info-subtle  border-info-border  text-info-foreground',
   }[cfg.severity];
 
   return (
@@ -196,12 +196,12 @@ export function InspectionWorkspace({ gr, onSubmit, onClose, busy }: InspectionW
   }
 
   return (
-    <div className="border-t border-slate-200 bg-slate-50/40">
+    <div className="border-t border-border bg-background/40">
       {/* Workspace header */}
-      <div className="flex items-center gap-2 px-5 py-3 border-b border-slate-100 bg-white">
-        <ClipboardList className="h-4 w-4 text-blue-600" />
-        <span className="text-sm font-semibold text-slate-800">{I.workspace}</span>
-        <span className="ml-1 text-xs text-slate-400">{t(I.toInspect, { count: items.length })}</span>
+      <div className="flex items-center gap-2 px-5 py-3 border-b border-border bg-card">
+        <ClipboardList className="h-4 w-4 text-info-foreground" />
+        <span className="text-sm font-semibold text-foreground">{I.workspace}</span>
+        <span className="ml-1 text-xs text-muted-foreground">{t(I.toInspect, { count: items.length })}</span>
       </div>
 
       <div className="px-5 py-4 space-y-6">
@@ -213,15 +213,15 @@ export function InspectionWorkspace({ gr, onSubmit, onClose, busy }: InspectionW
           const isBatch  = product?.batchControlled;
 
           return (
-            <div key={item.id} className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+            <div key={item.id} className="rounded-xl border border-border bg-card shadow-sm overflow-hidden">
 
               {/* ── Product Master panel ── */}
-              <div className="bg-green-50 border-b border-green-200 px-4 py-3">
+              <div className="bg-accent border-b border-success-border px-4 py-3">
                 <div className="flex items-center gap-1.5 mb-2">
-                  <ShieldCheck className="h-3.5 w-3.5 text-green-600" />
-                  <span className="text-[10px] font-bold text-green-700 uppercase tracking-wide">{I.productMaster}</span>
+                  <ShieldCheck className="h-3.5 w-3.5 text-primary" />
+                  <span className="text-[10px] font-bold text-primary uppercase tracking-wide">{I.productMaster}</span>
                   {items.length > 1 && (
-                    <span className="ml-auto text-[10px] text-green-600 font-medium">{t(I.itemOf, { n: idx + 1, total: items.length })}</span>
+                    <span className="ml-auto text-[10px] text-primary font-medium">{t(I.itemOf, { n: idx + 1, total: items.length })}</span>
                   )}
                 </div>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-x-6 gap-y-1.5">
@@ -243,15 +243,15 @@ export function InspectionWorkspace({ gr, onSubmit, onClose, busy }: InspectionW
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                   {/* Received qty — locked */}
                   <div className="space-y-1">
-                    <Label className="text-xs text-slate-500">{I.receivedQty} <span className="text-slate-300">{I.locked}</span></Label>
-                    <div className="h-9 flex items-center px-3 rounded-lg bg-slate-100 border border-slate-200 text-sm font-medium text-slate-600 font-mono">
+                    <Label className="text-xs text-muted-foreground">{I.receivedQty} <span className="text-muted-foreground">{I.locked}</span></Label>
+                    <div className="h-9 flex items-center px-3 rounded-lg bg-muted border border-border text-sm font-medium text-foreground-secondary font-mono">
                       {fmt.number(Number(item.quantity))}
                     </div>
                   </div>
 
                   {/* Inspect qty — editable */}
                   <div className="space-y-1">
-                    <Label className="text-xs">{I.inspectQty} <span className="text-red-500">*</span></Label>
+                    <Label className="text-xs">{I.inspectQty} <span className="text-danger-foreground">*</span></Label>
                     <Input
                       type="number"
                       min={0}
@@ -266,14 +266,14 @@ export function InspectionWorkspace({ gr, onSubmit, onClose, busy }: InspectionW
                   <div className="space-y-1">
                     <Label className="text-xs">
                       {I.serialNo} {isSerial
-                        ? <span className="text-red-500">*</span>
-                        : <span className="text-slate-300">{F.optional}</span>}
+                        ? <span className="text-danger-foreground">*</span>
+                        : <span className="text-muted-foreground">{F.optional}</span>}
                     </Label>
                     <Input
                       value={s.serial}
                       onChange={(e) => update(item.id, { serial: e.target.value })}
                       placeholder={isSerial ? I.requiredShort : '—'}
-                      className={cn('h-9 font-mono text-xs', isSerial && !s.serial && 'border-amber-400')}
+                      className={cn('h-9 font-mono text-xs', isSerial && !s.serial && 'border-warning-border')}
                     />
                   </div>
 
@@ -281,22 +281,22 @@ export function InspectionWorkspace({ gr, onSubmit, onClose, busy }: InspectionW
                   <div className="space-y-1">
                     <Label className="text-xs">
                       {I.lotBatch} {isBatch
-                        ? <span className="text-red-500">*</span>
-                        : <span className="text-slate-300">{F.optional}</span>}
+                        ? <span className="text-danger-foreground">*</span>
+                        : <span className="text-muted-foreground">{F.optional}</span>}
                     </Label>
                     <Input
                       value={s.batch}
                       onChange={(e) => update(item.id, { batch: e.target.value })}
                       placeholder={isBatch ? I.requiredShort : '—'}
-                      className={cn('h-9 font-mono text-xs', isBatch && !s.batch && 'border-amber-400')}
+                      className={cn('h-9 font-mono text-xs', isBatch && !s.batch && 'border-warning-border')}
                     />
                   </div>
                 </div>
 
                 {/* Inspector notes */}
                 <div className="space-y-1">
-                  <Label className="text-xs text-slate-500">
-                    <Info className="inline h-3 w-3 mr-1" />{I.notes} <span className="text-slate-300">{F.optional}</span>
+                  <Label className="text-xs text-muted-foreground">
+                    <Info className="inline h-3 w-3 mr-1" />{I.notes} <span className="text-muted-foreground">{F.optional}</span>
                   </Label>
                   <Input
                     value={s.notes}
@@ -308,9 +308,9 @@ export function InspectionWorkspace({ gr, onSubmit, onClose, busy }: InspectionW
 
                 {/* ── Outcome selector ── */}
                 <div className="space-y-2">
-                  <Label className="text-xs font-semibold text-slate-700 flex items-center gap-1">
-                    <span className="w-2 h-2 rounded-full bg-blue-500 inline-block" />
-                    {I.outcome} <span className="text-red-500 ml-0.5">*</span>
+                  <Label className="text-xs font-semibold text-foreground-secondary flex items-center gap-1">
+                    <span className="w-2 h-2 rounded-full bg-info inline-block" />
+                    {I.outcome} <span className="text-danger-foreground ml-0.5">*</span>
                   </Label>
                   <div className="grid grid-cols-3 md:grid-cols-6 gap-2">
                     {OUTCOMES.map((o) => {
@@ -326,7 +326,7 @@ export function InspectionWorkspace({ gr, onSubmit, onClose, busy }: InspectionW
                             active ? cn(o.activeColor, o.activeBorder) : cn(o.color, o.border),
                           )}
                         >
-                          <Icon className={cn('h-4 w-4', active ? o.activeColor : 'text-slate-400')} />
+                          <Icon className={cn('h-4 w-4', active ? o.activeColor : 'text-muted-foreground')} />
                           {labelOf(m.receiving.outcome, o.id)}
                         </button>
                       );
@@ -348,14 +348,14 @@ export function InspectionWorkspace({ gr, onSubmit, onClose, busy }: InspectionW
           <button
             type="button"
             onClick={onClose}
-            className="text-sm text-slate-500 hover:text-slate-700 transition-colors"
+            className="text-sm text-muted-foreground hover:text-foreground-secondary transition-colors"
           >
             {m.common.actions.cancel}
           </button>
           <Button
             onClick={handleSubmit}
             disabled={!allOutcomesSet || busy}
-            className="bg-blue-600 hover:bg-blue-700 text-white gap-2 disabled:opacity-50"
+            className="bg-info hover:bg-info/90 text-white gap-2 disabled:opacity-50"
           >
             <ClipboardList className="h-4 w-4" />
             {busy ? I.submitting : I.submit}
@@ -371,8 +371,8 @@ export function InspectionWorkspace({ gr, onSubmit, onClose, busy }: InspectionW
 function PF({ label, value, mono = false }: { label: string; value?: string | null; mono?: boolean }) {
   return (
     <div className="min-w-0">
-      <p className="text-[9px] uppercase tracking-wide text-green-600 font-bold">{label}</p>
-      <p className={cn('text-xs text-slate-800 truncate', mono && 'font-mono', !value && 'text-slate-300 italic')}>
+      <p className="text-[9px] uppercase tracking-wide text-primary font-bold">{label}</p>
+      <p className={cn('text-xs text-foreground truncate', mono && 'font-mono', !value && 'text-muted-foreground italic')}>
         {value || '—'}
       </p>
     </div>
@@ -384,8 +384,8 @@ function ControlBadge({ active, label }: { active?: boolean; label: string }) {
     <span className={cn(
       'inline-flex items-center gap-1 text-[9px] px-1.5 py-0.5 rounded-full font-semibold border',
       active
-        ? 'bg-green-100 text-green-700 border-green-300'
-        : 'bg-slate-100 text-slate-400 border-slate-200',
+        ? 'bg-accent text-primary border-success-border'
+        : 'bg-muted text-muted-foreground border-border',
     )}>
       <ShieldCheck className="h-2.5 w-2.5" />
       {label}

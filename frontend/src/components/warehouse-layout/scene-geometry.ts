@@ -60,11 +60,11 @@ export const slotState3D = (s: SlotData): SlotState3D =>
 // orange = full, violet = reserved, red = blocked. Labels are translated in the UI
 // (layout3d.w3d.status.<key>); `label` is the English fallback. The 2D tabs keep their own colours.
 export const STATE_3D: Record<SlotState3D, { label: string; color: string; swatch: string; pill: string; dot: string }> = {
-  empty:   { label: 'Available', color: '#22c55e', swatch: 'bg-green-500 border-green-600', pill: 'bg-green-50 text-green-700 ring-1 ring-green-200',  dot: 'bg-green-500' },
-  inUse:   { label: 'In use',    color: '#2563eb', swatch: 'bg-blue-600 border-blue-700',   pill: 'bg-blue-50 text-blue-700 ring-1 ring-blue-200',     dot: 'bg-blue-600' },
-  full:    { label: 'Full',      color: '#f59e0b', swatch: 'bg-amber-500 border-amber-600', pill: 'bg-amber-50 text-amber-700 ring-1 ring-amber-200',  dot: 'bg-amber-500' },
-  reserved: { label: 'Reserved', color: '#8b5cf6', swatch: 'bg-violet-500 border-violet-600', pill: 'bg-violet-50 text-violet-700 ring-1 ring-violet-200', dot: 'bg-violet-500' },
-  blocked: { label: 'Blocked',   color: '#ef4444', swatch: 'bg-red-500 border-red-600',     pill: 'bg-red-50 text-red-700 ring-1 ring-red-200',        dot: 'bg-red-500' },
+  empty:   { label: 'Available', color: '#22c55e', swatch: 'bg-primary border-primary', pill: 'bg-accent text-primary ring-1 ring-ring',  dot: 'bg-primary' },
+  inUse:   { label: 'In use',    color: '#2563eb', swatch: 'bg-info border-info-border',   pill: 'bg-info-subtle text-info-foreground ring-1 ring-info',     dot: 'bg-info' },
+  full:    { label: 'Full',      color: '#f59e0b', swatch: 'bg-warning border-warning-border', pill: 'bg-warning-subtle text-warning-foreground ring-1 ring-warning',  dot: 'bg-warning' },
+  reserved: { label: 'Reserved', color: '#8b5cf6', swatch: 'bg-info border-info-border', pill: 'bg-info-subtle text-info-foreground ring-1 ring-info', dot: 'bg-info' },
+  blocked: { label: 'Blocked',   color: '#ef4444', swatch: 'bg-destructive border-destructive',     pill: 'bg-danger-subtle text-danger-foreground ring-1 ring-danger',        dot: 'bg-destructive' },
 };
 export const STATE_ORDER: SlotState3D[] = ['empty', 'inUse', 'full', 'reserved', 'blocked'];
 

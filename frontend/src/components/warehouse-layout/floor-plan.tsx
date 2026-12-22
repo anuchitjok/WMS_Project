@@ -58,8 +58,8 @@ const DEFAULT_SIZE: Partial<Record<LayoutObjectType, [number, number]>> = {
 function Row({ k, v }: { k: string; v: React.ReactNode }) {
   return (
     <div className="flex items-center justify-between gap-3 text-sm">
-      <dt className="text-slate-500">{k}</dt>
-      <dd className="font-semibold text-slate-800 text-right tabular-nums">{v}</dd>
+      <dt className="text-muted-foreground">{k}</dt>
+      <dd className="font-semibold text-foreground text-right tabular-nums">{v}</dd>
     </div>
   );
 }
@@ -67,20 +67,20 @@ function Row({ k, v }: { k: string; v: React.ReactNode }) {
 function ObjectInspector({ obj, unitLabel }: { obj: LayoutObject | null; unitLabel: string }) {
   if (!obj) {
     return (
-      <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm text-center">
-        <MapIcon className="h-8 w-8 mx-auto text-slate-300" />
-        <p className="mt-2 text-sm font-medium text-slate-600">Object Details</p>
-        <p className="text-xs text-slate-400">Select an object on the floor plan to inspect it</p>
+      <div className="bg-card border border-border rounded-xl p-5 shadow-sm text-center">
+        <MapIcon className="h-8 w-8 mx-auto text-muted-foreground" />
+        <p className="mt-2 text-sm font-medium text-foreground-secondary">Object Details</p>
+        <p className="text-xs text-muted-foreground">Select an object on the floor plan to inspect it</p>
       </div>
     );
   }
   const style = OBJECT_STYLES[obj.objectType];
   const linked = obj.slotId ?? obj.rackId;
   return (
-    <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
+    <div className="bg-card border border-border rounded-xl p-5 shadow-sm">
       <div className="flex items-center gap-2 mb-3">
         <span className="h-3.5 w-3.5 rounded-sm border" style={{ background: obj.color ?? style.fill, borderColor: style.stroke }} />
-        <h2 className="text-sm font-semibold text-slate-900 uppercase tracking-wide">Object Details</h2>
+        <h2 className="text-sm font-semibold text-foreground uppercase tracking-wide">Object Details</h2>
       </div>
       <dl className="space-y-2">
         <Row k="Name" v={obj.name} />
@@ -92,11 +92,11 @@ function ObjectInspector({ obj, unitLabel }: { obj: LayoutObject | null; unitLab
         {obj.rotation > 0 && <Row k="Rotation" v={`${obj.rotation}°`} />}
         {obj.capacity != null && <Row k="Capacity" v={obj.capacity} />}
       </dl>
-      <div className="mt-4 pt-3 border-t border-slate-100">
+      <div className="mt-4 pt-3 border-t border-border">
         {linked ? (
-          <p className="text-xs text-slate-500">Linked to a WMS location — live stock is shown below.</p>
+          <p className="text-xs text-muted-foreground">Linked to a WMS location — live stock is shown below.</p>
         ) : (
-          <p className="flex items-start gap-2 text-xs text-slate-400">
+          <p className="flex items-start gap-2 text-xs text-muted-foreground">
             <Link2Off className="h-3.5 w-3.5 mt-0.5 flex-shrink-0" />
             Not linked to a WMS location. Physical-only objects — areas, aisles, shelves — never link.
           </p>
@@ -117,8 +117,8 @@ function Legend() {
     ['Structure', ['ZONE', 'AISLE', 'DOOR', 'CUSTOM_AREA']],
   ];
   return (
-    <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
-      <h2 className="text-sm font-semibold text-slate-900 uppercase tracking-wide mb-3">Legend</h2>
+    <div className="bg-card border border-border rounded-xl p-4 shadow-sm">
+      <h2 className="text-sm font-semibold text-foreground uppercase tracking-wide mb-3">Legend</h2>
       <div className="space-y-2">
         {groups.map(([label, types]) => (
           <div key={label} className="flex items-center gap-2">
@@ -132,7 +132,7 @@ function Legend() {
                 );
               })}
             </span>
-            <span className="text-xs text-slate-500">{label}</span>
+            <span className="text-xs text-muted-foreground">{label}</span>
           </div>
         ))}
       </div>
@@ -190,70 +190,70 @@ function PlanProblemsDialog({ open, onOpenChange, data, loading, error, onRetry,
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-2xl">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-slate-900">
-            <ListChecks className="w-4 h-4 text-amber-600" /> {P.title}
+          <DialogTitle className="flex items-center gap-2 text-foreground">
+            <ListChecks className="w-4 h-4 text-warning-foreground" /> {P.title}
           </DialogTitle>
         </DialogHeader>
 
         {loading ? (
-          <p className="flex items-center gap-2 py-6 text-sm text-slate-500">
+          <p className="flex items-center gap-2 py-6 text-sm text-muted-foreground">
             <Loader2 className="h-4 w-4 animate-spin" /> {P.loading}
           </p>
         ) : error ? (
           <div className="py-4">
-            <p className="text-sm text-slate-600">{error}</p>
-            <Button variant="outline" size="sm" className="mt-3 gap-1.5 bg-white" onClick={onRetry}>
+            <p className="text-sm text-foreground-secondary">{error}</p>
+            <Button variant="outline" size="sm" className="mt-3 gap-1.5 bg-card" onClick={onRetry}>
               <RefreshCw className="w-4 h-4" /> {P.retry}
             </Button>
           </div>
         ) : !data || data.layoutId === null ? (
-          <p className="py-6 text-sm text-slate-500">{P.noLayout}</p>
+          <p className="py-6 text-sm text-muted-foreground">{P.noLayout}</p>
         ) : (
           <div className="space-y-3">
             {/* 5 — when the extent is unknown the boundary check was skipped, and
                 the user must not read an empty list as "everything is inside". */}
             {data.floor.source === 'NONE' && (
-              <p className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
+              <p className="flex items-start gap-2 rounded-lg border border-warning-border bg-warning-subtle p-3 text-xs text-warning-foreground">
                 <AlertTriangle className="mt-px h-4 w-4 flex-shrink-0" />
                 <span>{P.noFloor}</span>
               </p>
             )}
             {data.floor.source === 'CANVAS' && (
-              <p className="flex items-start gap-2 rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs text-slate-600">
+              <p className="flex items-start gap-2 rounded-lg border border-border bg-background p-3 text-xs text-foreground-secondary">
                 <Info className="mt-px h-4 w-4 flex-shrink-0" />
                 <span>{P.floorCanvas}</span>
               </p>
             )}
 
             {data.counts.total === 0 ? (
-              <p className="flex items-start gap-2 py-4 text-sm text-slate-600">
-                <CheckCircle2 className="mt-px h-4 w-4 flex-shrink-0 text-green-600" />
+              <p className="flex items-start gap-2 py-4 text-sm text-foreground-secondary">
+                <CheckCircle2 className="mt-px h-4 w-4 flex-shrink-0 text-primary" />
                 <span>{P.clean}</span>
               </p>
             ) : (
               <ul className="max-h-[50vh] space-y-2 overflow-y-auto pr-1">
                 {data.problems.map((p, i) => (
                   <li key={`${p.kind}-${p.objectId}-${p.otherId ?? i}`}
-                    className="rounded-lg border border-slate-200 bg-white p-3">
+                    className="rounded-lg border border-border bg-card p-3">
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0 flex-1">
-                        <span className="inline-block rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-amber-700">
+                        <span className="inline-block rounded-full bg-warning-subtle px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-warning-foreground">
                           {KIND_LABEL[p.kind] ?? p.kind}
                         </span>
-                        <p className="mt-1.5 text-sm leading-relaxed text-slate-700">{describe(p)}</p>
+                        <p className="mt-1.5 text-sm leading-relaxed text-foreground-secondary">{describe(p)}</p>
                         {/* 3 — both sides of a pair problem, each one reachable. */}
                         <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[11px]">
                           <button type="button" onClick={() => onFocus(p.objectId)}
                             title={P.goTo}
-                            className="rounded-md border border-slate-200 px-2 py-0.5 font-medium text-slate-600 hover:border-green-300 hover:bg-green-50 hover:text-green-700">
+                            className="rounded-md border border-border px-2 py-0.5 font-medium text-foreground-secondary hover:border-success-border hover:bg-accent hover:text-primary">
                             {TYPE_LABEL(p.objectType)}: {objectLabel(p.objectName, p.objectCode)}
                           </button>
                           {p.otherId && (
                             <>
-                              <ArrowRight className="h-3 w-3 flex-shrink-0 text-slate-300" />
+                              <ArrowRight className="h-3 w-3 flex-shrink-0 text-muted-foreground" />
                               <button type="button" onClick={() => onFocus(p.otherId!)}
                                 title={t(P.showOther, { name: objectLabel(p.otherName, p.otherCode) })}
-                                className="rounded-md border border-slate-200 px-2 py-0.5 font-medium text-slate-600 hover:border-green-300 hover:bg-green-50 hover:text-green-700">
+                                className="rounded-md border border-border px-2 py-0.5 font-medium text-foreground-secondary hover:border-success-border hover:bg-accent hover:text-primary">
                                 {TYPE_LABEL(p.otherType ?? '')}: {objectLabel(p.otherName, p.otherCode)}
                               </button>
                             </>
@@ -266,12 +266,12 @@ function PlanProblemsDialog({ open, onOpenChange, data, loading, error, onRetry,
               </ul>
             )}
 
-            <p className="flex items-start gap-2 border-t border-slate-100 pt-3 text-[11px] leading-relaxed text-slate-500">
+            <p className="flex items-start gap-2 border-t border-border pt-3 text-[11px] leading-relaxed text-muted-foreground">
               <Info className="mt-px h-3.5 w-3.5 flex-shrink-0" />
               <span>{P.subtitle}</span>
             </p>
             {data.counts.total > 0 && (
-              <p className="text-[11px] tabular-nums text-slate-400">
+              <p className="text-[11px] tabular-nums text-muted-foreground">
                 {t(P.badgeAria, { count: fmt.number(data.counts.total, 0) })}
               </p>
             )}
@@ -359,36 +359,36 @@ function PlaceRacksDialog({ open, onOpenChange, warehouseId, version, onPlaced }
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-lg">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-slate-900">
-            <LayoutGrid className="w-4 h-4 text-green-600" /> {R.title}
+          <DialogTitle className="flex items-center gap-2 text-foreground">
+            <LayoutGrid className="w-4 h-4 text-primary" /> {R.title}
           </DialogTitle>
         </DialogHeader>
 
         {busy ? (
-          <p className="flex items-center gap-2 py-6 text-sm text-slate-500">
+          <p className="flex items-center gap-2 py-6 text-sm text-muted-foreground">
             <Loader2 className="h-4 w-4 animate-spin" /> {R.checking}
           </p>
         ) : error ? (
           <div className="py-4">
-            <p className="text-sm text-slate-600">{error}</p>
-            <Button variant="outline" size="sm" className="mt-3 gap-1.5 bg-white" onClick={dryRun}>
+            <p className="text-sm text-foreground-secondary">{error}</p>
+            <Button variant="outline" size="sm" className="mt-3 gap-1.5 bg-card" onClick={dryRun}>
               <RefreshCw className="w-4 h-4" /> {R.retry}
             </Button>
           </div>
         ) : (
-          <div className="space-y-3 text-sm text-slate-600">
-            <p className="font-medium text-slate-800">
+          <div className="space-y-3 text-sm text-foreground-secondary">
+            <p className="font-medium text-foreground">
               {willPlace > 0 ? t(R.willPlace, { count: fmt.number(willPlace, 0) }) : R.willPlaceNone}
             </p>
 
             {byReason.length > 0 && (
-              <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
-                <p className="text-xs font-semibold text-slate-700">
+              <div className="rounded-lg border border-border bg-background p-3">
+                <p className="text-xs font-semibold text-foreground-secondary">
                   {t(R.skippedTitle, { count: fmt.number(skipped.length, 0) })}
                 </p>
                 <ul className="mt-1.5 space-y-1">
                   {byReason.map((r) => (
-                    <li key={r.reason} className="text-xs text-slate-600">
+                    <li key={r.reason} className="text-xs text-foreground-secondary">
                       {t(R.reasonCount, {
                         label: REASON[r.reason] ?? r.reason,
                         count: fmt.number(r.count, 0),
@@ -399,13 +399,13 @@ function PlaceRacksDialog({ open, onOpenChange, warehouseId, version, onPlaced }
               </div>
             )}
 
-            <p className="flex items-start gap-2 rounded-lg border border-green-200 bg-green-50 p-3 text-green-900">
+            <p className="flex items-start gap-2 rounded-lg border border-success-border bg-accent p-3 text-primary">
               <Info className="mt-px h-4 w-4 flex-shrink-0" />
               <span>{R.drawingOnly}</span>
             </p>
 
             {willPlace > 0 && (
-              <p className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs leading-relaxed text-amber-900">
+              <p className="flex items-start gap-2 rounded-lg border border-warning-border bg-warning-subtle p-3 text-xs leading-relaxed text-warning-foreground">
                 <AlertTriangle className="mt-px h-4 w-4 flex-shrink-0" />
                 <span>{R.noUndo}</span>
               </p>
@@ -415,7 +415,7 @@ function PlaceRacksDialog({ open, onOpenChange, warehouseId, version, onPlaced }
 
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)} disabled={placing}>{R.cancel}</Button>
-          <Button className="bg-green-600 hover:bg-green-700 text-white"
+          <Button className="bg-primary hover:bg-primary-hover text-white"
             onClick={() => { void commit(); }}
             disabled={busy || placing || !!error || willPlace === 0}>
             {placing ? R.placing : t(R.confirm, { count: fmt.number(willPlace, 0) })}
@@ -759,11 +759,11 @@ export function FloorPlan({ warehouseId, onPreview3D }: {
 
   if (error) {
     return (
-      <div className="bg-white border border-slate-200 rounded-xl p-10 text-center shadow-sm">
-        <AlertTriangle className="h-10 w-10 mx-auto text-amber-400" />
-        <p className="mt-2 text-sm font-medium text-slate-700">Floor plan unavailable</p>
-        <p className="text-xs text-slate-400 mt-1 max-w-md mx-auto">{error}</p>
-        <Button variant="outline" size="sm" className="mt-4 gap-1.5 bg-white" onClick={load}>
+      <div className="bg-card border border-border rounded-xl p-10 text-center shadow-sm">
+        <AlertTriangle className="h-10 w-10 mx-auto text-warning-foreground" />
+        <p className="mt-2 text-sm font-medium text-foreground-secondary">Floor plan unavailable</p>
+        <p className="text-xs text-muted-foreground mt-1 max-w-md mx-auto">{error}</p>
+        <Button variant="outline" size="sm" className="mt-4 gap-1.5 bg-card" onClick={load}>
           <RefreshCw className="w-4 h-4" /> Try again
         </Button>
       </div>
@@ -772,14 +772,14 @@ export function FloorPlan({ warehouseId, onPreview3D }: {
 
   if (!data?.layout) {
     return (
-      <div className="bg-white border border-slate-200 rounded-xl p-10 text-center shadow-sm">
-        <MapIcon className="h-10 w-10 mx-auto text-slate-300" />
-        <p className="mt-2 text-sm font-medium text-slate-600">No floor plan for this warehouse yet</p>
-        <p className="text-xs text-slate-400 mt-1 max-w-sm mx-auto">
+      <div className="bg-card border border-border rounded-xl p-10 text-center shadow-sm">
+        <MapIcon className="h-10 w-10 mx-auto text-muted-foreground" />
+        <p className="mt-2 text-sm font-medium text-foreground-secondary">No floor plan for this warehouse yet</p>
+        <p className="text-xs text-muted-foreground mt-1 max-w-sm mx-auto">
           The physical layout is separate from the Warehouse → Rack → Slot structure.
         </p>
         {canEdit && (
-          <Button size="sm" className="mt-4 gap-1.5 bg-green-600 hover:bg-green-700 text-white"
+          <Button size="sm" className="mt-4 gap-1.5 bg-primary hover:bg-primary-hover text-white"
             onClick={createLayout} disabled={creating}>
             <Plus className="w-4 h-4" /> {creating ? 'Creating…' : 'Create floor plan'}
           </Button>
@@ -796,12 +796,12 @@ export function FloorPlan({ warehouseId, onPreview3D }: {
     <div className="grid grid-cols-1 xl:grid-cols-3 gap-4 items-start">
       <div className="xl:col-span-2 space-y-3">
         <div className="flex items-center justify-between gap-3">
-          <h2 className="text-sm font-semibold text-slate-900 uppercase tracking-wide">
+          <h2 className="text-sm font-semibold text-foreground uppercase tracking-wide">
             {data.warehouse.name} · Floor Plan
           </h2>
           <div className="flex items-center gap-2">
             {!editing && (
-              <span className="rounded-full px-2 py-0.5 text-[10px] font-bold bg-slate-100 text-slate-500">Read-only</span>
+              <span className="rounded-full px-2 py-0.5 text-[10px] font-bold bg-muted text-muted-foreground">Read-only</span>
             )}
             {/* RQ10 — the count is on the control itself, so a plan with
                 problems announces it without the user going looking. Amber, not
@@ -809,14 +809,14 @@ export function FloorPlan({ warehouseId, onPreview3D }: {
             <Button variant="outline" size="sm"
               className={cn('h-8 gap-1.5 text-xs',
                 problemCount > 0
-                  ? 'border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100 hover:text-amber-900'
-                  : 'bg-white')}
+                  ? 'border-warning-border bg-warning-subtle text-warning-foreground hover:bg-warning-subtle hover:text-warning-foreground'
+                  : 'bg-card')}
               onClick={() => setProblemsOpen(true)}
               title={problemCount > 0 ? t(F.problems.badgeAria, { count: fmt.number(problemCount, 0) }) : F.problems.open}>
               {problemCount > 0 ? <AlertTriangle className="w-3.5 h-3.5" /> : <ListChecks className="w-3.5 h-3.5" />}
               {F.problems.open}
               {problemCount > 0 && (
-                <span className="ml-0.5 rounded-full bg-amber-600 px-1.5 text-[10px] font-bold tabular-nums text-white">
+                <span className="ml-0.5 rounded-full bg-warning px-1.5 text-[10px] font-bold tabular-nums text-white">
                   {fmt.number(problemCount, 0)}
                 </span>
               )}
@@ -826,13 +826,13 @@ export function FloorPlan({ warehouseId, onPreview3D }: {
                 replaces the whole object list. */}
             {canEdit && (
               <Button variant="outline" size="sm"
-                className="hidden lg:inline-flex h-8 gap-1.5 bg-white text-xs"
+                className="hidden lg:inline-flex h-8 gap-1.5 bg-card text-xs"
                 onClick={() => setPlaceOpen(true)} disabled={ed.isDirty}
                 title={ed.isDirty ? F.placeRacks.dirty : F.placeRacks.open}>
                 <LayoutGrid className="w-3.5 h-3.5" /> {F.placeRacks.open}
               </Button>
             )}
-            <Button variant="outline" size="sm" className="h-8 gap-1.5 bg-white text-xs" onClick={printPlan}
+            <Button variant="outline" size="sm" className="h-8 gap-1.5 bg-card text-xs" onClick={printPlan}
               title="Print or save the whole floor plan as PDF">
               <Printer className="w-3.5 h-3.5" /> Print
             </Button>
@@ -840,11 +840,11 @@ export function FloorPlan({ warehouseId, onPreview3D }: {
                 not a usable gesture, so mobile is deliberately read-only. */}
             {canEdit && (
               editing ? (
-                <Button variant="outline" size="sm" className="hidden lg:inline-flex h-8 gap-1.5 bg-white text-xs" onClick={exitEditing}>
+                <Button variant="outline" size="sm" className="hidden lg:inline-flex h-8 gap-1.5 bg-card text-xs" onClick={exitEditing}>
                   <Eye className="w-3.5 h-3.5" /> Done editing
                 </Button>
               ) : (
-                <Button size="sm" className="hidden lg:inline-flex h-8 gap-1.5 bg-green-600 hover:bg-green-700 text-white text-xs"
+                <Button size="sm" className="hidden lg:inline-flex h-8 gap-1.5 bg-primary hover:bg-primary-hover text-white text-xs"
                   onClick={() => setEditing(true)}
                   disabled={planPending}
                   title={planPending ? F.lifecycle.frozen : undefined}>
@@ -852,7 +852,7 @@ export function FloorPlan({ warehouseId, onPreview3D }: {
                 </Button>
               )
             )}
-            <Button variant="outline" size="sm" className="h-8 gap-1.5 bg-white text-xs"
+            <Button variant="outline" size="sm" className="h-8 gap-1.5 bg-card text-xs"
               onClick={load} disabled={ed.isDirty}
               title={ed.isDirty ? 'Save or discard your changes first' : 'Reload'}>
               <RefreshCw className="w-3.5 h-3.5" /> Refresh
@@ -874,7 +874,7 @@ export function FloorPlan({ warehouseId, onPreview3D }: {
         />
 
         {orphanCount > 0 && (
-          <p className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
+          <p className="flex items-start gap-2 rounded-xl border border-warning-border bg-warning-subtle p-3 text-xs text-warning-foreground">
             <AlertTriangle className="h-4 w-4 mt-px flex-shrink-0" />
             <span>
               {orphanCount === 1
@@ -898,10 +898,10 @@ export function FloorPlan({ warehouseId, onPreview3D }: {
         )}
 
         {ed.objects.length === 0 && !editing ? (
-          <div className="bg-white border border-slate-200 rounded-xl p-10 text-center shadow-sm">
-            <MapIcon className="h-10 w-10 mx-auto text-slate-300" />
-            <p className="mt-2 text-sm font-medium text-slate-600">This floor plan is empty</p>
-            <p className="text-xs text-slate-400 mt-0.5">
+          <div className="bg-card border border-border rounded-xl p-10 text-center shadow-sm">
+            <MapIcon className="h-10 w-10 mx-auto text-muted-foreground" />
+            <p className="mt-2 text-sm font-medium text-foreground-secondary">This floor plan is empty</p>
+            <p className="text-xs text-muted-foreground mt-0.5">
               {layout.widthUnits} × {layout.heightUnits} {layout.unitLabel} canvas · no objects drawn yet
             </p>
           </div>
@@ -945,7 +945,7 @@ export function FloorPlan({ warehouseId, onPreview3D }: {
           </>
         )}
         <Legend />
-        <p className={cn('flex items-start gap-2 px-1 text-[11px] leading-relaxed text-slate-400')}>
+        <p className={cn('flex items-start gap-2 px-1 text-[11px] leading-relaxed text-muted-foreground')}>
           <Info className="h-3.5 w-3.5 mt-0.5 flex-shrink-0" />
           The floor plan shows where things physically sit. Stock quantities always come from the WMS location on the Control Center tab.
         </p>
@@ -1007,32 +1007,32 @@ function LinkControls({ object, onLink, onUnlink, onGenerateBins }: {
   const linked = !!(object.slotId ?? object.rackId);
 
   return (
-    <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
-      <h2 className="text-sm font-semibold text-slate-900 uppercase tracking-wide mb-3">WMS Link</h2>
+    <div className="bg-card border border-border rounded-xl p-5 shadow-sm">
+      <h2 className="text-sm font-semibold text-foreground uppercase tracking-wide mb-3">WMS Link</h2>
 
       {!linkable ? (
-        <p className="flex items-start gap-2 text-xs text-slate-400">
+        <p className="flex items-start gap-2 text-xs text-muted-foreground">
           <Link2Off className="h-3.5 w-3.5 mt-0.5 flex-shrink-0" />
           {TYPE_LABEL(object.objectType)} is physical-only. Only bins and racks link to a WMS location.
         </p>
       ) : (
         <>
-          <p className="text-xs text-slate-500 mb-3">
+          <p className="text-xs text-muted-foreground mb-3">
             {linked
               ? `Linked to a WMS ${object.slotId ? 'slot' : 'rack'}. Unlinking removes the reference only — the location itself is untouched.`
               : `Not linked. A ${object.objectType === 'BIN' ? 'bin links to a slot' : 'rack links to a rack'} in the same warehouse.`}
           </p>
           <div className="flex flex-wrap gap-2">
-            <Button size="sm" variant="outline" className="h-8 gap-1.5 bg-white text-xs" onClick={onLink}>
+            <Button size="sm" variant="outline" className="h-8 gap-1.5 bg-card text-xs" onClick={onLink}>
               <Link2 className="w-3.5 h-3.5" /> {linked ? 'Change link' : 'Link location'}
             </Button>
             {linked && (
-              <Button size="sm" variant="outline" className="h-8 gap-1.5 bg-white text-xs" onClick={onUnlink}>
+              <Button size="sm" variant="outline" className="h-8 gap-1.5 bg-card text-xs" onClick={onUnlink}>
                 <Unlink className="w-3.5 h-3.5" /> Unlink
               </Button>
             )}
             {object.objectType === 'RACK' && object.rackId && (
-              <Button size="sm" className="h-8 gap-1.5 bg-green-600 hover:bg-green-700 text-white text-xs" onClick={onGenerateBins}>
+              <Button size="sm" className="h-8 gap-1.5 bg-primary hover:bg-primary-hover text-white text-xs" onClick={onGenerateBins}>
                 <Rows3 className="w-3.5 h-3.5" /> Draw bins from slots
               </Button>
             )}

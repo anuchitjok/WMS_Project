@@ -110,19 +110,19 @@ export function FloorShapeField({ value, onChange, length, width, customPoints }
 
   return (
     <div>
-      <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide">{f.label}</p>
-      <p className="mb-2 text-xs text-slate-400">{f.hint}</p>
-      <div role="radiogroup" aria-label={f.label} className="inline-flex flex-wrap rounded-lg border border-slate-200 bg-white p-0.5">
+      <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">{f.label}</p>
+      <p className="mb-2 text-xs text-muted-foreground">{f.hint}</p>
+      <div role="radiogroup" aria-label={f.label} className="inline-flex flex-wrap rounded-lg border border-border bg-card p-0.5">
         {PICK_SHAPES.map((s) => (
           <button key={s} type="button" role="radio" aria-checked={value.shape === s} onClick={() => pick(s)}
             className={cn('px-3 py-1.5 text-sm rounded-md transition-colors',
-              value.shape === s ? 'bg-green-600 text-white' : 'text-slate-600 hover:bg-slate-50')}>
+              value.shape === s ? 'bg-primary text-white' : 'text-foreground-secondary hover:bg-muted')}>
             {f[s]}
           </button>
         ))}
       </div>
 
-      {value.shape === 'CUSTOM' && <p className="mt-2 text-xs text-slate-500">{f.custom}</p>}
+      {value.shape === 'CUSTOM' && <p className="mt-2 text-xs text-muted-foreground">{f.custom}</p>}
       {value.shape === 'L' && (
         <div className="mt-3 grid grid-cols-3 gap-3">
           {numField('cutLength')}{numField('cutWidth')}
@@ -140,15 +140,15 @@ export function FloorShapeField({ value, onChange, length, width, customPoints }
         <ShapePreview points={res.points} label={f.previewLabel} north={f.north} />
         <div className="min-w-0 flex-1 text-sm">
           {res.errors.length > 0 ? (
-            <ul className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-900 list-disc pl-6" role="status">
+            <ul className="rounded-lg bg-warning-subtle px-3 py-2 text-xs text-warning-foreground list-disc pl-6" role="status">
               {[...new Set(res.errors)].map((e) => <li key={e}>{f.err[e]}</li>)}
             </ul>
           ) : res.area != null && length && width ? (
-            <p className="text-slate-600">{t(f.area, { area: fmt.number(res.area), box: fmt.number(length * width) })}</p>
+            <p className="text-foreground-secondary">{t(f.area, { area: fmt.number(res.area), box: fmt.number(length * width) })}</p>
           ) : res.area != null ? (
-            <p className="text-slate-600">{t(f.area, { area: fmt.number(res.area), box: '—' })}</p>
+            <p className="text-foreground-secondary">{t(f.area, { area: fmt.number(res.area), box: '—' })}</p>
           ) : (
-            <p className="text-slate-400">{f.needSize}</p>
+            <p className="text-muted-foreground">{f.needSize}</p>
           )}
         </div>
       </div>
@@ -159,7 +159,7 @@ export function FloorShapeField({ value, onChange, length, width, customPoints }
 /** Small north-up drawing of the floor with the length of each side. */
 export function ShapePreview({ points, label, north, size = 132 }: { points: Pt[] | null; label: string; north: string; size?: number }) {
   if (!points) {
-    return <div className="shrink-0 rounded-lg border border-dashed border-slate-200 bg-slate-50" style={{ width: size, height: size }} aria-hidden />;
+    return <div className="shrink-0 rounded-lg border border-dashed border-border bg-background" style={{ width: size, height: size }} aria-hidden />;
   }
   const b = bbox(points);
   const pad = 18;
@@ -169,7 +169,7 @@ export function ShapePreview({ points, label, north, size = 132 }: { points: Pt[
   const lens = edgeLengths(points);
   const cx = points.reduce((a, p) => a + p[0], 0) / points.length, cz = points.reduce((a, p) => a + p[1], 0) / points.length;
   return (
-    <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} role="img" aria-label={label} className="shrink-0 rounded-lg border border-slate-200 bg-white">
+    <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} role="img" aria-label={label} className="shrink-0 rounded-lg border border-border bg-card">
       <polygon points={points.map((p) => P(p).join(',')).join(' ')} fill="#f0fdf4" stroke="#16a34a" strokeWidth={1.5} strokeLinejoin="round" />
       {points.map((p, i) => {
         const q = points[(i + 1) % points.length];

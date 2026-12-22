@@ -14,15 +14,15 @@ interface StatusCfg {
 // Covers both legacy free-string status and the ReceivingStatus enum values.
 const CFG: Record<string, StatusCfg> = {
   // legacy
-  pending_inspection:  { label: 'Awaiting Inspection', bg: 'bg-amber-100',  text: 'text-amber-800',  dot: 'bg-amber-500'  },
-  completed:           { label: 'Completed',            bg: 'bg-green-100',  text: 'text-green-800',  dot: 'bg-green-500'  },
+  pending_inspection:  { label: 'Awaiting Inspection', bg: 'bg-warning-subtle',  text: 'text-warning-foreground',  dot: 'bg-warning'  },
+  completed:           { label: 'Completed',            bg: 'bg-accent',  text: 'text-primary',  dot: 'bg-primary'  },
   // ReceivingStatus enum (lowercase key match)
-  qc_pending:          { label: 'Awaiting Inspection', bg: 'bg-amber-100',  text: 'text-amber-800',  dot: 'bg-amber-500'  },
-  qc_hold:             { label: 'QC Hold',             bg: 'bg-red-100',    text: 'text-red-800',    dot: 'bg-red-500'    },
-  putaway_pending:     { label: 'Putaway Pending',     bg: 'bg-blue-100',   text: 'text-blue-800',   dot: 'bg-blue-500'   },
-  partial:             { label: 'Partial',             bg: 'bg-orange-100', text: 'text-orange-800', dot: 'bg-orange-500' },
-  rejected:            { label: 'Rejected',            bg: 'bg-red-200',    text: 'text-red-900',    dot: 'bg-red-700'    },
-  cancelled:           { label: 'Cancelled',           bg: 'bg-slate-100',  text: 'text-slate-500',  dot: 'bg-slate-400'  },
+  qc_pending:          { label: 'Awaiting Inspection', bg: 'bg-warning-subtle',  text: 'text-warning-foreground',  dot: 'bg-warning'  },
+  qc_hold:             { label: 'QC Hold',             bg: 'bg-danger-subtle',    text: 'text-danger-foreground',    dot: 'bg-destructive'    },
+  putaway_pending:     { label: 'Putaway Pending',     bg: 'bg-info-subtle',   text: 'text-info-foreground',   dot: 'bg-info'   },
+  partial:             { label: 'Partial',             bg: 'bg-warning-subtle', text: 'text-warning-foreground', dot: 'bg-warning' },
+  rejected:            { label: 'Rejected',            bg: 'bg-danger-subtle',    text: 'text-danger-foreground',    dot: 'bg-destructive'    },
+  cancelled:           { label: 'Cancelled',           bg: 'bg-muted',  text: 'text-muted-foreground',  dot: 'bg-border-strong'  },
 };
 
 /**
@@ -34,7 +34,7 @@ export function ReceivingStatusBadge({ status }: { status?: string }) {
   const key = (status ?? '').toLowerCase();
   const cfg =
     CFG[(status ?? '').toLowerCase()] ??
-    { label: status || '—', bg: 'bg-slate-100', text: 'text-slate-600', dot: 'bg-slate-400' };
+    { label: status || '—', bg: 'bg-muted', text: 'text-foreground-secondary', dot: 'bg-border-strong' };
   return (
     <span
       className={cn(
@@ -52,15 +52,15 @@ export function ReceivingStatusBadge({ status }: { status?: string }) {
 // ─── Condition chips (per-line good / damaged / doa) ──────────────────────────
 
 const CONDITION_CFG: Record<string, { label: string; bg: string; text: string }> = {
-  good: { label: 'good', bg: 'bg-green-100', text: 'text-green-800' },
-  damaged: { label: 'damaged', bg: 'bg-amber-100', text: 'text-amber-800' },
-  doa: { label: 'DOA', bg: 'bg-red-100', text: 'text-red-800' },
+  good: { label: 'good', bg: 'bg-accent', text: 'text-primary' },
+  damaged: { label: 'damaged', bg: 'bg-warning-subtle', text: 'text-warning-foreground' },
+  doa: { label: 'DOA', bg: 'bg-danger-subtle', text: 'text-danger-foreground' },
 };
 
 export function ConditionChip({ condition, count }: { condition: string; count?: number }) {
   const { m } = useT();
   const ck = (condition ?? '').toLowerCase();
-  const c = CONDITION_CFG[(condition ?? '').toLowerCase()] ?? { label: condition || '—', bg: 'bg-slate-100', text: 'text-slate-700' };
+  const c = CONDITION_CFG[(condition ?? '').toLowerCase()] ?? { label: condition || '—', bg: 'bg-muted', text: 'text-foreground-secondary' };
   return (
     <span className={cn('inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-md whitespace-nowrap', c.bg, c.text)}>
       {count != null && <span className="font-semibold">{count}</span>}

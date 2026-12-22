@@ -66,7 +66,7 @@ export function Legend({ series, className }: { series: Series[]; className?: st
   return (
     <ul className={cn('flex flex-wrap items-center gap-x-4 gap-y-1', className)}>
       {series.map((s) => (
-        <li key={s.key} className="flex items-center gap-1.5 text-xs text-slate-600">
+        <li key={s.key} className="flex items-center gap-1.5 text-xs text-foreground-secondary">
           <span className="h-2.5 w-2.5 rounded-sm" style={{ background: s.color }} />
           {s.label}
         </li>
@@ -80,7 +80,7 @@ export function ChartTooltip({ x, y, width, children }: { x: number; y: number; 
   const left = x > width - 180 ? x - 12 : x + 12;
   return (
     <div
-      className="pointer-events-none absolute z-10 min-w-[150px] rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs shadow-lg"
+      className="pointer-events-none absolute z-10 min-w-[150px] rounded-lg border border-border bg-card px-3 py-2 text-xs shadow-lg"
       style={{ left, top: Math.max(0, y), transform: x > width - 180 ? 'translateX(-100%)' : undefined }}
     >
       {children}
@@ -135,7 +135,7 @@ export function GroupedBarChart({
           {ticks.map((t) => (
             <g key={t}>
               <line x1={pad.left} x2={width - pad.right} y1={y(t)} y2={y(t)} stroke="#e2e8f0" strokeDasharray={t === 0 ? undefined : '3 3'} />
-              <text x={pad.left - 8} y={y(t)} dy="0.32em" textAnchor="end" className="fill-slate-400 text-[11px] tabular-nums">
+              <text x={pad.left - 8} y={y(t)} dy="0.32em" textAnchor="end" className="fill-muted-foreground text-[11px] tabular-nums">
                 {formatValue(t)}
               </text>
             </g>
@@ -160,7 +160,7 @@ export function GroupedBarChart({
                   );
                 })}
                 {i % every === 0 && (
-                  <text x={gx + groupW / 2} y={height - 8} textAnchor="middle" className="fill-slate-500 text-[11px]">
+                  <text x={gx + groupW / 2} y={height - 8} textAnchor="middle" className="fill-foreground-secondary text-[11px]">
                     {d.label}
                   </text>
                 )}
@@ -171,11 +171,11 @@ export function GroupedBarChart({
       )}
       {hover && data[hover.i] && (
         <ChartTooltip x={hover.x} y={hover.y} width={width}>
-          <p className="mb-1 font-semibold text-slate-900">{data[hover.i].tooltipLabel ?? data[hover.i].label}</p>
+          <p className="mb-1 font-semibold text-foreground">{data[hover.i].tooltipLabel ?? data[hover.i].label}</p>
           {series.map((s) => (
-            <p key={s.key} className="flex items-center justify-between gap-4 text-slate-600">
+            <p key={s.key} className="flex items-center justify-between gap-4 text-foreground-secondary">
               <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-sm" style={{ background: s.color }} />{s.label}</span>
-              <span className="font-semibold tabular-nums text-slate-900">{formatValue(data[hover.i].values[s.key] ?? 0)}</span>
+              <span className="font-semibold tabular-nums text-foreground">{formatValue(data[hover.i].values[s.key] ?? 0)}</span>
             </p>
           ))}
         </ChartTooltip>

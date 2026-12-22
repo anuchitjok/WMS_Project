@@ -47,15 +47,15 @@ function WarehouseChips({ warehouses, selectedId, onSelect }: {
             className={cn(
               'inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm transition-colors',
               active
-                ? 'border-emerald-600 bg-emerald-50 text-emerald-800'
-                : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50',
+                ? 'border-primary bg-accent text-primary'
+                : 'border-border bg-card text-foreground-secondary hover:border-border-strong hover:bg-muted',
             )}
           >
             {/* Only warning / critical get a colour; normal stays quiet. */}
             {lvl !== 'normal' && <span className={cn('h-2 w-2 rounded-full', LEVEL_CFG[lvl].dot)} aria-label={m.layout3d.level[lvl]} />}
             <span className="font-medium">{w.code}</span>
-            <span className="hidden sm:inline text-slate-500">{w.name}</span>
-            <span className={cn('tabular-nums text-xs', active ? 'text-emerald-700' : 'text-slate-400')}>{mt.utilPct}%</span>
+            <span className="hidden sm:inline text-muted-foreground">{w.name}</span>
+            <span className={cn('tabular-nums text-xs', active ? 'text-primary' : 'text-muted-foreground')}>{mt.utilPct}%</span>
           </button>
         );
       })}
@@ -77,12 +77,12 @@ function KpiStrip({ wh, loading }: { wh: WarehouseData | null; loading: boolean 
     { label: K.occupancy, value: m ? `${m.utilPct}%` : '—' },
   ];
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 rounded-xl border border-slate-200 bg-white divide-x divide-y sm:divide-y-0 divide-slate-100 overflow-hidden">
+    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 rounded-xl border border-border bg-card divide-x divide-y sm:divide-y-0 divide-border overflow-hidden">
       {cells.map((c) => (
         <div key={c.label} className="px-4 py-3">
-          <p className="text-xs text-slate-500">{c.label}</p>
+          <p className="text-xs text-muted-foreground">{c.label}</p>
           {loading ? <Skeleton className="h-6 w-12 mt-1" /> : (
-            <p className={cn('mt-0.5 text-xl font-semibold tabular-nums', c.tone === 'danger' ? 'text-red-600' : 'text-slate-900')}>{c.value}</p>
+            <p className={cn('mt-0.5 text-xl font-semibold tabular-nums', c.tone === 'danger' ? 'text-danger-foreground' : 'text-foreground')}>{c.value}</p>
           )}
         </div>
       ))}
@@ -132,29 +132,29 @@ export default function WarehouseOperationsPage() {
   const selectedWh = useMemo(() => warehouses.find((w) => w.id === selectedWhId) ?? null, [warehouses, selectedWhId]);
 
   return (
-    <div className="p-4 sm:p-6 space-y-4 bg-slate-50 min-h-full">
+    <div className="p-4 sm:p-6 space-y-4 bg-background min-h-full">
       {/* Header */}
       <div className="flex items-start justify-between gap-4">
         <div className="flex items-center gap-3">
-          <span className="h-10 w-10 rounded-xl bg-emerald-50 text-emerald-600 grid place-items-center"><Warehouse className="h-5 w-5" /></span>
+          <span className="h-10 w-10 rounded-xl bg-accent text-primary grid place-items-center"><Warehouse className="h-5 w-5" /></span>
           <div>
-            <h1 className="text-xl font-semibold text-slate-900">{P.title}</h1>
-            <p className="text-slate-500 text-sm">{P.subtitle}</p>
+            <h1 className="text-xl font-semibold text-foreground">{P.title}</h1>
+            <p className="text-muted-foreground text-sm">{P.subtitle}</p>
           </div>
         </div>
         <div className="flex items-center gap-2">
           {/* The sample-data demo at /warehouse-layout/smart-3d is no longer linked:
               the 3D view tab shows the same experience with live WMS data. */}
-          <Button variant="outline" size="sm" className="h-9 gap-1.5 bg-white" onClick={load} disabled={loading}>
+          <Button variant="outline" size="sm" className="h-9 gap-1.5 bg-card" onClick={load} disabled={loading}>
             <RefreshCw className={cn('w-4 h-4', loading && 'animate-spin')} /> {P.refresh}
           </Button>
         </div>
       </div>
 
       {error && !loading ? (
-        <div className="flex items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="flex items-center justify-between gap-3 rounded-xl border border-danger-border bg-danger-subtle px-4 py-3 text-sm text-danger-foreground">
           <span className="flex items-center gap-2"><AlertTriangle className="h-4 w-4" /> {error}</span>
-          <Button size="sm" variant="outline" className="h-8 bg-white" onClick={load}>{P.tryAgain}</Button>
+          <Button size="sm" variant="outline" className="h-8 bg-card" onClick={load}>{P.tryAgain}</Button>
         </div>
       ) : null}
 
@@ -162,7 +162,7 @@ export default function WarehouseOperationsPage() {
       {tab === '3d' && warehouses.length > 0 ? null : loading && warehouses.length === 0 ? (
         <div className="flex gap-2">{[...Array(3)].map((_, i) => <Skeleton key={i} className="h-9 w-40 rounded-full" />)}</div>
       ) : warehouses.length === 0 && !error ? (
-        <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
+        <div className="rounded-xl border border-border bg-card p-8 text-center text-sm text-muted-foreground">
           {P.noWarehouses}
         </div>
       ) : (

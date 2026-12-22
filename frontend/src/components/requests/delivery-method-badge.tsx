@@ -15,7 +15,7 @@ export function DeliveryMethodBadge({ value, className }: { value: unknown; clas
     <span
       className={cn(
         'inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium whitespace-nowrap',
-        method === 'SHIP' ? 'border-green-200 bg-green-50 text-green-700' : 'border-slate-200 bg-slate-50 text-slate-600',
+        method === 'SHIP' ? 'border-success-border bg-accent text-primary' : 'border-border bg-background text-foreground-secondary',
         className,
       )}
       title={m.requests.deliveryHint[method]}

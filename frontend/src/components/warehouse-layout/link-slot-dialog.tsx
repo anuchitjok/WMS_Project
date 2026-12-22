@@ -88,38 +88,38 @@ export function LinkSlotDialog({ open, object, warehouseId, takenSlotIds, onClos
       <DialogContent className="max-w-lg">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Link2 className="w-4 h-4 text-green-600" />
+            <Link2 className="w-4 h-4 text-primary" />
             Link {object?.name ?? 'object'} to a WMS {kind === 'rack' ? 'rack' : 'location'}
           </DialogTitle>
         </DialogHeader>
 
         {!kind ? (
-          <p className="text-sm text-slate-600">
+          <p className="text-sm text-foreground-secondary">
             This object type is physical-only — areas, aisles and shelves have no WMS counterpart.
           </p>
         ) : (
           <>
             <div className="relative">
-              <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+              <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input value={search} onChange={(e) => setSearch(e.target.value)} className="pl-8"
                 placeholder={kind === 'rack' ? 'Search racks…' : 'Search slot code…'} />
             </div>
 
-            <div className="max-h-72 overflow-y-auto rounded-lg border border-slate-200 divide-y divide-slate-100">
+            <div className="max-h-72 overflow-y-auto rounded-lg border border-border divide-y divide-border">
               {loading ? (
-                <p className="flex items-center gap-2 p-4 text-sm text-slate-400">
+                <p className="flex items-center gap-2 p-4 text-sm text-muted-foreground">
                   <Loader2 className="h-4 w-4 animate-spin" /> Loading locations…
                 </p>
               ) : filtered.length === 0 ? (
-                <p className="p-4 text-sm text-slate-400 text-center">No matching locations</p>
+                <p className="p-4 text-sm text-muted-foreground text-center">No matching locations</p>
               ) : filtered.map((c) => (
                 <button key={c.id} type="button" disabled={c.taken}
                   onClick={() => setPicked(c.id)}
                   className={cn('w-full flex items-center justify-between gap-3 px-3 py-2 text-left text-sm transition-colors',
-                    c.taken ? 'cursor-not-allowed bg-slate-50 text-slate-300'
-                      : picked === c.id ? 'bg-green-50 text-green-800' : 'hover:bg-slate-50')}>
+                    c.taken ? 'cursor-not-allowed bg-background text-muted-foreground'
+                      : picked === c.id ? 'bg-accent text-primary' : 'hover:bg-muted')}>
                   <span className="font-mono font-semibold">{c.code}</span>
-                  <span className="flex-1 truncate text-slate-500">{c.label}</span>
+                  <span className="flex-1 truncate text-muted-foreground">{c.label}</span>
                   {c.taken && <span className="text-[10px] uppercase tracking-wide">already drawn</span>}
                 </button>
               ))}
@@ -129,7 +129,7 @@ export function LinkSlotDialog({ open, object, warehouseId, takenSlotIds, onClos
 
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>Cancel</Button>
-          <Button className="bg-green-600 hover:bg-green-700 text-white"
+          <Button className="bg-primary hover:bg-primary-hover text-white"
             disabled={!picked || saving || !kind} onClick={submit}>
             {saving ? 'Linking…' : 'Link'}
           </Button>

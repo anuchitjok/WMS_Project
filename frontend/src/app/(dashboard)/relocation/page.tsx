@@ -25,11 +25,11 @@ const OPERATORS = ['SYSTEM_ADMIN', 'WAREHOUSE_MANAGER', 'WAREHOUSE_SUPERVISOR', 
 const SUPERVISORS = ['SYSTEM_ADMIN', 'WAREHOUSE_MANAGER', 'WAREHOUSE_SUPERVISOR'];
 
 const STATUS_COLOR: Record<string, string> = {
-  PENDING_APPROVAL: 'bg-amber-100 text-amber-800',
-  APPROVED: 'bg-green-100 text-green-700',
-  COMPLETED: 'bg-slate-100 text-slate-600',
-  REJECTED: 'bg-red-100 text-red-700',
-  CANCELLED: 'bg-slate-100 text-slate-400',
+  PENDING_APPROVAL: 'bg-warning-subtle text-warning-foreground',
+  APPROVED: 'bg-accent text-primary',
+  COMPLETED: 'bg-muted text-foreground-secondary',
+  REJECTED: 'bg-danger-subtle text-danger-foreground',
+  CANCELLED: 'bg-muted text-muted-foreground',
 };
 
 const slotLabel = (s: any) => (s ? `${s.code}` : '—');
@@ -75,24 +75,24 @@ function RelocationInner() {
     <div className="p-6 space-y-5">
       <PageHeader title={R.title} subtitle={R.subtitle} icon={ArrowRightLeft}
         action={canRequest && (
-          <Button className="bg-green-600 hover:bg-green-700 text-white" onClick={() => setCreate({})}>
+          <Button className="bg-primary hover:bg-primary-hover text-white" onClick={() => setCreate({})}>
             <Plus className="w-4 h-4 mr-1" /> {R.newRequest}
           </Button>
         )} />
 
-      <div className="flex flex-wrap gap-1 rounded-lg bg-slate-100 p-1 w-fit" role="tablist">
+      <div className="flex flex-wrap gap-1 rounded-lg bg-muted p-1 w-fit" role="tablist">
         {['', ...STATUSES].map((s) => (
           <button key={s || 'all'} type="button" role="tab" aria-selected={status === s} onClick={() => setStatus(s)}
             className={cn('rounded-md px-3 py-1.5 text-xs transition-colors',
-              status === s ? 'bg-white font-semibold text-green-700 shadow-sm' : 'text-slate-500 hover:text-slate-700')}>
+              status === s ? 'bg-card font-semibold text-primary shadow-sm' : 'text-muted-foreground hover:text-foreground-secondary')}>
             {s ? labelOf(m.status.relocation, s) : R.all}
           </button>
         ))}
       </div>
 
-      <div className="rounded-xl border border-slate-200 bg-white overflow-x-auto">
+      <div className="rounded-xl border border-border bg-card overflow-x-auto">
         <table className="w-full text-sm">
-          <thead className="bg-slate-50 text-left text-xs uppercase text-slate-500">
+          <thead className="bg-background text-left text-xs uppercase text-muted-foreground">
             <tr>
               <th className="px-4 py-3">{R.col.ref}</th>
               <th className="px-4 py-3">{R.col.warehouse}</th>
@@ -103,34 +103,34 @@ function RelocationInner() {
               <th className="px-4 py-3">{R.col.created}</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100">
+          <tbody className="divide-y divide-border">
             {state === 'loading' ? (
               <tr><td colSpan={7} className="p-4"><Skeleton className="h-24" /></td></tr>
             ) : state === 'error' ? (
-              <tr><td colSpan={7} className="p-6 text-center text-sm text-red-600">
+              <tr><td colSpan={7} className="p-6 text-center text-sm text-danger-foreground">
                 {R.loadError} <Button size="sm" variant="outline" className="ml-2 h-7" onClick={load}>{R.retry}</Button>
               </td></tr>
             ) : rows.length === 0 ? (
-              <tr><td colSpan={7} className="p-8 text-center text-sm text-slate-500">{R.empty}</td></tr>
+              <tr><td colSpan={7} className="p-8 text-center text-sm text-muted-foreground">{R.empty}</td></tr>
             ) : rows.map((r) => {
               const first = r.lines[0];
               return (
-                <tr key={r.id} className="cursor-pointer hover:bg-slate-50" onClick={() => setOpenId(r.id)}>
-                  <td className="px-4 py-3 font-mono text-xs font-semibold text-blue-700 whitespace-nowrap">{r.refNumber}</td>
+                <tr key={r.id} className="cursor-pointer hover:bg-muted" onClick={() => setOpenId(r.id)}>
+                  <td className="px-4 py-3 font-mono text-xs font-semibold text-info-foreground whitespace-nowrap">{r.refNumber}</td>
                   <td className="px-4 py-3 whitespace-nowrap">{r.warehouse?.code}</td>
                   <td className="px-4 py-3 whitespace-nowrap">
-                    <span className="font-mono text-xs">{first?.product?.code}</span> <span className="text-slate-600">× {fmtQty(first?.quantity ?? 0)}</span>
-                    {r.lines.length > 1 && <span className="ml-1 text-xs text-slate-400">{t(R.moreLines, { n: r.lines.length - 1 })}</span>}
+                    <span className="font-mono text-xs">{first?.product?.code}</span> <span className="text-foreground-secondary">× {fmtQty(first?.quantity ?? 0)}</span>
+                    {r.lines.length > 1 && <span className="ml-1 text-xs text-muted-foreground">{t(R.moreLines, { n: r.lines.length - 1 })}</span>}
                   </td>
                   <td className="px-4 py-3 font-mono text-xs whitespace-nowrap">
-                    {slotLabel(first?.fromSlot)} <ArrowRight className="inline h-3 w-3 text-slate-400" /> {slotLabel(first?.toSlot)}
+                    {slotLabel(first?.fromSlot)} <ArrowRight className="inline h-3 w-3 text-muted-foreground" /> {slotLabel(first?.toSlot)}
                   </td>
                   <td className="px-4 py-3">
                     <span className={cn('inline-block whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-medium', STATUS_COLOR[r.status])}>{labelOf(m.status.relocation, r.status)}</span>
-                    <p className="mt-1 text-[11px] text-slate-400">{(R.stockNote as Record<string, string>)[r.status]}</p>
+                    <p className="mt-1 text-[11px] text-muted-foreground">{(R.stockNote as Record<string, string>)[r.status]}</p>
                   </td>
-                  <td className="px-4 py-3 text-slate-600">{r.requestedBy?.fullName}</td>
-                  <td className="px-4 py-3 text-xs text-slate-500 whitespace-nowrap">{formatDate(r.createdAt)}</td>
+                  <td className="px-4 py-3 text-foreground-secondary">{r.requestedBy?.fullName}</td>
+                  <td className="px-4 py-3 text-xs text-muted-foreground whitespace-nowrap">{formatDate(r.createdAt)}</td>
                 </tr>
               );
             })}
@@ -290,15 +290,15 @@ function CreateDialog({ initial, onClose, onDone }: { initial: { warehouseId?: s
     finally { setBusy(false); }
   }
 
-  const sel = 'w-full border border-slate-200 rounded-lg px-3 py-2 text-sm bg-white';
-  const lbl = 'text-xs font-medium text-slate-600 block mb-1';
+  const sel = 'w-full border border-border rounded-lg px-3 py-2 text-sm bg-card';
+  const lbl = 'text-xs font-medium text-foreground-secondary block mb-1';
 
   return (
     <Dialog open onOpenChange={(v) => { if (!v) onClose(); }}>
       <DialogContent className="w-full sm:max-w-3xl max-h-[90vh] overflow-hidden flex flex-col p-0 gap-0">
         <DialogHeader className="px-6 pt-5 pb-3 border-b shrink-0">
           <DialogTitle className="text-lg font-semibold">{F.title}</DialogTitle>
-          <p className="text-xs text-slate-500">{F.intro}</p>
+          <p className="text-xs text-muted-foreground">{F.intro}</p>
         </DialogHeader>
 
         <div className="flex-1 overflow-y-auto px-6 py-4 space-y-4">
@@ -314,12 +314,12 @@ function CreateDialog({ initial, onClose, onDone }: { initial: { warehouseId?: s
             <div className="grid gap-4 md:grid-cols-2">
               <div className="space-y-2">
                 {/* Requirement 32 step 1: the part number comes first. */}
-                <div className="flex gap-1 rounded-lg bg-slate-100 p-1" role="tablist">
+                <div className="flex gap-1 rounded-lg bg-muted p-1" role="tablist">
                   {(['product', 'slot'] as const).map((k) => (
                     <button key={k} type="button" role="tab" aria-selected={by === k}
                       onClick={() => { setBy(k); setRowId(''); setQty(''); setToId(''); }}
                       className={cn('flex-1 rounded-md px-2 py-1 text-xs transition-colors',
-                        by === k ? 'bg-white font-semibold text-green-700 shadow-sm' : 'text-slate-500 hover:text-slate-700')}>
+                        by === k ? 'bg-card font-semibold text-primary shadow-sm' : 'text-muted-foreground hover:text-foreground-secondary')}>
                       {k === 'product' ? F.byProduct : F.bySlot}
                     </button>
                   ))}
@@ -344,7 +344,7 @@ function CreateDialog({ initial, onClose, onDone }: { initial: { warehouseId?: s
                         trailing: t(F.pnStock, { qty: fmtQty(x.quantity), unit: x.unit ?? '', slots: x.slots }),
                       }))}
                     />
-                    <p className="text-[11px] text-slate-400">{F.productHint}</p>
+                    <p className="text-[11px] text-muted-foreground">{F.productHint}</p>
                   </>
                 ) : (
                   <>
@@ -358,19 +358,19 @@ function CreateDialog({ initial, onClose, onDone }: { initial: { warehouseId?: s
                       clearLabel={F.clear}
                       items={fromSlots.map((x) => ({ id: x.id, label: x.code, hint: x.rackCode }))}
                     />
-                    <p className="text-[11px] text-slate-400">{F.fromSlotHint}</p>
+                    <p className="text-[11px] text-muted-foreground">{F.fromSlotHint}</p>
                   </>
                 )}
 
                 <p className={lbl}>{by === 'product' ? F.whereItIs : F.rows}</p>
-                <div className="max-h-48 overflow-y-auto rounded-lg border border-slate-200 divide-y divide-slate-100">
-                  {movable.state === 'idle' ? <p className="p-3 text-xs text-slate-400">{by === 'product' ? F.pickProductFirst : '—'}</p>
-                    : movable.state === 'loading' ? <p className="flex items-center gap-2 p-3 text-xs text-slate-400"><Loader2 className="h-3.5 w-3.5 animate-spin" /> {F.loadingRows}</p>
-                    : movable.rows.length === 0 ? <p className="p-3 text-xs text-slate-500">{F.noRows}</p>
+                <div className="max-h-48 overflow-y-auto rounded-lg border border-border divide-y divide-border">
+                  {movable.state === 'idle' ? <p className="p-3 text-xs text-muted-foreground">{by === 'product' ? F.pickProductFirst : '—'}</p>
+                    : movable.state === 'loading' ? <p className="flex items-center gap-2 p-3 text-xs text-muted-foreground"><Loader2 className="h-3.5 w-3.5 animate-spin" /> {F.loadingRows}</p>
+                    : movable.rows.length === 0 ? <p className="p-3 text-xs text-muted-foreground">{F.noRows}</p>
                     : movable.rows.map((r) => {
                       const held = r.openRelocation || r.countRef || lines.some((l) => l.row.id === r.id);
                       return (
-                        <label key={r.id} className={cn('flex items-start gap-2 px-3 py-2 text-xs', held ? 'opacity-60' : 'cursor-pointer hover:bg-slate-50', rowId === r.id && 'bg-green-50')}>
+                        <label key={r.id} className={cn('flex items-start gap-2 px-3 py-2 text-xs', held ? 'opacity-60' : 'cursor-pointer hover:bg-muted', rowId === r.id && 'bg-accent')}>
                           <input type="radio" name="rl-row" className="mt-0.5" disabled={!!held} checked={rowId === r.id}
                             onChange={() => { setRowId(r.id); setQty(String(r.quantity)); }} />
                           <span className="min-w-0 flex-1">
@@ -378,12 +378,12 @@ function CreateDialog({ initial, onClose, onDone }: { initial: { warehouseId?: s
                               // Step 2 — where this stock is standing right now.
                               <span className="font-mono font-semibold">{r.slot.rack?.code ? `${r.slot.rack.code} · ` : ''}{r.slot.code}</span>
                             ) : (
-                              <><span className="font-mono font-semibold">{r.product?.code}</span> <span className="text-slate-600">{r.product?.name}</span></>
+                              <><span className="font-mono font-semibold">{r.product?.code}</span> <span className="text-foreground-secondary">{r.product?.name}</span></>
                             )}
-                            <span className="block text-slate-500">{fmtQty(r.quantity)} {r.product?.unit} · {labelOf(m.status.stock, r.status)}{r.batchNumber ? ` · ${r.batchNumber}` : ''}</span>
-                            {r.serialNumber && <span className="block text-slate-400">{t(F.serial, { sn: r.serialNumber })}</span>}
-                            {r.openRelocation && <span className="block text-amber-700">{t(F.heldBy, { ref: r.openRelocation })}</span>}
-                            {r.countRef && <span className="block text-amber-700">{t(F.counted, { ref: r.countRef })}</span>}
+                            <span className="block text-muted-foreground">{fmtQty(r.quantity)} {r.product?.unit} · {labelOf(m.status.stock, r.status)}{r.batchNumber ? ` · ${r.batchNumber}` : ''}</span>
+                            {r.serialNumber && <span className="block text-muted-foreground">{t(F.serial, { sn: r.serialNumber })}</span>}
+                            {r.openRelocation && <span className="block text-warning-foreground">{t(F.heldBy, { ref: r.openRelocation })}</span>}
+                            {r.countRef && <span className="block text-warning-foreground">{t(F.counted, { ref: r.countRef })}</span>}
                           </span>
                         </label>
                       );
@@ -420,7 +420,7 @@ function CreateDialog({ initial, onClose, onDone }: { initial: { warehouseId?: s
                       + `${o.piecesLeft === null ? F.slotPiecesOpen : t(F.slotPieces, { n: fmtQty(o.piecesLeft) })}`,
                   }))}
                 />
-                <p className="text-[11px] text-slate-400">
+                <p className="text-[11px] text-muted-foreground">
                   {!row ? F.destPickRow
                     : dest.state === 'loading' ? F.destLoading
                     : dest.state === 'ready' && options.length === 0 ? F.destNone
@@ -432,12 +432,12 @@ function CreateDialog({ initial, onClose, onDone }: { initial: { warehouseId?: s
                 <Input id="rl-qty" type="number" min={0} max={chosen?.max} step="any" value={qty} disabled={!row || !!row?.serialNumber}
                   onChange={(e) => setQty(e.target.value)} />
                 {chosen && (
-                  <p className="text-[11px] font-medium text-slate-600">
+                  <p className="text-[11px] font-medium text-foreground-secondary">
                     {t(F.maxHere, { n: fmtQty(chosen.max) })} {row?.product?.unit ?? ''}
                   </p>
                 )}
                 {chosen?.atLimit && (
-                  <p className="flex items-start gap-1.5 text-xs text-amber-700">
+                  <p className="flex items-start gap-1.5 text-xs text-warning-foreground">
                     <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" /> {F.placeLimitNote}
                   </p>
                 )}
@@ -450,16 +450,16 @@ function CreateDialog({ initial, onClose, onDone }: { initial: { warehouseId?: s
 
           <div>
             <p className={lbl}>{t(F.lines, { n: lines.length })}</p>
-            {lines.length === 0 ? <p className="rounded-lg border border-dashed border-slate-200 p-3 text-xs text-slate-400">{F.noLines}</p> : (
-              <ul className="rounded-lg border border-slate-200 divide-y divide-slate-100">
+            {lines.length === 0 ? <p className="rounded-lg border border-dashed border-border p-3 text-xs text-muted-foreground">{F.noLines}</p> : (
+              <ul className="rounded-lg border border-border divide-y divide-border">
                 {lines.map((l, i) => (
                   <li key={l.row.id} className="flex items-center gap-3 px-3 py-2 text-xs">
                     <span className="min-w-0 flex-1">
                       <span className="font-mono font-semibold">{l.row.product?.code}</span> × {fmtQty(l.quantity)} {l.row.product?.unit}
-                      <span className="block font-mono text-slate-500">{slotLabel(l.fromSlot)} <ArrowRight className="inline h-3 w-3" /> {slotLabel(l.toSlot)}</span>
+                      <span className="block font-mono text-muted-foreground">{slotLabel(l.fromSlot)} <ArrowRight className="inline h-3 w-3" /> {slotLabel(l.toSlot)}</span>
                     </span>
                     <button type="button" aria-label={F.remove} title={F.remove} onClick={() => setLines(lines.filter((_, j) => j !== i))}
-                      className="rounded p-1 text-slate-400 hover:bg-red-50 hover:text-red-600"><Trash2 className="h-4 w-4" /></button>
+                      className="rounded p-1 text-muted-foreground hover:bg-danger-subtle hover:text-danger-foreground"><Trash2 className="h-4 w-4" /></button>
                   </li>
                 ))}
               </ul>
@@ -474,7 +474,7 @@ function CreateDialog({ initial, onClose, onDone }: { initial: { warehouseId?: s
 
         <div className="flex justify-end gap-2 border-t px-6 py-3 shrink-0">
           <Button variant="outline" onClick={onClose}>{F.cancel}</Button>
-          <Button className="bg-green-600 hover:bg-green-700 text-white" onClick={submit} disabled={busy || !lines.length}>
+          <Button className="bg-primary hover:bg-primary-hover text-white" onClick={submit} disabled={busy || !lines.length}>
             {busy ? F.submitting : F.submit}
           </Button>
         </div>
@@ -541,37 +541,37 @@ function DetailDialog({ id, onClose, onChanged }: { id: string; onClose: () => v
             <span className="font-mono">{r?.refNumber ?? '…'}</span>
             {r && <span className={cn('rounded-full px-2.5 py-0.5 text-xs font-medium', STATUS_COLOR[r.status])}>{labelOf(m.status.relocation, r.status)}</span>}
           </DialogTitle>
-          {r && <p className="text-xs text-slate-500">{r.warehouse?.code} · {(R.stockNote as Record<string, string>)[r.status]}</p>}
+          {r && <p className="text-xs text-muted-foreground">{r.warehouse?.code} · {(R.stockNote as Record<string, string>)[r.status]}</p>}
         </DialogHeader>
 
         {!r ? <div className="p-6"><Skeleton className="h-40" /></div> : (
           <div className="flex-1 overflow-y-auto px-6 py-4 space-y-4 text-sm">
             <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm">
-              <dt className="text-slate-500">{D.requestedBy}</dt><dd>{r.requestedBy?.fullName} · <span className="text-xs text-slate-500">{formatDate(r.createdAt)}</span></dd>
-              {r.approvedBy && <><dt className="text-slate-500">{D.approvedBy}</dt><dd>{r.approvedBy.fullName} · <span className="text-xs text-slate-500">{formatDate(r.approvedAt)}</span></dd></>}
-              {r.completedBy && <><dt className="text-slate-500">{D.completedBy}</dt><dd>{r.completedBy.fullName} · <span className="text-xs text-slate-500">{formatDate(r.completedAt)}</span></dd></>}
-              {r.reason && <><dt className="text-slate-500">{D.reason}</dt><dd>{r.reason}</dd></>}
-              {r.rejectReason && <><dt className="text-slate-500">{D.rejectReason}</dt><dd className="text-red-700">{r.rejectReason}</dd></>}
+              <dt className="text-muted-foreground">{D.requestedBy}</dt><dd>{r.requestedBy?.fullName} · <span className="text-xs text-muted-foreground">{formatDate(r.createdAt)}</span></dd>
+              {r.approvedBy && <><dt className="text-muted-foreground">{D.approvedBy}</dt><dd>{r.approvedBy.fullName} · <span className="text-xs text-muted-foreground">{formatDate(r.approvedAt)}</span></dd></>}
+              {r.completedBy && <><dt className="text-muted-foreground">{D.completedBy}</dt><dd>{r.completedBy.fullName} · <span className="text-xs text-muted-foreground">{formatDate(r.completedAt)}</span></dd></>}
+              {r.reason && <><dt className="text-muted-foreground">{D.reason}</dt><dd>{r.reason}</dd></>}
+              {r.rejectReason && <><dt className="text-muted-foreground">{D.rejectReason}</dt><dd className="text-danger-foreground">{r.rejectReason}</dd></>}
             </dl>
 
             {r.warnings?.length > 0 && (
-              <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
+              <div className="rounded-lg border border-warning-border bg-warning-subtle p-3 text-xs text-warning-foreground">
                 <p className="mb-1 flex items-center gap-1.5 font-semibold"><AlertTriangle className="h-3.5 w-3.5" /> {R.warn.title}</p>
                 <ul className="list-disc space-y-0.5 pl-5">{r.warnings.map((w: any, i: number) => <li key={i}>{warnText(w)}</li>)}</ul>
               </div>
             )}
 
-            <div className="overflow-x-auto rounded-lg border border-slate-200">
+            <div className="overflow-x-auto rounded-lg border border-border">
               <table className="w-full text-xs">
-                <thead className="bg-slate-50 text-left uppercase text-slate-500">
+                <thead className="bg-background text-left uppercase text-muted-foreground">
                   <tr><th className="px-3 py-2">{D.product}</th><th className="px-3 py-2 text-right">{D.qty}</th><th className="px-3 py-2">{D.from}</th><th className="px-3 py-2">{D.to}</th></tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-border">
                   {r.lines.map((l: any) => (
                     <tr key={l.id}>
-                      <td className="px-3 py-2"><span className="font-mono font-semibold">{l.product?.code}</span> <span className="text-slate-600">{l.product?.name}</span>
-                        {l.stockItem?.serialNumber && <span className="block text-slate-400">SN {l.stockItem.serialNumber}</span>}
-                        {OPEN.includes(r.status) && l.stockItem?.slotId !== l.fromSlotId && <span className="block text-red-600">{D.notInSource}</span>}
+                      <td className="px-3 py-2"><span className="font-mono font-semibold">{l.product?.code}</span> <span className="text-foreground-secondary">{l.product?.name}</span>
+                        {l.stockItem?.serialNumber && <span className="block text-muted-foreground">SN {l.stockItem.serialNumber}</span>}
+                        {OPEN.includes(r.status) && l.stockItem?.slotId !== l.fromSlotId && <span className="block text-danger-foreground">{D.notInSource}</span>}
                       </td>
                       <td className="px-3 py-2 text-right tabular-nums">{fmtQty(l.quantity)} {l.product?.unit}</td>
                       <td className="px-3 py-2 font-mono">{slotLabel(l.fromSlot)}</td>
@@ -586,10 +586,10 @@ function DetailDialog({ id, onClose, onChanged }: { id: string; onClose: () => v
                 left of it once this request is carried out. */}
             {r.destinations?.length > 0 && (
               <div>
-                <p className="mb-1 text-xs font-semibold text-slate-600">{D.destTitle}</p>
-                <div className="overflow-x-auto rounded-lg border border-slate-200">
+                <p className="mb-1 text-xs font-semibold text-foreground-secondary">{D.destTitle}</p>
+                <div className="overflow-x-auto rounded-lg border border-border">
                   <table className="w-full text-xs">
-                    <thead className="bg-slate-50 text-left uppercase text-slate-500">
+                    <thead className="bg-background text-left uppercase text-muted-foreground">
                       <tr>
                         <th className="px-3 py-2">{D.destSlot}</th>
                         <th className="px-3 py-2 text-right">{D.destAvailable}</th>
@@ -597,7 +597,7 @@ function DetailDialog({ id, onClose, onChanged }: { id: string; onClose: () => v
                         <th className="px-3 py-2 text-right">{D.destRemaining}</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100">
+                    <tbody className="divide-y divide-border">
                       {r.destinations.map((d: any) => {
                         const tight = (d.placesLeft !== null && d.placesLeft < 0) || (d.piecesLeft !== null && d.piecesLeft < 0);
                         return (
@@ -605,7 +605,7 @@ function DetailDialog({ id, onClose, onChanged }: { id: string; onClose: () => v
                             <td className="px-3 py-2 font-mono">{d.slotCode}</td>
                             <td className="px-3 py-2 text-right tabular-nums">{room(d.placesFree, d.piecesFree)}</td>
                             <td className="px-3 py-2 text-right tabular-nums">{room(d.incomingPlaces, d.incomingPieces)}</td>
-                            <td className={cn('px-3 py-2 text-right tabular-nums', tight && 'font-semibold text-amber-700')}>
+                            <td className={cn('px-3 py-2 text-right tabular-nums', tight && 'font-semibold text-warning-foreground')}>
                               {room(d.placesLeft, d.piecesLeft)}
                             </td>
                           </tr>
@@ -617,16 +617,16 @@ function DetailDialog({ id, onClose, onChanged }: { id: string; onClose: () => v
               </div>
             )}
 
-            {r.status === 'PENDING_APPROVAL' && mine && SUPERVISORS.includes(role) && <p className="text-xs text-slate-500">{A.ownRequest}</p>}
+            {r.status === 'PENDING_APPROVAL' && mine && SUPERVISORS.includes(role) && <p className="text-xs text-muted-foreground">{A.ownRequest}</p>}
 
             {mode === 'reject' && (
               <div>
-                <label className="text-xs font-medium text-slate-600 block mb-1" htmlFor="rl-rej">{A.rejectReason}</label>
+                <label className="text-xs font-medium text-foreground-secondary block mb-1" htmlFor="rl-rej">{A.rejectReason}</label>
                 <Input id="rl-rej" autoFocus placeholder={A.rejectPlaceholder} value={rejectReason} maxLength={500} onChange={(e) => setRejectReason(e.target.value)} />
               </div>
             )}
             {mode === 'complete' && (
-              <div className="rounded-lg border border-green-200 bg-green-50 p-3 text-xs text-green-900">
+              <div className="rounded-lg border border-success-border bg-accent p-3 text-xs text-primary">
                 <p className="font-semibold">{A.confirmTitle}</p>
                 <p className="mt-1">{t(A.confirmBody, { n: r.lines.length })}</p>
               </div>
@@ -639,15 +639,15 @@ function DetailDialog({ id, onClose, onChanged }: { id: string; onClose: () => v
             <>
               <Button variant="outline" onClick={() => setMode('view')} disabled={busy}>{A.back}</Button>
               {mode === 'reject'
-                ? <Button className="bg-red-600 hover:bg-red-700 text-white" disabled={busy || !rejectReason.trim()} onClick={() => run('reject')}>{busy ? A.working : A.reject}</Button>
-                : <Button className="bg-green-600 hover:bg-green-700 text-white" disabled={busy} onClick={() => run('complete')}>{busy ? A.working : A.complete}</Button>}
+                ? <Button className="bg-destructive hover:bg-destructive/90 text-white" disabled={busy || !rejectReason.trim()} onClick={() => run('reject')}>{busy ? A.working : A.reject}</Button>
+                : <Button className="bg-primary hover:bg-primary-hover text-white" disabled={busy} onClick={() => run('complete')}>{busy ? A.working : A.complete}</Button>}
             </>
           ) : (
             <>
               {canCancel && <Button variant="outline" disabled={busy} onClick={() => run('cancel')}>{A.cancel}</Button>}
-              {canDecide && <Button variant="outline" className="text-red-700" disabled={busy} onClick={() => setMode('reject')}>{A.reject}</Button>}
-              {canDecide && <Button className="bg-green-600 hover:bg-green-700 text-white" disabled={busy} onClick={() => run('approve')}>{busy ? A.working : A.approve}</Button>}
-              {canComplete && <Button className="bg-green-600 hover:bg-green-700 text-white" disabled={busy} onClick={() => setMode('complete')}>{A.complete}</Button>}
+              {canDecide && <Button variant="outline" className="text-danger-foreground" disabled={busy} onClick={() => setMode('reject')}>{A.reject}</Button>}
+              {canDecide && <Button className="bg-primary hover:bg-primary-hover text-white" disabled={busy} onClick={() => run('approve')}>{busy ? A.working : A.approve}</Button>}
+              {canComplete && <Button className="bg-primary hover:bg-primary-hover text-white" disabled={busy} onClick={() => setMode('complete')}>{A.complete}</Button>}
               <Button variant="outline" onClick={onClose}>{D.close}</Button>
             </>
           )}

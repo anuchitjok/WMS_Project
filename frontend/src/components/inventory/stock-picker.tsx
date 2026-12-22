@@ -82,14 +82,14 @@ export function StockPicker({
   if (value) {
     return (
       <div className="space-y-1">
-        <p className="text-xs font-medium text-slate-600">{label}</p>
-        <div className="flex items-start justify-between gap-2 rounded-lg border border-green-200 bg-green-50 px-3 py-2">
+        <p className="text-xs font-medium text-foreground-secondary">{label}</p>
+        <div className="flex items-start justify-between gap-2 rounded-lg border border-success-border bg-accent px-3 py-2">
           <div className="min-w-0 text-sm">
-            <p className="font-mono font-semibold text-slate-900 truncate">{value.serialNumber ?? value.batchNumber ?? value.id.slice(-8)}</p>
-            <p className="text-xs text-slate-600 truncate">{value.product?.code} · {value.product?.name}</p>
-            <p className="text-xs text-slate-500">{statusLabel(value.status)} · {t(S.qty, { qty: value.quantity })} · {value.warehouse?.code ?? '—'}</p>
+            <p className="font-mono font-semibold text-foreground truncate">{value.serialNumber ?? value.batchNumber ?? value.id.slice(-8)}</p>
+            <p className="text-xs text-foreground-secondary truncate">{value.product?.code} · {value.product?.name}</p>
+            <p className="text-xs text-muted-foreground">{statusLabel(value.status)} · {t(S.qty, { qty: value.quantity })} · {value.warehouse?.code ?? '—'}</p>
           </div>
-          <button type="button" onClick={() => onChange(null)} aria-label={S.change} className="text-slate-400 hover:text-slate-700"><X className="h-4 w-4" /></button>
+          <button type="button" onClick={() => onChange(null)} aria-label={S.change} className="text-muted-foreground hover:text-foreground-secondary"><X className="h-4 w-4" /></button>
         </div>
       </div>
     );
@@ -97,24 +97,24 @@ export function StockPicker({
 
   return (
     <div className="space-y-1">
-      <label className="text-xs font-medium text-slate-600 block">{label}</label>
+      <label className="text-xs font-medium text-foreground-secondary block">{label}</label>
       <div className="relative">
-        <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+        <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
         <Input value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={onKeyDown} placeholder={placeholder} className="pl-8 pr-8" aria-label={label} autoComplete="off" />
-        <ScanLine className="absolute right-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" aria-hidden />
+        <ScanLine className="absolute right-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" aria-hidden />
       </div>
-      {(searching || message) && <p className="text-xs text-slate-500">{searching ? S.searching : message}</p>}
+      {(searching || message) && <p className="text-xs text-muted-foreground">{searching ? S.searching : message}</p>}
       {results.length > 0 && (
-        <ul className="max-h-56 overflow-y-auto rounded-lg border border-slate-200 divide-y divide-slate-100 bg-white">
+        <ul className="max-h-56 overflow-y-auto rounded-lg border border-border divide-y divide-border bg-card">
           {results.map((r) => {
             const ok = allowed(r);
             return (
               <li key={r.id}>
                 <button type="button" disabled={!ok} onClick={() => { onChange(r); setQ(''); }}
-                  className={cn('w-full text-left px-3 py-2 text-sm', ok ? 'hover:bg-slate-50' : 'opacity-50 cursor-not-allowed')}>
-                  <span className="font-mono font-medium text-slate-800">{r.serialNumber ?? r.batchNumber ?? r.id.slice(-8)}</span>
-                  <span className="text-slate-500"> · {r.product?.code} · {r.product?.name}</span>
-                  <span className="block text-xs text-slate-400">{statusLabel(r.status)} · {t(S.qty, { qty: r.quantity })} · {r.warehouse?.code ?? '—'}{!ok && S.notAllowed}</span>
+                  className={cn('w-full text-left px-3 py-2 text-sm', ok ? 'hover:bg-muted' : 'opacity-50 cursor-not-allowed')}>
+                  <span className="font-mono font-medium text-foreground">{r.serialNumber ?? r.batchNumber ?? r.id.slice(-8)}</span>
+                  <span className="text-muted-foreground"> · {r.product?.code} · {r.product?.name}</span>
+                  <span className="block text-xs text-muted-foreground">{statusLabel(r.status)} · {t(S.qty, { qty: r.quantity })} · {r.warehouse?.code ?? '—'}{!ok && S.notAllowed}</span>
                 </button>
               </li>
             );

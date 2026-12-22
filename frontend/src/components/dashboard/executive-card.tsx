@@ -20,25 +20,25 @@ interface LevelStyle {
 }
 const LEVEL: Record<ExecLevel, LevelStyle> = {
   ok: {
-    iconTile: 'bg-emerald-50 text-emerald-600',
-    headline: 'text-emerald-700',
-    ring: 'border-slate-200',
-    dominantBg: 'bg-emerald-50 border-emerald-200',
-    dominantHeadline: 'text-emerald-700',
+    iconTile: 'bg-accent text-primary',
+    headline: 'text-primary',
+    ring: 'border-border',
+    dominantBg: 'bg-accent border-success-border',
+    dominantHeadline: 'text-primary',
   },
   warn: {
-    iconTile: 'bg-amber-50 text-amber-600',
-    headline: 'text-amber-700',
-    ring: 'border-slate-200',
-    dominantBg: 'bg-amber-50 border-amber-200',
-    dominantHeadline: 'text-amber-700',
+    iconTile: 'bg-warning-subtle text-warning-foreground',
+    headline: 'text-warning-foreground',
+    ring: 'border-border',
+    dominantBg: 'bg-warning-subtle border-warning-border',
+    dominantHeadline: 'text-warning-foreground',
   },
   critical: {
-    iconTile: 'bg-red-50 text-red-600',
-    headline: 'text-red-700',
-    ring: 'border-red-200',
-    dominantBg: 'bg-red-50 border-red-300',
-    dominantHeadline: 'text-red-700',
+    iconTile: 'bg-danger-subtle text-danger-foreground',
+    headline: 'text-danger-foreground',
+    ring: 'border-danger-border',
+    dominantBg: 'bg-danger-subtle border-danger-border',
+    dominantHeadline: 'text-danger-foreground',
   },
 };
 
@@ -66,7 +66,7 @@ export function ExecutiveCard({ title, icon: Icon, level, headline, subline, met
     <div
       className={cn(
         'h-full rounded-2xl border p-5 shadow-sm transition-all',
-        dominant ? cn('shadow-md', s.dominantBg) : cn('bg-white', s.ring),
+        dominant ? cn('shadow-md', s.dominantBg) : cn('bg-card', s.ring),
       )}
     >
       {/* Header */}
@@ -74,7 +74,7 @@ export function ExecutiveCard({ title, icon: Icon, level, headline, subline, met
         <span className={cn('grid place-items-center flex-shrink-0 rounded-xl', dominant ? 'h-12 w-12' : 'h-10 w-10', s.iconTile)}>
           <Icon className={dominant ? 'h-6 w-6' : 'h-5 w-5'} />
         </span>
-        <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">{title}</p>
+        <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">{title}</p>
       </div>
 
       {/* Headline status (derived) */}
@@ -85,20 +85,20 @@ export function ExecutiveCard({ title, icon: Icon, level, headline, subline, met
           {headline}
         </p>
       )}
-      {subline && !loading && <p className="mt-1 text-sm text-slate-500 leading-snug">{subline}</p>}
+      {subline && !loading && <p className="mt-1 text-sm text-muted-foreground leading-snug">{subline}</p>}
 
       {/* Sub-metrics */}
-      <div className={cn('mt-4 grid grid-cols-2 gap-x-4 gap-y-3 border-t pt-4', dominant ? 'border-red-200/60' : 'border-slate-100')}>
+      <div className={cn('mt-4 grid grid-cols-2 gap-x-4 gap-y-3 border-t pt-4', dominant ? 'border-danger-border/60' : 'border-border')}>
         {metrics.map((m) => (
           <div key={m.label} className="min-w-0">
             {loading ? (
               <Skeleton className="h-6 w-12" />
             ) : (
-              <p className="text-xl font-bold text-slate-900 tabular-nums leading-none">
+              <p className="text-xl font-bold text-foreground tabular-nums leading-none">
                 {typeof m.value === 'number' ? fmt.number(m.value) : m.value}
               </p>
             )}
-            <p className="mt-1 text-xs text-slate-500 truncate">{m.label}</p>
+            <p className="mt-1 text-xs text-muted-foreground truncate">{m.label}</p>
           </div>
         ))}
       </div>

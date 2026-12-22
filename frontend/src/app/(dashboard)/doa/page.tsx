@@ -54,7 +54,7 @@ export default function DoaPage() {
   return (
     <div className="p-6 space-y-5">
       <PageHeader title={D.title} subtitle={D.subtitle} icon={AlertTriangle}
-        action={<Button className="bg-red-600 hover:bg-red-700 text-white" onClick={() => setOpen(true)}><Plus className="h-4 w-4 mr-1" />{D.declare}</Button>} />
+        action={<Button className="bg-destructive hover:bg-destructive/90 text-white" onClick={() => setOpen(true)}><Plus className="h-4 w-4 mr-1" />{D.declare}</Button>} />
 
       <Dialog open={open} onOpenChange={(o) => { setOpen(o); if (!o) { setUnit(null); setReason({}); } }}>
         <DialogContent>
@@ -62,37 +62,37 @@ export default function DoaPage() {
           <div className="space-y-3">
             <StockPicker value={unit} onChange={setUnit} allowedStatuses={DECLARABLE} label={D.stockUnit} />
             <ReasonCodeField category="DOA" label={D.reason} value={reason} onChange={setReason} placeholder={D.reasonPlaceholder} />
-            <p className="text-xs text-slate-500">{D.hint}</p>
+            <p className="text-xs text-muted-foreground">{D.hint}</p>
           </div>
           <DialogFooter>
-            <Button onClick={declare} disabled={saving || !unit || !reasonFilled(reason)} className="bg-red-600 hover:bg-red-700 text-white disabled:opacity-50">
+            <Button onClick={declare} disabled={saving || !unit || !reasonFilled(reason)} className="bg-destructive hover:bg-destructive/90 text-white disabled:opacity-50">
               {saving ? D.saving : D.declare}
             </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
 
-      <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-x-auto">
+      <div className="bg-card rounded-xl border border-border shadow-sm overflow-x-auto">
         <table className="w-full text-sm">
-          <thead><tr className="border-b border-slate-100 bg-slate-50">
-            <th className="text-left px-4 py-3 font-medium text-slate-600">{D.col.stockItem}</th>
-            <th className="text-left px-4 py-3 font-medium text-slate-600">{D.col.productSerial}</th>
-            <th className="text-left px-4 py-3 font-medium text-slate-600">{D.col.reason}</th>
-            <th className="text-left px-4 py-3 font-medium text-slate-600">{D.col.status}</th>
-            <th className="text-left px-4 py-3 font-medium text-slate-600">{D.col.location}</th>
-            <th className="text-left px-4 py-3 font-medium text-slate-600">{D.col.action}</th>
+          <thead><tr className="border-b border-border bg-background">
+            <th className="text-left px-4 py-3 font-medium text-foreground-secondary">{D.col.stockItem}</th>
+            <th className="text-left px-4 py-3 font-medium text-foreground-secondary">{D.col.productSerial}</th>
+            <th className="text-left px-4 py-3 font-medium text-foreground-secondary">{D.col.reason}</th>
+            <th className="text-left px-4 py-3 font-medium text-foreground-secondary">{D.col.status}</th>
+            <th className="text-left px-4 py-3 font-medium text-foreground-secondary">{D.col.location}</th>
+            <th className="text-left px-4 py-3 font-medium text-foreground-secondary">{D.col.action}</th>
           </tr></thead>
-          <tbody className="divide-y divide-slate-50">
+          <tbody className="divide-y divide-border">
             {loading ? [...Array(3)].map((_, i) => <tr key={i}>{[...Array(6)].map((_, j) => <td key={j} className="px-4 py-3"><Skeleton className="h-4" /></td>)}</tr>)
-              : rows.length === 0 ? <tr><td colSpan={6} className="px-4 py-12 text-center text-slate-400">{D.empty}</td></tr>
+              : rows.length === 0 ? <tr><td colSpan={6} className="px-4 py-12 text-center text-muted-foreground">{D.empty}</td></tr>
               : rows.map((i) => (
-                <tr key={i.id} className="hover:bg-slate-50">
+                <tr key={i.id} className="hover:bg-muted">
                   <td className="px-4 py-3 font-mono text-xs">{i.id.slice(-8)}</td>
-                  <td className="px-4 py-3"><span className="font-medium text-slate-800">{i.product?.name}</span><br /><span className="text-xs text-slate-400">{i.serialNumber ?? i.product?.code}</span></td>
-                  <td className="px-4 py-3 text-sm text-slate-600 max-w-xs truncate" title={i.notes ?? ''}>{i.notes ?? '—'}</td>
+                  <td className="px-4 py-3"><span className="font-medium text-foreground">{i.product?.name}</span><br /><span className="text-xs text-muted-foreground">{i.serialNumber ?? i.product?.code}</span></td>
+                  <td className="px-4 py-3 text-sm text-foreground-secondary max-w-xs truncate" title={i.notes ?? ''}>{i.notes ?? '—'}</td>
                   <td className="px-4 py-3"><Badge variant="outline" className={STOCK_STATUS_COLORS[i.status as StockStatus]}>{labelOf(m.status.stock, i.status)}</Badge></td>
-                  <td className="px-4 py-3 text-xs text-slate-600">{i.warehouse?.name ?? '—'}</td>
-                  <td className="px-4 py-3">{i.status !== 'RTV_PENDING' && <Button size="sm" className="h-7 bg-red-600 hover:bg-red-700 text-white" onClick={() => createRtv(i.id)}>{D.createRtv}</Button>}</td>
+                  <td className="px-4 py-3 text-xs text-foreground-secondary">{i.warehouse?.name ?? '—'}</td>
+                  <td className="px-4 py-3">{i.status !== 'RTV_PENDING' && <Button size="sm" className="h-7 bg-destructive hover:bg-destructive/90 text-white" onClick={() => createRtv(i.id)}>{D.createRtv}</Button>}</td>
                 </tr>
               ))}
           </tbody>

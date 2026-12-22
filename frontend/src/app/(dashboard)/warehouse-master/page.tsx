@@ -109,32 +109,32 @@ function WarehouseMasterInner() {
   const tabLabel: Record<Tab, string> = { structure: wm.tabs.structure, 'rack-types': wm.tabs.rackTypes, simulator: wm.tabs.simulator };
 
   return (
-    <div className="p-4 sm:p-5 space-y-4 bg-slate-50 min-h-full">
+    <div className="p-4 sm:p-5 space-y-4 bg-background min-h-full">
       {/* Header */}
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-green-700">{wm.eyebrow}</p>
-          <h1 className="text-2xl font-bold text-slate-900 mt-0.5">{wm.title}</h1>
-          <p className="text-slate-500 text-sm mt-0.5">{wm.subtitle}{!canEditLayout && ` · ${wm.readOnly}`}</p>
+          <p className="text-xs font-semibold uppercase tracking-wider text-primary">{wm.eyebrow}</p>
+          <h1 className="text-2xl font-bold text-foreground mt-0.5">{wm.title}</h1>
+          <p className="text-muted-foreground text-sm mt-0.5">{wm.subtitle}{!canEditLayout && ` · ${wm.readOnly}`}</p>
         </div>
         <div className="flex items-center gap-2">
           {isAdmin && tab === 'structure' && (
-            <Button size="sm" className="h-9 gap-1.5 bg-green-600 hover:bg-green-700 text-white" onClick={() => setModal({ kind: 'wh', mode: 'create' })}>
+            <Button size="sm" className="h-9 gap-1.5 bg-primary hover:bg-primary-hover text-white" onClick={() => setModal({ kind: 'wh', mode: 'create' })}>
               <Plus className="w-4 h-4" /> {wm.actions.newWarehouse}
             </Button>
           )}
-          <Button variant="outline" size="sm" className="h-9 gap-1.5 bg-white" onClick={load} disabled={loading}>
+          <Button variant="outline" size="sm" className="h-9 gap-1.5 bg-card" onClick={load} disabled={loading}>
             <RefreshCw className={cn('w-4 h-4', loading && 'animate-spin')} /> {m.common.actions.refresh}
           </Button>
         </div>
       </div>
 
       {/* Tabs */}
-      <div className="border-b border-slate-200 flex gap-1 overflow-x-auto">
+      <div className="border-b border-border flex gap-1 overflow-x-auto">
         {TABS.map((k) => (
           <button key={k} type="button" onClick={() => setTab(k)}
             className={cn('px-3 py-2 text-sm whitespace-nowrap border-b-2 -mb-px transition-colors',
-              tab === k ? 'border-green-600 text-green-700 font-medium' : 'border-transparent text-slate-500 hover:text-slate-800')}>
+              tab === k ? 'border-primary text-primary font-medium' : 'border-transparent text-muted-foreground hover:text-foreground')}>
             {tabLabel[k]}
           </button>
         ))}
@@ -146,11 +146,11 @@ function WarehouseMasterInner() {
             {kpis.map((c) => {
               const Icon = c.icon;
               return (
-                <div key={c.label} className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm flex items-center gap-3">
-                  <span className="h-10 w-10 rounded-lg grid place-items-center bg-green-50 text-green-600 flex-shrink-0"><Icon className="h-5 w-5" /></span>
+                <div key={c.label} className="bg-card border border-border rounded-xl p-4 shadow-sm flex items-center gap-3">
+                  <span className="h-10 w-10 rounded-lg grid place-items-center bg-accent text-primary flex-shrink-0"><Icon className="h-5 w-5" /></span>
                   <div className="min-w-0">
-                    {loading ? <Skeleton className="h-7 w-12" /> : <p className="text-2xl font-bold text-slate-900 tabular-nums leading-none">{c.value ?? 0}</p>}
-                    <p className="mt-1 text-sm text-slate-500 truncate">{c.label}</p>
+                    {loading ? <Skeleton className="h-7 w-12" /> : <p className="text-2xl font-bold text-foreground tabular-nums leading-none">{c.value ?? 0}</p>}
+                    <p className="mt-1 text-sm text-muted-foreground truncate">{c.label}</p>
                   </div>
                 </div>
               );
@@ -189,10 +189,10 @@ function WarehouseMasterInner() {
                   onSelectRack={(id) => setSelection({ type: 'rack', id, warehouseId: selWarehouse.id })}
                 />
               ) : (
-                <div className="bg-white border border-slate-200 rounded-xl p-8 shadow-sm text-center">
-                  <Building2 className="h-9 w-9 mx-auto text-slate-300" />
-                  <p className="mt-2 text-sm font-medium text-slate-600">{wm.detail.nothingSelected}</p>
-                  <p className="text-sm text-slate-500 mt-1 max-w-sm mx-auto">{wm.detail.nothingSelectedHint}</p>
+                <div className="bg-card border border-border rounded-xl p-8 shadow-sm text-center">
+                  <Building2 className="h-9 w-9 mx-auto text-muted-foreground" />
+                  <p className="mt-2 text-sm font-medium text-foreground-secondary">{wm.detail.nothingSelected}</p>
+                  <p className="text-sm text-muted-foreground mt-1 max-w-sm mx-auto">{wm.detail.nothingSelectedHint}</p>
                 </div>
               )}
             </div>

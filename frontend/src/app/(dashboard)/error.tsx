@@ -15,17 +15,17 @@ export default function DashboardError({ error, reset }: { error: Error & { dige
 
   return (
     <div className="flex flex-col items-center justify-center min-h-[60vh] gap-4 p-6 text-center">
-      <div className="rounded-full bg-red-100 p-4">
-        <AlertTriangle className="h-8 w-8 text-red-600" />
+      <div className="rounded-full bg-danger-subtle p-4">
+        <AlertTriangle className="h-8 w-8 text-danger-foreground" />
       </div>
       <div>
-        <h2 className="text-xl font-bold text-slate-900">{E.title}</h2>
-        <p className="text-slate-500 text-sm mt-1 max-w-md">
+        <h2 className="text-xl font-bold text-foreground">{E.title}</h2>
+        <p className="text-muted-foreground text-sm mt-1 max-w-md">
           {error.message || E.fallback}
         </p>
       </div>
       <div className="flex gap-2">
-        <Button onClick={reset} className="bg-green-600 hover:bg-green-700 text-white">{m.common.actions.retry}</Button>
+        <Button onClick={reset} className="bg-primary hover:bg-primary-hover text-white">{m.common.actions.retry}</Button>
         <Button variant="outline" onClick={() => (window.location.href = '/dashboard')}>{E.goDashboard}</Button>
       </div>
     </div>

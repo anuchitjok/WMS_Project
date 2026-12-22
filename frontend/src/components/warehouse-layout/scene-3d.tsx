@@ -1417,9 +1417,9 @@ function HoverTag({ slot, rack }: { slot: PlacedSlot['slot']; rack: PlacedSlot['
   const { m, t } = useT();
   const st = slotState3D(slot);
   return (
-    <div className="whitespace-nowrap rounded-lg bg-slate-900/90 px-2.5 py-1 text-center text-white shadow-lg">
+    <div className="whitespace-nowrap rounded-lg bg-foreground-secondary/90 px-2.5 py-1 text-center text-white shadow-lg">
       <p className="font-mono text-xs font-semibold leading-tight">{slot.code}</p>
-      <p className="flex items-center justify-center gap-1.5 text-[11px] leading-tight text-slate-200">
+      <p className="flex items-center justify-center gap-1.5 text-[11px] leading-tight text-muted-foreground">
         <span className={`h-1.5 w-1.5 rounded-full ${STATE_3D[st].dot}`} />
         {m.layout3d.w3d.status[st]} · {slotUtil(slot)}% · {t(m.layout3d.view.rackN, { rack: rack.code })}
       </p>
@@ -1531,7 +1531,7 @@ export default function WarehouseScene3D(props: Scene3DProps) {
             <button key={z.zone} ref={reg(`z:${z.zone}`)} type="button" disabled={!onSelectZone}
               onClick={() => onSelectZone?.(z.zone)} title={t(L.zoneFocusTitle, { zone: name })}
               className={`${place} pointer-events-auto whitespace-nowrap rounded px-1.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider shadow-sm ring-1 transition-colors ${
-                on ? 'bg-white/90 text-slate-700 ring-slate-300 hover:bg-white hover:text-emerald-700' : 'bg-white/60 text-slate-400 ring-slate-200'
+                on ? 'bg-card/90 text-foreground-secondary ring-border-strong hover:bg-card hover:text-primary' : 'bg-card/60 text-muted-foreground ring-border'
               }`}>
               {name}
             </button>
@@ -1539,13 +1539,13 @@ export default function WarehouseScene3D(props: Scene3DProps) {
         })}
         {dims?.map((d) => (
           <span key={d.key} ref={reg(d.key)}
-            className={`${place} whitespace-nowrap rounded bg-slate-50/90 px-1.5 text-xs font-semibold tabular-nums text-slate-600`}>
+            className={`${place} whitespace-nowrap rounded bg-background/90 px-1.5 text-xs font-semibold tabular-nums text-foreground-secondary`}>
             {t(L.metres, { value: fmt.number(d.value, 1) })}
           </span>
         ))}
         {showFloor && scene.areas.map((a) => (
           <span key={a.id} ref={reg(`a:${a.id}`)}
-            className={`${place} whitespace-nowrap text-center leading-tight text-slate-600/80`}>
+            className={`${place} whitespace-nowrap text-center leading-tight text-foreground-secondary/80`}>
             <span className="block text-sm font-bold uppercase tracking-[0.2em]">{A[a.type]}</span>
             {a.name && a.name !== A[a.type] && <span className="block text-[11px] font-medium">{a.name}</span>}
           </span>
@@ -1557,7 +1557,7 @@ export default function WarehouseScene3D(props: Scene3DProps) {
             <button key={p.rack.id} ref={reg(`r:${p.rack.id}`)} type="button" onClick={() => onSelectRack(p.rack.id)}
               title={t(p.rack.zone ? L.rackSignTitleZone : L.rackSignTitle, { rack: p.rack.code, zone: p.rack.zone ?? '' })}
               className={`${place} pointer-events-auto whitespace-nowrap rounded-[4px] border-2 px-2.5 py-0.5 text-sm font-bold tracking-wider shadow-sm ${
-                on ? 'border-white bg-blue-800 text-white hover:bg-blue-700' : 'border-slate-200 bg-white/60 text-slate-400 opacity-70 hover:opacity-100'
+                on ? 'border-card bg-info text-white hover:bg-info/90' : 'border-border bg-card/60 text-muted-foreground opacity-70 hover:opacity-100'
               }`}>
               {p.rack.code}
             </button>
@@ -1570,14 +1570,14 @@ export default function WarehouseScene3D(props: Scene3DProps) {
         )}
         {pickTags.map(({ s, ns }) => (
           <div key={s.slot.id} ref={reg(`pk:${s.slot.id}`)} style={{ ['--ay' as string]: '-100%' }} className={`${place} pb-1`}>
-            <span className="grid min-w-6 place-items-center rounded-full bg-cyan-500 px-1.5 py-0.5 text-xs font-bold tabular-nums text-white shadow-md ring-2 ring-white">
+            <span className="grid min-w-6 place-items-center rounded-full bg-info px-1.5 py-0.5 text-xs font-bold tabular-nums text-white shadow-md ring-2 ring-white">
               {ns.join(', ')}
             </span>
           </div>
         ))}
         {route && (
           <div ref={reg('pk-start')} style={{ ['--ay' as string]: '-100%' }} className={`${place} pb-1`}>
-            <span className="whitespace-nowrap rounded-full bg-white px-2 py-0.5 text-xs font-semibold text-cyan-800 shadow-md ring-1 ring-cyan-300">
+            <span className="whitespace-nowrap rounded-full bg-card px-2 py-0.5 text-xs font-semibold text-info-foreground shadow-md ring-1 ring-info">
               {route.startLabel}
             </span>
           </div>

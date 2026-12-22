@@ -17,9 +17,9 @@ type Level = 'normal' | 'attention' | 'critical';
 const cls = (v: number, warn: number, crit: number): Level => (v > crit ? 'critical' : v > warn ? 'attention' : 'normal');
 
 const LEVEL: Record<Level, { badge: string; icon: string; row: string }> = {
-  critical: { badge: 'bg-red-100 text-red-700', icon: 'bg-red-100 text-red-600', row: 'border-red-200 bg-red-50/60' },
-  attention: { badge: 'bg-amber-100 text-amber-700', icon: 'bg-amber-50 text-amber-600', row: 'border-amber-200/80 bg-amber-50/40' },
-  normal: { badge: 'bg-slate-100 text-slate-500', icon: 'bg-slate-100 text-slate-500', row: 'border-slate-100 bg-white' },
+  critical: { badge: 'bg-danger-subtle text-danger-foreground', icon: 'bg-danger-subtle text-danger-foreground', row: 'border-danger-border bg-danger-subtle/60' },
+  attention: { badge: 'bg-warning-subtle text-warning-foreground', icon: 'bg-warning-subtle text-warning-foreground', row: 'border-warning-border/80 bg-warning-subtle/40' },
+  normal: { badge: 'bg-muted text-muted-foreground', icon: 'bg-muted text-muted-foreground', row: 'border-border bg-card' },
 };
 
 interface Item { key: string; label: string; hint: string; count: number; level: Level; icon: LucideIcon; href: string }
@@ -59,7 +59,7 @@ export function ControlCenter({ data, loading }: { data: DashboardOverview | nul
       tone={data && worst === 'critical' ? 'alert' : 'default'}
       className="h-full"
       actions={data && (
-        <span className={cn('rounded-full px-3 py-1 text-xs font-semibold', worst === 'normal' ? 'bg-emerald-50 text-emerald-700' : LEVEL[worst].badge)}>
+        <span className={cn('rounded-full px-3 py-1 text-xs font-semibold', worst === 'normal' ? 'bg-accent text-primary' : LEVEL[worst].badge)}>
           {badgeText}
         </span>
       )}
@@ -74,26 +74,26 @@ export function ControlCenter({ data, loading }: { data: DashboardOverview | nul
               <li key={it.key}>
                 <Link
                   href={it.href}
-                  className={cn('group flex h-full items-center gap-3 rounded-lg border px-3 py-2.5 transition-colors hover:border-slate-300 hover:shadow-sm', L.row)}
+                  className={cn('group flex h-full items-center gap-3 rounded-lg border px-3 py-2.5 transition-colors hover:border-border-strong hover:shadow-sm', L.row)}
                 >
                   <span className={cn('grid h-9 w-9 shrink-0 place-items-center rounded-lg', L.icon)}>
                     <it.icon className="h-4 w-4" />
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center gap-2">
-                      <span className="truncate text-sm font-semibold text-slate-800">{it.label}</span>
+                      <span className="truncate text-sm font-semibold text-foreground">{it.label}</span>
                     </span>
-                    <span className="mt-0.5 block text-[11px] leading-snug text-slate-500 line-clamp-2">{it.hint}</span>
+                    <span className="mt-0.5 block text-[11px] leading-snug text-muted-foreground line-clamp-2">{it.hint}</span>
                   </span>
                   <span className="flex shrink-0 flex-col items-end gap-1">
-                    <span className={cn('text-xl font-bold leading-none tabular-nums', it.level === 'critical' ? 'text-red-600' : it.level === 'attention' ? 'text-amber-600' : 'text-slate-900')}>
+                    <span className={cn('text-xl font-bold leading-none tabular-nums', it.level === 'critical' ? 'text-danger-foreground' : it.level === 'attention' ? 'text-warning-foreground' : 'text-foreground')}>
                       {fmt.number(it.count)}
                     </span>
                     <span className={cn('rounded-full px-1.5 py-px text-[10px] font-semibold uppercase tracking-wide', L.badge)}>
                       {m.dashboard.kpiStatus[it.level]}
                     </span>
                   </span>
-                  <ChevronRight className="h-4 w-4 shrink-0 text-slate-300 group-hover:text-slate-500" aria-label={C.open} />
+                  <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground group-hover:text-muted-foreground" aria-label={C.open} />
                 </Link>
               </li>
             );

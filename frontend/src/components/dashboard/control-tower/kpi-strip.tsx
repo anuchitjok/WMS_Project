@@ -13,7 +13,7 @@ import { FLOW_COLORS, Sparkline } from './charts';
 import { balanceHref, delta, FLOW_HREF, type Delta } from './format';
 
 type Status = 'normal' | 'attention' | 'critical';
-const STATUS_DOT: Record<Status, string> = { normal: 'bg-emerald-500', attention: 'bg-amber-500', critical: 'bg-red-500' };
+const STATUS_DOT: Record<Status, string> = { normal: 'bg-primary', attention: 'bg-warning', critical: 'bg-destructive' };
 
 interface Card {
   key: string;
@@ -78,16 +78,16 @@ export function KpiStrip({ data, loading, warehouseId }: { data: DashboardOvervi
           href={c.href}
           title={c.hint}
           className={cn(
-            'group relative flex min-w-0 flex-col overflow-hidden rounded-xl border bg-white p-3.5 shadow-sm transition-all hover:-translate-y-px hover:shadow-md sm:p-4',
-            c.danger ? 'border-red-200 bg-gradient-to-br from-red-50 to-white' : 'border-slate-200 hover:border-slate-300',
+            'group relative flex min-w-0 flex-col overflow-hidden rounded-xl border bg-card p-3.5 shadow-sm transition-all hover:-translate-y-px hover:shadow-md sm:p-4',
+            c.danger ? 'border-danger-border bg-gradient-to-br from-danger-subtle to-white' : 'border-border hover:border-border-strong',
           )}
         >
           <div className="flex items-start justify-between gap-2">
             <div className="flex min-w-0 items-center gap-2.5">
-              <span className={cn('grid h-9 w-9 shrink-0 place-items-center rounded-lg', c.danger ? 'bg-red-100 text-red-600' : 'bg-green-50 text-green-600')}>
+              <span className={cn('grid h-9 w-9 shrink-0 place-items-center rounded-lg', c.danger ? 'bg-danger-subtle text-danger-foreground' : 'bg-accent text-primary')}>
                 <c.icon className="h-[18px] w-[18px]" />
               </span>
-              <span className="text-[13px] font-medium leading-tight text-slate-600 line-clamp-2">{c.label}</span>
+              <span className="text-[13px] font-medium leading-tight text-foreground-secondary line-clamp-2">{c.label}</span>
             </div>
             {!loading && <span className={cn('mt-1 h-2 w-2 shrink-0 rounded-full', STATUS_DOT[c.status])} aria-label={m.dashboard.kpiStatus[c.status]} title={m.dashboard.kpiStatus[c.status]} />}
           </div>
@@ -95,14 +95,14 @@ export function KpiStrip({ data, loading, warehouseId }: { data: DashboardOvervi
           {loading ? (
             <Skeleton className="mt-3 h-8 w-20" />
           ) : (
-            <p className="mt-2.5 flex items-baseline gap-1.5 text-[1.75rem] font-bold leading-none tabular-nums text-slate-900">
+            <p className="mt-2.5 flex items-baseline gap-1.5 text-[1.75rem] font-bold leading-none tabular-nums text-foreground">
               {c.value === null ? m.common.states.notAvailable : fmt.number(c.value)}
-              {c.suffix && c.value !== null && <span className="text-xs font-medium text-slate-400">{c.suffix}</span>}
+              {c.suffix && c.value !== null && <span className="text-xs font-medium text-muted-foreground">{c.suffix}</span>}
             </p>
           )}
 
           <div className="mt-2 min-h-[16px] text-[11px] leading-tight">
-            {loading ? null : c.change ? <ChangeText d={c.change} /> : <span className="text-slate-400">{K.liveSnapshot}</span>}
+            {loading ? null : c.change ? <ChangeText d={c.change} /> : <span className="text-muted-foreground">{K.liveSnapshot}</span>}
           </div>
 
           <div className="mt-auto pt-2">
@@ -126,14 +126,14 @@ function ChangeText({ d }: { d: Delta }) {
     const Icon = up ? ArrowUpRight : ArrowDownRight;
     return (
       <span className="flex flex-wrap items-center gap-1">
-        <span className={cn('inline-flex items-center font-semibold tabular-nums', up ? 'text-emerald-600' : 'text-red-600')}>
+        <span className={cn('inline-flex items-center font-semibold tabular-nums', up ? 'text-primary' : 'text-danger-foreground')}>
           <Icon className="h-3.5 w-3.5" />
           {fmt.percent(Math.abs(d.pct), Math.abs(d.pct) < 0.1 ? 1 : 0)}
         </span>
-        <span className="text-slate-400">{K.vsPrevious}</span>
+        <span className="text-muted-foreground">{K.vsPrevious}</span>
       </span>
     );
   }
   const text = d.kind === 'new' ? K.newActivity : d.kind === 'flat' ? K.noChange : K.noHistory;
-  return <span className="text-slate-400">{text}</span>;
+  return <span className="text-muted-foreground">{text}</span>;
 }

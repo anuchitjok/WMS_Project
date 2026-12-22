@@ -48,7 +48,7 @@ export function SetupEditor({ inputs, set, warehouses, defaultWarehouseId, readO
       <Section title="Working calendar" hint={net !== null ? `${net} net hours per shift × ${cal.shiftsPerDay ?? '?'} shift(s) = ${net * (cal.shiftsPerDay ?? 0)} working hours per day` : 'Enter shift hours'}>
         <div className="space-y-3">
           <div>
-            <span className="block text-xs font-medium text-slate-600 mb-1">Working days</span>
+            <span className="block text-xs font-medium text-foreground-secondary mb-1">Working days</span>
             <div className="flex flex-wrap gap-1.5">
               {WEEKDAYS.map((d, idx) => {
                 const n = idx + 1;
@@ -56,7 +56,7 @@ export function SetupEditor({ inputs, set, warehouses, defaultWarehouseId, readO
                 return (
                   <button key={d} type="button" disabled={readOnly}
                     onClick={() => setCal('workingDays', on ? days.filter((x) => x !== n) : [...days, n].sort())}
-                    className={`h-8 w-11 rounded-md border text-xs font-medium ${on ? 'bg-green-50 border-green-300 text-green-800' : 'bg-white border-slate-200 text-slate-400'}`}>{d}</button>
+                    className={`h-8 w-11 rounded-md border text-xs font-medium ${on ? 'bg-accent border-success-border text-primary' : 'bg-card border-border text-muted-foreground'}`}>{d}</button>
                 );
               })}
             </div>
@@ -73,7 +73,7 @@ export function SetupEditor({ inputs, set, warehouses, defaultWarehouseId, readO
           <Field label="Holidays" hint="One date per line (YYYY-MM-DD)">
             <textarea
               aria-label="Holidays"
-              className="w-full min-h-[64px] rounded-md border border-slate-200 px-2.5 py-1.5 text-sm font-mono"
+              className="w-full min-h-[64px] rounded-md border border-border px-2.5 py-1.5 text-sm font-mono"
               disabled={readOnly}
               value={(cal.holidays ?? []).join('\n')}
               onChange={(e) => setCal('holidays', e.target.value.split(/[\n,]+/).map((s) => s.trim()).filter(Boolean))}
@@ -133,22 +133,22 @@ export function MaterialsEditor({ inputs, set, readOnly, products, canCost, curr
   return (
     <div className="space-y-4">
       {sales ? (
-        <div className="rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-xs text-slate-700">
+        <div className="rounded-lg border border-border bg-background px-4 py-3 text-xs text-foreground-secondary">
           <b>Sales simulation:</b> stock is never read. Every material is treated as <b>to be procured</b>, so the quote does not depend on today&apos;s stock.
           Pick a Product Master item, or choose &quot;Free-text item&quot; and type the name for anything that is not in the system.
         </div>
       ) : (
-        <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-800">
+        <div className="rounded-lg border border-warning-border bg-warning-subtle px-4 py-3 text-xs text-warning-foreground">
           This WMS has no bill of materials, MRP run or purchase-order module yet. Materials below are a <b>manually defined</b> project list,
           and expected supply is entered by hand. Stock, reservations, items awaiting inspection and submitted requests are read live from the WMS when you calculate.
         </div>
       )}
       <Section title="Material requirements (manually defined)" hint="Quantity per unit entering the consuming stage. Product Master minimum stock is kept back as safety stock."
         action={!readOnly && <Button size="sm" variant="outline" className="h-8" onClick={() => set((i) => ({ ...i, materials: [...(i.materials ?? []), { productId: '', stageKey: stages[0]?.key ?? '', qtyPerUnit: null, scrapPct: 0, leadTimeDays: null, packMultiple: null, unitCostOverride: null, unitsPerPallet: null, source: 'MANUAL' }] }))}><Plus className="h-3.5 w-3.5 mr-1" />Material</Button>}>
-        {!mats.length ? <p className="text-sm text-slate-400 py-4 text-center">No materials — the plan will not check material availability.</p> : (
+        {!mats.length ? <p className="text-sm text-muted-foreground py-4 text-center">No materials — the plan will not check material availability.</p> : (
           <div className="space-y-2">
             {mats.map((m, idx) => (
-              <div key={idx} className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-9 gap-2 items-end rounded-lg border border-slate-100 p-2">
+              <div key={idx} className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-9 gap-2 items-end rounded-lg border border-border p-2">
                 <Field label="Product" className="col-span-2 lg:col-span-2">{productSelect(m.productId, (v) => updM(idx, 'productId', v), sales)}</Field>
                 {sales && !m.productId && (
                   <>
@@ -168,7 +168,7 @@ export function MaterialsEditor({ inputs, set, readOnly, products, canCost, curr
                 <Field label="Units / pallet"><NumInput value={m.unitsPerPallet} disabled={readOnly} onChange={(v) => updM(idx, 'unitsPerPallet', v)} /></Field>
                 <div className="flex items-end gap-1">
                   {canCost && <Field label={`Unit cost (${currency})`} hint="Manual estimate"><NumInput value={m.unitCostOverride} disabled={readOnly} onChange={(v) => updM(idx, 'unitCostOverride', v)} /></Field>}
-                  {!readOnly && <Button size="icon-sm" variant="ghost" aria-label="Remove material" className="mb-1" onClick={() => set((i) => ({ ...i, materials: i.materials.filter((_: any, j: number) => j !== idx) }))}><Trash2 className="h-4 w-4 text-slate-400" /></Button>}
+                  {!readOnly && <Button size="icon-sm" variant="ghost" aria-label="Remove material" className="mb-1" onClick={() => set((i) => ({ ...i, materials: i.materials.filter((_: any, j: number) => j !== idx) }))}><Trash2 className="h-4 w-4 text-muted-foreground" /></Button>}
                 </div>
               </div>
             ))}
@@ -178,7 +178,7 @@ export function MaterialsEditor({ inputs, set, readOnly, products, canCost, curr
 
       {!sales && <Section title="Expected supply (manual)" hint="Open supplier orders or transfers known outside the WMS. Only quantities arriving by the required-by date reduce the shortage."
         action={!readOnly && <Button size="sm" variant="outline" className="h-8" onClick={() => set((i) => ({ ...i, manualInbound: [...(i.manualInbound ?? []), { productId: '', quantity: null, expectedDate: '', reference: '' }] }))}><Plus className="h-3.5 w-3.5 mr-1" />Expected supply</Button>}>
-        {!inbound.length ? <p className="text-sm text-slate-400 py-4 text-center">None entered.</p> : (
+        {!inbound.length ? <p className="text-sm text-muted-foreground py-4 text-center">None entered.</p> : (
           <div className="space-y-2">
             {inbound.map((x, idx) => (
               <div key={idx} className="grid grid-cols-2 sm:grid-cols-5 gap-2 items-end">
@@ -187,7 +187,7 @@ export function MaterialsEditor({ inputs, set, readOnly, products, canCost, curr
                 <Field label="Expected date"><TextInput type="date" value={x.expectedDate} disabled={readOnly} onChange={(e) => updI(idx, 'expectedDate', e.target.value)} /></Field>
                 <div className="flex items-end gap-1">
                   <Field label="Reference" className="flex-1"><TextInput value={x.reference} disabled={readOnly} onChange={(e) => updI(idx, 'reference', e.target.value)} /></Field>
-                  {!readOnly && <Button size="icon-sm" variant="ghost" aria-label="Remove expected supply" className="mb-1" onClick={() => set((i) => ({ ...i, manualInbound: i.manualInbound.filter((_: any, j: number) => j !== idx) }))}><Trash2 className="h-4 w-4 text-slate-400" /></Button>}
+                  {!readOnly && <Button size="icon-sm" variant="ghost" aria-label="Remove expected supply" className="mb-1" onClick={() => set((i) => ({ ...i, manualInbound: i.manualInbound.filter((_: any, j: number) => j !== idx) }))}><Trash2 className="h-4 w-4 text-muted-foreground" /></Button>}
                 </div>
               </div>
             ))}
@@ -245,12 +245,12 @@ export function SpaceCostEditor({ inputs, set, readOnly, canCost, currency }: { 
             <Field label="Delay cost / working day"><NumInput value={co.delayCostPerDay} disabled={readOnly} onChange={(v) => setCo('delayCostPerDay', v)} /></Field>
           </div>
           <div className="mt-4 space-y-2">
-            <p className="text-xs font-medium text-slate-600">Other project costs</p>
+            <p className="text-xs font-medium text-foreground-secondary">Other project costs</p>
             {others.map((o, idx) => (
               <div key={idx} className="flex gap-2 items-center">
                 <TextInput aria-label="Cost label" className="flex-1" value={o.label} disabled={readOnly} onChange={(e) => setCo('otherCosts', others.map((x, j) => (j === idx ? { ...x, label: e.target.value } : x)))} />
                 <NumInput ariaLabel="Cost amount" className="w-40" value={o.amount} disabled={readOnly} onChange={(v) => setCo('otherCosts', others.map((x, j) => (j === idx ? { ...x, amount: v } : x)))} />
-                {!readOnly && <Button size="icon-sm" variant="ghost" aria-label="Remove cost" onClick={() => setCo('otherCosts', others.filter((_, j) => j !== idx))}><Trash2 className="h-4 w-4 text-slate-400" /></Button>}
+                {!readOnly && <Button size="icon-sm" variant="ghost" aria-label="Remove cost" onClick={() => setCo('otherCosts', others.filter((_, j) => j !== idx))}><Trash2 className="h-4 w-4 text-muted-foreground" /></Button>}
               </div>
             ))}
             {!readOnly && <Button size="sm" variant="outline" className="h-8" onClick={() => setCo('otherCosts', [...others, { label: '', amount: null }])}><Plus className="h-3.5 w-3.5 mr-1" />Cost line</Button>}

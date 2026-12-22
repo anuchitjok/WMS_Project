@@ -10,26 +10,26 @@ import { useT } from '@/i18n';
 export type KpiTone = 'blue' | 'green' | 'amber' | 'red' | 'violet' | 'slate';
 
 const TONE: Record<KpiTone, string> = {
-  blue:   'bg-teal-50 text-teal-600',
-  green:  'bg-emerald-50 text-emerald-600',
-  amber:  'bg-amber-50 text-amber-600',
-  red:    'bg-red-50 text-red-600',
-  violet: 'bg-violet-50 text-violet-600',
-  slate:  'bg-slate-100 text-slate-600',
+  blue:   'bg-info-subtle text-info-foreground',
+  green:  'bg-accent text-primary',
+  amber:  'bg-warning-subtle text-warning-foreground',
+  red:    'bg-danger-subtle text-danger-foreground',
+  violet: 'bg-info-subtle text-info-foreground',
+  slate:  'bg-muted text-foreground-secondary',
 };
 
 // Threshold-based operational status (real, value-derived — NOT a fabricated trend).
 export type KpiStatus = 'normal' | 'attention' | 'critical';
 
 const STATUS_DOT: Record<KpiStatus, string> = {
-  normal: 'bg-emerald-500',
-  attention: 'bg-amber-500',
-  critical: 'bg-red-500',
+  normal: 'bg-primary',
+  attention: 'bg-warning',
+  critical: 'bg-destructive',
 };
 const STATUS_ACCENT: Record<KpiStatus, string> = {
-  normal: 'before:bg-emerald-400',
-  attention: 'before:bg-amber-400',
-  critical: 'before:bg-red-500',
+  normal: 'before:bg-primary',
+  attention: 'before:bg-warning',
+  critical: 'before:bg-destructive',
 };
 
 export interface KpiCardProps {
@@ -49,11 +49,11 @@ export function KpiCard({ label, value, icon: Icon, tone = 'blue', status, delta
   const body = (
     <div
       className={cn(
-        'relative h-full overflow-hidden bg-white border border-slate-200 rounded-xl p-4 shadow-sm transition-all',
+        'relative h-full overflow-hidden bg-card border border-border rounded-xl p-4 shadow-sm transition-all',
         // left status accent bar
         status && 'before:absolute before:left-0 before:top-0 before:h-full before:w-1',
         status && STATUS_ACCENT[status],
-        href && 'hover:shadow-md hover:border-slate-300',
+        href && 'hover:shadow-md hover:border-border-strong',
       )}
     >
       <div className="flex items-center justify-between">
@@ -63,11 +63,11 @@ export function KpiCard({ label, value, icon: Icon, tone = 'blue', status, delta
         {!loading && status && (
           <span className="flex items-center gap-1.5">
             <span className={cn('h-2 w-2 rounded-full', STATUS_DOT[status])} />
-            <span className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">{m.dashboard.kpiStatus[status]}</span>
+            <span className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">{m.dashboard.kpiStatus[status]}</span>
           </span>
         )}
         {!loading && !status && typeof delta === 'number' && delta !== 0 && (
-          <span className={cn('text-xs font-semibold tabular-nums', delta > 0 ? 'text-emerald-600' : 'text-red-600')}>
+          <span className={cn('text-xs font-semibold tabular-nums', delta > 0 ? 'text-primary' : 'text-danger-foreground')}>
             {delta > 0 ? '▲' : '▼'} {Math.abs(delta)}
           </span>
         )}
@@ -75,11 +75,11 @@ export function KpiCard({ label, value, icon: Icon, tone = 'blue', status, delta
       {loading ? (
         <Skeleton className="h-9 w-16 mt-3" />
       ) : (
-        <p className="mt-3 text-[2rem] font-bold text-slate-900 tabular-nums leading-none">
+        <p className="mt-3 text-[2rem] font-bold text-foreground tabular-nums leading-none">
           {value === null ? (emptyText ?? m.common.states.notAvailable) : typeof value === 'number' ? fmt.number(value) : value}
         </p>
       )}
-      <p className="mt-2 text-[13px] font-medium text-slate-500 leading-tight">{label}</p>
+      <p className="mt-2 text-[13px] font-medium text-muted-foreground leading-tight">{label}</p>
     </div>
   );
 

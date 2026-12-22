@@ -18,7 +18,7 @@ export function PlanDetail({ plan, snapshot }: { plan: any; snapshot?: any }) {
         <StatusPill status={plan.planningStatus} />
         <Pill>{MOVEMENT_LABEL[plan.classification?.movement] ?? plan.classification?.movement}</Pill>
         {plan.classification?.critical && <Pill tone="amber">Critical</Pill>}
-        <span className="text-xs text-slate-500">Forecast: {plan.forecastMethod} — {plan.methodSelection}</span>
+        <span className="text-xs text-muted-foreground">Forecast: {plan.forecastMethod} — {plan.methodSelection}</span>
       </div>
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -30,14 +30,14 @@ export function PlanDetail({ plan, snapshot }: { plan: any; snapshot?: any }) {
 
       {plan.exceptions?.length > 0 && (
         <Section title="Exceptions and recommendations">
-          <ul className="divide-y divide-slate-50">
+          <ul className="divide-y divide-border">
             {plan.exceptions.map((e: any, i: number) => (
               <li key={i} className="px-4 py-3 text-sm">
                 <div className="flex items-center gap-2">
                   <Pill tone={SEVERITY_TONE[e.severity] ?? 'slate'}>{EXCEPTION_LABEL[e.code] ?? e.code}</Pill>
-                  <span className="text-slate-700">{e.message}</span>
+                  <span className="text-foreground-secondary">{e.message}</span>
                 </div>
-                <p className="text-xs text-slate-500 mt-1 pl-1">→ {e.recommendation}</p>
+                <p className="text-xs text-muted-foreground mt-1 pl-1">→ {e.recommendation}</p>
               </li>
             ))}
           </ul>
@@ -71,7 +71,7 @@ export function PlanDetail({ plan, snapshot }: { plan: any; snapshot?: any }) {
             <Dt k="Months of supply" v={fmtQty(plan.classification.monthsOfSupply, 1)} />
           </dl>
           {plan.usage.series.trimmedPeriods > 0 && (
-            <p className="px-4 pb-3 text-xs text-slate-500">History starts at the first recorded usage on {fmtDate(plan.usage.series.historyStart)}; earlier periods are left out, not counted as zero.</p>
+            <p className="px-4 pb-3 text-xs text-muted-foreground">History starts at the first recorded usage on {fmtDate(plan.usage.series.historyStart)}; earlier periods are left out, not counted as zero.</p>
           )}
         </Section>
       </div>
@@ -86,7 +86,7 @@ export function PlanDetail({ plan, snapshot }: { plan: any; snapshot?: any }) {
                 <th className={`${TH} text-right`}>Planned</th><th className={TH}>Release</th><th className={`${TH} text-right`}>Projected</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-50">
+            <tbody className="divide-y divide-border">
               {plan.plan.buckets.map((b: any) => (
                 <tr key={b.index}>
                   <td className={TD}>{fmtDate(b.start)}</td>
@@ -94,10 +94,10 @@ export function PlanDetail({ plan, snapshot }: { plan: any; snapshot?: any }) {
                   <td className={`${TD} text-right`}>{fmtQty(b.confirmed)}</td>
                   <td className={`${TD} text-right`}>{fmtQty(b.gross)}</td>
                   <td className={`${TD} text-right`}>{fmtQty(b.receipts)}</td>
-                  <td className={`${TD} text-right ${b.net > 0 ? 'font-semibold text-slate-900' : 'text-slate-500'}`}>{fmtQty(b.net)}</td>
-                  <td className={`${TD} text-right ${b.planned > 0 ? 'font-semibold text-green-700' : 'text-slate-500'}`}>{fmtQty(b.planned)}</td>
-                  <td className={TD}>{b.releaseDate ? <span className={b.late ? 'text-red-600' : ''}>{fmtDate(b.releaseDate)}{b.late ? ' (late)' : ''}</span> : '—'}</td>
-                  <td className={`${TD} text-right ${b.projected < plan.safetyStock ? 'text-amber-700' : ''}`}>{fmtQty(b.projected)}</td>
+                  <td className={`${TD} text-right ${b.net > 0 ? 'font-semibold text-foreground' : 'text-muted-foreground'}`}>{fmtQty(b.net)}</td>
+                  <td className={`${TD} text-right ${b.planned > 0 ? 'font-semibold text-primary' : 'text-muted-foreground'}`}>{fmtQty(b.planned)}</td>
+                  <td className={TD}>{b.releaseDate ? <span className={b.late ? 'text-danger-foreground' : ''}>{fmtDate(b.releaseDate)}{b.late ? ' (late)' : ''}</span> : '—'}</td>
+                  <td className={`${TD} text-right ${b.projected < plan.safetyStock ? 'text-warning-foreground' : ''}`}>{fmtQty(b.projected)}</td>
                 </tr>
               ))}
             </tbody>
@@ -109,15 +109,15 @@ export function PlanDetail({ plan, snapshot }: { plan: any; snapshot?: any }) {
       <Section title="Forecast accuracy (back-test)" subtitle="One-step-ahead forecasts on completed periods. WAPE is blank when actual usage was zero.">
         <table className="w-full text-sm">
           <thead className={THEAD}><tr className={THEAD_ROW}><th className={TH}>Method</th><th className={`${TH} text-right`}>Points</th><th className={`${TH} text-right`}>Bias</th><th className={`${TH} text-right`}>MAE</th><th className={`${TH} text-right`}>WAPE</th><th className={TH}>Note</th></tr></thead>
-          <tbody className="divide-y divide-slate-50">
+          <tbody className="divide-y divide-border">
             {plan.accuracy.map((a: any) => (
-              <tr key={a.method} className={a.method === plan.forecastMethod ? 'bg-green-50/40' : ''}>
-                <td className={TD}>{a.method}{a.method === plan.forecastMethod && <span className="text-xs text-green-700 ml-1">(used)</span>}</td>
+              <tr key={a.method} className={a.method === plan.forecastMethod ? 'bg-accent/40' : ''}>
+                <td className={TD}>{a.method}{a.method === plan.forecastMethod && <span className="text-xs text-primary ml-1">(used)</span>}</td>
                 <td className={`${TD} text-right`}>{a.n}</td>
                 <td className={`${TD} text-right`}>{fmtQty(a.bias)}</td>
                 <td className={`${TD} text-right`}>{fmtQty(a.mae)}</td>
                 <td className={`${TD} text-right`}>{fmtPct(a.wape)}</td>
-                <td className={`${TD} text-xs text-slate-500`}>{a.note ?? (a.sufficient ? '' : 'Not enough history')}</td>
+                <td className={`${TD} text-xs text-muted-foreground`}>{a.note ?? (a.sufficient ? '' : 'Not enough history')}</td>
               </tr>
             ))}
           </tbody>
@@ -128,15 +128,15 @@ export function PlanDetail({ plan, snapshot }: { plan: any; snapshot?: any }) {
         <Section title="Inbound supply (PO lines)" subtitle="Outstanding = ordered − cancelled − received (the larger of reported and WMS receipts)">
           <table className="w-full text-sm">
             <thead className={THEAD}><tr className={THEAD_ROW}><th className={TH}>PO / line</th><th className={`${TH} text-right`}>Ordered</th><th className={`${TH} text-right`}>Received</th><th className={`${TH} text-right`}>Outstanding</th><th className={TH}>Expected</th><th className={TH}>Used in plan</th></tr></thead>
-            <tbody className="divide-y divide-slate-50">
+            <tbody className="divide-y divide-border">
               {plan.supply.lines.map((l: any) => (
                 <tr key={l.id}>
-                  <td className={TD}><span className="font-mono">{l.poNumber}</span> / {l.lineNumber}{!l.isConfirmed && <span className="text-xs text-slate-400 ml-1">(unconfirmed)</span>}</td>
+                  <td className={TD}><span className="font-mono">{l.poNumber}</span> / {l.lineNumber}{!l.isConfirmed && <span className="text-xs text-muted-foreground ml-1">(unconfirmed)</span>}</td>
                   <td className={`${TD} text-right`}>{fmtQty(l.orderedQty)}</td>
                   <td className={`${TD} text-right`}>{fmtQty(l.receivedUsed)}</td>
                   <td className={`${TD} text-right`}>{fmtQty(l.convertedOutstanding)}</td>
                   <td className={TD}>{fmtDate(l.expectedDate)}{l.overdue && <Pill tone="red">Overdue</Pill>}</td>
-                  <td className={`${TD} text-xs`}>{l.eligible ? 'Yes' : <span className="text-amber-700">No — {l.reason}</span>}</td>
+                  <td className={`${TD} text-xs`}>{l.eligible ? 'Yes' : <span className="text-warning-foreground">No — {l.reason}</span>}</td>
                 </tr>
               ))}
             </tbody>
@@ -148,13 +148,13 @@ export function PlanDetail({ plan, snapshot }: { plan: any; snapshot?: any }) {
         <Section title="Alternative suppliers (scenario only)" subtitle="Same requirement with each alternative's own MOQ, multiple, lead time and price. Costs are not converted between currencies.">
           <table className="w-full text-sm">
             <thead className={THEAD}><tr className={THEAD_ROW}><th className={TH}>Supplier</th><th className={`${TH} text-right`}>Qty</th><th className={`${TH} text-right`}>Lead time</th><th className={TH}>Order by</th><th className={`${TH} text-right`}>Cost</th></tr></thead>
-            <tbody className="divide-y divide-slate-50">
+            <tbody className="divide-y divide-border">
               {plan.alternatives.map((a: any) => (
                 <tr key={a.vendorId}>
                   <td className={TD}>{a.vendorName}</td>
                   <td className={`${TD} text-right`}>{fmtQty(a.qty)}</td>
                   <td className={`${TD} text-right`}>{a.leadTimeDays ?? '—'}</td>
-                  <td className={TD}>{fmtDate(a.orderDate)}{a.late && <span className="text-xs text-red-600 ml-1">(late)</span>}</td>
+                  <td className={TD}>{fmtDate(a.orderDate)}{a.late && <span className="text-xs text-danger-foreground ml-1">(late)</span>}</td>
                   <td className={`${TD} text-right`}>{fmtMoney(a.cost, a.currency)}</td>
                 </tr>
               ))}
@@ -164,25 +164,25 @@ export function PlanDetail({ plan, snapshot }: { plan: any; snapshot?: any }) {
       )}
 
       <Section title="Classification basis">
-        <ul className="px-4 py-3 text-xs text-slate-600 list-disc list-inside space-y-0.5">
-          {plan.classification.basis.length === 0 && <li className="list-none text-slate-400">No class assigned — the classification thresholds are not set in Settings.</li>}
+        <ul className="px-4 py-3 text-xs text-foreground-secondary list-disc list-inside space-y-0.5">
+          {plan.classification.basis.length === 0 && <li className="list-none text-muted-foreground">No class assigned — the classification thresholds are not set in Settings.</li>}
           {plan.classification.basis.map((b: string, i: number) => <li key={i}>{b}</li>)}
         </ul>
       </Section>
 
       {(plan.forecast?.assumptions?.length > 0 || plan.forecast?.warnings?.length > 0) && (
         <Section title="Forecast basis">
-          <div className="px-4 py-3 text-xs text-slate-600 space-y-1">
+          <div className="px-4 py-3 text-xs text-foreground-secondary space-y-1">
             <p>{plan.forecast.basis}</p>
-            {plan.forecast.assumptions.map((a: string, i: number) => <p key={i} className="flex gap-1"><Info className="h-3.5 w-3.5 text-slate-400 shrink-0" />{a}</p>)}
-            {plan.forecast.warnings.map((w: string, i: number) => <p key={i} className="flex gap-1 text-amber-700"><AlertTriangle className="h-3.5 w-3.5 shrink-0" />{w}</p>)}
-            {plan.overridesApplied?.length > 0 && <p className="text-slate-700">Manual overrides applied in {plan.overridesApplied.length} period(s); the statistical forecast is kept alongside.</p>}
+            {plan.forecast.assumptions.map((a: string, i: number) => <p key={i} className="flex gap-1"><Info className="h-3.5 w-3.5 text-muted-foreground shrink-0" />{a}</p>)}
+            {plan.forecast.warnings.map((w: string, i: number) => <p key={i} className="flex gap-1 text-warning-foreground"><AlertTriangle className="h-3.5 w-3.5 shrink-0" />{w}</p>)}
+            {plan.overridesApplied?.length > 0 && <p className="text-foreground-secondary">Manual overrides applied in {plan.overridesApplied.length} period(s); the statistical forecast is kept alongside.</p>}
           </div>
         </Section>
       )}
 
       {snapshot?.params?.effectiveFrom && (
-        <p className="text-[11px] text-slate-400">Parameter version effective from {fmtDate(snapshot.params.effectiveFrom)}{snapshot.params.warehouseId ? ' (warehouse-specific)' : ' (all warehouses)'}.</p>
+        <p className="text-[11px] text-muted-foreground">Parameter version effective from {fmtDate(snapshot.params.effectiveFrom)}{snapshot.params.warehouseId ? ' (warehouse-specific)' : ' (all warehouses)'}.</p>
       )}
     </div>
   );
@@ -190,21 +190,21 @@ export function PlanDetail({ plan, snapshot }: { plan: any; snapshot?: any }) {
 
 function Kpi({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-3">
-      <p className="text-xs text-slate-500">{label}</p>
-      <p className="text-lg font-semibold text-slate-900">{value}</p>
-      {hint && <p className="text-[11px] text-slate-400 mt-0.5">{hint}</p>}
+    <div className="rounded-xl border border-border bg-card p-3">
+      <p className="text-xs text-muted-foreground">{label}</p>
+      <p className="text-lg font-semibold text-foreground">{value}</p>
+      {hint && <p className="text-[11px] text-muted-foreground mt-0.5">{hint}</p>}
     </div>
   );
 }
 
 function Dt({ k, v }: { k: string; v: string }) {
-  return (<><dt className="text-slate-500">{k}</dt><dd className="text-right font-medium text-slate-800">{v}</dd></>);
+  return (<><dt className="text-muted-foreground">{k}</dt><dd className="text-right font-medium text-foreground">{v}</dd></>);
 }
 
 export function Warnings({ items }: { items: string[] }) {
   return (
-    <ul className="px-4 py-3 border-t border-slate-100 text-xs text-amber-800 space-y-1">
+    <ul className="px-4 py-3 border-t border-border text-xs text-warning-foreground space-y-1">
       {items.map((w, i) => <li key={i} className="flex gap-1.5"><AlertTriangle className="h-3.5 w-3.5 shrink-0 mt-px" />{w}</li>)}
     </ul>
   );

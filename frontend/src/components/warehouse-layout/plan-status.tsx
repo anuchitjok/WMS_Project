@@ -25,9 +25,9 @@ function deciderName(approval?: LayoutApproval | null): string | null {
 }
 
 const TONE: Record<LayoutStatus, string> = {
-  DRAFT: 'border-slate-200 bg-slate-50 text-slate-600',
-  PENDING: 'border-amber-200 bg-amber-50 text-amber-800',
-  PUBLISHED: 'border-green-200 bg-green-50 text-green-800',
+  DRAFT: 'border-border bg-background text-foreground-secondary',
+  PENDING: 'border-warning-border bg-warning-subtle text-warning-foreground',
+  PUBLISHED: 'border-success-border bg-accent text-primary',
 };
 
 export function PlanStatusBar({
@@ -74,18 +74,18 @@ export function PlanStatusBar({
       <p className="min-w-[16rem] flex-1 text-xs">
         {hint}
         {status === 'DRAFT' && layout.rejectedReason && (
-          <span className="mt-0.5 block text-amber-800">{t(L.rejected, { reason: layout.rejectedReason })}</span>
+          <span className="mt-0.5 block text-warning-foreground">{t(L.rejected, { reason: layout.rejectedReason })}</span>
         )}
       </p>
 
       <div className="flex items-center gap-2">
         {onPreview3D && (
-          <Button variant="outline" size="sm" className="h-8 gap-1.5 bg-white text-xs" onClick={onPreview3D} title={L.preview3dHint}>
+          <Button variant="outline" size="sm" className="h-8 gap-1.5 bg-card text-xs" onClick={onPreview3D} title={L.preview3dHint}>
             <Box className="h-3.5 w-3.5" /> {L.preview3d}
           </Button>
         )}
         {canEdit && status === 'DRAFT' && (
-          <Button size="sm" className="h-8 gap-1.5 bg-green-600 text-xs text-white hover:bg-green-700"
+          <Button size="sm" className="h-8 gap-1.5 bg-primary text-xs text-white hover:bg-primary-hover"
             onClick={onSubmit} disabled={busy || isDirty}
             title={isDirty ? L.saveFirst : L.submit}>
             {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />}
@@ -94,11 +94,11 @@ export function PlanStatusBar({
         )}
         {canApprove && status === 'PENDING' && (
           <>
-            <Button variant="outline" size="sm" className="h-8 gap-1.5 bg-white text-xs"
+            <Button variant="outline" size="sm" className="h-8 gap-1.5 bg-card text-xs"
               onClick={() => { setNotes(''); setRejectOpen(true); }} disabled={busy}>
               <Undo2 className="h-3.5 w-3.5" /> {L.reject}
             </Button>
-            <Button size="sm" className="h-8 gap-1.5 bg-green-600 text-xs text-white hover:bg-green-700"
+            <Button size="sm" className="h-8 gap-1.5 bg-primary text-xs text-white hover:bg-primary-hover"
               onClick={() => onDecide(true)} disabled={busy || ownSubmission}
               title={ownSubmission ? L.ownSubmission : L.approve}>
               <CheckCircle2 className="h-3.5 w-3.5" /> {L.approve}
@@ -110,11 +110,11 @@ export function PlanStatusBar({
       <Dialog open={rejectOpen} onOpenChange={setRejectOpen}>
         <DialogContent className="w-full sm:max-w-md">
           <DialogHeader><DialogTitle>{L.rejectTitle}</DialogTitle></DialogHeader>
-          <p className="text-sm text-slate-500">{L.rejectHint}</p>
+          <p className="text-sm text-muted-foreground">{L.rejectHint}</p>
           <Textarea rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder={L.rejectPlaceholder} />
           <DialogFooter>
             <Button variant="outline" size="sm" onClick={() => setRejectOpen(false)}>{m.common.actions.cancel}</Button>
-            <Button size="sm" className="bg-amber-600 text-white hover:bg-amber-700"
+            <Button size="sm" className="bg-warning text-white hover:bg-warning"
               onClick={() => { setRejectOpen(false); onDecide(false, notes.trim() || undefined); }} disabled={busy}>
               {L.reject}
             </Button>

@@ -17,8 +17,8 @@ import { DeliveryMethodBadge } from './delivery-method-badge';
 function Field({ label, children, wide }: { label: string; children: ReactNode; wide?: boolean }) {
   return (
     <div className={wide ? 'col-span-2' : undefined}>
-      <p className="text-xs text-slate-500 mb-0.5">{label}</p>
-      <div className="text-sm text-slate-800 break-words">{children}</div>
+      <p className="text-xs text-muted-foreground mb-0.5">{label}</p>
+      <div className="text-sm text-foreground break-words">{children}</div>
     </div>
   );
 }
@@ -54,9 +54,9 @@ export function RequestDetailDrawer({
 
   return (
     <Sheet open={!!requestId} onOpenChange={(o) => { if (!o) onClose(); }}>
-      <SheetContent side="right" className="w-full sm:max-w-xl data-[side=right]:sm:max-w-xl gap-0 p-0 bg-white">
-        <SheetHeader className="border-b border-slate-200 px-5 py-4 pr-12">
-          <SheetTitle className="font-mono text-green-700 font-semibold">
+      <SheetContent side="right" className="w-full sm:max-w-xl data-[side=right]:sm:max-w-xl gap-0 p-0 bg-card">
+        <SheetHeader className="border-b border-border px-5 py-4 pr-12">
+          <SheetTitle className="font-mono text-primary font-semibold">
             {t(D.title, { ref: req?.refNumber ?? '' })}
           </SheetTitle>
           {req && (
@@ -71,7 +71,7 @@ export function RequestDetailDrawer({
 
         <div className="flex-1 overflow-y-auto px-5 py-4 space-y-5">
           {error ? (
-            <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>
+            <p className="rounded-lg border border-danger-border bg-danger-subtle px-3 py-2 text-sm text-danger-foreground">{error}</p>
           ) : !req ? (
             <div className="space-y-3">{[...Array(6)].map((_, i) => <Skeleton key={i} className="h-5 w-full" />)}</div>
           ) : (
@@ -79,7 +79,7 @@ export function RequestDetailDrawer({
               <div className="grid grid-cols-2 gap-x-4 gap-y-3">
                 <Field label={D.requester}>
                   {req.requester?.fullName ?? '—'}
-                  {req.requester?.email && <span className="block text-xs text-slate-500">{req.requester.email}</span>}
+                  {req.requester?.email && <span className="block text-xs text-muted-foreground">{req.requester.email}</span>}
                 </Field>
                 <Field label={D.department}>{req.department || req.requester?.department || '—'}</Field>
                 <Field label={D.rma}><span className="font-mono">{req.rmaCaseNumber ?? '—'}</span></Field>
@@ -96,8 +96,8 @@ export function RequestDetailDrawer({
                   return (
                     <Field label={D.shipTo} wide>
                       <span className="block">{[r.shipToName, r.shipToPhone].filter(Boolean).join(' · ') || '—'}</span>
-                      {line && <span className="block text-slate-600">{line}</span>}
-                      {r.shipToNote && <span className="block text-xs text-slate-500">{r.shipToNote}</span>}
+                      {line && <span className="block text-foreground-secondary">{line}</span>}
+                      {r.shipToNote && <span className="block text-xs text-muted-foreground">{r.shipToNote}</span>}
                     </Field>
                   );
                 })()}
@@ -106,37 +106,37 @@ export function RequestDetailDrawer({
               </div>
 
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 mb-2">{t(D.items, { count: items.length })}</p>
-                <div className="rounded-lg border border-slate-200 overflow-x-auto">
+                <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-2">{t(D.items, { count: items.length })}</p>
+                <div className="rounded-lg border border-border overflow-x-auto">
                   <table className="w-full text-sm">
                     <thead>
-                      <tr className="bg-slate-50 border-b border-slate-200">
-                        <th className="text-left px-3 py-2 text-xs font-medium uppercase tracking-wide text-slate-500">{D.sku}</th>
-                        <th className="text-left px-3 py-2 text-xs font-medium uppercase tracking-wide text-slate-500">{D.description}</th>
-                        <th className="text-left px-3 py-2 text-xs font-medium uppercase tracking-wide text-slate-500">{D.brand}</th>
-                        <th className="text-right px-3 py-2 text-xs font-medium uppercase tracking-wide text-slate-500">{D.qty}</th>
-                        <th className="text-right px-3 py-2 text-xs font-medium uppercase tracking-wide text-slate-500">{D.available}</th>
+                      <tr className="bg-background border-b border-border">
+                        <th className="text-left px-3 py-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">{D.sku}</th>
+                        <th className="text-left px-3 py-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">{D.description}</th>
+                        <th className="text-left px-3 py-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">{D.brand}</th>
+                        <th className="text-right px-3 py-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">{D.qty}</th>
+                        <th className="text-right px-3 py-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">{D.available}</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100">
+                    <tbody className="divide-y divide-border">
                       {items.map((it) => {
                         const avail = Number(it.availableQty ?? 0);
                         const need = Number(it.quantityRequested ?? 0);
                         const short = Math.max(0, need - avail);
                         return (
                           <tr key={it.id}>
-                            <td className="px-3 py-2 font-mono text-xs font-semibold text-slate-700 whitespace-nowrap">{it.product?.code ?? '—'}</td>
-                            <td className="px-3 py-2 text-slate-600">{it.product?.description || it.product?.name || '—'}</td>
-                            <td className="px-3 py-2 text-slate-600">{it.product?.brand?.name ?? '—'}</td>
+                            <td className="px-3 py-2 font-mono text-xs font-semibold text-foreground-secondary whitespace-nowrap">{it.product?.code ?? '—'}</td>
+                            <td className="px-3 py-2 text-foreground-secondary">{it.product?.description || it.product?.name || '—'}</td>
+                            <td className="px-3 py-2 text-foreground-secondary">{it.product?.brand?.name ?? '—'}</td>
                             <td className="px-3 py-2 text-right tabular-nums font-medium">{fmt.number(need)}</td>
                             <td className="px-3 py-2 text-right whitespace-nowrap">
-                              <span className="tabular-nums text-slate-700">{fmt.number(avail)}</span>
+                              <span className="tabular-nums text-foreground-secondary">{fmt.number(avail)}</span>
                               {short > 0 ? (
-                                <span className="ml-2 inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-xs text-amber-700">
+                                <span className="ml-2 inline-flex items-center gap-1 rounded-full border border-warning-border bg-warning-subtle px-2 py-0.5 text-xs text-warning-foreground">
                                   <AlertTriangle className="h-3 w-3" />{t(D.short, { n: fmt.number(short) })}
                                 </span>
                               ) : (
-                                <span className="ml-2 inline-flex items-center gap-1 rounded-full border border-green-200 bg-green-50 px-2 py-0.5 text-xs text-green-700">
+                                <span className="ml-2 inline-flex items-center gap-1 rounded-full border border-success-border bg-accent px-2 py-0.5 text-xs text-primary">
                                   <CheckCircle2 className="h-3 w-3" />{D.enough}
                                 </span>
                               )}
@@ -153,7 +153,7 @@ export function RequestDetailDrawer({
         </div>
 
         {req && footer && (
-          <SheetFooter className="border-t border-slate-200 px-5 py-3 flex-row justify-end gap-2">
+          <SheetFooter className="border-t border-border px-5 py-3 flex-row justify-end gap-2">
             {footer(req)}
           </SheetFooter>
         )}

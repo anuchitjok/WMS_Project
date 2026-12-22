@@ -78,27 +78,27 @@ export function levelOf(util: number, blocked: number, total: number): StatusLev
   return 'normal';
 }
 export const LEVEL_CFG: Record<StatusLevel, { label: string; pill: string; dot: string; bar: string }> = {
-  normal:   { label: 'Normal',   pill: 'bg-emerald-100 text-emerald-700', dot: 'bg-emerald-500', bar: 'bg-emerald-500' },
-  warning:  { label: 'Warning',  pill: 'bg-amber-100 text-amber-700',     dot: 'bg-amber-500',   bar: 'bg-amber-500' },
-  critical: { label: 'Critical', pill: 'bg-red-100 text-red-700',         dot: 'bg-red-500',     bar: 'bg-red-500' },
+  normal:   { label: 'Normal',   pill: 'bg-accent text-primary', dot: 'bg-primary', bar: 'bg-primary' },
+  warning:  { label: 'Warning',  pill: 'bg-warning-subtle text-warning-foreground',     dot: 'bg-warning',   bar: 'bg-warning' },
+  critical: { label: 'Critical', pill: 'bg-danger-subtle text-danger-foreground',         dot: 'bg-destructive',     bar: 'bg-destructive' },
 };
 
 // Heatmap color scale (Green=Available, Yellow=Medium, Orange=High, Red=Critical).
 export function heatCell(util: number, occupied: boolean) {
-  if (!occupied) return 'bg-emerald-100 border-emerald-200 text-emerald-700';
-  if (util >= 90) return 'bg-red-500 border-red-600 text-white';
-  if (util >= 60) return 'bg-orange-500 border-orange-600 text-white';
-  if (util >= 30) return 'bg-yellow-400 border-yellow-500 text-yellow-900';
-  return 'bg-emerald-500 border-emerald-600 text-white';
+  if (!occupied) return 'bg-accent border-success-border text-primary';
+  if (util >= 90) return 'bg-destructive border-destructive text-white';
+  if (util >= 60) return 'bg-warning border-warning-border text-white';
+  if (util >= 30) return 'bg-warning border-warning-border text-warning-foreground';
+  return 'bg-primary border-primary text-white';
 }
 
 export const SLOT_CFG: Record<SlotStatus, { label: string; pill: string }> = {
-  EMPTY:      { label: 'Available',  pill: 'bg-emerald-100 text-emerald-700' },
-  OCCUPIED:   { label: 'Occupied',   pill: 'bg-amber-100 text-amber-700' },
-  RESERVED:   { label: 'Reserved',   pill: 'bg-yellow-100 text-yellow-700' },
-  QUARANTINE: { label: 'On Hold',    pill: 'bg-purple-100 text-purple-700' },
-  RTV:        { label: 'RTV',        pill: 'bg-orange-100 text-orange-700' },
-  BLOCKED:    { label: 'Blocked',    pill: 'bg-red-100 text-red-700' },
+  EMPTY:      { label: 'Available',  pill: 'bg-accent text-primary' },
+  OCCUPIED:   { label: 'Occupied',   pill: 'bg-warning-subtle text-warning-foreground' },
+  RESERVED:   { label: 'Reserved',   pill: 'bg-warning-subtle text-warning-foreground' },
+  QUARANTINE: { label: 'On Hold',    pill: 'bg-info-subtle text-info-foreground' },
+  RTV:        { label: 'RTV',        pill: 'bg-warning-subtle text-warning-foreground' },
+  BLOCKED:    { label: 'Blocked',    pill: 'bg-danger-subtle text-danger-foreground' },
 };
 
 // SVG-friendly twin of heatCell above, for the Floor Plan canvas. The

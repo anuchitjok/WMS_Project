@@ -29,8 +29,8 @@ function humanAction(action: string) {
 
 // A calm accent for the action word — red only for clearly destructive actions.
 function actionTone(action: string) {
-  if (/REJECT|CANCEL|DELETE|DEACTIVAT|SCRAP|DOA|FAIL/.test(action)) return 'text-red-600';
-  return 'text-slate-800';
+  if (/REJECT|CANCEL|DELETE|DEACTIVAT|SCRAP|DOA|FAIL/.test(action)) return 'text-danger-foreground';
+  return 'text-foreground';
 }
 
 const PAGE_SIZE = 50;
@@ -79,104 +79,104 @@ export default function AuditPage() {
     <div className="p-6 space-y-5">
       <PageHeader title="Audit Trail" subtitle="Every recorded action — who did what, and when" icon={ScrollText} />
 
-      <div role="tablist" className="inline-flex rounded-lg border border-slate-200 bg-white p-1 text-sm">
+      <div role="tablist" className="inline-flex rounded-lg border border-border bg-card p-1 text-sm">
         {([['trail', 'Audit trail'], ['timeline', 'Transaction timeline']] as const).map(([k, l]) => (
           <button key={k} role="tab" aria-selected={view === k} onClick={() => setView(k)}
-            className={cn('px-3 py-1.5 rounded-md', view === k ? 'bg-green-50 text-green-700 font-medium' : 'text-slate-600 hover:text-slate-800')}>{l}</button>
+            className={cn('px-3 py-1.5 rounded-md', view === k ? 'bg-accent text-primary font-medium' : 'text-foreground-secondary hover:text-foreground')}>{l}</button>
         ))}
       </div>
 
       {view === 'timeline' ? <TransactionTimeline humanAction={humanAction} /> : (<>
       {/* Filter bar */}
-      <div className="flex flex-wrap items-end gap-3 bg-white rounded-xl border border-slate-200 shadow-sm p-4">
+      <div className="flex flex-wrap items-end gap-3 bg-card rounded-xl border border-border shadow-sm p-4">
         <div className="space-y-1 flex-1 min-w-[200px]">
-          <label className="text-xs text-slate-500">Search</label>
+          <label className="text-xs text-muted-foreground">Search</label>
           <div className="relative">
-            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input value={q} onChange={(e) => { setPage(1); setQ(e.target.value); }} placeholder="Reference, detail, action…" className="pl-8" />
           </div>
         </div>
         <div className="space-y-1 min-w-[150px]">
-          <label className="text-xs text-slate-500">Show</label>
+          <label className="text-xs text-muted-foreground">Show</label>
           <select value={category} onChange={(e) => { setPage(1); setAction(''); setCategory(e.target.value as typeof category); }}
-            className="h-9 w-full rounded-md border border-slate-300 bg-white px-2 text-sm text-slate-700 focus:border-green-500 focus:outline-none">
+            className="h-9 w-full rounded-md border border-border-strong bg-card px-2 text-sm text-foreground-secondary focus:ring-ring focus:outline-none">
             <option value="transactions">Transactions</option>
             <option value="notifications">Notifications sent</option>
             <option value="all">Everything</option>
           </select>
         </div>
         <div className="space-y-1 min-w-[170px]">
-          <label className="text-xs text-slate-500">Action</label>
+          <label className="text-xs text-muted-foreground">Action</label>
           <select value={action} onChange={(e) => { setPage(1); setAction(e.target.value); }}
-            className="h-9 w-full rounded-md border border-slate-300 bg-white px-2 text-sm text-slate-700 focus:border-green-500 focus:outline-none">
+            className="h-9 w-full rounded-md border border-border-strong bg-card px-2 text-sm text-foreground-secondary focus:ring-ring focus:outline-none">
             <option value="">All actions</option>
             {actions.map((a) => <option key={a} value={a}>{humanAction(a)}</option>)}
           </select>
         </div>
         <div className="space-y-1 min-w-[150px]">
-          <label className="text-xs text-slate-500">Entity</label>
+          <label className="text-xs text-muted-foreground">Entity</label>
           <select value={entityType} onChange={(e) => { setPage(1); setEntityType(e.target.value); }}
-            className="h-9 w-full rounded-md border border-slate-300 bg-white px-2 text-sm text-slate-700 focus:border-green-500 focus:outline-none">
+            className="h-9 w-full rounded-md border border-border-strong bg-card px-2 text-sm text-foreground-secondary focus:ring-ring focus:outline-none">
             <option value="">All entities</option>
             {entityTypes.map((t) => <option key={t} value={t}>{t}</option>)}
           </select>
         </div>
         <div className="space-y-1">
-          <label className="text-xs text-slate-500">From</label>
+          <label className="text-xs text-muted-foreground">From</label>
           <Input type="date" value={from} onChange={(e) => { setPage(1); setFrom(e.target.value); }} className="w-[150px]" />
         </div>
         <div className="space-y-1">
-          <label className="text-xs text-slate-500">To</label>
+          <label className="text-xs text-muted-foreground">To</label>
           <Input type="date" value={to} onChange={(e) => { setPage(1); setTo(e.target.value); }} className="w-[150px]" />
         </div>
         <Button variant="outline" onClick={() => load()} disabled={loading} className="gap-1.5">
           <RefreshCw className={loading ? 'h-4 w-4 animate-spin' : 'h-4 w-4'} /> Refresh
         </Button>
         {hasFilters && (
-          <Button variant="ghost" onClick={clearFilters} className="gap-1.5 text-slate-500">
+          <Button variant="ghost" onClick={clearFilters} className="gap-1.5 text-muted-foreground">
             <X className="h-4 w-4" /> Clear
           </Button>
         )}
       </div>
 
-      <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-        <div className="flex items-center justify-between px-4 py-3 border-b border-slate-100">
-          <span className="text-sm text-slate-500">{loading ? 'Loading…' : `${total} record${total === 1 ? '' : 's'}`}</span>
+      <div className="bg-card rounded-xl border border-border shadow-sm overflow-hidden">
+        <div className="flex items-center justify-between px-4 py-3 border-b border-border">
+          <span className="text-sm text-muted-foreground">{loading ? 'Loading…' : `${total} record${total === 1 ? '' : 's'}`}</span>
         </div>
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-slate-200 bg-slate-50">
-              <th className="text-left px-4 py-3 text-xs uppercase tracking-wide font-medium text-slate-500">Action</th>
-              <th className="text-left px-4 py-3 text-xs uppercase tracking-wide font-medium text-slate-500">User</th>
-              <th className="text-left px-4 py-3 text-xs uppercase tracking-wide font-medium text-slate-500">Entity</th>
-              <th className="text-left px-4 py-3 text-xs uppercase tracking-wide font-medium text-slate-500">Detail</th>
-              <th className="text-left px-4 py-3 text-xs uppercase tracking-wide font-medium text-slate-500">Time</th>
+            <tr className="border-b border-border bg-background">
+              <th className="text-left px-4 py-3 text-xs uppercase tracking-wide font-medium text-muted-foreground">Action</th>
+              <th className="text-left px-4 py-3 text-xs uppercase tracking-wide font-medium text-muted-foreground">User</th>
+              <th className="text-left px-4 py-3 text-xs uppercase tracking-wide font-medium text-muted-foreground">Entity</th>
+              <th className="text-left px-4 py-3 text-xs uppercase tracking-wide font-medium text-muted-foreground">Detail</th>
+              <th className="text-left px-4 py-3 text-xs uppercase tracking-wide font-medium text-muted-foreground">Time</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100">
+          <tbody className="divide-y divide-border">
             {loading ? (
               [...Array(8)].map((_, i) => (
                 <tr key={i}>{[...Array(5)].map((_, j) => <td key={j} className="px-4 py-3"><Skeleton className="h-4" /></td>)}</tr>
               ))
             ) : logs.length === 0 ? (
-              <tr><td colSpan={5} className="px-4 py-12 text-center text-slate-400">No audit records match these filters</td></tr>
+              <tr><td colSpan={5} className="px-4 py-12 text-center text-muted-foreground">No audit records match these filters</td></tr>
             ) : logs.map((log) => (
-              <tr key={log.id} className="hover:bg-slate-50">
+              <tr key={log.id} className="hover:bg-muted">
                 <td className={`px-4 py-3 font-medium ${actionTone(log.action)}`}>{humanAction(log.action)}</td>
-                <td className="px-4 py-3 text-slate-600">{log.user?.fullName ?? 'System'}</td>
-                <td className="px-4 py-3 text-sm text-slate-500">{log.entityType ?? '—'}</td>
-                <td className="px-4 py-3 text-sm text-slate-600 max-w-md">
+                <td className="px-4 py-3 text-foreground-secondary">{log.user?.fullName ?? 'System'}</td>
+                <td className="px-4 py-3 text-sm text-muted-foreground">{log.entityType ?? '—'}</td>
+                <td className="px-4 py-3 text-sm text-foreground-secondary max-w-md">
                   <p className="truncate" title={log.detail ?? ''}>{log.detail ?? '—'}</p>
                   <ChangesList changes={log.changes} />
                 </td>
-                <td className="px-4 py-3 text-sm text-slate-500 whitespace-nowrap">{formatDate(log.createdAt)}</td>
+                <td className="px-4 py-3 text-sm text-muted-foreground whitespace-nowrap">{formatDate(log.createdAt)}</td>
               </tr>
             ))}
           </tbody>
         </table>
         {totalPages > 1 && (
-          <div className="flex items-center justify-between px-4 py-3 border-t border-slate-100">
-            <span className="text-sm text-slate-500">Page {page} of {totalPages}</span>
+          <div className="flex items-center justify-between px-4 py-3 border-t border-border">
+            <span className="text-sm text-muted-foreground">Page {page} of {totalPages}</span>
             <div className="flex gap-2">
               <Button variant="outline" size="sm" disabled={page === 1} onClick={() => setPage((p) => p - 1)}>Previous</Button>
               <Button variant="outline" size="sm" disabled={page >= totalPages} onClick={() => setPage((p) => p + 1)}>Next</Button>

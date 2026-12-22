@@ -46,33 +46,33 @@ export function MrpParameters() {
   return (
     <div className="space-y-4">
       {res && (
-        <p className="text-sm text-slate-600">{res.summary.withParameters} of {res.summary.products} materials have planning parameters · {res.summary.withIssues} need attention</p>
+        <p className="text-sm text-foreground-secondary">{res.summary.withParameters} of {res.summary.products} materials have planning parameters · {res.summary.withIssues} need attention</p>
       )}
       <div className="flex flex-wrap items-center gap-2">
         <div className="relative">
-          <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-slate-400" />
+          <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
           <input className={`${SELECT} pl-8 w-64`} placeholder="SKU or name" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} />
         </div>
-        <label className="flex items-center gap-2 text-sm text-slate-600"><input type="checkbox" checked={missingOnly} onChange={(e) => { setMissingOnly(e.target.checked); setPage(1); }} /> Only missing or invalid</label>
+        <label className="flex items-center gap-2 text-sm text-foreground-secondary"><input type="checkbox" checked={missingOnly} onChange={(e) => { setMissingOnly(e.target.checked); setPage(1); }} /> Only missing or invalid</label>
       </div>
-      <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+      <div className="bg-card rounded-xl border border-border shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead className={THEAD}><tr className={THEAD_ROW}><th className={TH}>SKU</th><th className={TH}>Planning</th><th className={`${TH} text-right`}>Lead time</th><th className={`${TH} text-right`}>Safety</th><th className={`${TH} text-right`}>MOQ / multiple</th><th className={`${TH} text-right`}>Suppliers</th><th className={TH}>Needs attention</th><th className={TH} /></tr></thead>
-            <tbody className="divide-y divide-slate-50">
+            <tbody className="divide-y divide-border">
               {!res ? [...Array(5)].map((_, i) => <tr key={i}><td colSpan={8} className="px-4 py-3"><Skeleton className="h-6" /></td></tr>)
-                : res.data.length === 0 ? <tr><td colSpan={8} className="px-4 py-10 text-center text-slate-400">No materials</td></tr>
+                : res.data.length === 0 ? <tr><td colSpan={8} className="px-4 py-10 text-center text-muted-foreground">No materials</td></tr>
                 : res.data.map((r: any) => (
                   <tr key={r.product.id}>
-                    <td className={TD}><div className="font-mono text-slate-800">{r.product.code}</div><div className="text-xs text-slate-500 truncate max-w-[240px]">{r.product.name}</div></td>
-                    <td className={TD}>{!r.current ? <Pill>Not set</Pill> : r.current.planningEnabled ? <Pill tone="green">On</Pill> : <Pill>Off</Pill>}{r.warehouseOverrides > 0 && <span className="text-xs text-slate-400 ml-1">+{r.warehouseOverrides} warehouse</span>}</td>
+                    <td className={TD}><div className="font-mono text-foreground">{r.product.code}</div><div className="text-xs text-muted-foreground truncate max-w-[240px]">{r.product.name}</div></td>
+                    <td className={TD}>{!r.current ? <Pill>Not set</Pill> : r.current.planningEnabled ? <Pill tone="green">On</Pill> : <Pill>Off</Pill>}{r.warehouseOverrides > 0 && <span className="text-xs text-muted-foreground ml-1">+{r.warehouseOverrides} warehouse</span>}</td>
                     <td className={`${TD} text-right`}>{r.current?.leadTimeDays ?? '—'}</td>
                     <td className={`${TD} text-right`}>{fmtQty(r.current?.safetyStock)}</td>
                     <td className={`${TD} text-right`}>{fmtQty(r.current?.moq)} / {fmtQty(r.current?.orderMultiple)}</td>
                     <td className={`${TD} text-right`}>{r.suppliers}</td>
                     <td className={`${TD} text-xs`}>
                       {r.missing.map((m: string) => <span key={m} className="mr-1"><Pill tone="amber">{m}</Pill></span>)}
-                      {r.issues.length > 0 && <div className="text-amber-700 mt-1">{r.issues.join(' · ')}</div>}
+                      {r.issues.length > 0 && <div className="text-warning-foreground mt-1">{r.issues.join(' · ')}</div>}
                     </td>
                     <td className={`${TD} text-right`}><Button size="sm" variant="outline" className="h-7" onClick={() => setOpen(r.product)}>Manage</Button></td>
                   </tr>
@@ -174,11 +174,11 @@ function MaterialDialog({ product, onClose }: { product: any; onClose: () => voi
                 </>
               )}
             </div>
-            <Field label="Notes"><textarea className="w-full rounded-md border border-slate-200 px-3 py-2 text-sm" rows={2} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></Field>
+            <Field label="Notes"><textarea className="w-full rounded-md border border-border px-3 py-2 text-sm" rows={2} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></Field>
             <ErrorList errors={errors} />
             <DialogFooter>
               <Button variant="outline" onClick={() => { setForm(null); setErrors([]); }}>Back</Button>
-              <Button className="bg-green-600 hover:bg-green-700 text-white" onClick={saveParams}>Save new version</Button>
+              <Button className="bg-primary hover:bg-primary-hover text-white" onClick={saveParams}>Save new version</Button>
             </DialogFooter>
           </div>
         ) : sup ? (
@@ -205,27 +205,27 @@ function MaterialDialog({ product, onClose }: { product: any; onClose: () => voi
                 </>
               )}
             </div>
-            <div className="flex gap-4 text-sm text-slate-700">
+            <div className="flex gap-4 text-sm text-foreground-secondary">
               <label className="flex items-center gap-2"><input type="checkbox" checked={!!sup.isApproved} onChange={(e) => setSup({ ...sup, isApproved: e.target.checked })} /> Approved supplier</label>
               <label className="flex items-center gap-2"><input type="checkbox" checked={!!sup.isPreferred} onChange={(e) => setSup({ ...sup, isPreferred: e.target.checked })} /> Preferred</label>
               <label className="flex items-center gap-2"><input type="checkbox" checked={sup.isActive !== false} onChange={(e) => setSup({ ...sup, isActive: e.target.checked })} /> Active</label>
             </div>
-            <p className="text-xs text-slate-500">Only active, approved suppliers are used in planning. Prices are used only while valid and are never converted between currencies.</p>
+            <p className="text-xs text-muted-foreground">Only active, approved suppliers are used in planning. Prices are used only while valid and are never converted between currencies.</p>
             <ErrorList errors={errors} />
             <DialogFooter>
               <Button variant="outline" onClick={() => { setSup(null); setErrors([]); }}>Back</Button>
-              <Button className="bg-green-600 hover:bg-green-700 text-white" disabled={!sup.vendorId} onClick={saveSupplier}>Save supplier</Button>
+              <Button className="bg-primary hover:bg-primary-hover text-white" disabled={!sup.vendorId} onClick={saveSupplier}>Save supplier</Button>
             </DialogFooter>
           </div>
         ) : (
           <div className="space-y-4">
-            <Section title="Parameter versions" action={<Button size="sm" className="bg-green-600 hover:bg-green-700 text-white h-8" onClick={() => { setFormWarehouse(''); setForm(toForm(current(null))); }}>New version</Button>}>
+            <Section title="Parameter versions" action={<Button size="sm" className="bg-primary hover:bg-primary-hover text-white h-8" onClick={() => { setFormWarehouse(''); setForm(toForm(current(null))); }}>New version</Button>}>
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead className={THEAD}><tr className={THEAD_ROW}><th className={TH}>Applies to</th><th className={TH}>Effective</th><th className={TH}>Planning</th><th className={`${TH} text-right`}>Lead time</th><th className={`${TH} text-right`}>Safety</th><th className={`${TH} text-right`}>MOQ / mult.</th><th className={`${TH} text-right`}>Min / max</th>{canSeeCost && <th className={`${TH} text-right`}>Cost</th>}</tr></thead>
-                  <tbody className="divide-y divide-slate-50">
-                    {hist.rows.length === 0 ? <tr><td colSpan={8} className="px-4 py-6 text-center text-slate-400">No parameters yet</td></tr> : hist.rows.map((r: any) => (
-                      <tr key={r.id} className={r.effectiveTo && new Date(r.effectiveTo) <= new Date() ? 'text-slate-400' : ''}>
+                  <tbody className="divide-y divide-border">
+                    {hist.rows.length === 0 ? <tr><td colSpan={8} className="px-4 py-6 text-center text-muted-foreground">No parameters yet</td></tr> : hist.rows.map((r: any) => (
+                      <tr key={r.id} className={r.effectiveTo && new Date(r.effectiveTo) <= new Date() ? 'text-muted-foreground' : ''}>
                         <td className={TD}>{whName(r.warehouseId)}</td>
                         <td className={TD}>{fmtDate(r.effectiveFrom)} → {r.effectiveTo ? fmtDate(r.effectiveTo) : 'open'}</td>
                         <td className={TD}>{r.planningEnabled ? 'On' : 'Off'} · {r.lotSizing === 'MIN_MAX' ? 'Min/Max' : 'Lot-for-lot'}</td>
@@ -243,14 +243,14 @@ function MaterialDialog({ product, onClose }: { product: any; onClose: () => voi
             <Section title="Suppliers" action={<Button size="sm" variant="outline" className="h-8" onClick={() => setSup({ isApproved: false, isPreferred: false, isActive: true })}>Add supplier</Button>}>
               <table className="w-full text-sm">
                 <thead className={THEAD}><tr className={THEAD_ROW}><th className={TH}>Supplier</th><th className={TH}>Status</th><th className={`${TH} text-right`}>Lead time</th><th className={`${TH} text-right`}>MOQ / mult.</th>{canSeeCost && <th className={`${TH} text-right`}>Price</th>}<th className={TH} /></tr></thead>
-                <tbody className="divide-y divide-slate-50">
-                  {suppliers.length === 0 ? <tr><td colSpan={6} className="px-4 py-6 text-center text-slate-400">No suppliers recorded for this material</td></tr> : suppliers.map((s) => (
+                <tbody className="divide-y divide-border">
+                  {suppliers.length === 0 ? <tr><td colSpan={6} className="px-4 py-6 text-center text-muted-foreground">No suppliers recorded for this material</td></tr> : suppliers.map((s) => (
                     <tr key={s.id}>
-                      <td className={TD}>{s.vendor?.name ?? s.vendorId}{s.supplierPartNumber && <div className="text-xs text-slate-400">{s.supplierPartNumber}</div>}</td>
+                      <td className={TD}>{s.vendor?.name ?? s.vendorId}{s.supplierPartNumber && <div className="text-xs text-muted-foreground">{s.supplierPartNumber}</div>}</td>
                       <td className={TD}><div className="flex gap-1">{s.isPreferred && <Pill tone="green">Preferred</Pill>}{s.isApproved ? <Pill>Approved</Pill> : <Pill tone="amber">Not approved</Pill>}{!s.isActive && <Pill>Inactive</Pill>}</div></td>
                       <td className={`${TD} text-right`}>{s.leadTimeDays ?? '—'}</td>
                       <td className={`${TD} text-right`}>{fmtQty(s.moq)} / {fmtQty(s.orderMultiple)}</td>
-                      {canSeeCost && <td className={`${TD} text-right`}>{fmtMoney(s.unitPrice, s.currency)}{s.priceValidTo && <div className="text-xs text-slate-400">to {fmtDate(s.priceValidTo)}</div>}</td>}
+                      {canSeeCost && <td className={`${TD} text-right`}>{fmtMoney(s.unitPrice, s.currency)}{s.priceValidTo && <div className="text-xs text-muted-foreground">to {fmtDate(s.priceValidTo)}</div>}</td>}
                       <td className={`${TD} text-right`}><Button size="sm" variant="outline" className="h-7" onClick={() => setSup({ ...s })}>Edit</Button></td>
                     </tr>
                   ))}
@@ -266,5 +266,5 @@ function MaterialDialog({ product, onClose }: { product: any; onClose: () => voi
 
 function ErrorList({ errors }: { errors: string[] }) {
   if (!errors.length) return null;
-  return <ul className="text-xs text-red-600 bg-red-50 border border-red-200 rounded-md px-3 py-2 list-disc list-inside space-y-0.5">{errors.map((e, i) => <li key={i}>{e}</li>)}</ul>;
+  return <ul className="text-xs text-danger-foreground bg-danger-subtle border border-danger-border rounded-md px-3 py-2 list-disc list-inside space-y-0.5">{errors.map((e, i) => <li key={i}>{e}</li>)}</ul>;
 }

@@ -16,15 +16,15 @@ export function AppHeader() {
   const { m } = useT();
 
   return (
-    <header className="sticky top-0 z-30 hidden lg:flex h-16 flex-shrink-0 items-center gap-4 border-b border-slate-200 bg-white/95 px-6 backdrop-blur supports-[backdrop-filter]:bg-white/80">
+    <header className="sticky top-0 z-30 hidden lg:flex h-16 flex-shrink-0 items-center gap-4 border-b border-border bg-card/95 px-6 backdrop-blur supports-[backdrop-filter]:bg-card/80">
       {/* Search */}
       <div className="relative w-full max-w-md">
-        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
         <input
           type="search"
           placeholder={m.common.search.placeholder}
           aria-label={m.common.actions.search}
-          className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 pl-9 pr-3 text-sm text-slate-700 placeholder:text-slate-400 transition-colors outline-none focus:border-green-500 focus:bg-white focus:ring-2 focus:ring-green-500/20"
+          className="h-10 w-full rounded-xl border border-border bg-background pl-9 pr-3 text-sm text-foreground-secondary placeholder:text-muted-foreground transition-colors outline-none focus:ring-ring focus:bg-card focus:ring-2 focus:ring-ring/20"
         />
       </div>
 
@@ -32,16 +32,16 @@ export function AppHeader() {
         <LanguageSwitcher />
         <NotificationBell />
 
-        <div className="mx-1 h-8 w-px bg-slate-200" aria-hidden="true" />
+        <div className="mx-1 h-8 w-px bg-border" aria-hidden="true" />
 
         {/* User profile */}
         <div className="flex items-center gap-3 rounded-xl px-2 py-1.5">
           <div className="hidden text-right sm:block">
-            <p className="text-sm font-semibold leading-tight text-slate-900">{user?.fullName}</p>
-            <p className="text-xs leading-tight text-slate-400">{labelOf(m.nav.roles, user?.role)}</p>
+            <p className="text-sm font-semibold leading-tight text-foreground">{user?.fullName}</p>
+            <p className="text-xs leading-tight text-muted-foreground">{labelOf(m.nav.roles, user?.role)}</p>
           </div>
           <Avatar className="h-9 w-9">
-            <AvatarFallback className="bg-green-600 text-xs font-bold text-white">
+            <AvatarFallback className="bg-primary text-xs font-bold text-white">
               {user?.fullName?.slice(0, 2).toUpperCase() ?? 'WM'}
             </AvatarFallback>
           </Avatar>

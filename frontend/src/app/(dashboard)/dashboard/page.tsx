@@ -55,7 +55,7 @@ type View = 'operations' | 'space';
 
 export default function DashboardPage() {
   return (
-    <Suspense fallback={<div className="min-h-full bg-slate-50 p-3 sm:p-5"><Skeleton className="h-[600px] rounded-xl" /></div>}>
+    <Suspense fallback={<div className="min-h-full bg-background p-3 sm:p-5"><Skeleton className="h-[600px] rounded-xl" /></div>}>
       <DashboardShell />
     </Suspense>
   );
@@ -75,7 +75,7 @@ function DashboardShell() {
   ];
 
   return (
-    <div className="min-h-full space-y-4 bg-slate-50 p-3 sm:p-5">
+    <div className="min-h-full space-y-4 bg-background p-3 sm:p-5">
       <div role="tablist" aria-label={T.ariaLabel} className="grid grid-cols-2 gap-2 sm:max-w-3xl">
         {tabs.map((tab) => {
           const active = view === tab.value;
@@ -90,13 +90,13 @@ function DashboardShell() {
               onClick={() => setView(tab.value)}
               className={cn(
                 'flex min-w-0 items-start gap-2.5 rounded-xl border px-3 py-2.5 text-left transition-colors',
-                active ? 'border-green-600 bg-white shadow-sm ring-1 ring-green-600' : 'border-slate-200 bg-white/60 hover:bg-white',
+                active ? 'border-primary bg-card shadow-sm ring-1 ring-ring' : 'border-border bg-card/60 hover:bg-card',
               )}
             >
-              <tab.icon className={cn('mt-0.5 h-4 w-4 shrink-0', active ? 'text-green-600' : 'text-slate-400')} aria-hidden />
+              <tab.icon className={cn('mt-0.5 h-4 w-4 shrink-0', active ? 'text-primary' : 'text-muted-foreground')} aria-hidden />
               <span className="min-w-0">
-                <span className={cn('block text-sm font-semibold leading-tight', active ? 'text-slate-900' : 'text-slate-600')}>{tab.label}</span>
-                <span className="mt-0.5 block text-xs leading-snug text-slate-500">{tab.desc}</span>
+                <span className={cn('block text-sm font-semibold leading-tight', active ? 'text-foreground' : 'text-foreground-secondary')}>{tab.label}</span>
+                <span className="mt-0.5 block text-xs leading-snug text-muted-foreground">{tab.desc}</span>
               </span>
             </button>
           );
@@ -159,13 +159,13 @@ function OperationsControlTower() {
       {/* Header + filters */}
       <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
         <div className="flex min-w-0 items-center gap-3">
-          <span className="hidden h-11 w-11 shrink-0 place-items-center rounded-xl bg-green-600 text-white shadow-sm sm:grid">
+          <span className="hidden h-11 w-11 shrink-0 place-items-center rounded-xl bg-primary text-white shadow-sm sm:grid">
             <LayoutDashboard className="h-5 w-5" />
           </span>
           <div className="min-w-0">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-green-700">{m.dashboard.company}</p>
-            <h1 className="text-xl font-bold leading-tight text-slate-900 sm:text-2xl">{C.title}</h1>
-            <p className="text-xs text-slate-500 sm:text-sm">{C.subtitle} · {fmt.dateLong(new Date())}</p>
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-primary">{m.dashboard.company}</p>
+            <h1 className="text-xl font-bold leading-tight text-foreground sm:text-2xl">{C.title}</h1>
+            <p className="text-xs text-muted-foreground sm:text-sm">{C.subtitle} · {fmt.dateLong(new Date())}</p>
           </div>
         </div>
 
@@ -177,12 +177,12 @@ function OperationsControlTower() {
           <FilterSelect icon={CalendarRange} label={C.filters.period} value={p.range} onChange={(v) => update({ range: v as DashboardRange })}>
             {RANGES.map((r) => <option key={r} value={r}>{C.range[r]}</option>)}
           </FilterSelect>
-          <Button variant="outline" size="sm" className="h-9 gap-1.5 bg-white" onClick={() => prefs && load(prefs)} disabled={busy}>
+          <Button variant="outline" size="sm" className="h-9 gap-1.5 bg-card" onClick={() => prefs && load(prefs)} disabled={busy}>
             <RefreshCw className={cn('h-4 w-4', busy && 'animate-spin')} /> {m.common.actions.refresh}
           </Button>
           {overview && (
-            <span className="flex h-9 items-center gap-1.5 rounded-md border border-slate-200 bg-white px-2.5 text-xs text-slate-600">
-              <span className={cn('h-2 w-2 rounded-full', error ? 'bg-amber-500' : 'bg-emerald-500')} />
+            <span className="flex h-9 items-center gap-1.5 rounded-md border border-border bg-card px-2.5 text-xs text-foreground-secondary">
+              <span className={cn('h-2 w-2 rounded-full', error ? 'bg-warning' : 'bg-primary')} />
               {t(C.updated, { time: fmt.time(overview.generatedAt) })}
             </span>
           )}
@@ -191,14 +191,14 @@ function OperationsControlTower() {
 
       {error && (
         overview ? (
-          <div className="flex items-center gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">
+          <div className="flex items-center gap-2 rounded-lg border border-warning-border bg-warning-subtle px-3 py-2 text-sm text-warning-foreground">
             <TriangleAlert className="h-4 w-4 shrink-0" /> {C.partialError}
             <button type="button" className="ml-auto font-medium underline" onClick={() => prefs && load(prefs)}>{C.retry}</button>
           </div>
         ) : !busy && (
-          <div className="flex flex-col items-center gap-3 rounded-xl border border-red-200 bg-white py-14 text-center">
-            <TriangleAlert className="h-8 w-8 text-red-500" />
-            <p className="text-sm text-slate-700">{C.loadError}</p>
+          <div className="flex flex-col items-center gap-3 rounded-xl border border-danger-border bg-card py-14 text-center">
+            <TriangleAlert className="h-8 w-8 text-danger-foreground" />
+            <p className="text-sm text-foreground-secondary">{C.loadError}</p>
             <Button size="sm" onClick={() => prefs && load(prefs)}>{C.retry}</Button>
           </div>
         )
@@ -256,8 +256,8 @@ function FilterSelect({
   children: React.ReactNode;
 }) {
   return (
-    <label className="relative flex h-9 min-w-0 items-center rounded-md border border-slate-200 bg-white pl-2.5 text-sm text-slate-700 shadow-xs focus-within:ring-2 focus-within:ring-green-600/30">
-      <Icon className="h-4 w-4 shrink-0 text-slate-400" aria-hidden />
+    <label className="relative flex h-9 min-w-0 items-center rounded-md border border-border bg-card pl-2.5 text-sm text-foreground-secondary shadow-xs focus-within:ring-2 focus-within:ring-ring/30">
+      <Icon className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
       <span className="sr-only">{label}</span>
       <select
         value={value}
@@ -266,7 +266,7 @@ function FilterSelect({
       >
         {children}
       </select>
-      <svg className="pointer-events-none absolute right-2 h-4 w-4 text-slate-400" viewBox="0 0 20 20" fill="currentColor" aria-hidden>
+      <svg className="pointer-events-none absolute right-2 h-4 w-4 text-muted-foreground" viewBox="0 0 20 20" fill="currentColor" aria-hidden>
         <path fillRule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.06l3.71-3.83a.75.75 0 111.08 1.04l-4.25 4.39a.75.75 0 01-1.08 0L5.21 8.27a.75.75 0 01.02-1.06z" clipRule="evenodd" />
       </svg>
     </label>

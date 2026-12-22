@@ -152,19 +152,19 @@ export function PickList({
           }}
           onKeyDown={onKey}
           className={cn(
-            'w-full rounded-lg border border-slate-200 bg-white px-3 py-2 pr-16 text-sm outline-none',
-            'focus:border-green-500 focus:ring-2 focus:ring-green-500/20',
-            'disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-400',
+            'w-full rounded-lg border border-border bg-card px-3 py-2 pr-16 text-sm outline-none',
+            'focus:ring-ring focus:ring-2 focus:ring-ring/20',
+            'disabled:cursor-not-allowed disabled:bg-background disabled:text-muted-foreground',
           )}
         />
-        <div className="pointer-events-none absolute inset-y-0 right-2 flex items-center gap-1 text-slate-400">
+        <div className="pointer-events-none absolute inset-y-0 right-2 flex items-center gap-1 text-muted-foreground">
           {loading && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
           {chosen && !disabled && (
             <button
               type="button"
               aria-label={clearLabel}
               title={clearLabel}
-              className="pointer-events-auto rounded p-0.5 hover:bg-slate-100 hover:text-slate-600"
+              className="pointer-events-auto rounded p-0.5 hover:bg-muted hover:text-foreground-secondary"
               onClick={() => {
                 onChange('');
                 setQ('');
@@ -183,10 +183,10 @@ export function PickList({
         <ul
           id={listId}
           role="listbox"
-          className="absolute z-50 mt-1 max-h-60 w-full overflow-y-auto rounded-lg border border-slate-200 bg-white py-1 shadow-lg"
+          className="absolute z-50 mt-1 max-h-60 w-full overflow-y-auto rounded-lg border border-border bg-card py-1 shadow-lg"
         >
           {shown.length === 0 ? (
-            <li className="px-3 py-2 text-xs text-slate-500">
+            <li className="px-3 py-2 text-xs text-muted-foreground">
               {loading ? '…' : empty}
             </li>
           ) : (
@@ -201,26 +201,26 @@ export function PickList({
                 onClick={() => pick(i)}
                 className={cn(
                   'flex cursor-pointer items-start gap-2 px-3 py-1.5 text-sm',
-                  n === active && !i.disabled && 'bg-green-50',
+                  n === active && !i.disabled && 'bg-accent',
                   i.disabled && 'cursor-not-allowed opacity-50',
                 )}
               >
                 <Check
                   className={cn(
-                    'mt-0.5 h-3.5 w-3.5 shrink-0 text-green-600',
+                    'mt-0.5 h-3.5 w-3.5 shrink-0 text-primary',
                     i.id === value ? 'opacity-100' : 'opacity-0',
                   )}
                 />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate">{i.label}</span>
                   {i.hint && (
-                    <span className="block truncate text-xs text-slate-500">
+                    <span className="block truncate text-xs text-muted-foreground">
                       {i.hint}
                     </span>
                   )}
                 </span>
                 {i.trailing && (
-                  <span className="shrink-0 whitespace-nowrap text-xs text-slate-500">
+                  <span className="shrink-0 whitespace-nowrap text-xs text-muted-foreground">
                     {i.trailing}
                   </span>
                 )}

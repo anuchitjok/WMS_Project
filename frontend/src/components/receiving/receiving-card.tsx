@@ -40,17 +40,17 @@ export function ReceivingCard({ gr, warehouseName, onVerify, defaultExpanded = f
   const completed = gr.status === 'completed';
 
   return (
-    <div className={cn('rounded-xl border bg-white shadow-sm overflow-hidden', hasFlag ? 'border-red-200' : 'border-slate-200')}>
+    <div className={cn('rounded-xl border bg-card shadow-sm overflow-hidden', hasFlag ? 'border-danger-border' : 'border-border')}>
       <div className="flex gap-3 items-start p-4">
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="font-mono text-sm font-semibold text-green-700">{gr.refNumber}</span>
-            <span className="text-xs px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">{labelOf(m.receiving.sourceType, gr.sourceType)}</span>
-            <span className="text-xs text-slate-400">
+            <span className="font-mono text-sm font-semibold text-primary">{gr.refNumber}</span>
+            <span className="text-xs px-2 py-0.5 rounded-md bg-muted text-foreground-secondary">{labelOf(m.receiving.sourceType, gr.sourceType)}</span>
+            <span className="text-xs text-muted-foreground">
               {formatDate(gr.receivedDate)}{warehouseName ? ` · ${warehouseName}` : ''}
             </span>
           </div>
-          <p className="mt-1.5 text-sm text-slate-500">{lines} line{lines === 1 ? '' : 's'} · {units.toLocaleString()} units</p>
+          <p className="mt-1.5 text-sm text-muted-foreground">{lines} line{lines === 1 ? '' : 's'} · {units.toLocaleString()} units</p>
           <div className="mt-2 flex gap-1.5 flex-wrap">
             {CONDITION_ORDER.filter((c) => (totals[c] ?? 0) > 0).map((c) => (
               <ConditionChip key={c} condition={c} count={totals[c]} />
@@ -63,19 +63,19 @@ export function ReceivingCard({ gr, warehouseName, onVerify, defaultExpanded = f
             {open ? 'Hide lines' : 'View lines'}
           </Button>
           {completed
-            ? <span className="inline-flex items-center justify-center gap-1 text-xs text-green-600 font-medium h-7"><CheckCircle2 className="h-3.5 w-3.5" /> Verified</span>
-            : <Button size="sm" className="h-7 bg-green-600 hover:bg-green-700 text-white" onClick={() => onVerify(gr.id)}><CheckCircle2 className="h-3.5 w-3.5" /> Verify</Button>}
+            ? <span className="inline-flex items-center justify-center gap-1 text-xs text-primary font-medium h-7"><CheckCircle2 className="h-3.5 w-3.5" /> Verified</span>
+            : <Button size="sm" className="h-7 bg-primary hover:bg-primary-hover text-white" onClick={() => onVerify(gr.id)}><CheckCircle2 className="h-3.5 w-3.5" /> Verify</Button>}
         </div>
       </div>
 
       {open && (
-        <div className="border-t border-slate-100 bg-slate-50/60 px-4 py-3">
+        <div className="border-t border-border bg-background/60 px-4 py-3">
           {lines === 0 ? (
-            <p className="text-xs text-slate-400 flex items-center gap-1.5"><Package className="h-3.5 w-3.5" /> No line items</p>
+            <p className="text-xs text-muted-foreground flex items-center gap-1.5"><Package className="h-3.5 w-3.5" /> No line items</p>
           ) : (
             <table className="w-full text-sm">
               <thead>
-                <tr className="text-xs text-slate-400">
+                <tr className="text-xs text-muted-foreground">
                   <th className="text-left font-normal py-1.5">Product</th>
                   <th className="text-right font-normal py-1.5">Qty</th>
                   <th className="text-right font-normal py-1.5">Serial</th>
@@ -84,13 +84,13 @@ export function ReceivingCard({ gr, warehouseName, onVerify, defaultExpanded = f
               </thead>
               <tbody>
                 {items.map((it) => (
-                  <tr key={it.id} className="border-t border-slate-100">
-                    <td className="py-2 text-slate-700">
-                      <span className="font-mono text-xs text-slate-500">{it.product?.code}</span>
-                      {it.product?.name ? <span className="text-slate-700"> — {it.product.name}</span> : null}
+                  <tr key={it.id} className="border-t border-border">
+                    <td className="py-2 text-foreground-secondary">
+                      <span className="font-mono text-xs text-muted-foreground">{it.product?.code}</span>
+                      {it.product?.name ? <span className="text-foreground-secondary"> — {it.product.name}</span> : null}
                     </td>
-                    <td className="py-2 text-right text-slate-600">{Number(it.quantity ?? 0).toLocaleString()}</td>
-                    <td className="py-2 text-right font-mono text-xs text-slate-500">{it.serialNumber || '—'}</td>
+                    <td className="py-2 text-right text-foreground-secondary">{Number(it.quantity ?? 0).toLocaleString()}</td>
+                    <td className="py-2 text-right font-mono text-xs text-muted-foreground">{it.serialNumber || '—'}</td>
                     <td className="py-2 text-right"><ConditionChip condition={it.condition} /></td>
                   </tr>
                 ))}

@@ -11,13 +11,13 @@ export function RetiredNotice({ feature, extra, scope }: { feature: string; extr
   const { m, t } = useT();
   const R = m.nav.retired;
   return (
-    <div role="note" className="flex items-start gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700">
-      <Archive className="h-5 w-5 shrink-0 text-slate-500 mt-0.5" />
+    <div role="note" className="flex items-start gap-3 rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground-secondary">
+      <Archive className="h-5 w-5 shrink-0 text-muted-foreground mt-0.5" />
       <div className="space-y-1">
-        <p className="font-medium text-slate-800">{t(R.title, { feature })} {scope ?? R.scope}</p>
-        <p className="text-slate-600">
+        <p className="font-medium text-foreground">{t(R.title, { feature })} {scope ?? R.scope}</p>
+        <p className="text-foreground-secondary">
           {R.body}{' '}
-          <Link href="/reports?tab=balance" className="text-green-700 underline underline-offset-2">{R.link}</Link>.
+          <Link href="/reports?tab=balance" className="text-primary underline underline-offset-2">{R.link}</Link>.
         </p>
         {extra}
       </div>

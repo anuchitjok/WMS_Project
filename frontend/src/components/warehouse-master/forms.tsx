@@ -75,9 +75,9 @@ export function AutoNameField({ label, value, suggestion, auto, hint, onType, on
   return (
     <Field label={label}>
       <Input value={value} onChange={(e) => onType(e.target.value)} />
-      {auto && !!value && <p className="mt-1 flex items-center gap-1 text-xs text-slate-500"><Sparkles className="h-3 w-3 text-green-600" aria-hidden />{hint}</p>}
+      {auto && !!value && <p className="mt-1 flex items-center gap-1 text-xs text-muted-foreground"><Sparkles className="h-3 w-3 text-primary" aria-hidden />{hint}</p>}
       {canRestore && (
-        <button type="button" onClick={onUseSuggestion} className="mt-1 text-xs text-green-700 underline underline-offset-2 hover:text-green-800">
+        <button type="button" onClick={onUseSuggestion} className="mt-1 text-xs text-primary underline underline-offset-2 hover:text-primary">
           {t(w.nameUseSuggestion, { name: suggestion })}
         </button>
       )}
@@ -91,12 +91,12 @@ export function SizeWarnings({ warnings, bigger }: { warnings: SizeWarning[]; bi
   const W = m.warehouseMaster.form.warn;
   if (!warnings.length && !bigger) return null;
   return (
-    <div className="mt-2 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-900" role="status">
+    <div className="mt-2 rounded-lg bg-warning-subtle px-3 py-2 text-xs text-warning-foreground" role="status">
       <ul className="list-disc space-y-0.5 pl-4">
         {warnings.map((x) => <li key={x.key}>{t(W[x.key as Exclude<SizeWarning['key'], 'rackBiggerThanWarehouse' | 'slotTooSmall'>], { limit: x.limit })}</li>)}
         {bigger && <li>{t(W.rackBiggerThanWarehouse, { l: fmt.number(bigger.l, 1), w: fmt.number(bigger.w, 1) })}</li>}
       </ul>
-      <p className="mt-1 text-amber-800/80">{W.canSave}</p>
+      <p className="mt-1 text-warning-foreground/80">{W.canSave}</p>
     </div>
   );
 }
@@ -176,19 +176,19 @@ export function WarehouseForm({ mode, data, onClose, onSaved }: { mode: 'create'
       <form onSubmit={submit} className="space-y-3">
         <Field label={`${w.name} *`}><Input autoFocus value={form.name} onChange={F('name')} /></Field>
         <Field label={w.code} hint={mode === 'create' ? w.codeAutoHint : w.codeFixedHint}>
-          <div className="flex h-9 items-center rounded-md border border-slate-200 bg-slate-50 px-3 font-mono text-sm text-slate-700" aria-readonly="true">
+          <div className="flex h-9 items-center rounded-md border border-border bg-background px-3 font-mono text-sm text-foreground-secondary" aria-readonly="true">
             {mode === 'create'
-              ? (codePreview ?? <span className="font-sans text-slate-400">{w.codePreviewEmpty}</span>)
+              ? (codePreview ?? <span className="font-sans text-muted-foreground">{w.codePreviewEmpty}</span>)
               : data?.code}
           </div>
         </Field>
         <Field label={w.location}><Input value={form.location} onChange={F('location')} /></Field>
         <div>
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide">{w.sizeSection}</p>
+            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">{w.sizeSection}</p>
             <LengthUnitPicker />
           </div>
-          <p className="mb-2 text-xs text-slate-400">{w.sizeSectionHint}</p>
+          <p className="mb-2 text-xs text-muted-foreground">{w.sizeSectionHint}</p>
           <div className="grid grid-cols-3 gap-3">
             <Field label={w.length}>
               <LengthInput value={size.lengthCm} onChange={(cm) => setSize((s) => ({ ...s, lengthCm: cm }))} placeholderCm={4000}
@@ -208,10 +208,10 @@ export function WarehouseForm({ mode, data, onClose, onSaved }: { mode: 'create'
         <Field label={w.usablePct} hint={w.usablePctHint}>
           <Input type="number" min={1} max={100} step="any" inputMode="decimal" value={form.usableAreaPct} onChange={F('usableAreaPct')} className="max-w-[140px]" />
         </Field>
-        <p className={cn('rounded-lg px-3 py-2 text-sm', area != null ? 'bg-green-50 text-green-800' : 'bg-slate-50 text-slate-500')}>{computed}</p>
+        <p className={cn('rounded-lg px-3 py-2 text-sm', area != null ? 'bg-accent text-primary' : 'bg-background text-muted-foreground')}>{computed}</p>
         <div className="flex gap-2 pt-1">
           <Button type="button" variant="outline" className="flex-1" onClick={onClose}>{m.common.actions.cancel}</Button>
-          <Button type="submit" className="flex-1 bg-green-600 hover:bg-green-700 text-white" disabled={busy}>{busy ? m.common.actions.saving : m.common.actions.save}</Button>
+          <Button type="submit" className="flex-1 bg-primary hover:bg-primary-hover text-white" disabled={busy}>{busy ? m.common.actions.saving : m.common.actions.save}</Button>
         </div>
       </form>
     </ModalWrap>
@@ -315,9 +315,9 @@ export function RackForm({ mode, warehouseId, data, rackTypes, prefillTemplateId
                   });
                 }}
                 className={cn('rounded-lg border px-3 py-2 text-left transition-colors',
-                  form.category === c ? 'border-green-500 bg-green-50 ring-1 ring-green-500' : 'border-slate-200 hover:border-slate-300')}>
-                <span className="block text-sm font-medium text-slate-800">{m.warehouseMaster.category[c]}</span>
-                <span className="block text-xs text-slate-500">{m.warehouseMaster.categoryHint[c]}</span>
+                  form.category === c ? 'border-primary bg-accent ring-1 ring-ring' : 'border-border hover:border-border-strong')}>
+                <span className="block text-sm font-medium text-foreground">{m.warehouseMaster.category[c]}</span>
+                <span className="block text-xs text-muted-foreground">{m.warehouseMaster.categoryHint[c]}</span>
               </button>
             ))}
           </div>
@@ -329,13 +329,13 @@ export function RackForm({ mode, warehouseId, data, rackTypes, prefillTemplateId
         </div>
         <div>
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-            <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide">{w.sizeSection}</p>
+            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">{w.sizeSection}</p>
             <LengthUnitPicker />
           </div>
           {sizeFromType ? (
-            <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-3">
-              <p className="flex items-center gap-1.5 text-xs font-medium text-slate-600">
-                <Lock className="h-3.5 w-3.5 text-slate-400" aria-hidden />
+            <div className="rounded-lg border border-border bg-background/70 p-3">
+              <p className="flex items-center gap-1.5 text-xs font-medium text-foreground-secondary">
+                <Lock className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />
                 {t(w.rackSizeFromType, { code: `${template!.code} · ${template!.name}` })}
               </p>
               <dl className="mt-2 grid grid-cols-3 gap-3 sm:grid-cols-5">
@@ -345,7 +345,7 @@ export function RackForm({ mode, warehouseId, data, rackTypes, prefillTemplateId
                 <Derived label={w.levels} value={String(template!.levels)} />
                 <Derived label={w.columns} value={String(template!.columns)} />
               </dl>
-              <p className="mt-2 text-xs text-slate-500">{w.rackSizeFromTypeHow}</p>
+              <p className="mt-2 text-xs text-muted-foreground">{w.rackSizeFromTypeHow}</p>
             </div>
           ) : (
             <>
@@ -358,13 +358,13 @@ export function RackForm({ mode, warehouseId, data, rackTypes, prefillTemplateId
                 <Field label={w.levels}><Input type="number" min={1} max={99} value={form.levels} onChange={F('levels')} /></Field>
                 <Field label={w.columns}><Input type="number" min={1} max={99} value={form.columns} onChange={F('columns')} /></Field>
               </div>
-              <p className="mt-2 text-xs text-slate-500">{w.rackSizeOwn}</p>
+              <p className="mt-2 text-xs text-muted-foreground">{w.rackSizeOwn}</p>
             </>
           )}
           <SizeWarnings warnings={rackSizeWarnings(sizeNow)} bigger={bigger} />
         </div>
         {preview ? (
-          <div className={cn('rounded-lg px-3 py-2 text-sm', preview.tooSmall ? 'bg-amber-50 text-amber-900' : 'bg-green-50 text-green-800')}>
+          <div className={cn('rounded-lg px-3 py-2 text-sm', preview.tooSmall ? 'bg-warning-subtle text-warning-foreground' : 'bg-accent text-primary')}>
             <p>{t(preview.floor ? w.rackPreviewFloor : w.rackPreview, {
               area: fmt.number(preview.areaM2, 2), n: preview.slots, unit: lengthUnitLabel(unit),
               w: formatLength(preview.slotW, unit, { withUnit: false, format: fmt.number }),
@@ -374,11 +374,11 @@ export function RackForm({ mode, warehouseId, data, rackTypes, prefillTemplateId
             {preview.tooSmall && <p className="mt-0.5 text-xs">{w.slotTooSmall}</p>}
           </div>
         ) : (
-          <p className="rounded-lg bg-slate-50 px-3 py-2 text-sm text-slate-500">{w.rackPreviewNone}</p>
+          <p className="rounded-lg bg-background px-3 py-2 text-sm text-muted-foreground">{w.rackPreviewNone}</p>
         )}
         <div className="flex gap-2 pt-1">
           <Button type="button" variant="outline" className="flex-1" onClick={onClose}>{m.common.actions.cancel}</Button>
-          <Button type="submit" className="flex-1 bg-green-600 hover:bg-green-700 text-white" disabled={busy}>{busy ? m.common.actions.saving : m.common.actions.save}</Button>
+          <Button type="submit" className="flex-1 bg-primary hover:bg-primary-hover text-white" disabled={busy}>{busy ? m.common.actions.saving : m.common.actions.save}</Button>
         </div>
       </form>
     </ModalWrap>
@@ -389,8 +389,8 @@ export function RackForm({ mode, warehouseId, data, rackTypes, prefillTemplateId
 function Derived({ label, value }: { label: string; value: string }) {
   return (
     <div className="min-w-0">
-      <dt className="text-xs text-slate-500 truncate">{label}</dt>
-      <dd className="text-sm font-medium text-slate-700 tabular-nums">{value}</dd>
+      <dt className="text-xs text-muted-foreground truncate">{label}</dt>
+      <dd className="text-sm font-medium text-foreground-secondary tabular-nums">{value}</dd>
     </div>
   );
 }
@@ -453,13 +453,13 @@ export function DeleteRackDialog({ id, code, onClose, onDeleted }: { id: string;
   return (
     <ModalWrap title={t(d.title, { code })} onClose={onClose}>
       <div className="space-y-4">
-        <div className="flex items-start gap-3 rounded-lg bg-slate-50 border border-slate-200 p-3">
-          <ShieldAlert className="h-5 w-5 text-slate-500 flex-shrink-0 mt-0.5" />
-          <p className="text-sm text-slate-600">{d.soft}</p>
+        <div className="flex items-start gap-3 rounded-lg bg-background border border-border p-3">
+          <ShieldAlert className="h-5 w-5 text-muted-foreground flex-shrink-0 mt-0.5" />
+          <p className="text-sm text-foreground-secondary">{d.soft}</p>
         </div>
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 mb-2">{d.impact}</p>
-          {!impact ? <Skeleton className="h-12" /> : impact.error ? <p className="text-sm text-red-600">{d.loadFailed}</p> : (
+          <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-2">{d.impact}</p>
+          {!impact ? <Skeleton className="h-12" /> : impact.error ? <p className="text-sm text-danger-foreground">{d.loadFailed}</p> : (
             <div className="space-y-1.5 text-sm">
               {/* Slots are not a blocker: they are deleted with the rack and restored with it. */}
               <ImpactRow label={d.slots} value={impact.slots ?? 0} bad={false} />
@@ -470,13 +470,13 @@ export function DeleteRackDialog({ id, code, onClose, onDeleted }: { id: string;
           )}
         </div>
         {impact && !impact.error && canDelete && !conflict && (
-          <div className="rounded-lg border border-slate-200 bg-white p-3 text-sm text-slate-700 space-y-1">
+          <div className="rounded-lg border border-border bg-card p-3 text-sm text-foreground-secondary space-y-1">
             <p>{slots > 0 ? t(d.willDelete, { code, count: slots }) : t(d.willDeleteNoSlots, { code })}</p>
-            <p className="text-xs text-slate-500">{d.restorable}</p>
+            <p className="text-xs text-muted-foreground">{d.restorable}</p>
           </div>
         )}
         {impact && !impact.error && (!canDelete || conflict) && (
-          <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800 space-y-1.5">
+          <div className="rounded-lg border border-warning-border bg-warning-subtle p-3 text-sm text-warning-foreground space-y-1.5">
             <p className="font-medium">{d.blocked}</p>
             {/* The reasons are the server's own words, not ours. */}
             {conflict ? <p>{conflict}</p> : blockers.length > 0 ? (
@@ -488,11 +488,11 @@ export function DeleteRackDialog({ id, code, onClose, onDeleted }: { id: string;
         <div className="flex flex-wrap gap-2">
           <Button type="button" variant="outline" className="flex-1" onClick={onClose}>{m.common.actions.cancel}</Button>
           {impact && !impact.error && (!canDelete || conflict) ? (
-            <Button type="button" disabled={busy} onClick={deactivate} className="flex-1 bg-green-600 text-white hover:bg-green-700">
+            <Button type="button" disabled={busy} onClick={deactivate} className="flex-1 bg-primary text-white hover:bg-primary-hover">
               {m.warehouseMaster.actions.deactivateRack}
             </Button>
           ) : (
-            <Button type="button" disabled={!canDelete || busy} onClick={confirm} className="flex-1 bg-red-600 text-white hover:bg-red-700 disabled:opacity-50">
+            <Button type="button" disabled={!canDelete || busy} onClick={confirm} className="flex-1 bg-destructive text-white hover:bg-destructive/90 disabled:opacity-50">
               {busy ? d.deleting : d.confirm}
             </Button>
           )}
@@ -505,8 +505,8 @@ export function DeleteRackDialog({ id, code, onClose, onDeleted }: { id: string;
 function ImpactRow({ label, value, bad }: { label: string; value: number; bad: boolean }) {
   return (
     <div className="flex items-center justify-between">
-      <span className="text-slate-500">{label}</span>
-      <span className={cn('font-semibold tabular-nums', bad ? 'text-red-600' : 'text-green-700')}>{value}</span>
+      <span className="text-muted-foreground">{label}</span>
+      <span className={cn('font-semibold tabular-nums', bad ? 'text-danger-foreground' : 'text-primary')}>{value}</span>
     </div>
   );
 }

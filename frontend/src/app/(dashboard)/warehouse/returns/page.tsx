@@ -53,39 +53,39 @@ export default function WarehouseReturnsPage() {
   return (
     <div className="p-6 space-y-5">
       <PageHeader title={W.title} subtitle={W.subtitle} icon={RefreshCw} />
-      <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+      <div className="bg-card rounded-xl border border-border shadow-sm overflow-hidden">
         <table className="w-full text-sm">
-          <thead><tr className="border-b border-slate-100 bg-slate-50">
-            <th className="text-left px-4 py-3 font-medium text-slate-600">{RT.col.request}</th>
-            <th className="text-left px-4 py-3 font-medium text-slate-600">{RT.col.rma}</th>
-            <th className="text-left px-4 py-3 font-medium text-slate-600">{RT.col.items}</th>
-            <th className="text-left px-4 py-3 font-medium text-slate-600">{RT.col.warehouseAction}</th>
+          <thead><tr className="border-b border-border bg-background">
+            <th className="text-left px-4 py-3 font-medium text-foreground-secondary">{RT.col.request}</th>
+            <th className="text-left px-4 py-3 font-medium text-foreground-secondary">{RT.col.rma}</th>
+            <th className="text-left px-4 py-3 font-medium text-foreground-secondary">{RT.col.items}</th>
+            <th className="text-left px-4 py-3 font-medium text-foreground-secondary">{RT.col.warehouseAction}</th>
           </tr></thead>
-          <tbody className="divide-y divide-slate-50">
+          <tbody className="divide-y divide-border">
             {loading ? [...Array(3)].map((_, i) => <tr key={i}>{[...Array(4)].map((_, j) => <td key={j} className="px-4 py-3"><Skeleton className="h-4" /></td>)}</tr>)
-              : rows.length === 0 ? <tr><td colSpan={4} className="px-4 py-12 text-center text-slate-400">{W.empty}</td></tr>
+              : rows.length === 0 ? <tr><td colSpan={4} className="px-4 py-12 text-center text-muted-foreground">{W.empty}</td></tr>
               : rows.map((r) => (
-                <tr key={r.id} className="hover:bg-slate-50">
-                  <td className="px-4 py-3 font-mono text-xs font-semibold text-green-700">{r.refNumber}</td>
-                  <td className="px-4 py-3 text-slate-600">{r.rmaCaseNumber ?? '—'}</td>
-                  <td className="px-4 py-3 text-slate-600 max-w-xs">
+                <tr key={r.id} className="hover:bg-muted">
+                  <td className="px-4 py-3 font-mono text-xs font-semibold text-primary">{r.refNumber}</td>
+                  <td className="px-4 py-3 text-foreground-secondary">{r.rmaCaseNumber ?? '—'}</td>
+                  <td className="px-4 py-3 text-foreground-secondary max-w-xs">
                     {r.pendingUnits?.length ? (
                       <div className="space-y-1">
                         {r.pendingUnits.map((u: any) => (
                           <label key={u.stockItemId} className="flex items-center gap-2 text-xs">
                             <input type="checkbox" checked={picked[r.id]?.includes(u.stockItemId) ?? false} onChange={() => toggle(r.id, u.stockItemId)} />
                             <span>{u.stock?.product?.code ?? '—'}</span>
-                            <span className="font-mono text-slate-500">{u.stock?.serialNumber ?? t(W.qty, { qty: u.quantity })}</span>
-                            <span className="text-slate-400">{u.usage === 'WRONG_ITEM' ? W.wrongItem : W.unused}</span>
+                            <span className="font-mono text-muted-foreground">{u.stock?.serialNumber ?? t(W.qty, { qty: u.quantity })}</span>
+                            <span className="text-muted-foreground">{u.usage === 'WRONG_ITEM' ? W.wrongItem : W.unused}</span>
                           </label>
                         ))}
-                        <p className="text-[11px] text-slate-400">{picked[r.id]?.length ? t(W.selected, { count: picked[r.id].length }) : W.noneSelected}</p>
+                        <p className="text-[11px] text-muted-foreground">{picked[r.id]?.length ? t(W.selected, { count: picked[r.id].length }) : W.noneSelected}</p>
                       </div>
                     ) : <span className="truncate" title={r.items?.map((it: any) => it.product?.code).join(', ')}>{r.items?.map((it: any) => it.product?.code).join(', ')}</span>}
                   </td>
                   <td className="px-4 py-3 space-x-1 whitespace-nowrap">
-                    <Button size="sm" className="h-7 bg-green-600 hover:bg-green-700 text-white" disabled={busyId === r.id} onClick={() => ret(r.id)}>{W.receiveBack}</Button>
-                    <Button size="sm" variant="outline" className="h-7 text-red-600 border-red-200" disabled={busyId === r.id} onClick={() => setDoaTarget(r)}>{W.markDoa}</Button>
+                    <Button size="sm" className="h-7 bg-primary hover:bg-primary-hover text-white" disabled={busyId === r.id} onClick={() => ret(r.id)}>{W.receiveBack}</Button>
+                    <Button size="sm" variant="outline" className="h-7 text-danger-foreground border-danger-border" disabled={busyId === r.id} onClick={() => setDoaTarget(r)}>{W.markDoa}</Button>
                   </td>
                 </tr>
               ))}
@@ -95,21 +95,21 @@ export default function WarehouseReturnsPage() {
 
       {/* Confirmation modal — Mark DOA routes goods to RTV and cannot be undone */}
       {doaTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4" onClick={() => setDoaTarget(null)}>
-          <div className="w-full max-w-md rounded-xl bg-white shadow-xl" onClick={(e) => e.stopPropagation()}>
-            <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3">
-              <h3 className="font-semibold text-slate-900 flex items-center gap-2"><AlertTriangle className="h-4 w-4 text-red-500" /> {t(W.doaTitle, { ref: doaTarget.refNumber })}</h3>
-              <button className="text-slate-400 hover:text-slate-700" onClick={() => setDoaTarget(null)} aria-label={m.common.actions.close}><X className="h-4 w-4" /></button>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-foreground-secondary/40 p-4" onClick={() => setDoaTarget(null)}>
+          <div className="w-full max-w-md rounded-xl bg-card shadow-xl" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between border-b border-border px-5 py-3">
+              <h3 className="font-semibold text-foreground flex items-center gap-2"><AlertTriangle className="h-4 w-4 text-danger-foreground" /> {t(W.doaTitle, { ref: doaTarget.refNumber })}</h3>
+              <button className="text-muted-foreground hover:text-foreground-secondary" onClick={() => setDoaTarget(null)} aria-label={m.common.actions.close}><X className="h-4 w-4" /></button>
             </div>
             <div className="px-5 py-4">
-              <p className="text-sm text-slate-600">
+              <p className="text-sm text-foreground-secondary">
                 {picked[doaTarget.id]?.length ? t(W.doaBodySelected, { count: picked[doaTarget.id].length }) : W.doaBodyAll}{' '}
                 {W.doaWarn}
               </p>
             </div>
-            <div className="flex justify-end gap-2 border-t border-slate-200 px-5 py-3">
+            <div className="flex justify-end gap-2 border-t border-border px-5 py-3">
               <Button variant="outline" size="sm" onClick={() => setDoaTarget(null)}>{m.common.actions.cancel}</Button>
-              <Button size="sm" className="bg-red-600 hover:bg-red-700 text-white" disabled={busyId === doaTarget.id} onClick={confirmDoa}>{W.confirmDoa}</Button>
+              <Button size="sm" className="bg-destructive hover:bg-destructive/90 text-white" disabled={busyId === doaTarget.id} onClick={confirmDoa}>{W.confirmDoa}</Button>
             </div>
           </div>
         </div>

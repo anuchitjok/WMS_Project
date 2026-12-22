@@ -15,8 +15,8 @@ import type { SmartWarehouseData } from '../types';
 
 function UsedBar({ pct }: { pct: number }) {
   return (
-    <span className="h-1 w-10 shrink-0 overflow-hidden rounded-full bg-slate-200" aria-hidden>
-      <span className="block h-full rounded-full bg-slate-500" style={{ width: `${pct}%` }} />
+    <span className="h-1 w-10 shrink-0 overflow-hidden rounded-full bg-border" aria-hidden>
+      <span className="block h-full rounded-full bg-foreground-secondary" style={{ width: `${pct}%` }} />
     </span>
   );
 }
@@ -38,15 +38,15 @@ export function NavPanel({ data, index, onOpenRack }: { data: SmartWarehouseData
   const pctOf = (id: string) => { const c = index.counts.get(id); return c ? utilPercent(c) : 0; };
 
   return (
-    <nav className="flex h-full w-64 shrink-0 flex-col border-r border-slate-200 bg-white" aria-label={N.title} data-testid="smart3d-nav">
-      <div className="border-b border-slate-100 px-3 py-2.5">
-        <p className="text-[11px] font-medium uppercase tracking-wide text-slate-400">{N.title}</p>
+    <nav className="flex h-full w-64 shrink-0 flex-col border-r border-border bg-card" aria-label={N.title} data-testid="smart3d-nav">
+      <div className="border-b border-border px-3 py-2.5">
+        <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">{N.title}</p>
         <button type="button" onClick={st.clearFilters}
           className={cn('mt-1 flex w-full items-center gap-2 rounded-md px-1.5 py-1 text-left text-sm',
-            !f.zoneId && !f.aisleId && !f.rackId ? 'bg-green-50 text-green-800' : 'text-slate-700 hover:bg-slate-50')}>
+            !f.zoneId && !f.aisleId && !f.rackId ? 'bg-accent text-primary' : 'text-foreground-secondary hover:bg-muted')}>
           <Warehouse className="h-4 w-4 shrink-0" />
           <span className="min-w-0 flex-1 truncate font-medium">{wh ? `${wh.code} · ${wh.name}` : '—'}</span>
-          <span className="text-[11px] tabular-nums text-slate-400">{t(N.usedPct, { pct: pctOf(f.warehouseId) })}</span>
+          <span className="text-[11px] tabular-nums text-muted-foreground">{t(N.usedPct, { pct: pctOf(f.warehouseId) })}</span>
         </button>
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto px-2 py-2 text-sm">
@@ -59,13 +59,13 @@ export function NavPanel({ data, index, onOpenRack }: { data: SmartWarehouseData
               <div className="flex items-center">
                 <button type="button" aria-label={zOpen ? N.collapse : N.expand} aria-expanded={zOpen}
                   onClick={() => setClosedZones((s) => toggle(s, z.id))}
-                  className="grid h-6 w-6 place-items-center rounded text-slate-400 hover:bg-slate-100">
+                  className="grid h-6 w-6 place-items-center rounded text-muted-foreground hover:bg-muted">
                   {zOpen ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
                 </button>
                 <button type="button" onClick={() => st.setZone(zActive ? null : z.id)} data-testid={`smart3d-nav-zone-${z.id}`}
                   className={cn('flex min-w-0 flex-1 items-center gap-2 rounded-md px-1.5 py-1 text-left',
-                    zActive ? 'bg-green-50 text-green-800' : f.zoneId === z.id ? 'text-green-800' : 'text-slate-700 hover:bg-slate-50')}>
-                  <span className="min-w-0 flex-1 truncate"><span className="font-medium">{t(N.zoneN, { zone: z.code })}</span> <span className="text-slate-400">· {z.name}</span></span>
+                    zActive ? 'bg-accent text-primary' : f.zoneId === z.id ? 'text-primary' : 'text-foreground-secondary hover:bg-muted')}>
+                  <span className="min-w-0 flex-1 truncate"><span className="font-medium">{t(N.zoneN, { zone: z.code })}</span> <span className="text-muted-foreground">· {z.name}</span></span>
                   <UsedBar pct={pctOf(z.id)} />
                 </button>
               </div>
@@ -78,14 +78,14 @@ export function NavPanel({ data, index, onOpenRack }: { data: SmartWarehouseData
                     <div className="flex items-center">
                       <button type="button" aria-label={aOpen ? N.collapse : N.expand} aria-expanded={aOpen}
                         onClick={() => setOpenAisles((s) => toggle(s, a.id))}
-                        className="grid h-6 w-6 place-items-center rounded text-slate-400 hover:bg-slate-100">
+                        className="grid h-6 w-6 place-items-center rounded text-muted-foreground hover:bg-muted">
                         {aOpen ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
                       </button>
                       <button type="button" onClick={() => st.setAisle(aActive ? null : a.id, z.id)} data-testid={`smart3d-nav-aisle-${a.id}`}
                         className={cn('flex min-w-0 flex-1 items-center gap-2 rounded-md px-1.5 py-0.5 text-left',
-                          aActive ? 'bg-green-50 text-green-800' : 'text-slate-600 hover:bg-slate-50')}>
+                          aActive ? 'bg-accent text-primary' : 'text-foreground-secondary hover:bg-muted')}>
                         <span className="min-w-0 flex-1 truncate">{t(N.aisleN, { aisle: a.code })}</span>
-                        <span className="text-[11px] text-slate-400">{t(N.racksN, { n: racks.length })}</span>
+                        <span className="text-[11px] text-muted-foreground">{t(N.racksN, { n: racks.length })}</span>
                       </button>
                     </div>
                     {aOpen && (
@@ -94,7 +94,7 @@ export function NavPanel({ data, index, onOpenRack }: { data: SmartWarehouseData
                           <button key={r.id} type="button" title={r.id} data-testid={`smart3d-nav-rack-${r.id}`}
                             onClick={() => onOpenRack(r.id)}
                             className={cn('rounded border px-1 py-0.5 text-center font-mono text-[11px]',
-                              selRackId === r.id ? 'border-green-600 bg-green-50 text-green-800' : 'border-slate-200 text-slate-600 hover:border-slate-300 hover:bg-slate-50')}>
+                              selRackId === r.id ? 'border-primary bg-accent text-primary' : 'border-border text-foreground-secondary hover:border-border-strong hover:bg-muted')}>
                             {r.code}
                           </button>
                         ))}

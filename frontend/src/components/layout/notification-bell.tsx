@@ -220,17 +220,17 @@ export function NotificationBell() {
           // Layout
           'flex flex-col',
           // Appearance
-          'bg-white rounded-xl border border-slate-200 shadow-2xl',
+          'bg-card rounded-xl border border-border shadow-2xl',
           // Overflow containment – NO overflow on the outer shell
           'overflow-hidden',
         )}
       >
         {/* ── Sticky header (never scrolls) ── */}
-        <div className="flex items-center justify-between px-4 py-3 border-b border-slate-100 bg-slate-50 flex-shrink-0 min-w-0">
+        <div className="flex items-center justify-between px-4 py-3 border-b border-border bg-background flex-shrink-0 min-w-0">
           <div className="flex items-center gap-2 min-w-0 flex-1 overflow-hidden">
-            <h3 className="font-semibold text-slate-800 text-sm truncate">{N.title}</h3>
+            <h3 className="font-semibold text-foreground text-sm truncate">{N.title}</h3>
             {unread > 0 && (
-              <Badge className="bg-red-100 text-red-700 flex-shrink-0 tabular-nums" variant="outline">
+              <Badge className="bg-danger-subtle text-danger-foreground flex-shrink-0 tabular-nums" variant="outline">
                 {unread}
               </Badge>
             )}
@@ -262,9 +262,9 @@ export function NotificationBell() {
         {/* ── Scrollable list (only this section scrolls) ── */}
         <div className="overflow-y-auto overflow-x-hidden overscroll-contain flex-1">
           {!data?.data?.length ? (
-            <p className="text-center text-slate-400 text-sm py-10 px-4">{N.empty}</p>
+            <p className="text-center text-muted-foreground text-sm py-10 px-4">{N.empty}</p>
           ) : (
-            <div className="divide-y divide-slate-50">
+            <div className="divide-y divide-border">
               {data.data.map((n: any) => (
                 <div
                   key={n.id}
@@ -275,8 +275,8 @@ export function NotificationBell() {
                   onKeyDown={(e) => e.key === 'Enter' && readOne(n)}
                   className={cn(
                     'px-4 py-3 cursor-pointer transition-colors',
-                    'hover:bg-slate-50 focus:outline-none focus-visible:bg-slate-100',
-                    !n.isRead && 'bg-green-50/60 border-l-2 border-green-500',
+                    'hover:bg-muted focus:outline-none focus-visible:bg-muted',
+                    !n.isRead && 'bg-accent/60 border-l-2 border-primary',
                   )}
                 >
                   {/* Two-column: icon | text + unread dot */}
@@ -295,14 +295,14 @@ export function NotificationBell() {
                         'text-sm leading-tight',
                         // Clamp to 2 lines so very long titles don't blow height
                         'line-clamp-2 break-words',
-                        !n.isRead ? 'font-semibold text-slate-800' : 'text-slate-600',
+                        !n.isRead ? 'font-semibold text-foreground' : 'text-foreground-secondary',
                       )}>
                         {n.title}
                       </p>
-                      <p className="text-xs text-slate-500 mt-0.5 line-clamp-2 break-words">
+                      <p className="text-xs text-muted-foreground mt-0.5 line-clamp-2 break-words">
                         {n.message}
                       </p>
-                      <p className="text-[10px] text-slate-400 mt-1 tabular-nums">
+                      <p className="text-[10px] text-muted-foreground mt-1 tabular-nums">
                         {fmt.dateTime(n.createdAt)}
                       </p>
                     </div>
@@ -310,7 +310,7 @@ export function NotificationBell() {
                     {/* Unread indicator – fixed size, never grows */}
                     {!n.isRead && (
                       <div
-                        className="h-2 w-2 rounded-full bg-green-500 flex-shrink-0 mt-1.5"
+                        className="h-2 w-2 rounded-full bg-primary flex-shrink-0 mt-1.5"
                         aria-label={N.unread}
                       />
                     )}
@@ -322,11 +322,11 @@ export function NotificationBell() {
         </div>
 
         {/* ── Sticky footer ── */}
-        <div className="border-t border-slate-100 p-2 flex-shrink-0">
+        <div className="border-t border-border p-2 flex-shrink-0">
           <Link href="/notifications" onClick={() => setOpen(false)}>
             <Button
               variant="ghost"
-              className="w-full text-xs text-slate-500 hover:text-green-600 h-8"
+              className="w-full text-xs text-muted-foreground hover:text-primary h-8"
             >
               {N.viewAll}
             </Button>
@@ -348,14 +348,14 @@ export function NotificationBell() {
         aria-haspopup="dialog"
         className={cn(
           'relative p-2 rounded-lg transition-colors focus:outline-none',
-          'hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-green-400',
-          open && 'bg-slate-100',
+          'hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring',
+          open && 'bg-muted',
         )}
       >
-        <Bell className="h-5 w-5 text-slate-500" />
+        <Bell className="h-5 w-5 text-muted-foreground" />
         {unread > 0 && (
           <span
-            className="absolute top-1 right-1 h-4 min-w-4 rounded-full bg-red-500 text-[10px] text-white flex items-center justify-center font-bold px-0.5 tabular-nums"
+            className="absolute top-1 right-1 h-4 min-w-4 rounded-full bg-destructive text-[10px] text-white flex items-center justify-center font-bold px-0.5 tabular-nums"
             aria-hidden="true"
           >
             {unread > 9 ? '9+' : unread}

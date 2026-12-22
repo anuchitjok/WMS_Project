@@ -88,22 +88,22 @@ export default function CompanyProfilePage() {
         subtitle="Your company's official name, contact details and logo, printed on customer proposals and quotations. Never enter a customer's details here." />
 
       {!p.configured && (
-        <p className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+        <p className="rounded-lg border border-warning-border bg-warning-subtle px-4 py-3 text-sm text-warning-foreground">
           Not set up yet. Until a legal name is saved, customer proposals show no company identity.
         </p>
       )}
-      {ro && <p className="text-sm text-slate-500">Read only — changing the company profile needs the System Settings permission.</p>}
+      {ro && <p className="text-sm text-muted-foreground">Read only — changing the company profile needs the System Settings permission.</p>}
 
       <div className="grid lg:grid-cols-5 gap-4">
         <Section title="Official logo" className="lg:col-span-2"
           hint="PNG or JPEG, up to 1 MB, at least 150 px on the long side. Upload only your company's official logo file.">
           <div className="space-y-3">
-            <div className="flex h-36 items-center justify-center rounded-lg border border-dashed border-slate-300 bg-white p-4">
+            <div className="flex h-36 items-center justify-center rounded-lg border border-dashed border-border-strong bg-card p-4">
               {logo
                 ? <img src={logo} alt="Official company logo" className="max-h-full max-w-full object-contain" />
-                : <span className="flex flex-col items-center gap-1 text-xs text-slate-400"><ImageOff className="h-6 w-6" />No logo — documents print without one</span>}
+                : <span className="flex flex-col items-center gap-1 text-xs text-muted-foreground"><ImageOff className="h-6 w-6" />No logo — documents print without one</span>}
             </div>
-            {p.hasLogo && <p className="text-xs text-slate-500">{p.logoMime === 'image/png' ? 'PNG' : 'JPEG'} · {p.logoWidth} × {p.logoHeight} px · updated {String(p.logoUpdatedAt).slice(0, 10)}</p>}
+            {p.hasLogo && <p className="text-xs text-muted-foreground">{p.logoMime === 'image/png' ? 'PNG' : 'JPEG'} · {p.logoWidth} × {p.logoHeight} px · updated {String(p.logoUpdatedAt).slice(0, 10)}</p>}
             {!ro && (
               <div className="flex flex-wrap gap-2">
                 <input ref={fileRef} type="file" accept="image/png,image/jpeg" className="hidden" aria-label="Logo file" onChange={(e) => pick(e.target.files?.[0])} />
@@ -115,14 +115,14 @@ export default function CompanyProfilePage() {
         </Section>
 
         <Section title="Document header preview" className="lg:col-span-3" hint="How the top of a customer proposal will look.">
-          <div className="rounded-lg border border-slate-200 bg-white p-5">
-            <div className="flex items-start justify-between gap-4 border-b-2 border-emerald-600 pb-3">
+          <div className="rounded-lg border border-border bg-card p-5">
+            <div className="flex items-start justify-between gap-4 border-b-2 border-primary pb-3">
               <div className="flex items-center gap-3 min-w-0">
                 {logo && <img src={logo} alt="" className="h-12 w-auto max-w-[180px] object-contain" />}
-                {name ? <span className="text-lg font-semibold text-slate-900 truncate">{name}</span> : <span className="text-sm text-slate-400">Company name not set</span>}
+                {name ? <span className="text-lg font-semibold text-foreground truncate">{name}</span> : <span className="text-sm text-muted-foreground">Company name not set</span>}
               </div>
-              <div className="text-right text-[11px] leading-relaxed text-slate-500 max-w-[55%]">
-                {form.legalName && <p className="font-medium text-slate-700">{form.legalName}</p>}
+              <div className="text-right text-[11px] leading-relaxed text-muted-foreground max-w-[55%]">
+                {form.legalName && <p className="font-medium text-foreground-secondary">{form.legalName}</p>}
                 {form.address && <p className="whitespace-pre-line">{form.address}</p>}
                 <p>{[form.phone, form.email, form.website].filter(Boolean).join(' · ')}</p>
                 {form.taxId && <p>Tax ID {form.taxId}</p>}
@@ -137,20 +137,20 @@ export default function CompanyProfilePage() {
           <Field label="Legal name" hint="Required for documents — e.g. the registered company name"><TextInput value={form.legalName} maxLength={200} disabled={ro} onChange={(e) => set('legalName', e.target.value)} /></Field>
           <Field label="Display name (optional)" hint="Short trading name used as the heading"><TextInput value={form.displayName} maxLength={120} disabled={ro} onChange={(e) => set('displayName', e.target.value)} /></Field>
           <Field label="Address" className="sm:col-span-2">
-            <textarea aria-label="Address" className="w-full min-h-[64px] rounded-md border border-slate-200 px-2.5 py-1.5 text-sm disabled:bg-slate-50" maxLength={500} disabled={ro} value={form.address} onChange={(e) => set('address', e.target.value)} />
+            <textarea aria-label="Address" className="w-full min-h-[64px] rounded-md border border-border px-2.5 py-1.5 text-sm disabled:bg-background" maxLength={500} disabled={ro} value={form.address} onChange={(e) => set('address', e.target.value)} />
           </Field>
           <Field label="Phone"><TextInput value={form.phone} maxLength={60} disabled={ro} onChange={(e) => set('phone', e.target.value)} /></Field>
           <Field label="E-mail"><TextInput type="email" value={form.email} maxLength={120} disabled={ro} onChange={(e) => set('email', e.target.value)} /></Field>
           <Field label="Website"><TextInput value={form.website} maxLength={200} disabled={ro} onChange={(e) => set('website', e.target.value)} /></Field>
           <Field label="Tax ID / registration no."><TextInput value={form.taxId} maxLength={40} disabled={ro} onChange={(e) => set('taxId', e.target.value)} /></Field>
           <Field label="Default commercial terms" className="sm:col-span-2" hint="One term per line, e.g. payment or delivery conditions your company actually uses. A project can replace them. Leave empty to print no terms.">
-            <textarea aria-label="Default commercial terms" className="w-full min-h-[96px] rounded-md border border-slate-200 px-2.5 py-1.5 text-sm disabled:bg-slate-50" maxLength={4000} disabled={ro} value={form.defaultTerms} onChange={(e) => set('defaultTerms', e.target.value)} />
+            <textarea aria-label="Default commercial terms" className="w-full min-h-[96px] rounded-md border border-border px-2.5 py-1.5 text-sm disabled:bg-background" maxLength={4000} disabled={ro} value={form.defaultTerms} onChange={(e) => set('defaultTerms', e.target.value)} />
           </Field>
         </div>
         {!ro && (
           <div className="mt-4 flex justify-end gap-2">
             <Button variant="outline" disabled={!dirty || busy} onClick={() => setForm(Object.fromEntries(FIELDS.map((k) => [k, p[k] ?? ''])) as Form)}>Discard</Button>
-            <Button className="bg-green-600 hover:bg-green-700 text-white" disabled={!dirty || busy || !form.legalName.trim()} onClick={save}>Save details</Button>
+            <Button className="bg-primary hover:bg-primary-hover text-white" disabled={!dirty || busy || !form.legalName.trim()} onClick={save}>Save details</Button>
           </div>
         )}
       </Section>

@@ -145,15 +145,15 @@ export function Sidebar() {
   }
 
   return (
-    <aside className="flex flex-col h-full w-64 bg-white text-slate-700 border-r border-slate-200">
+    <aside className="flex flex-col h-full w-64 bg-card text-foreground-secondary border-r border-border">
       {/* Logo */}
-      <div className="flex items-center gap-3 px-5 py-5 border-b border-slate-200">
-        <div className="grid h-9 w-9 flex-shrink-0 place-items-center rounded-xl bg-green-600 shadow-sm">
+      <div className="flex items-center gap-3 px-5 py-5 border-b border-border">
+        <div className="grid h-9 w-9 flex-shrink-0 place-items-center rounded-xl bg-primary shadow-sm">
           <Warehouse className="h-5 w-5 text-white" />
         </div>
         <div>
-          <p className="text-base font-bold tracking-tight leading-tight text-slate-900">HSNT WMS</p>
-          <p className="text-xs text-slate-400">{m.common.appTagline}</p>
+          <p className="text-base font-bold tracking-tight leading-tight text-foreground">HSNT WMS</p>
+          <p className="text-xs text-muted-foreground">{m.common.appTagline}</p>
         </div>
       </div>
 
@@ -164,7 +164,7 @@ export function Sidebar() {
           if (items.length === 0) return null;
           return (
             <div key={g.group}>
-              <p className="px-3 mb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">{m.nav.groups[g.group]}</p>
+              <p className="px-3 mb-1.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{m.nav.groups[g.group]}</p>
               <div className="space-y-0.5">
                 {items.map((item) => {
                   const active = pathname === item.href;
@@ -175,14 +175,14 @@ export function Sidebar() {
                       className={cn(
                         'relative flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors group',
                         active
-                          ? 'bg-green-50 text-green-700 font-semibold'
-                          : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900',
+                          ? 'bg-accent text-primary font-semibold'
+                          : 'text-foreground-secondary hover:bg-muted hover:text-foreground',
                       )}
                     >
-                      {active && <span className="absolute left-0 top-1.5 bottom-1.5 w-1 rounded-r-full bg-green-600" />}
-                      <item.icon className={cn('h-4 w-4 flex-shrink-0', active ? 'text-green-600' : 'text-slate-400 group-hover:text-slate-600')} />
+                      {active && <span className="absolute left-0 top-1.5 bottom-1.5 w-1 rounded-r-full bg-primary" />}
+                      <item.icon className={cn('h-4 w-4 flex-shrink-0', active ? 'text-primary' : 'text-muted-foreground group-hover:text-foreground-secondary')} />
                       <span className="flex-1 min-w-0 leading-snug">{m.nav.items[item.label]}</span>
-                      {active && <ChevronRight className="h-3 w-3 text-green-500" />}
+                      {active && <ChevronRight className="h-3 w-3 text-primary" />}
                     </Link>
                   );
                 })}
@@ -193,22 +193,22 @@ export function Sidebar() {
       </nav>
 
       {/* User section */}
-      <div className="border-t border-slate-200 p-4">
+      <div className="border-t border-border p-4">
         <div className="flex items-center gap-3 mb-3">
           <Avatar className="h-9 w-9">
-            <AvatarFallback className="bg-green-600 text-white text-xs font-bold">
+            <AvatarFallback className="bg-primary text-white text-xs font-bold">
               {user?.fullName?.slice(0, 2).toUpperCase() ?? 'WM'}
             </AvatarFallback>
           </Avatar>
           <div className="flex-1 min-w-0">
-            <p className="text-sm font-medium truncate text-slate-900">{user?.fullName}</p>
-            <p className="text-xs text-slate-400 truncate">{labelOf(m.nav.roles, user?.role)}</p>
+            <p className="text-sm font-medium truncate text-foreground">{user?.fullName}</p>
+            <p className="text-xs text-muted-foreground truncate">{labelOf(m.nav.roles, user?.role)}</p>
           </div>
         </div>
         <Button
           variant="ghost"
           size="sm"
-          className="w-full justify-start text-slate-500 hover:text-red-600 hover:bg-red-50"
+          className="w-full justify-start text-muted-foreground hover:text-danger-foreground hover:bg-danger-subtle"
           onClick={handleLogout}
         >
           <LogOut className="h-4 w-4 mr-2" />

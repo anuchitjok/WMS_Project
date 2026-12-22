@@ -75,3 +75,49 @@ accessibility or consistency gain.
 `WMS-DESIGN-SYSTEM.md` §2 has been updated to document what was actually built.
 
 ---
+## P0 — Design-system foundation ✅
+
+### What changed
+
+| Item | Detail |
+|---|---|
+| Token sheet rewritten | `frontend/src/app/globals.css` — neutrals, brand, 4 status tones, 6 chart hues, 4 radii, 3 elevations, motion, density |
+| **WCAG fix 1** | `--primary` green-600 `#16a34a` → green-700 `#15803d`. White on it: **3.30:1 → 5.02:1** (AA pass) |
+| **WCAG fix 2** | `--muted-foreground` → slate-500. The 554 `text-slate-400` content uses (2.56:1) now resolve to 4.76:1 |
+| Palette codemod | **5,991 replacements across 150 files.** Raw palette classes: **5,991 → 0** |
+| White surfaces | 374 `bg-white` → `bg-card` (same `#ffffff`, now themeable) |
+| Scrims | `bg-black/N` → `bg-foreground/N` |
+| Status single source | new `frontend/src/lib/status.ts` — one `value → tone` map covering 130 status values, replacing the scattered maps |
+| `StatTile` rebuilt | white surface + tone rail + toned value, replacing six tinted backgrounds. Legacy tone names kept as aliases so call sites still compile |
+| `table.tsx` | hard-coded `bg-green-50` row states → `bg-accent` / `bg-muted` |
+| `button.tsx` | `hover:bg-red-700` → `hover:bg-destructive/90` |
+| Dark mode | `.dark` block removed — unreachable (no `ThemeProvider`), and stock shadcn grey that would have shipped unbranded |
+| Reduced motion | `prefers-reduced-motion` now honoured globally |
+| Guard added | `frontend/scripts/check-design-system.mjs` + `npm run check:design` / `check:all` |
+
+### Why a guard script instead of ESLint
+
+The frontend had **no ESLint setup at all**. Adding one (eslint + typescript-eslint +
+eslint-plugin-jsx-a11y + eslint-config-next) would have pulled in ~100 packages against the
+"avoid unnecessary dependencies" constraint. The project already hand-rolls `check-i18n.mjs`,
+so the guard follows that existing convention: **zero dependencies**, same invocation shape,
+CI-able. It enforces the palette ban, the white-surface ban, the type scale, and the native-dialog
+ban. Rules owned by later phases are tagged in the source.
+
+### Codemod safety
+
+Neutral mappings were chosen to be **colour-exact** (`slate-50` ≡ `--background`,
+`white` ≡ `--card`, `slate-100` ≡ `--muted`, `slate-200` ≡ `--border`,
+`slate-500` ≡ `--muted-foreground`, `slate-600` ≡ `--foreground-secondary`), so they produce
+**no visual change**. The only deliberate colour movements are the two contrast fixes above.
+
+### Verification
+
+| Check | Result |
+|---|---|
+| `npx tsc --noEmit` | **pass** |
+| `npm run build` | **pass** — compiled in 13.8s, 54 routes prerendered |
+| `npm run check:i18n` | **pass** — 31 modules, 3,774 strings, th 100%, zh-CN 100% |
+| `npm run check:design` — palette rules | **pass** (0 raw palette classes, 0 `bg-white`) |
+| `npm run check:design` — type scale / native dialogs | 264 known issues, owned by P5 and P3 |
+

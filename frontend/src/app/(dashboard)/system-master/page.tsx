@@ -75,33 +75,33 @@ export default function SystemMasterPage() {
     <div className="p-6 space-y-5">
       <PageHeader title="Lists & Codes" subtitle="Reason codes, departments and units of measure" icon={ListChecks} />
 
-      <div className="flex gap-1 border-b border-slate-200">
+      <div className="flex gap-1 border-b border-border">
         {TABS.map((t) => (
           <button key={t.key} onClick={() => setTab(t.key)}
-            className={`px-4 py-2 text-sm -mb-px border-b-2 ${tab === t.key ? 'border-green-600 text-green-700 font-medium' : 'border-transparent text-slate-500 hover:text-slate-800'}`}>
+            className={`px-4 py-2 text-sm -mb-px border-b-2 ${tab === t.key ? 'border-primary text-primary font-medium' : 'border-transparent text-muted-foreground hover:text-foreground'}`}>
             {t.label}
           </button>
         ))}
       </div>
-      <p className="text-xs text-slate-500">{current.hint} Codes cannot be renamed or deleted — deactivate instead, so existing records keep their meaning.</p>
+      <p className="text-xs text-muted-foreground">{current.hint} Codes cannot be renamed or deleted — deactivate instead, so existing records keep their meaning.</p>
 
-      <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-4 flex flex-wrap items-end gap-2">
+      <div className="bg-card rounded-xl border border-border shadow-sm p-4 flex flex-wrap items-end gap-2">
         {tab === 'reasons' && (
-          <select className="h-9 rounded-md border border-slate-200 bg-white px-3 text-sm" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })}>
+          <select className="h-9 rounded-md border border-border bg-card px-3 text-sm" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })}>
             {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
           </select>
         )}
         <Input className="h-9 w-40" placeholder="Code" value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value })} />
         <Input className="h-9 flex-1 min-w-[200px]" placeholder={tab === 'reasons' ? 'Description' : 'Name'} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
-        <Button className="h-9 bg-green-600 hover:bg-green-700 text-white" disabled={!form.code.trim() || (tab === 'reasons' && !form.name.trim())} onClick={add}>
+        <Button className="h-9 bg-primary hover:bg-primary-hover text-white" disabled={!form.code.trim() || (tab === 'reasons' && !form.name.trim())} onClick={add}>
           <Plus className="h-4 w-4 mr-1" />Add
         </Button>
       </div>
 
-      <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+      <div className="bg-card rounded-xl border border-border shadow-sm overflow-hidden">
         <table className="w-full text-sm">
-          <thead className="bg-slate-50 border-b border-slate-100">
-            <tr className="text-left text-xs uppercase text-slate-500">
+          <thead className="bg-background border-b border-border">
+            <tr className="text-left text-xs uppercase text-muted-foreground">
               {tab === 'reasons' && <th className="px-4 py-3 font-medium">Category</th>}
               <th className="px-4 py-3 font-medium">Code</th>
               <th className="px-4 py-3 font-medium">{tab === 'reasons' ? 'Description' : 'Name'}</th>
@@ -109,18 +109,18 @@ export default function SystemMasterPage() {
               <th className="px-4 py-3" />
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-50">
+          <tbody className="divide-y divide-border">
             {loading ? [...Array(4)].map((_, i) => <tr key={i}><td colSpan={5} className="px-4 py-3"><Skeleton className="h-6" /></td></tr>)
-              : rows.length === 0 ? <tr><td colSpan={5} className="px-4 py-10 text-center text-slate-400">Nothing defined yet — free text is accepted until the first entry is added.</td></tr>
+              : rows.length === 0 ? <tr><td colSpan={5} className="px-4 py-10 text-center text-muted-foreground">Nothing defined yet — free text is accepted until the first entry is added.</td></tr>
               : rows.map((r) => (
-                <tr key={r.id} className={r.isActive ? '' : 'text-slate-400'}>
+                <tr key={r.id} className={r.isActive ? '' : 'text-muted-foreground'}>
                   {tab === 'reasons' && <td className="px-4 py-3 text-xs">{r.category}</td>}
-                  <td className="px-4 py-3 font-mono text-xs">{r.code}{r.isSystem && <span className="ml-1.5 text-[11px] text-slate-400">system</span>}</td>
+                  <td className="px-4 py-3 font-mono text-xs">{r.code}{r.isSystem && <span className="ml-1.5 text-[11px] text-muted-foreground">system</span>}</td>
                   <td className="px-4 py-2">
-                    <Input className="h-8 border-transparent hover:border-slate-200 focus:border-slate-300" defaultValue={tab === 'reasons' ? r.description : r.name} onBlur={(e) => rename(r, e.target.value)} />
+                    <Input className="h-8 border-transparent hover:border-border-strong focus:border-border-strong" defaultValue={tab === 'reasons' ? r.description : r.name} onBlur={(e) => rename(r, e.target.value)} />
                   </td>
                   <td className="px-4 py-3">
-                    <Badge variant="outline" className={`rounded-full ${r.isActive ? 'bg-green-50 text-green-700 border-green-200' : 'bg-slate-100 text-slate-500'}`}>{r.isActive ? 'Active' : 'Inactive'}</Badge>
+                    <Badge variant="outline" className={`rounded-full ${r.isActive ? 'bg-accent text-primary border-success-border' : 'bg-muted text-muted-foreground'}`}>{r.isActive ? 'Active' : 'Inactive'}</Badge>
                   </td>
                   <td className="px-4 py-3 text-right">
                     {!r.isSystem && <Button size="sm" variant="outline" className="h-7" onClick={() => toggle(r)}>{r.isActive ? 'Deactivate' : 'Activate'}</Button>}

@@ -31,27 +31,27 @@ export function RackTypesTab({ rackTypes, loading, isAdmin, onChanged }: { rackT
   }
 
   return (
-    <section className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+    <section className="bg-card border border-border rounded-xl shadow-sm overflow-hidden">
       <div className="p-5 flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="text-base font-semibold text-slate-900">{rt.title}</h2>
-          <p className="text-sm text-slate-500 max-w-2xl">{rt.subtitle}</p>
-          {!isAdmin && <p className="mt-1 text-xs text-slate-500">{rt.adminOnly}</p>}
+          <h2 className="text-base font-semibold text-foreground">{rt.title}</h2>
+          <p className="text-sm text-muted-foreground max-w-2xl">{rt.subtitle}</p>
+          {!isAdmin && <p className="mt-1 text-xs text-muted-foreground">{rt.adminOnly}</p>}
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <LengthUnitPicker />
-          <label className="flex items-center gap-2 text-sm text-slate-600">
-            <input type="checkbox" className="accent-green-600" checked={showInactive} onChange={(e) => setShowInactive(e.target.checked)} /> {rt.showInactive}
+          <label className="flex items-center gap-2 text-sm text-foreground-secondary">
+            <input type="checkbox" className="accent-primary" checked={showInactive} onChange={(e) => setShowInactive(e.target.checked)} /> {rt.showInactive}
           </label>
           {isAdmin && (
-            <Button size="sm" className="gap-1.5 bg-green-600 hover:bg-green-700 text-white" onClick={() => setModal({ mode: 'create' })}><Plus className="w-4 h-4" /> {rt.create}</Button>
+            <Button size="sm" className="gap-1.5 bg-primary hover:bg-primary-hover text-white" onClick={() => setModal({ mode: 'create' })}><Plus className="w-4 h-4" /> {rt.create}</Button>
           )}
         </div>
       </div>
-      {loading ? <div className="p-5"><Skeleton className="h-32" /></div> : rows.length === 0 ? <p className="px-5 pb-6 text-sm text-slate-500">{rt.empty}</p> : (
+      {loading ? <div className="p-5"><Skeleton className="h-32" /></div> : rows.length === 0 ? <p className="px-5 pb-6 text-sm text-muted-foreground">{rt.empty}</p> : (
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
-            <thead className="bg-slate-50 text-xs uppercase text-slate-500">
+            <thead className="bg-background text-xs uppercase text-muted-foreground">
               <tr>
                 <th className="text-left font-medium px-5 py-2">{rt.code}</th>
                 <th className="text-left font-medium px-3 py-2">{rt.category}</th>
@@ -63,15 +63,15 @@ export function RackTypesTab({ rackTypes, loading, isAdmin, onChanged }: { rackT
                 {isAdmin && <th className="px-5 py-2" />}
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-border">
               {rows.map((r) => (
-                <tr key={r.id} className={cn(!r.isActive && 'text-slate-400')}>
-                  <td className="px-5 py-2.5"><p className="font-medium text-slate-800">{r.code}</p><p className="text-xs text-slate-500">{r.name}</p></td>
-                  <td className="px-3 py-2.5 text-slate-600">{m.warehouseMaster.category[r.category] ?? r.category}</td>
-                  <td className="px-3 py-2.5 tabular-nums text-slate-600">
+                <tr key={r.id} className={cn(!r.isActive && 'text-muted-foreground')}>
+                  <td className="px-5 py-2.5"><p className="font-medium text-foreground">{r.code}</p><p className="text-xs text-muted-foreground">{r.name}</p></td>
+                  <td className="px-3 py-2.5 text-foreground-secondary">{m.warehouseMaster.category[r.category] ?? r.category}</td>
+                  <td className="px-3 py-2.5 tabular-nums text-foreground-secondary">
                     {formatLength(r.lengthCm, unit, { withUnit: false, format: fmt.number })} × {formatLength(r.widthCm, unit, { withUnit: false, format: fmt.number })} × {formatLength(r.heightCm, unit, { format: fmt.number })}
                   </td>
-                  <td className="px-3 py-2.5 tabular-nums text-slate-600">{r.levels} × {r.columns}</td>
+                  <td className="px-3 py-2.5 tabular-nums text-foreground-secondary">{r.levels} × {r.columns}</td>
                   <td className="px-3 py-2.5 text-right tabular-nums">{r.slotCapacity}</td>
                   <td className="px-3 py-2.5 text-right tabular-nums">{r._count?.racks ?? 0}</td>
                   <td className="px-3 py-2.5">{r.isActive ? <Pill tone="green">{rt.active}</Pill> : <Pill>{rt.inactive}</Pill>}</td>
@@ -160,9 +160,9 @@ function RackTypeForm({ mode, data, onClose, onSaved }: { mode: 'create' | 'edit
           <div className="grid grid-cols-2 gap-2">
             {RACK_CATEGORIES.map((c) => (
               <button key={c} type="button" onClick={() => setForm({ ...form, category: c, levels: c === 'PALLET_ON_FLOOR' ? '1' : form.levels })}
-                className={cn('rounded-lg border px-3 py-2 text-left', form.category === c ? 'border-green-500 bg-green-50 ring-1 ring-green-500' : 'border-slate-200 hover:border-slate-300')}>
-                <span className="block text-sm font-medium text-slate-800">{m.warehouseMaster.category[c]}</span>
-                <span className="block text-xs text-slate-500">{m.warehouseMaster.categoryHint[c]}</span>
+                className={cn('rounded-lg border px-3 py-2 text-left', form.category === c ? 'border-primary bg-accent ring-1 ring-ring' : 'border-border hover:border-border-strong')}>
+                <span className="block text-sm font-medium text-foreground">{m.warehouseMaster.category[c]}</span>
+                <span className="block text-xs text-muted-foreground">{m.warehouseMaster.categoryHint[c]}</span>
               </button>
             ))}
           </div>
@@ -171,9 +171,9 @@ function RackTypeForm({ mode, data, onClose, onSaved }: { mode: 'create' | 'edit
           {mode === 'create' && (
             <Field label={`${rt.code} *`}>
               <Input autoFocus placeholder="STD-250" value={form.code} aria-invalid={!!codeError}
-                className={cn(codeError && 'border-red-300 focus-visible:ring-red-500/30')}
+                className={cn(codeError && 'border-danger-border focus-visible:ring-danger/30')}
                 onChange={(e) => { setCodeError(null); setForm({ ...form, code: e.target.value }); }} />
-              {codeError && <p className="mt-1 text-xs text-red-600" role="alert">{codeError}</p>}
+              {codeError && <p className="mt-1 text-xs text-danger-foreground" role="alert">{codeError}</p>}
             </Field>
           )}
           {mode === 'create' ? (
@@ -187,7 +187,7 @@ function RackTypeForm({ mode, data, onClose, onSaved }: { mode: 'create' | 'edit
           )}
         </div>
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">{f.sizeSection}</p>
+          <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{f.sizeSection}</p>
           <LengthUnitPicker />
         </div>
         <div className="grid grid-cols-3 gap-3 -mt-2">
@@ -202,11 +202,11 @@ function RackTypeForm({ mode, data, onClose, onSaved }: { mode: 'create' | 'edit
           <Field label={rt.slotCapacity}><Input type="number" min={1} value={form.slotCapacity} onChange={F('slotCapacity')} /></Field>
           <Field label={rt.maxStack}><LengthInput value={size.maxStackHeightCm} onChange={setSz('maxStackHeightCm')} /></Field>
         </div>
-        {pallet && <p className="text-xs text-slate-500 -mt-2">{rt.palletNote}</p>}
+        {pallet && <p className="text-xs text-muted-foreground -mt-2">{rt.palletNote}</p>}
         <Field label={rt.description}><Input value={form.description} onChange={F('description')} /></Field>
         <div className="flex gap-2 pt-1">
           <Button type="button" variant="outline" className="flex-1" onClick={onClose}>{m.common.actions.cancel}</Button>
-          <Button type="submit" className="flex-1 bg-green-600 hover:bg-green-700 text-white" disabled={busy}>{busy ? m.common.actions.saving : m.common.actions.save}</Button>
+          <Button type="submit" className="flex-1 bg-primary hover:bg-primary-hover text-white" disabled={busy}>{busy ? m.common.actions.saving : m.common.actions.save}</Button>
         </div>
       </form>
     </ModalWrap>

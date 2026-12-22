@@ -22,11 +22,11 @@ const SCRAP_FLOW: Record<string, string[]> = {
 };
 
 const STATUS_COLOR: Record<string, string> = {
-  PENDING_REVIEW: 'bg-amber-100 text-amber-800',
-  APPROVED: 'bg-green-100 text-green-700',
-  DISPOSED: 'bg-slate-100 text-slate-600',
-  REJECTED: 'bg-red-100 text-red-700',
-  CANCELLED: 'bg-slate-100 text-slate-400',
+  PENDING_REVIEW: 'bg-warning-subtle text-warning-foreground',
+  APPROVED: 'bg-accent text-primary',
+  DISPOSED: 'bg-muted text-foreground-secondary',
+  REJECTED: 'bg-danger-subtle text-danger-foreground',
+  CANCELLED: 'bg-muted text-muted-foreground',
 };
 
 const DISPOSAL_OPTIONS = ['Destroy', 'Shred', 'Recycle', 'Donate', 'Other'];
@@ -114,7 +114,7 @@ export default function ScrapPage() {
       {/* Toolbar */}
       <div className="flex flex-wrap gap-3 items-center">
         <select
-          className="border border-slate-200 rounded-lg px-3 py-2 text-sm bg-white"
+          className="border border-border rounded-lg px-3 py-2 text-sm bg-card"
           value={filterStatus}
           onChange={(e) => setFilterStatus(e.target.value)}
         >
@@ -123,42 +123,42 @@ export default function ScrapPage() {
             <option key={s} value={s}>{statusLabel(s)}</option>
           ))}
         </select>
-        <Button className="bg-red-600 hover:bg-red-700 text-white ml-auto" onClick={() => setShowCreate(true)}>
+        <Button className="bg-destructive hover:bg-destructive/90 text-white ml-auto" onClick={() => setShowCreate(true)}>
           <Plus className="w-4 h-4 mr-1" /> {S.newCase}
         </Button>
       </div>
 
       {/* Create Modal */}
       {showCreate && (
-        <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center">
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6">
+        <div className="fixed inset-0 z-50 bg-foreground/40 flex items-center justify-center">
+          <div className="bg-card rounded-2xl shadow-2xl w-full max-w-md p-6">
             <div className="flex justify-between items-center mb-4">
               <h2 className="font-bold text-lg">{S.newCase}</h2>
-              <button onClick={() => setShowCreate(false)} aria-label={m.common.actions.close}><X className="w-5 h-5 text-slate-400" /></button>
+              <button onClick={() => setShowCreate(false)} aria-label={m.common.actions.close}><X className="w-5 h-5 text-muted-foreground" /></button>
             </div>
             <form onSubmit={handleCreate} className="space-y-3">
               <StockPicker value={unit} onChange={(u) => { setUnit(u); setForm((f) => ({ ...f, quantity: 1 })); }} allowedStatuses={SCRAPPABLE} label={S.stockUnit} />
               <ReasonCodeField category="SCRAP" label={S.reason} value={reason} onChange={setReason} placeholder={S.reasonPlaceholder} />
               <div>
-                <label className="text-xs font-medium text-slate-600 block mb-1">{S.description}</label>
+                <label className="text-xs font-medium text-foreground-secondary block mb-1">{S.description}</label>
                 <Input placeholder={S.descriptionPlaceholder} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-xs font-medium text-slate-600 block mb-1">{S.disposalMethod}</label>
-                  <select className="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm" value={form.disposalMethod} onChange={(e) => setForm({ ...form, disposalMethod: e.target.value })}>
+                  <label className="text-xs font-medium text-foreground-secondary block mb-1">{S.disposalMethod}</label>
+                  <select className="w-full border border-border rounded-lg px-3 py-2 text-sm" value={form.disposalMethod} onChange={(e) => setForm({ ...form, disposalMethod: e.target.value })}>
                     <option value="">{S.select}</option>
                     {DISPOSAL_OPTIONS.map((o) => <option key={o} value={o}>{disposalLabel(o)}</option>)}
                   </select>
                 </div>
                 <div>
-                  <label className="text-xs font-medium text-slate-600 block mb-1">{S.quantity}</label>
+                  <label className="text-xs font-medium text-foreground-secondary block mb-1">{S.quantity}</label>
                   <Input type="number" min={1} max={unit?.quantity} value={form.quantity} onChange={(e) => setForm({ ...form, quantity: +e.target.value })} />
                 </div>
               </div>
               <div className="flex gap-2 pt-2">
                 <Button type="button" variant="outline" className="flex-1" onClick={() => setShowCreate(false)}>{m.common.actions.cancel}</Button>
-                <Button type="submit" className="flex-1 bg-red-600 hover:bg-red-700 text-white" disabled={submitting}>
+                <Button type="submit" className="flex-1 bg-destructive hover:bg-destructive/90 text-white" disabled={submitting}>
                   {submitting ? S.creating : S.create}
                 </Button>
               </div>
@@ -169,31 +169,31 @@ export default function ScrapPage() {
 
       {/* Dispose modal — disposal is the step that removes the goods from stock */}
       {disposeTarget && (
-        <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4" onClick={() => setDisposeTarget(null)}>
-          <div role="dialog" aria-label={S.dispose.dialog} className="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6" onClick={(e) => e.stopPropagation()}>
+        <div className="fixed inset-0 z-50 bg-foreground/40 flex items-center justify-center p-4" onClick={() => setDisposeTarget(null)}>
+          <div role="dialog" aria-label={S.dispose.dialog} className="bg-card rounded-2xl shadow-2xl w-full max-w-md p-6" onClick={(e) => e.stopPropagation()}>
             <div className="flex justify-between items-center mb-4">
               <h2 className="font-bold text-lg">{t(S.dispose.title, { ref: disposeTarget.refNumber })}</h2>
-              <button aria-label={m.common.actions.close} onClick={() => setDisposeTarget(null)}><X className="w-5 h-5 text-slate-400" /></button>
+              <button aria-label={m.common.actions.close} onClick={() => setDisposeTarget(null)}><X className="w-5 h-5 text-muted-foreground" /></button>
             </div>
             <div className="space-y-3">
-              <p className="text-sm text-slate-600">
+              <p className="text-sm text-foreground-secondary">
                 {t(S.dispose.body, { qty: disposeTarget.quantity })}
               </p>
               <div>
-                <label htmlFor="dispose-method" className="text-xs font-medium text-slate-600 block mb-1">{S.disposalMethodReq}</label>
-                <select id="dispose-method" className="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm" value={dispose.method} onChange={(e) => setDispose({ ...dispose, method: e.target.value })}>
+                <label htmlFor="dispose-method" className="text-xs font-medium text-foreground-secondary block mb-1">{S.disposalMethodReq}</label>
+                <select id="dispose-method" className="w-full border border-border rounded-lg px-3 py-2 text-sm" value={dispose.method} onChange={(e) => setDispose({ ...dispose, method: e.target.value })}>
                   <option value="">{S.select}</option>
                   {[...new Set([...DISPOSAL_OPTIONS, ...(dispose.method ? [dispose.method] : [])])].map((o) => <option key={o} value={o}>{disposalLabel(o)}</option>)}
                 </select>
               </div>
               <div>
-                <label htmlFor="dispose-notes" className="text-xs font-medium text-slate-600 block mb-1">{S.dispose.evidence}</label>
+                <label htmlFor="dispose-notes" className="text-xs font-medium text-foreground-secondary block mb-1">{S.dispose.evidence}</label>
                 <Input id="dispose-notes" placeholder={S.dispose.evidencePlaceholder} value={dispose.notes} onChange={(e) => setDispose({ ...dispose, notes: e.target.value })} />
               </div>
-              {!dispose.method && <p className="text-xs text-amber-700">{S.dispose.stillNeeded}</p>}
+              {!dispose.method && <p className="text-xs text-warning-foreground">{S.dispose.stillNeeded}</p>}
               <div className="flex gap-2 pt-2">
                 <Button type="button" variant="outline" className="flex-1" onClick={() => setDisposeTarget(null)}>{m.common.actions.cancel}</Button>
-                <Button className="flex-1 bg-red-600 hover:bg-red-700 text-white" disabled={disposing || !dispose.method} onClick={confirmDispose}>
+                <Button className="flex-1 bg-destructive hover:bg-destructive/90 text-white" disabled={disposing || !dispose.method} onClick={confirmDispose}>
                   {disposing ? S.dispose.disposing : S.dispose.dispose}
                 </Button>
               </div>
@@ -203,43 +203,43 @@ export default function ScrapPage() {
       )}
 
       {/* Table */}
-      <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+      <div className="bg-card rounded-xl border border-border shadow-sm overflow-hidden">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-slate-100 bg-slate-50">
-              <th className="text-left px-4 py-3 font-medium text-slate-600">{S.col.ref}</th>
-              <th className="text-left px-4 py-3 font-medium text-slate-600">{S.col.product}</th>
-              <th className="text-left px-4 py-3 font-medium text-slate-600">{S.col.reason}</th>
-              <th className="text-left px-4 py-3 font-medium text-slate-600">{S.col.disposal}</th>
-              <th className="text-left px-4 py-3 font-medium text-slate-600">{S.col.qty}</th>
-              <th className="text-left px-4 py-3 font-medium text-slate-600">{S.col.requestedBy}</th>
-              <th className="text-left px-4 py-3 font-medium text-slate-600">{S.col.status}</th>
-              <th className="text-left px-4 py-3 font-medium text-slate-600">{S.col.actions}</th>
+            <tr className="border-b border-border bg-background">
+              <th className="text-left px-4 py-3 font-medium text-foreground-secondary">{S.col.ref}</th>
+              <th className="text-left px-4 py-3 font-medium text-foreground-secondary">{S.col.product}</th>
+              <th className="text-left px-4 py-3 font-medium text-foreground-secondary">{S.col.reason}</th>
+              <th className="text-left px-4 py-3 font-medium text-foreground-secondary">{S.col.disposal}</th>
+              <th className="text-left px-4 py-3 font-medium text-foreground-secondary">{S.col.qty}</th>
+              <th className="text-left px-4 py-3 font-medium text-foreground-secondary">{S.col.requestedBy}</th>
+              <th className="text-left px-4 py-3 font-medium text-foreground-secondary">{S.col.status}</th>
+              <th className="text-left px-4 py-3 font-medium text-foreground-secondary">{S.col.actions}</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-50">
+          <tbody className="divide-y divide-border">
             {loading
               ? [...Array(4)].map((_, i) => (
                   <tr key={i}>{[...Array(8)].map((_, j) => <td key={j} className="px-4 py-3"><Skeleton className="h-4" /></td>)}</tr>
                 ))
               : rows.length === 0
-              ? <tr><td colSpan={8} className="px-4 py-12 text-center text-slate-400">{S.empty}</td></tr>
+              ? <tr><td colSpan={8} className="px-4 py-12 text-center text-muted-foreground">{S.empty}</td></tr>
               : rows.map((c) => (
-                  <tr key={c.id} className="hover:bg-slate-50">
-                    <td className="px-4 py-3 font-mono text-xs font-semibold text-red-700">{c.refNumber}</td>
+                  <tr key={c.id} className="hover:bg-muted">
+                    <td className="px-4 py-3 font-mono text-xs font-semibold text-danger-foreground">{c.refNumber}</td>
                     <td className="px-4 py-3">
-                      <p className="font-medium text-slate-800">{c.stockItem?.product?.name ?? '—'}</p>
-                      <p className="text-xs text-slate-400">{c.stockItem?.serialNumber ?? c.stockItem?.product?.code ?? '—'}</p>
+                      <p className="font-medium text-foreground">{c.stockItem?.product?.name ?? '—'}</p>
+                      <p className="text-xs text-muted-foreground">{c.stockItem?.serialNumber ?? c.stockItem?.product?.code ?? '—'}</p>
                     </td>
-                    <td className="px-4 py-3 text-slate-700 max-w-[140px] truncate">{c.reason}</td>
-                    <td className="px-4 py-3 text-slate-600">{c.disposalMethod ? disposalLabel(c.disposalMethod) : '—'}</td>
-                    <td className="px-4 py-3 text-slate-700">{c.quantity}</td>
-                    <td className="px-4 py-3 text-slate-600">{c.requestedBy?.fullName ?? '—'}</td>
+                    <td className="px-4 py-3 text-foreground-secondary max-w-[140px] truncate">{c.reason}</td>
+                    <td className="px-4 py-3 text-foreground-secondary">{c.disposalMethod ? disposalLabel(c.disposalMethod) : '—'}</td>
+                    <td className="px-4 py-3 text-foreground-secondary">{c.quantity}</td>
+                    <td className="px-4 py-3 text-foreground-secondary">{c.requestedBy?.fullName ?? '—'}</td>
                     <td className="px-4 py-3">
-                      <Badge variant="outline" className={STATUS_COLOR[c.status] ?? 'bg-slate-100 text-slate-600'}>
+                      <Badge variant="outline" className={STATUS_COLOR[c.status] ?? 'bg-muted text-foreground-secondary'}>
                         {statusLabel(c.status)}
                       </Badge>
-                      {stockNote(c.status) && <p className="mt-1 text-xs text-slate-500">{stockNote(c.status)}</p>}
+                      {stockNote(c.status) && <p className="mt-1 text-xs text-muted-foreground">{stockNote(c.status)}</p>}
                     </td>
                     <td className="px-4 py-3">
                       <div className="flex gap-1 flex-wrap">
@@ -247,7 +247,7 @@ export default function ScrapPage() {
                           <Button
                             key={next}
                             size="sm"
-                            className={`h-7 text-xs ${next === 'REJECTED' || next === 'CANCELLED' ? 'bg-slate-200 text-slate-700 hover:bg-slate-300' : 'bg-red-600 hover:bg-red-700 text-white'}`}
+                            className={`h-7 text-xs ${next === 'REJECTED' || next === 'CANCELLED' ? 'bg-border text-foreground-secondary hover:bg-border-strong' : 'bg-destructive hover:bg-destructive/90 text-white'}`}
                             onClick={() => advance(c, next)}
                           >
                             {next === 'DISPOSED' ? S.dispose.disposeDots : statusLabel(next)}

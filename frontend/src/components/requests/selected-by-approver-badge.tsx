@@ -12,8 +12,8 @@ export function SelectedByApproverBadge({ className }: { className?: string }) {
   const L = m.shared.selectedByApprover;
   return (
     <span title={L.title}
-      className={cn('inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-700 ring-1 ring-slate-200', className)}>
-      <UserCheck className="h-3 w-3 text-green-700" aria-hidden />
+      className={cn('inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-foreground-secondary ring-1 ring-border', className)}>
+      <UserCheck className="h-3 w-3 text-primary" aria-hidden />
       {L.label}
     </span>
   );

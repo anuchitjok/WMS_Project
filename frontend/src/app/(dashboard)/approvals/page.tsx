@@ -23,19 +23,19 @@ import type { RequestStatus } from '@/types';
 import { labelOf, useT } from '@/i18n';
 
 const PENDING: string[] = ['SUBMITTED', 'PENDING_APPROVAL'];
-const TH = 'text-left px-4 py-3 text-xs uppercase tracking-wide font-medium text-slate-500';
+const TH = 'text-left px-4 py-3 text-xs uppercase tracking-wide font-medium text-muted-foreground';
 
 function Modal({ title, onClose, children, footer }: { title: string; onClose: () => void; children: React.ReactNode; footer: React.ReactNode }) {
   const { m } = useT();
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4" onClick={onClose}>
-      <div className="w-full max-w-md rounded-xl bg-white shadow-xl" onClick={(e) => e.stopPropagation()}>
-        <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3">
-          <h3 className="font-semibold text-slate-900">{title}</h3>
-          <button className="text-slate-400 hover:text-slate-700" onClick={onClose} aria-label={m.common.actions.close}><X className="h-4 w-4" /></button>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-foreground-secondary/40 p-4" onClick={onClose}>
+      <div className="w-full max-w-md rounded-xl bg-card shadow-xl" onClick={(e) => e.stopPropagation()}>
+        <div className="flex items-center justify-between border-b border-border px-5 py-3">
+          <h3 className="font-semibold text-foreground">{title}</h3>
+          <button className="text-muted-foreground hover:text-foreground-secondary" onClick={onClose} aria-label={m.common.actions.close}><X className="h-4 w-4" /></button>
         </div>
         <div className="space-y-3 px-5 py-4">{children}</div>
-        <div className="flex justify-end gap-2 border-t border-slate-200 px-5 py-3">{footer}</div>
+        <div className="flex justify-end gap-2 border-t border-border px-5 py-3">{footer}</div>
       </div>
     </div>
   );
@@ -139,28 +139,28 @@ export default function ApprovalsWorkspacePage() {
 
       {/* Bulk action bar — appears once something is selected */}
       {selected.size > 0 && (
-        <div className="flex flex-wrap items-center gap-2 rounded-xl border border-green-200 bg-green-50 px-4 py-2.5">
-          <span className="text-sm font-medium text-green-800">{t(A.selected, { count: selected.size })}</span>
-          <button className="text-sm text-slate-500 underline-offset-2 hover:underline" onClick={() => setSelected(new Set())}>{A.clearSelection}</button>
+        <div className="flex flex-wrap items-center gap-2 rounded-xl border border-success-border bg-accent px-4 py-2.5">
+          <span className="text-sm font-medium text-primary">{t(A.selected, { count: selected.size })}</span>
+          <button className="text-sm text-muted-foreground underline-offset-2 hover:underline" onClick={() => setSelected(new Set())}>{A.clearSelection}</button>
           <div className="ml-auto flex gap-2">
-            <Button size="sm" className="h-8 bg-green-600 hover:bg-green-700 text-white" onClick={() => setBulkMode('approve')}>
+            <Button size="sm" className="h-8 bg-primary hover:bg-primary-hover text-white" onClick={() => setBulkMode('approve')}>
               <CheckCircle2 className="h-3.5 w-3.5 mr-1" />{A.bulkApprove}
             </Button>
-            <Button size="sm" variant="outline" className="h-8 text-red-600 border-red-200 bg-white" onClick={() => { setBulkMode('reject'); setBulkReason(''); }}>
+            <Button size="sm" variant="outline" className="h-8 text-danger-foreground border-danger-border bg-card" onClick={() => { setBulkMode('reject'); setBulkReason(''); }}>
               <XCircle className="h-3.5 w-3.5 mr-1" />{A.bulkReject}
             </Button>
           </div>
         </div>
       )}
 
-      <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+      <div className="bg-card rounded-xl border border-border shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
-            <thead><tr className="border-b border-slate-200 bg-slate-50">
+            <thead><tr className="border-b border-border bg-background">
               <th className="w-10 px-4 py-3">
                 <input
                   type="checkbox"
-                  className="h-4 w-4 accent-green-600 align-middle"
+                  className="h-4 w-4 accent-primary align-middle"
                   checked={allSelected}
                   disabled={selectable.length === 0}
                   onChange={toggleAll}
@@ -176,16 +176,16 @@ export default function ApprovalsWorkspacePage() {
               <th className={TH}>{A.col.status}</th>
               <th className={TH}>{A.col.action}</th>
             </tr></thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-border">
               {loading && rows.length === 0 ? [...Array(4)].map((_, i) => <tr key={i}>{[...Array(8)].map((_, j) => <td key={j} className="px-4 py-3"><Skeleton className="h-4" /></td>)}</tr>)
-                : rows.length === 0 ? <tr><td colSpan={8} className="px-4 py-12 text-center text-slate-400">{A.empty}</td></tr>
+                : rows.length === 0 ? <tr><td colSpan={8} className="px-4 py-12 text-center text-muted-foreground">{A.empty}</td></tr>
                 : rows.map((r) => (
-                  <tr key={r.id} className={selected.has(r.id) ? 'bg-green-50/40' : 'hover:bg-slate-50'}>
+                  <tr key={r.id} className={selected.has(r.id) ? 'bg-accent/40' : 'hover:bg-muted'}>
                     <td className="px-4 py-3">
                       {PENDING.includes(r.status) && (
                         <input
                           type="checkbox"
-                          className="h-4 w-4 accent-green-600 align-middle"
+                          className="h-4 w-4 accent-primary align-middle"
                           checked={selected.has(r.id)}
                           onChange={() => toggle(r.id)}
                           aria-label={t(A.selectRow, { ref: r.refNumber })}
@@ -193,21 +193,21 @@ export default function ApprovalsWorkspacePage() {
                       )}
                     </td>
                     <td className="px-4 py-3">
-                      <span className="font-mono text-xs font-semibold text-green-700">{r.refNumber}</span>
-                      <span className="block text-xs text-slate-400 whitespace-nowrap">{fmt.dateTime(r.createdAt)}</span>
+                      <span className="font-mono text-xs font-semibold text-primary">{r.refNumber}</span>
+                      <span className="block text-xs text-muted-foreground whitespace-nowrap">{fmt.dateTime(r.createdAt)}</span>
                     </td>
-                    <td className="px-4 py-3 text-slate-700">{r.requester?.fullName}<br /><span className="text-xs text-slate-400">{r.department}</span></td>
-                    <td className="px-4 py-3 text-slate-600">{r.rmaCaseNumber ?? '—'}</td>
+                    <td className="px-4 py-3 text-foreground-secondary">{r.requester?.fullName}<br /><span className="text-xs text-muted-foreground">{r.department}</span></td>
+                    <td className="px-4 py-3 text-foreground-secondary">{r.rmaCaseNumber ?? '—'}</td>
                     <td className="px-4 py-3"><DeliveryMethodBadge value={r.deliveryMethod} /></td>
                     <td className="px-4 py-3">
                       {r.stockOk ? (
-                        <Badge variant="outline" className="border-green-200 bg-green-50 text-green-700 gap-1">
+                        <Badge variant="outline" className="border-success-border bg-accent text-primary gap-1">
                           <CheckCircle2 className="h-3 w-3" /> {A.stockAvailable}
                         </Badge>
                       ) : (
                         <Badge
                           variant="outline"
-                          className="border-amber-200 bg-amber-50 text-amber-700 gap-1"
+                          className="border-warning-border bg-warning-subtle text-warning-foreground gap-1"
                           title={(r.stockShortages ?? []).map((s: any) => t(A.shortLine, { name: s.productName, need: s.requested, have: s.available })).join('\n')}
                         >
                           <AlertTriangle className="h-3 w-3" /> {t(A.short, { count: r.stockShortages?.length ?? 0 })}
@@ -216,15 +216,15 @@ export default function ApprovalsWorkspacePage() {
                     </td>
                     <td className="px-4 py-3"><Badge variant="outline" className={REQUEST_STATUS_COLORS[r.status as RequestStatus]}>{labelOf(m.status.request, r.status)}</Badge></td>
                     <td className="px-4 py-3 space-x-1 whitespace-nowrap">
-                      <Button size="sm" variant="ghost" className="h-7 px-2 text-slate-600" onClick={() => setDetailId(r.id)}>
+                      <Button size="sm" variant="ghost" className="h-7 px-2 text-foreground-secondary" onClick={() => setDetailId(r.id)}>
                         <Eye className="h-3.5 w-3.5 mr-1" />{A.viewDetails}
                       </Button>
-                      <Button size="sm" className="h-7 bg-green-600 hover:bg-green-700 text-white" disabled={busyId === r.id} onClick={() => approve(r.id)}>{A.approve}</Button>
-                      <Button size="sm" variant="outline" className="h-7 px-2 text-slate-700" disabled={busyId === r.id} title={A.pick.openTitle}
+                      <Button size="sm" className="h-7 bg-primary hover:bg-primary-hover text-white" disabled={busyId === r.id} onClick={() => approve(r.id)}>{A.approve}</Button>
+                      <Button size="sm" variant="outline" className="h-7 px-2 text-foreground-secondary" disabled={busyId === r.id} title={A.pick.openTitle}
                         onClick={() => setPickTarget({ id: r.id, ref: r.refNumber })}>
                         <MapPin className="h-3.5 w-3.5 mr-1" />{A.pick.open}
                       </Button>
-                      <Button size="sm" variant="outline" className="h-7 text-red-600 border-red-200" disabled={busyId === r.id} onClick={() => { setRejectTarget(r); setRejectReason(''); }}>{A.reject}</Button>
+                      <Button size="sm" variant="outline" className="h-7 text-danger-foreground border-danger-border" disabled={busyId === r.id} onClick={() => { setRejectTarget(r); setRejectReason(''); }}>{A.reject}</Button>
                     </td>
                   </tr>
                 ))}
@@ -239,13 +239,13 @@ export default function ApprovalsWorkspacePage() {
         onClose={() => setDetailId(null)}
         footer={(req) => PENDING.includes(req.status) ? (
           <>
-            <Button size="sm" variant="outline" className="text-red-600 border-red-200" disabled={busyId === req.id}
+            <Button size="sm" variant="outline" className="text-danger-foreground border-danger-border" disabled={busyId === req.id}
               onClick={() => { setRejectTarget(req); setRejectReason(''); }}>{A.reject}</Button>
-            <Button size="sm" variant="outline" className="text-slate-700" disabled={busyId === req.id} title={A.pick.openTitle}
+            <Button size="sm" variant="outline" className="text-foreground-secondary" disabled={busyId === req.id} title={A.pick.openTitle}
               onClick={() => setPickTarget({ id: req.id, ref: req.refNumber })}>
               <MapPin className="h-3.5 w-3.5 mr-1" />{A.pick.open}
             </Button>
-            <Button size="sm" className="bg-green-600 hover:bg-green-700 text-white" disabled={busyId === req.id}
+            <Button size="sm" className="bg-primary hover:bg-primary-hover text-white" disabled={busyId === req.id}
               onClick={() => approve(req.id)}>{A.approve}</Button>
           </>
         ) : null}
@@ -266,10 +266,10 @@ export default function ApprovalsWorkspacePage() {
           onClose={() => setRejectTarget(null)}
           footer={<>
             <Button variant="outline" size="sm" onClick={() => setRejectTarget(null)}>{m.common.actions.cancel}</Button>
-            <Button size="sm" className="bg-red-600 hover:bg-red-700 text-white" disabled={busyId === rejectTarget.id} onClick={confirmReject}>{A.confirmReject}</Button>
+            <Button size="sm" className="bg-destructive hover:bg-destructive/90 text-white" disabled={busyId === rejectTarget.id} onClick={confirmReject}>{A.confirmReject}</Button>
           </>}
         >
-          <label className="block text-sm text-slate-600">{A.reasonLabel} <span className="text-red-500">*</span></label>
+          <label className="block text-sm text-foreground-secondary">{A.reasonLabel} <span className="text-danger-foreground">*</span></label>
           <textarea
             autoFocus
             value={rejectReason}
@@ -277,9 +277,9 @@ export default function ApprovalsWorkspacePage() {
             rows={3}
             maxLength={500}
             placeholder={A.reasonPlaceholder}
-            className="w-full resize-none rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-green-500 focus:outline-none focus:ring-1 focus:ring-green-500"
+            className="w-full resize-none rounded-md border border-border-strong px-3 py-2 text-sm focus:ring-ring focus:outline-none focus:ring-1 focus:ring-ring"
           />
-          <p className="text-xs text-slate-400">{A.reasonHint}</p>
+          <p className="text-xs text-muted-foreground">{A.reasonHint}</p>
         </Modal>
       )}
 
@@ -291,11 +291,11 @@ export default function ApprovalsWorkspacePage() {
           footer={<>
             <Button variant="outline" size="sm" disabled={bulkBusy} onClick={() => setBulkMode(null)}>{m.common.actions.cancel}</Button>
             {bulkMode === 'approve' ? (
-              <Button size="sm" className="bg-green-600 hover:bg-green-700 text-white" disabled={bulkBusy} onClick={confirmBulk}>
+              <Button size="sm" className="bg-primary hover:bg-primary-hover text-white" disabled={bulkBusy} onClick={confirmBulk}>
                 {bulkBusy ? A.processing : A.bulkApprove}
               </Button>
             ) : (
-              <Button size="sm" className="bg-red-600 hover:bg-red-700 text-white" disabled={bulkBusy || !bulkReason.trim()} onClick={confirmBulk}>
+              <Button size="sm" className="bg-destructive hover:bg-destructive/90 text-white" disabled={bulkBusy || !bulkReason.trim()} onClick={confirmBulk}>
                 {bulkBusy ? A.processing : A.confirmReject}
               </Button>
             )}
@@ -303,12 +303,12 @@ export default function ApprovalsWorkspacePage() {
         >
           {bulkMode === 'approve' ? (
             <>
-              <p className="text-sm text-slate-600">{A.bulkApproveHint}</p>
-              <p className="text-xs text-slate-500">{A.pick.bulkFifo}</p>
+              <p className="text-sm text-foreground-secondary">{A.bulkApproveHint}</p>
+              <p className="text-xs text-muted-foreground">{A.pick.bulkFifo}</p>
             </>
           ) : (
             <>
-              <label className="block text-sm text-slate-600">{A.reasonLabel} <span className="text-red-500">*</span></label>
+              <label className="block text-sm text-foreground-secondary">{A.reasonLabel} <span className="text-danger-foreground">*</span></label>
               <textarea
                 autoFocus
                 value={bulkReason}
@@ -316,12 +316,12 @@ export default function ApprovalsWorkspacePage() {
                 rows={3}
                 maxLength={500}
                 placeholder={A.reasonPlaceholder}
-                className="w-full resize-none rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-green-500 focus:outline-none focus:ring-1 focus:ring-green-500"
+                className="w-full resize-none rounded-md border border-border-strong px-3 py-2 text-sm focus:ring-ring focus:outline-none focus:ring-1 focus:ring-ring"
               />
-              <p className="text-xs text-slate-400">{A.bulkReasonHint}</p>
+              <p className="text-xs text-muted-foreground">{A.bulkReasonHint}</p>
             </>
           )}
-          <p className="text-xs text-slate-500 font-mono break-words">
+          <p className="text-xs text-muted-foreground font-mono break-words">
             {rows.filter((r) => selected.has(r.id)).map((r) => r.refNumber).join(', ')}
           </p>
         </Modal>
@@ -336,22 +336,22 @@ export default function ApprovalsWorkspacePage() {
         >
           <ul className="space-y-1 text-sm">
             {bulkResult.approved - nextStepCount > 0 && (
-              <li className="flex items-center gap-2 text-green-700"><CheckCircle2 className="h-4 w-4" />{t(A.result.approved, { count: bulkResult.approved - nextStepCount })}</li>
+              <li className="flex items-center gap-2 text-primary"><CheckCircle2 className="h-4 w-4" />{t(A.result.approved, { count: bulkResult.approved - nextStepCount })}</li>
             )}
             {nextStepCount > 0 && (
-              <li className="flex items-center gap-2 text-slate-700"><ShieldCheck className="h-4 w-4" />{t(A.result.nextStep, { count: nextStepCount })}</li>
+              <li className="flex items-center gap-2 text-foreground-secondary"><ShieldCheck className="h-4 w-4" />{t(A.result.nextStep, { count: nextStepCount })}</li>
             )}
             {bulkResult.rejected > 0 && (
-              <li className="flex items-center gap-2 text-slate-700"><XCircle className="h-4 w-4" />{t(A.result.rejected, { count: bulkResult.rejected })}</li>
+              <li className="flex items-center gap-2 text-foreground-secondary"><XCircle className="h-4 w-4" />{t(A.result.rejected, { count: bulkResult.rejected })}</li>
             )}
             {bulkResult.failed > 0 && (
-              <li className="flex items-center gap-2 text-red-700"><AlertTriangle className="h-4 w-4" />{t(A.result.failed, { count: bulkResult.failed })}</li>
+              <li className="flex items-center gap-2 text-danger-foreground"><AlertTriangle className="h-4 w-4" />{t(A.result.failed, { count: bulkResult.failed })}</li>
             )}
           </ul>
           {bulkResult.failed > 0 && (
-            <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2">
-              <p className="text-xs font-semibold uppercase tracking-wide text-red-700 mb-1">{A.result.failedList}</p>
-              <ul className="space-y-1 text-sm text-red-800 max-h-48 overflow-y-auto">
+            <div className="rounded-lg border border-danger-border bg-danger-subtle px-3 py-2">
+              <p className="text-xs font-semibold uppercase tracking-wide text-danger-foreground mb-1">{A.result.failedList}</p>
+              <ul className="space-y-1 text-sm text-danger-foreground max-h-48 overflow-y-auto">
                 {bulkResult.results.filter((r) => !r.ok).map((r) => (
                   <li key={r.id}><span className="font-mono font-semibold">{r.refNumber ?? r.id}</span> — {localizeError(r.error ?? '')}</li>
                 ))}

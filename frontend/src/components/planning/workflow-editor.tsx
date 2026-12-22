@@ -142,7 +142,7 @@ export function WorkflowEditor({ inputs, set, readOnly, templates, run, dirty, b
       <WorkflowSummary inputs={inputs} stages={stages} run={run} fresh={fresh} dirty={dirty} targetEnd={targetEnd} />
 
       {(incomplete.length > 0 || empty(inputs.quantity) || loop || unknown.length > 0 || (fresh && result?.errors?.length > 0)) && (
-        <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 space-y-1">
+        <div className="rounded-xl border border-warning-border bg-warning-subtle px-4 py-3 text-sm text-warning-foreground space-y-1">
           <p className="font-medium flex items-center gap-1.5"><AlertTriangle className="h-4 w-4" />Needed before the calculation can run</p>
           <ul className="text-xs space-y-0.5 list-disc pl-5">
             {empty(inputs.quantity) && <li>Planned quantity (Calendar &amp; manpower tab)</li>}
@@ -152,7 +152,7 @@ export function WorkflowEditor({ inputs, set, readOnly, templates, run, dirty, b
                 {incomplete.map(({ idx, s, miss }, n) => (
                   <span key={idx}>
                     {n > 0 && ', '}
-                    <button type="button" className="underline underline-offset-2 hover:text-amber-700" onClick={() => select(idx)}>{s.name || s.key}</button>
+                    <button type="button" className="underline underline-offset-2 hover:text-warning-foreground" onClick={() => select(idx)}>{s.name || s.key}</button>
                     {' '}({miss.map((m) => (m === 'workstations' ? 'stations' : m === 'minutes per unit' ? 'min/unit' : 'units/shift')).join(' + ')})
                   </span>
                 ))}
@@ -160,7 +160,7 @@ export function WorkflowEditor({ inputs, set, readOnly, templates, run, dirty, b
             )}
             {loop && <li>The stages form a loop — a stage cannot (indirectly) come after itself.</li>}
             {unknown.map((u, n) => <li key={`u${n}`}>{u.stage} comes after an unknown stage &quot;{u.dep}&quot;.</li>)}
-            {fresh && result?.errors?.map((e: any, n: number) => <li key={`e${n}`}>{e.message} <span className="text-amber-700">(run #{run.runNumber})</span></li>)}
+            {fresh && result?.errors?.map((e: any, n: number) => <li key={`e${n}`}>{e.message} <span className="text-warning-foreground">(run #{run.runNumber})</span></li>)}
           </ul>
         </div>
       )}
@@ -169,10 +169,10 @@ export function WorkflowEditor({ inputs, set, readOnly, templates, run, dirty, b
         title="Project workflow"
         hint="Every unit passes every stage. Stages after the same stage run in parallel. Click a stage to edit it."
         action={
-          <div className="flex rounded-lg bg-slate-100 p-0.5 shrink-0" role="tablist" aria-label="Workflow view">
+          <div className="flex rounded-lg bg-muted p-0.5 shrink-0" role="tablist" aria-label="Workflow view">
             {([['flow', 'Flow', Network], ['table', 'Table', Table2]] as const).map(([k, label, Icon]) => (
               <button key={k} type="button" role="tab" aria-selected={view === k} onClick={() => setView(k)}
-                className={cn('h-7 px-2.5 rounded-md text-xs inline-flex items-center gap-1.5', view === k ? 'bg-white text-green-700 font-medium shadow-sm' : 'text-slate-500 hover:text-slate-800')}>
+                className={cn('h-7 px-2.5 rounded-md text-xs inline-flex items-center gap-1.5', view === k ? 'bg-card text-primary font-medium shadow-sm' : 'text-muted-foreground hover:text-foreground')}>
                 <Icon className="h-3.5 w-3.5" />{label}
               </button>
             ))}
@@ -191,17 +191,17 @@ export function WorkflowEditor({ inputs, set, readOnly, templates, run, dirty, b
           )}
           <div className="flex-1" />
           {canRun && (
-            <Button size="sm" className="bg-green-600 hover:bg-green-700 text-white" disabled={busy || (dirty && readOnly)} onClick={onRun}>
+            <Button size="sm" className="bg-primary hover:bg-primary-hover text-white" disabled={busy || (dirty && readOnly)} onClick={onRun}>
               <Play className="h-3.5 w-3.5" />{busy ? 'Working…' : dirty ? 'Save and run calculation' : 'Run calculation'}
             </Button>
           )}
         </div>
 
         {!stages.length ? (
-          <div className="rounded-lg border border-dashed border-slate-300 py-10 text-center">
-            <Network className="h-8 w-8 text-slate-300 mx-auto" />
-            <p className="text-sm font-medium text-slate-700 mt-2">No workflow stages yet</p>
-            <p className="text-xs text-slate-500 mt-1">Start from a template above, or add the first stage.</p>
+          <div className="rounded-lg border border-dashed border-border-strong py-10 text-center">
+            <Network className="h-8 w-8 text-muted-foreground mx-auto" />
+            <p className="text-sm font-medium text-foreground-secondary mt-2">No workflow stages yet</p>
+            <p className="text-xs text-muted-foreground mt-1">Start from a template above, or add the first stage.</p>
             {!readOnly && <Button size="sm" variant="outline" className="mt-3" onClick={() => addStage()}><Plus className="h-3.5 w-3.5" />Add first stage</Button>}
           </div>
         ) : (
@@ -240,31 +240,31 @@ function WorkflowSummary({ inputs, stages, run, fresh, dirty, targetEnd }: { inp
   const val = (v: React.ReactNode) => (ok ? v : '—');
   const space = s?.spaceStatus;
   const tiles: { label: string; value: React.ReactNode; sub?: string; tone?: string; fromRun?: boolean }[] = [
-    { label: 'Planned quantity', value: empty(inputs.quantity) ? 'Not entered' : `${fmt(inputs.quantity, 0)} units`, tone: empty(inputs.quantity) ? 'text-amber-700' : undefined },
+    { label: 'Planned quantity', value: empty(inputs.quantity) ? 'Not entered' : `${fmt(inputs.quantity, 0)} units`, tone: empty(inputs.quantity) ? 'text-warning-foreground' : undefined },
     { label: 'Work content per unit', value: workContent !== null ? `${fmt(workContent, 1)} min` : '—', sub: workContent !== null ? 'Sum of stage minutes' : 'Needs minutes for every stage' },
     { label: 'People required / available', value: `${ok ? fmt(s.requiredHeadcount, 0) : '—'} / ${empty(lab.availableHeadcount) ? '—' : lab.availableHeadcount}`, fromRun: true },
     { label: 'Daily capacity', value: val(`${fmt(s?.lineThroughputPerDay)} units/day`), sub: ok ? 'Pace of the slowest stage' : undefined, fromRun: true },
     { label: 'Bottleneck', value: val(s?.bottleneckStage ?? '—'), fromRun: true },
-    { label: 'Estimated finish', value: val(s?.estimatedFinish ?? '—'), sub: `Target ${targetEnd}`, tone: ok && !old ? (late ? 'text-red-700' : 'text-green-700') : undefined, fromRun: true },
+    { label: 'Estimated finish', value: val(s?.estimatedFinish ?? '—'), sub: `Target ${targetEnd}`, tone: ok && !old ? (late ? 'text-danger-foreground' : 'text-primary') : undefined, fromRun: true },
     { label: 'Warehouse space', value: ok ? (space === 'OK' ? 'Sufficient' : space === 'NOT_CHECKED' ? 'Not checked' : space.charAt(0) + space.slice(1).toLowerCase()) : '—', fromRun: true },
   ];
   return (
-    <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-3">
-      <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+    <div className="bg-card rounded-xl border border-border shadow-sm p-4 space-y-3">
+      <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
         {run ? (
           <>
             <RunStatusPill status={run.result.overallStatus} />
             <span>Run #{run.runNumber} · {String(run.createdAt ?? '').slice(0, 10) || run.result.asOf}</span>
-            {old && <Pill className="bg-amber-50 text-amber-700 border-amber-200 whitespace-normal">{dirty ? 'Unsaved changes — results below are from the previous run' : 'Inputs changed since this run — calculate again'}</Pill>}
+            {old && <Pill className="bg-warning-subtle text-warning-foreground border-warning-border whitespace-normal">{dirty ? 'Unsaved changes — results below are from the previous run' : 'Inputs changed since this run — calculate again'}</Pill>}
           </>
-        ) : <Pill className="bg-slate-50 text-slate-600 border-slate-200 whitespace-normal">Not calculated yet — results appear after Run calculation</Pill>}
+        ) : <Pill className="bg-background text-foreground-secondary border-border whitespace-normal">Not calculated yet — results appear after Run calculation</Pill>}
       </div>
       <div className="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-7 gap-3">
         {tiles.map((t) => (
           <div key={t.label} className="min-w-0">
-            <p className="text-[11px] text-slate-500">{t.label}</p>
-            <p className={cn('text-sm font-semibold truncate', t.fromRun && old && ok ? 'text-slate-400' : t.tone ?? 'text-slate-900')} title={t.fromRun && old && ok ? `From run #${run.runNumber}, before the latest changes` : undefined}>{t.value}</p>
-            {t.sub && <p className="text-[11px] text-slate-400 truncate">{t.sub}</p>}
+            <p className="text-[11px] text-muted-foreground">{t.label}</p>
+            <p className={cn('text-sm font-semibold truncate', t.fromRun && old && ok ? 'text-muted-foreground' : t.tone ?? 'text-foreground')} title={t.fromRun && old && ok ? `From run #${run.runNumber}, before the latest changes` : undefined}>{t.value}</p>
+            {t.sub && <p className="text-[11px] text-muted-foreground truncate">{t.sub}</p>}
           </div>
         ))}
       </div>
@@ -274,7 +274,7 @@ function WorkflowSummary({ inputs, stages, run, fresh, dirty, targetEnd }: { inp
 
 function Legend({ fresh, hasRun }: { fresh: boolean; hasRun: boolean }) {
   return (
-    <p className="text-[11px] text-slate-400 mt-2 leading-relaxed">
+    <p className="text-[11px] text-muted-foreground mt-2 leading-relaxed">
       Green outline = selected · dashed amber = required input missing · amber = bottleneck · Estimate / Validated = source of the time standard.
       {hasRun && !fresh && ' Capacity and bottleneck are hidden until the calculation is run with the current inputs.'}
     </p>
@@ -378,15 +378,15 @@ function FlowDiagram({ stages, level, selected, onSelect, results, quantity, pla
 
   return (
     <div className="relative">
-      <div className="absolute right-2 top-2 z-10 flex items-center gap-1 rounded-lg border border-slate-200 bg-white/95 p-0.5 shadow-sm">
+      <div className="absolute right-2 top-2 z-10 flex items-center gap-1 rounded-lg border border-border bg-card/95 p-0.5 shadow-sm">
         <Button size="icon-xs" variant="ghost" aria-label="Zoom out" onClick={() => setScale(scale - 0.1)}><Minus /></Button>
-        <span className="w-10 text-center text-[11px] tabular-nums text-slate-500" aria-live="polite">{Math.round(scale * 100)}%</span>
+        <span className="w-10 text-center text-[11px] tabular-nums text-muted-foreground" aria-live="polite">{Math.round(scale * 100)}%</span>
         <Button size="icon-xs" variant="ghost" aria-label="Zoom in" onClick={() => setScale(scale + 0.1)}><Plus /></Button>
         <Button size="xs" variant="ghost" aria-label="Fit to screen" onClick={() => setZoom(-1)}><Maximize2 />Fit</Button>
       </div>
       <div
         ref={wrapRef}
-        className="overflow-auto rounded-lg border border-slate-200 bg-slate-50/70 cursor-grab active:cursor-grabbing select-none"
+        className="overflow-auto rounded-lg border border-border bg-background/70 cursor-grab active:cursor-grabbing select-none"
         style={{ maxHeight: vertical ? '70vh' : 560 }}
         onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={endDrag} onPointerCancel={endDrag}
         aria-label="Workflow diagram"
@@ -423,11 +423,11 @@ function FlowDiagram({ stages, level, selected, onSelect, results, quantity, pla
 
 function Terminal({ box, icon: Icon, title, sub }: { box: Box; icon: typeof Flag; title: string; sub: string }) {
   return (
-    <div className="absolute rounded-full border border-slate-300 bg-white px-3 flex items-center gap-2" style={{ left: box.x, top: box.y, width: box.w, height: box.h }}>
-      <Icon className="h-4 w-4 text-green-700 shrink-0" />
+    <div className="absolute rounded-full border border-border-strong bg-card px-3 flex items-center gap-2" style={{ left: box.x, top: box.y, width: box.w, height: box.h }}>
+      <Icon className="h-4 w-4 text-primary shrink-0" />
       <div className="min-w-0 leading-tight">
-        <p className="text-xs font-semibold text-slate-800">{title}</p>
-        <p className="text-[10px] text-slate-500 truncate">{sub}</p>
+        <p className="text-xs font-semibold text-foreground">{title}</p>
+        <p className="text-[10px] text-muted-foreground truncate">{sub}</p>
       </div>
     </div>
   );
@@ -446,30 +446,30 @@ function StageNode({ box, stage: s, index, selected, onSelect, result }: { box: 
       aria-pressed={selected}
       aria-label={`Stage ${index + 1}: ${s.name || s.key}${miss.length ? `, missing ${miss.join(' and ')}` : ''}${bottleneck ? ', bottleneck' : ''}`}
       className={cn(
-        'absolute rounded-xl border bg-white px-3 py-2.5 text-left transition-shadow hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500',
-        miss.length ? 'border-dashed border-amber-400' : bottleneck ? 'border-amber-400 bg-amber-50/40' : 'border-slate-200',
-        selected && 'ring-2 ring-green-500 border-green-500 shadow-md',
+        'absolute rounded-xl border bg-card px-3 py-2.5 text-left transition-shadow hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+        miss.length ? 'border-dashed border-warning-border' : bottleneck ? 'border-warning-border bg-warning-subtle/40' : 'border-border',
+        selected && 'ring-2 ring-ring border-primary shadow-md',
       )}
       style={{ left: box.x, top: box.y, width: box.w, height: box.h }}
     >
       <div className="flex items-center gap-1.5">
-        <Icon className="h-3.5 w-3.5 text-green-700 shrink-0" />
-        <span className="text-[10px] font-mono text-slate-400 truncate">{index + 1} · {s.key || '—'}</span>
-        <span className={cn('ml-auto rounded px-1 text-[10px] font-medium', s.productivitySource === 'VALIDATED_STANDARD' ? 'bg-green-50 text-green-700' : 'bg-slate-100 text-slate-500')}>
+        <Icon className="h-3.5 w-3.5 text-primary shrink-0" />
+        <span className="text-[10px] font-mono text-muted-foreground truncate">{index + 1} · {s.key || '—'}</span>
+        <span className={cn('ml-auto rounded px-1 text-[10px] font-medium', s.productivitySource === 'VALIDATED_STANDARD' ? 'bg-accent text-primary' : 'bg-muted text-muted-foreground')}>
           {s.productivitySource === 'VALIDATED_STANDARD' ? 'Validated' : 'Estimate'}
         </span>
       </div>
-      <p className="text-sm font-semibold text-slate-900 truncate mt-1">{s.name || 'Unnamed stage'}</p>
-      <p className={cn('text-[11px] truncate', empty(time) ? 'text-amber-700' : 'text-slate-600')}>
+      <p className="text-sm font-semibold text-foreground truncate mt-1">{s.name || 'Unnamed stage'}</p>
+      <p className={cn('text-[11px] truncate', empty(time) ? 'text-warning-foreground' : 'text-foreground-secondary')}>
         {empty(time) ? (perShift ? 'Units / person / shift missing' : 'Minutes per unit missing') : perShift ? `${fmt(time)} units / person / shift` : `${fmt(time)} min / unit`}
       </p>
-      <p className={cn('text-[11px] truncate', empty(s.workstations) ? 'text-amber-700' : 'text-slate-600')}>
+      <p className={cn('text-[11px] truncate', empty(s.workstations) ? 'text-warning-foreground' : 'text-foreground-secondary')}>
         {empty(s.workstations) ? 'Workstations missing' : `${s.workstations} station${s.workstations === 1 ? '' : 's'} × ${s.operatorsPerStation ?? 1} op`}
       </p>
       <div className="flex items-center gap-1.5 mt-1 text-[10px]">
-        {result && <span className="text-slate-500 truncate">≈ {fmt(result.capacityFinalUnitsPerDay, 1)} units/day</span>}
-        {bottleneck && <span className="rounded bg-amber-100 px-1 font-medium text-amber-800">Bottleneck</span>}
-        {s.isQualityGate && <ShieldCheck className="h-3.5 w-3.5 text-green-700 ml-auto shrink-0" aria-label="Quality gate" />}
+        {result && <span className="text-muted-foreground truncate">≈ {fmt(result.capacityFinalUnitsPerDay, 1)} units/day</span>}
+        {bottleneck && <span className="rounded bg-warning-subtle px-1 font-medium text-warning-foreground">Bottleneck</span>}
+        {s.isQualityGate && <ShieldCheck className="h-3.5 w-3.5 text-primary ml-auto shrink-0" aria-label="Quality gate" />}
       </div>
     </button>
   );
@@ -483,15 +483,15 @@ function StageTable({ stages, selected, onSelect, readOnly, ops, onMove, onRemov
 }) {
   const cell = 'h-8 text-xs px-2';
   return (
-    <div className="overflow-x-auto rounded-lg border border-slate-200">
+    <div className="overflow-x-auto rounded-lg border border-border">
       <table className="w-full min-w-[1000px] text-xs">
-        <thead className="bg-slate-50 text-slate-500">
+        <thead className="bg-background text-muted-foreground">
           <tr className="text-left">
             <th className="px-2 py-2 font-medium w-8">#</th>
             <th className="px-2 py-2 font-medium min-w-[150px]">Stage</th>
             <th className="px-2 py-2 font-medium">After</th>
-            <th className="px-2 py-2 font-medium w-28">Time / unit <span className="text-red-500">*</span></th>
-            <th className="px-2 py-2 font-medium w-24">Stations <span className="text-red-500">*</span></th>
+            <th className="px-2 py-2 font-medium w-28">Time / unit <span className="text-danger-foreground">*</span></th>
+            <th className="px-2 py-2 font-medium w-24">Stations <span className="text-danger-foreground">*</span></th>
             <th className="px-2 py-2 font-medium w-24">Ops / station</th>
             <th className="px-2 py-2 font-medium w-28">Source</th>
             <th className="px-2 py-2 font-medium w-20">Yield %</th>
@@ -500,22 +500,22 @@ function StageTable({ stages, selected, onSelect, readOnly, ops, onMove, onRemov
             <th className="px-2 py-2 font-medium w-28" />
           </tr>
         </thead>
-        <tbody className="divide-y divide-slate-100">
+        <tbody className="divide-y divide-border">
           {stages.map((s, i) => {
             const perShift = s.timeBasis === 'UNITS_PER_PERSON_SHIFT';
             const r = results.get(s.key);
             return (
-              <tr key={i} className={cn(selected === i ? 'bg-green-50/60' : 'hover:bg-slate-50/60')}>
-                <td className="px-2 py-1.5 text-slate-400 font-mono">{i + 1}</td>
+              <tr key={i} className={cn(selected === i ? 'bg-accent/60' : 'hover:bg-muted/60')}>
+                <td className="px-2 py-1.5 text-muted-foreground font-mono">{i + 1}</td>
                 <td className="px-2 py-1.5">
                   <TextInput aria-label={`Stage ${i + 1} name`} className={cell} value={s.name} disabled={readOnly} onChange={(e) => ops.update(i, { name: e.target.value })} />
-                  <span className="text-[10px] font-mono text-slate-400">{s.key}</span>
+                  <span className="text-[10px] font-mono text-muted-foreground">{s.key}</span>
                 </td>
-                <td className="px-2 py-1.5 text-slate-500 font-mono">{s.dependsOn?.length ? s.dependsOn.join(', ') : 'Start'}</td>
+                <td className="px-2 py-1.5 text-muted-foreground font-mono">{s.dependsOn?.length ? s.dependsOn.join(', ') : 'Start'}</td>
                 <td className="px-2 py-1.5">
                   <NumInput placeholder="required" ariaLabel={`${s.name} ${perShift ? 'units per person per shift' : 'minutes per unit'}`} className={cell} value={perShift ? s.unitsPerPersonShift : s.stdMinutesPerUnit} disabled={readOnly}
                     onChange={(v) => ops.update(i, perShift ? { unitsPerPersonShift: v } : { stdMinutesPerUnit: v })} />
-                  <span className="text-[10px] text-slate-400">{perShift ? 'units / person / shift' : 'min / unit'}</span>
+                  <span className="text-[10px] text-muted-foreground">{perShift ? 'units / person / shift' : 'min / unit'}</span>
                 </td>
                 <td className="px-2 py-1.5"><NumInput placeholder="required" ariaLabel={`${s.name} workstations`} className={cell} step="1" value={s.workstations} disabled={readOnly} onChange={(v) => ops.update(i, { workstations: v })} /></td>
                 <td className="px-2 py-1.5"><NumInput ariaLabel={`${s.name} operators per station`} className={cell} step="1" value={s.operatorsPerStation} disabled={readOnly} onChange={(v) => ops.update(i, { operatorsPerStation: v })} /></td>
@@ -527,8 +527,8 @@ function StageTable({ stages, selected, onSelect, readOnly, ops, onMove, onRemov
                 </td>
                 <td className="px-2 py-1.5"><NumInput ariaLabel={`${s.name} yield`} className={cell} value={s.yieldPct} disabled={readOnly} onChange={(v) => ops.update(i, { yieldPct: v })} /></td>
                 <td className="px-2 py-1.5"><NumInput ariaLabel={`${s.name} rework`} className={cell} value={s.reworkPct} disabled={readOnly} onChange={(v) => ops.update(i, { reworkPct: v ?? 0 })} /></td>
-                <td className="px-2 py-1.5 text-[11px] text-slate-500">
-                  {r ? <>{fmt(r.capacityFinalUnitsPerDay, 1)}/day{r.isBottleneck && <span className="ml-1 rounded bg-amber-100 px-1 text-amber-800">Bottleneck</span>}</> : '—'}
+                <td className="px-2 py-1.5 text-[11px] text-muted-foreground">
+                  {r ? <>{fmt(r.capacityFinalUnitsPerDay, 1)}/day{r.isBottleneck && <span className="ml-1 rounded bg-warning-subtle px-1 text-warning-foreground">Bottleneck</span>}</> : '—'}
                 </td>
                 <td className="px-2 py-1.5">
                   <div className="flex justify-end gap-0.5">
@@ -537,7 +537,7 @@ function StageTable({ stages, selected, onSelect, readOnly, ops, onMove, onRemov
                       <>
                         <Button size="icon-xs" variant="ghost" aria-label="Move up" disabled={i === 0} onClick={() => onMove(i, -1)}><ArrowUp /></Button>
                         <Button size="icon-xs" variant="ghost" aria-label="Move down" disabled={i === stages.length - 1} onClick={() => onMove(i, 1)}><ArrowDown /></Button>
-                        <Button size="icon-xs" variant="ghost" aria-label={`Remove ${s.name}`} onClick={() => onRemove(i)}><Trash2 className="text-slate-400" /></Button>
+                        <Button size="icon-xs" variant="ghost" aria-label={`Remove ${s.name}`} onClick={() => onRemove(i)}><Trash2 className="text-muted-foreground" /></Button>
                       </>
                     )}
                   </div>
@@ -547,7 +547,7 @@ function StageTable({ stages, selected, onSelect, readOnly, ops, onMove, onRemov
           })}
         </tbody>
       </table>
-      <p className="px-3 py-2 text-[11px] text-slate-400 border-t border-slate-100">* Required. Setup, buffer, bench area, skill, order and completion criteria are under each stage&apos;s settings.</p>
+      <p className="px-3 py-2 text-[11px] text-muted-foreground border-t border-border">* Required. Setup, buffer, bench area, skill, order and completion criteria are under each stage&apos;s settings.</p>
     </div>
   );
 }
@@ -577,17 +577,17 @@ function StagePanel({ idx, stages, readOnly, ops, result, onClose, onMove, onRem
   };
 
   return (
-    <section className="bg-white rounded-xl border border-slate-200 shadow-sm" aria-label={`Stage ${idx + 1} settings`}>
+    <section className="bg-card rounded-xl border border-border shadow-sm" aria-label={`Stage ${idx + 1} settings`}>
       <header className="flex items-start justify-between gap-2 px-4 pt-4">
         <div className="min-w-0">
-          <p className="text-[11px] font-mono text-slate-400">Stage {idx + 1} · {s.key || '—'}</p>
-          <p className="text-sm font-semibold text-slate-900 truncate">{s.name || 'Unnamed stage'}</p>
+          <p className="text-[11px] font-mono text-muted-foreground">Stage {idx + 1} · {s.key || '—'}</p>
+          <p className="text-sm font-semibold text-foreground truncate">{s.name || 'Unnamed stage'}</p>
           <div className="flex flex-wrap gap-1 mt-1">
-            <Pill className={s.productivitySource === 'VALIDATED_STANDARD' ? 'bg-green-50 text-green-700 border-green-200' : 'bg-slate-50 text-slate-600 border-slate-200'}>
+            <Pill className={s.productivitySource === 'VALIDATED_STANDARD' ? 'bg-accent text-primary border-success-border' : 'bg-background text-foreground-secondary border-border'}>
               {s.productivitySource === 'VALIDATED_STANDARD' ? 'Validated standard' : 'Estimate'}
             </Pill>
-            {result?.isBottleneck && <Pill className="bg-amber-50 text-amber-800 border-amber-200">Bottleneck</Pill>}
-            {s.isQualityGate && <Pill className="bg-white text-slate-600 border-slate-200">Quality gate</Pill>}
+            {result?.isBottleneck && <Pill className="bg-warning-subtle text-warning-foreground border-warning-border">Bottleneck</Pill>}
+            {s.isQualityGate && <Pill className="bg-card text-foreground-secondary border-border">Quality gate</Pill>}
           </div>
         </div>
         <Button size="icon-sm" variant="ghost" aria-label="Close stage settings" onClick={onClose}><X /></Button>
@@ -605,16 +605,16 @@ function StagePanel({ idx, stages, readOnly, ops, result, onClose, onMove, onRem
           <NumInput value={s.operatorsPerStation} step="1" disabled={readOnly} onChange={(v) => up({ operatorsPerStation: v })} />
         </Field>
 
-        <div className="rounded-lg bg-slate-50 px-3 py-2 text-[11px] text-slate-600">
+        <div className="rounded-lg bg-background px-3 py-2 text-[11px] text-foreground-secondary">
           {result
             ? <>Calculated: ≈ {fmt(result.capacityFinalUnitsPerDay, 1)} finished units/day · {fmt(result.durationWorkingDays, 1)} working day(s) · {result.startDate} → {result.finishDate}</>
             : 'Capacity and dates are calculated when you run the calculation with these values.'}
         </div>
 
         <button type="button" onClick={() => setAdvanced((v) => !v)} aria-expanded={advanced}
-          className="flex w-full items-center gap-1 border-t border-slate-100 pt-3 text-xs font-medium text-slate-600 hover:text-slate-900">
+          className="flex w-full items-center gap-1 border-t border-border pt-3 text-xs font-medium text-foreground-secondary hover:text-foreground">
           {advanced ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}Advanced settings
-          <span className="ml-auto font-normal text-slate-400">defaults already filled</span>
+          <span className="ml-auto font-normal text-muted-foreground">defaults already filled</span>
         </button>
         {advanced && (
           <div className="grid grid-cols-2 gap-3">
@@ -627,10 +627,10 @@ function StagePanel({ idx, stages, readOnly, ops, result, onClose, onMove, onRem
                   return (
                     <button key={o.key} type="button" disabled={readOnly} aria-pressed={on}
                       onClick={() => up({ dependsOn: on ? s.dependsOn.filter((d: string) => d !== o.key) : [...s.dependsOn, o.key] })}
-                      className={cn('px-2 h-7 rounded-md border text-xs', on ? 'bg-green-50 border-green-300 text-green-800' : 'border-slate-200 text-slate-400')}>{o.key}</button>
+                      className={cn('px-2 h-7 rounded-md border text-xs', on ? 'bg-accent border-success-border text-primary' : 'border-border text-muted-foreground')}>{o.key}</button>
                   );
                 })}
-                {!s.dependsOn.length && <span className="text-[11px] text-slate-400">Starts at project start</span>}
+                {!s.dependsOn.length && <span className="text-[11px] text-muted-foreground">Starts at project start</span>}
               </div>
             </Field>
             <Field label="Time basis" className="col-span-2">
@@ -658,19 +658,19 @@ function StagePanel({ idx, stages, readOnly, ops, result, onClose, onMove, onRem
 
         {!readOnly && (
           <>
-            <div className="flex flex-wrap items-center gap-1 border-t border-slate-100 pt-3">
+            <div className="flex flex-wrap items-center gap-1 border-t border-border pt-3">
               <Button size="xs" variant="ghost" onClick={() => onAddAfter(s.key)}><Plus />Next stage</Button>
               <Button size="icon-xs" variant="ghost" aria-label="Move earlier" disabled={idx === 0} onClick={() => onMove(idx, -1)}><ArrowUp /></Button>
               <Button size="icon-xs" variant="ghost" aria-label="Move later" disabled={idx === stages.length - 1} onClick={() => onMove(idx, 1)}><ArrowDown /></Button>
-              <Button size="xs" variant="ghost" className="ml-auto text-slate-500" onClick={() => onRemove(idx)}><Trash2 />Remove</Button>
+              <Button size="xs" variant="ghost" className="ml-auto text-muted-foreground" onClick={() => onRemove(idx)}><Trash2 />Remove</Button>
             </div>
             <div className="flex items-center gap-2">
               <Button size="sm" variant="ghost" onClick={reset}><Undo2 />Reset to defaults</Button>
               <div className="flex-1" />
               <Button size="sm" variant="outline" disabled={!changed} onClick={cancel}>Cancel</Button>
-              <Button size="sm" className="bg-green-600 hover:bg-green-700 text-white" onClick={onClose}>Done</Button>
+              <Button size="sm" className="bg-primary hover:bg-primary-hover text-white" onClick={onClose}>Done</Button>
             </div>
-            <p className="text-[11px] text-slate-400">Changes go into this scenario&apos;s draft. Use Save draft or Run calculation to store them.</p>
+            <p className="text-[11px] text-muted-foreground">Changes go into this scenario&apos;s draft. Use Save draft or Run calculation to store them.</p>
           </>
         )}
       </div>

@@ -123,7 +123,7 @@ function ReportViewer({ report, warehouses, initialStockId, initialWarehouseId, 
   return (
     <div className="space-y-4">
       {/* Filter bar */}
-      <div className="flex flex-wrap items-end gap-3 bg-white rounded-xl border border-slate-200 shadow-sm p-4">
+      <div className="flex flex-wrap items-end gap-3 bg-card rounded-xl border border-border shadow-sm p-4">
         <div className="space-y-1 min-w-[180px]">
           <Label className="text-xs">{RP.filter.warehouse}</Label>
           <Select value={warehouseId} onValueChange={(v) => setWarehouseId(v ?? '')}>
@@ -149,7 +149,7 @@ function ReportViewer({ report, warehouses, initialStockId, initialWarehouseId, 
         <div className="space-y-1 flex-1 min-w-[180px]">
           <Label className="text-xs">{RP.filter.search}</Label>
           <div className="relative">
-            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={RP.filter.searchPlaceholder} className="pl-8" />
           </div>
         </div>
@@ -157,7 +157,7 @@ function ReportViewer({ report, warehouses, initialStockId, initialWarehouseId, 
           <RefreshCw className={cn('h-4 w-4', loading && 'animate-spin')} /> {RP.filter.apply}
         </Button>
         <div className="flex gap-2">
-          <Button onClick={() => handleExport('xlsx')} disabled={exporting || rows.length === 0} className="bg-green-600 hover:bg-green-700 text-white gap-1.5">
+          <Button onClick={() => handleExport('xlsx')} disabled={exporting || rows.length === 0} className="bg-primary hover:bg-primary-hover text-white gap-1.5">
             <FileSpreadsheet className="h-4 w-4" /> Excel
           </Button>
           <Button variant="outline" onClick={() => handleExport('csv')} disabled={exporting || rows.length === 0} className="gap-1.5">
@@ -167,30 +167,30 @@ function ReportViewer({ report, warehouses, initialStockId, initialWarehouseId, 
       </div>
 
       {/* Table */}
-      <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-        <div className="flex items-center justify-between px-4 py-3 border-b border-slate-100">
-          <span className="text-sm text-slate-500">{loading ? m.common.states.loading : t(RP.rows, { count: fmt.number(rows.length) })}</span>
+      <div className="bg-card rounded-xl border border-border shadow-sm overflow-hidden">
+        <div className="flex items-center justify-between px-4 py-3 border-b border-border">
+          <span className="text-sm text-muted-foreground">{loading ? m.common.states.loading : t(RP.rows, { count: fmt.number(rows.length) })}</span>
         </div>
         <div className="max-h-[600px] overflow-auto">
           {loading ? (
             <div className="p-4 space-y-2">{[...Array(6)].map((_, i) => <Skeleton key={i} className="h-8" />)}</div>
           ) : rows.length === 0 ? (
-            <p className="text-sm text-slate-400 p-8 text-center">{RP.noData}</p>
+            <p className="text-sm text-muted-foreground p-8 text-center">{RP.noData}</p>
           ) : (
             <Table>
-              <TableHeader className="sticky top-0 z-10 bg-slate-50">
+              <TableHeader className="sticky top-0 z-10 bg-background">
                 <TableRow>
-                  {columns.map((c) => <TableHead key={c.key} className="text-xs uppercase tracking-wide text-slate-500 whitespace-nowrap">{colHeader(c.key, c.header)}</TableHead>)}
+                  {columns.map((c) => <TableHead key={c.key} className="text-xs uppercase tracking-wide text-muted-foreground whitespace-nowrap">{colHeader(c.key, c.header)}</TableHead>)}
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {rows.map((r, i) => (
                   <TableRow key={i}
-                    className={cn(r.stockId && 'cursor-pointer hover:bg-slate-50', r.stockId && r.stockId === detailId && 'bg-green-50')}
+                    className={cn(r.stockId && 'cursor-pointer hover:bg-muted', r.stockId && r.stockId === detailId && 'bg-accent')}
                     onClick={r.stockId ? () => setDetailId(r.stockId) : undefined}
                     title={r.stockId ? RP.openDetail : undefined}>
                     {columns.map((c) => (
-                      <TableCell key={c.key} className="text-slate-700">{cell(c.key, r)}</TableCell>
+                      <TableCell key={c.key} className="text-foreground-secondary">{cell(c.key, r)}</TableCell>
                     ))}
                   </TableRow>
                 ))}
@@ -233,14 +233,14 @@ export default function ReportsPage() {
       <SummarySection />
 
       <div className="space-y-3">
-        <h2 className="text-base font-semibold text-slate-900">{RP.inventoryReports}</h2>
+        <h2 className="text-base font-semibold text-foreground">{RP.inventoryReports}</h2>
         <Tabs value={tab} onValueChange={(v) => setTab(v as ReportType)}>
           <TabsList>
             {REPORTS.map((r) => <TabsTrigger key={r} value={r}>{RP.tabs[r]}</TabsTrigger>)}
           </TabsList>
           {REPORTS.map((r) => (
             <TabsContent key={r} value={r} className="mt-4">
-              <p className="text-sm text-slate-500 mb-3">{RP.desc[r]}</p>
+              <p className="text-sm text-muted-foreground mb-3">{RP.desc[r]}</p>
               {tab === r && <ReportViewer key={r === 'balance' ? `${linkedFilter.warehouseId ?? ''}|${linkedFilter.q ?? ''}` : r} report={r} warehouses={warehouses} initialStockId={r === 'balance' ? linkedStock : undefined} initialWarehouseId={r === 'balance' ? linkedFilter.warehouseId : undefined} initialQ={r === 'balance' ? linkedFilter.q : undefined} />}
             </TabsContent>
           ))}

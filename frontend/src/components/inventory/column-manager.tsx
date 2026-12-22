@@ -100,28 +100,28 @@ function SortableRow({ col, hidden, onToggle }: { col: ColumnDef; hidden: boolea
     <div
       ref={setNodeRef}
       style={style}
-      className={cn('flex items-center gap-2 px-2 py-1.5 rounded-lg text-xs', isDragging ? 'bg-green-50 shadow-sm' : 'hover:bg-slate-50')}
+      className={cn('flex items-center gap-2 px-2 py-1.5 rounded-lg text-xs', isDragging ? 'bg-accent shadow-sm' : 'hover:bg-muted')}
     >
       <button
         type="button"
         {...attributes}
         {...listeners}
-        className="text-slate-300 hover:text-slate-500 cursor-grab active:cursor-grabbing flex-shrink-0"
+        className="text-muted-foreground hover:text-muted-foreground cursor-grab active:cursor-grabbing flex-shrink-0"
         title="Drag to reorder"
       >
         <GripVertical className="w-3.5 h-3.5" />
       </button>
-      <label className={cn('flex items-center gap-2 flex-1 select-none', col.locked ? 'cursor-not-allowed text-slate-400' : 'cursor-pointer text-slate-700')}>
+      <label className={cn('flex items-center gap-2 flex-1 select-none', col.locked ? 'cursor-not-allowed text-muted-foreground' : 'cursor-pointer text-foreground-secondary')}>
         <input
           type="checkbox"
           checked={!hidden}
           disabled={col.locked}
           onChange={onToggle}
-          className="accent-green-600 disabled:opacity-50"
+          className="accent-primary disabled:opacity-50"
         />
         {col.label}
       </label>
-      {col.locked && <span title="Always visible"><Lock className="w-3 h-3 text-slate-300 flex-shrink-0" /></span>}
+      {col.locked && <span title="Always visible"><Lock className="w-3 h-3 text-muted-foreground flex-shrink-0" /></span>}
     </div>
   );
 }
@@ -145,7 +145,7 @@ export function ColumnManagerButton({
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="h-8 inline-flex items-center gap-1.5 text-xs font-medium border border-slate-200 rounded-md px-3 bg-white hover:bg-slate-50 text-slate-600"
+        className="h-8 inline-flex items-center gap-1.5 text-xs font-medium border border-border rounded-md px-3 bg-card hover:bg-muted text-foreground-secondary"
       >
         <Settings2 className="w-3.5 h-3.5" /> Columns
       </button>
@@ -153,10 +153,10 @@ export function ColumnManagerButton({
       {open && (
         <>
           <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} />
-          <div className="absolute right-0 top-full mt-2 z-50 w-64 bg-white border border-slate-200 rounded-xl shadow-lg p-2">
+          <div className="absolute right-0 top-full mt-2 z-50 w-64 bg-card border border-border rounded-xl shadow-lg p-2">
             <div className="flex items-center justify-between px-2 py-1 mb-1">
-              <p className="text-[10px] font-bold uppercase tracking-wide text-slate-400">Show / Reorder Columns</p>
-              <button type="button" onClick={prefs.reset} className="text-[10px] text-slate-400 hover:text-green-600 inline-flex items-center gap-1">
+              <p className="text-[10px] font-bold uppercase tracking-wide text-muted-foreground">Show / Reorder Columns</p>
+              <button type="button" onClick={prefs.reset} className="text-[10px] text-muted-foreground hover:text-primary inline-flex items-center gap-1">
                 <RotateCcw className="w-3 h-3" /> Reset
               </button>
             </div>

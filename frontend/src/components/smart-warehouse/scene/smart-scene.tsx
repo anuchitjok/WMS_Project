@@ -593,51 +593,51 @@ export default function SmartScene(props: SmartSceneProps) {
       <div className="pointer-events-none absolute inset-0 overflow-hidden select-none" aria-hidden>
         {layout.zones.map((z) => (
           <span key={z.id} ref={reg(`z:${z.id}`)} style={{ ['--ax' as string]: '0%', ['--ay' as string]: '15%' }}
-            className={`${base} text-xs font-semibold uppercase tracking-[0.16em] ${filters.zoneId && filters.zoneId !== z.id ? 'text-slate-300' : 'text-slate-500'}`}>
+            className={`${base} text-xs font-semibold uppercase tracking-[0.16em] ${filters.zoneId && filters.zoneId !== z.id ? 'text-muted-foreground' : 'text-muted-foreground'}`}>
             {t(L.zone, { zone: z.zone.code })} · {z.zone.name}
           </span>
         ))}
         {layout.aisles.map((a) => (
           <span key={a.id} ref={reg(`a:${a.id}`)} style={{ ['--ax' as string]: '-100%' }}
-            className={`${base} rounded bg-white/80 px-1.5 py-0.5 text-[11px] font-medium text-slate-600 ring-1 ring-slate-200`}>
+            className={`${base} rounded bg-card/80 px-1.5 py-0.5 text-[11px] font-medium text-foreground-secondary ring-1 ring-border`}>
             {t(L.aisle, { aisle: a.aisle.code })}
           </span>
         ))}
         {layout.racks.map((r, i) => (
           <span key={r.rack.id} ref={reg(`r:${r.rack.id}`)}
             className={`${base} rounded px-1.5 py-px text-[10px] font-semibold tracking-wide ${
-              i === selRack ? 'bg-green-700 text-white' : rackOn[i] ? 'bg-slate-800/80 text-white' : 'bg-white/70 text-slate-400'
+              i === selRack ? 'bg-primary text-white' : rackOn[i] ? 'bg-foreground-secondary/80 text-white' : 'bg-card/70 text-muted-foreground'
             }`}>
             {rackLabel(i)}
           </span>
         ))}
         {selRackNode && Array.from({ length: selRackNode.rack.levels }, (_, i) => (
           <span key={`lv${i}`} ref={reg(`lv:${i + 1}`)} style={{ ['--ax' as string]: '-100%' }}
-            className={`${base} rounded bg-white/90 px-1 text-[10px] font-semibold text-slate-700 ring-1 ring-slate-300`}>
+            className={`${base} rounded bg-card/90 px-1 text-[10px] font-semibold text-foreground-secondary ring-1 ring-border-strong`}>
             {t(L.level, { n: i + 1 })}
           </span>
         ))}
         {selRackNode && Array.from({ length: selRackNode.rack.bays }, (_, i) => (
           <span key={`bay${i}`} ref={reg(`bay:${i + 1}`)} style={{ ['--ay' as string]: '0%' }}
-            className={`${base} rounded bg-white/90 px-1 text-[10px] font-semibold text-slate-700 ring-1 ring-slate-300`}>
+            className={`${base} rounded bg-card/90 px-1 text-[10px] font-semibold text-foreground-secondary ring-1 ring-border-strong`}>
             {t(L.bay, { n: String(i + 1).padStart(2, '0') })}
           </span>
         ))}
         {selSlot >= 0 && (
           <span ref={reg('sel')} style={{ ['--ay' as string]: '-100%' }}
-            className={`${base} rounded-md bg-green-700 px-2 py-0.5 text-xs font-semibold text-white shadow`}>
+            className={`${base} rounded-md bg-primary px-2 py-0.5 text-xs font-semibold text-white shadow`}>
             {t(L.slot, { id: layout.slots[selSlot].slot.id })}
           </span>
         )}
         {hoverRack >= 0 && hoverRack !== selRack && (
           <span ref={reg('hov')} style={{ ['--ay' as string]: '-100%' }}
-            className={`${base} rounded-md bg-slate-900 px-2 py-0.5 text-xs font-medium text-white shadow`}>
+            className={`${base} rounded-md bg-foreground-secondary px-2 py-0.5 text-xs font-medium text-white shadow`}>
             {t(L.rack, { id: layout.racks[hoverRack].rack.id })}
           </span>
         )}
         {hoverSlot >= 0 && hoverSlot !== selSlot && (
           <span ref={reg('hovs')}
-            className={`${base} rounded bg-white/95 px-1.5 py-px text-[10px] font-medium text-slate-700 shadow ring-1 ring-slate-300`}>
+            className={`${base} rounded bg-card/95 px-1.5 py-px text-[10px] font-medium text-foreground-secondary shadow ring-1 ring-border-strong`}>
             {`L${layout.slots[hoverSlot].slot.level}-B${String(layout.slots[hoverSlot].slot.bay).padStart(2, '0')}`}
           </span>
         )}

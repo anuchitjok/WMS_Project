@@ -83,22 +83,22 @@ export default function IssuedItemsPage() {
   return (
     <div className="p-6 space-y-5">
       <PageHeader title={I.title} subtitle={I.subtitle} icon={PackageCheck} />
-      <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+      <div className="bg-card rounded-xl border border-border shadow-sm overflow-hidden">
         <table className="w-full text-sm">
-          <thead><tr className="border-b border-slate-100 bg-slate-50">
-            <th className="text-left px-4 py-3 font-medium text-slate-600">{RT.col.request}</th>
-            <th className="text-left px-4 py-3 font-medium text-slate-600">{RT.col.rma}</th>
-            <th className="text-left px-4 py-3 font-medium text-slate-600">{RT.col.items}</th>
-            <th className="text-left px-4 py-3 font-medium text-slate-600">{RT.col.status}</th>
-            <th className="text-left px-4 py-3 font-medium text-slate-600">{RT.col.usageAction}</th>
+          <thead><tr className="border-b border-border bg-background">
+            <th className="text-left px-4 py-3 font-medium text-foreground-secondary">{RT.col.request}</th>
+            <th className="text-left px-4 py-3 font-medium text-foreground-secondary">{RT.col.rma}</th>
+            <th className="text-left px-4 py-3 font-medium text-foreground-secondary">{RT.col.items}</th>
+            <th className="text-left px-4 py-3 font-medium text-foreground-secondary">{RT.col.status}</th>
+            <th className="text-left px-4 py-3 font-medium text-foreground-secondary">{RT.col.usageAction}</th>
           </tr></thead>
-          <tbody className="divide-y divide-slate-50">
+          <tbody className="divide-y divide-border">
             {loading ? [...Array(3)].map((_, i) => <tr key={i}>{[...Array(5)].map((_, j) => <td key={j} className="px-4 py-3"><Skeleton className="h-4" /></td>)}</tr>)
               : rows.length === 0 ? (
                 <tr><td colSpan={5} className="px-4 py-12 text-center">
-                  <p className="text-slate-500">{scope === 'own' ? I.emptyOwn : scope === 'all' ? I.emptyAll : I.empty}</p>
+                  <p className="text-muted-foreground">{scope === 'own' ? I.emptyOwn : scope === 'all' ? I.emptyAll : I.empty}</p>
                   {scope === 'own' && (
-                    <p className="mx-auto mt-1 max-w-md text-xs text-slate-400">
+                    <p className="mx-auto mt-1 max-w-md text-xs text-muted-foreground">
                       {I.emptyOwnNote}{pendingElsewhere ? ` ${I.emptyOwnOthers}` : ''}
                     </p>
                   )}
@@ -108,21 +108,21 @@ export default function IssuedItemsPage() {
                 const recorded = r.unitUsages?.length ?? 0;
                 const legacyDone = !recorded && r.items?.some((it: any) => it.usageStatus);
                 return (
-                  <tr key={r.id} className="hover:bg-slate-50">
-                    <td className="px-4 py-3 font-mono text-xs font-semibold text-green-700">{r.refNumber}</td>
-                    <td className="px-4 py-3 text-slate-600">{r.rmaCaseNumber ?? '—'}</td>
-                    <td className="px-4 py-3 text-slate-600">{r.items?.map((it: any) => it.product?.code).join(', ')}</td>
+                  <tr key={r.id} className="hover:bg-muted">
+                    <td className="px-4 py-3 font-mono text-xs font-semibold text-primary">{r.refNumber}</td>
+                    <td className="px-4 py-3 text-foreground-secondary">{r.rmaCaseNumber ?? '—'}</td>
+                    <td className="px-4 py-3 text-foreground-secondary">{r.items?.map((it: any) => it.product?.code).join(', ')}</td>
                     <td className="px-4 py-3">
                       <Badge variant="outline" className={REQUEST_STATUS_COLORS[r.status as RequestStatus]}>{labelOf(m.status.request, r.status)}</Badge>
-                      {recorded > 0 && <p className="mt-1 text-xs text-slate-500">{t(I.unitsRecorded, { count: recorded })}</p>}
+                      {recorded > 0 && <p className="mt-1 text-xs text-muted-foreground">{t(I.unitsRecorded, { count: recorded })}</p>}
                     </td>
                     <td className="px-4 py-3 space-x-1 whitespace-nowrap">
-                      {legacyDone ? <span className="text-xs text-slate-500">{I.usageConfirmed}</span> : (
+                      {legacyDone ? <span className="text-xs text-muted-foreground">{I.usageConfirmed}</span> : (
                         <>
                           {recorded === 0 && (
                             <>
-                              <Button size="sm" className="h-7 bg-green-600 hover:bg-green-700 text-white" disabled={busyId === r.id} onClick={() => setUsage(r.id, 'USED')}>{I.used}</Button>
-                              <Button size="sm" className="h-7 bg-red-600 hover:bg-red-700 text-white" disabled={busyId === r.id} onClick={() => setUsage(r.id, 'DOA')}>{I.doa}</Button>
+                              <Button size="sm" className="h-7 bg-primary hover:bg-primary-hover text-white" disabled={busyId === r.id} onClick={() => setUsage(r.id, 'USED')}>{I.used}</Button>
+                              <Button size="sm" className="h-7 bg-destructive hover:bg-destructive/90 text-white" disabled={busyId === r.id} onClick={() => setUsage(r.id, 'DOA')}>{I.doa}</Button>
                               <Button size="sm" variant="outline" className="h-7" disabled={busyId === r.id} onClick={() => setUsage(r.id, 'UNUSED')}>{I.unused}</Button>
                             </>
                           )}
@@ -140,26 +140,26 @@ export default function IssuedItemsPage() {
       <Dialog open={!!split} onOpenChange={(o) => { if (!o) setSplit(null); }}>
         <DialogContent className="sm:max-w-2xl">
           <DialogHeader><DialogTitle>{t(I.splitTitle, { ref: split?.req.refNumber ?? '' })}</DialogTitle></DialogHeader>
-          <p className="text-sm text-slate-600">
+          <p className="text-sm text-foreground-secondary">
             {I.splitHint}
           </p>
-          <div className="max-h-[50vh] overflow-y-auto rounded-lg border border-slate-200">
+          <div className="max-h-[50vh] overflow-y-auto rounded-lg border border-border">
             <table className="w-full text-sm">
-              <thead><tr className="border-b border-slate-100 bg-slate-50">
-                <th className="text-left px-3 py-2 font-medium text-slate-600">{RT.col.product}</th>
-                <th className="text-left px-3 py-2 font-medium text-slate-600">{RT.col.serialBatch}</th>
-                <th className="text-left px-3 py-2 font-medium text-slate-600">{RT.col.qty}</th>
-                <th className="text-left px-3 py-2 font-medium text-slate-600">{RT.col.whatHappened}</th>
+              <thead><tr className="border-b border-border bg-background">
+                <th className="text-left px-3 py-2 font-medium text-foreground-secondary">{RT.col.product}</th>
+                <th className="text-left px-3 py-2 font-medium text-foreground-secondary">{RT.col.serialBatch}</th>
+                <th className="text-left px-3 py-2 font-medium text-foreground-secondary">{RT.col.qty}</th>
+                <th className="text-left px-3 py-2 font-medium text-foreground-secondary">{RT.col.whatHappened}</th>
               </tr></thead>
-              <tbody className="divide-y divide-slate-50">
+              <tbody className="divide-y divide-border">
                 {split?.units.map((u) => (
                   <tr key={u.stockItemId}>
-                    <td className="px-3 py-2 text-slate-700">{u.productCode}</td>
-                    <td className="px-3 py-2 font-mono text-xs text-slate-600">{u.serialNumber ?? u.batchNumber ?? '—'}</td>
+                    <td className="px-3 py-2 text-foreground-secondary">{u.productCode}</td>
+                    <td className="px-3 py-2 font-mono text-xs text-foreground-secondary">{u.serialNumber ?? u.batchNumber ?? '—'}</td>
                     <td className="px-3 py-2 tabular-nums">{u.quantity} {u.unit ?? ''}</td>
                     <td className="px-3 py-2">
-                      {u.usage ? <span className="text-xs text-slate-500">{usageLabel(u.usage)}{u.returnStatus ? t(I.returnState, { status: u.returnStatus.toLowerCase() }) : ''}</span> : (
-                        <select aria-label={t(I.usageFor, { name: u.serialNumber ?? u.productCode })} className="w-full border border-slate-200 rounded-md px-2 py-1 text-sm bg-white"
+                      {u.usage ? <span className="text-xs text-muted-foreground">{usageLabel(u.usage)}{u.returnStatus ? t(I.returnState, { status: u.returnStatus.toLowerCase() }) : ''}</span> : (
+                        <select aria-label={t(I.usageFor, { name: u.serialNumber ?? u.productCode })} className="w-full border border-border rounded-md px-2 py-1 text-sm bg-card"
                           value={choice[u.stockItemId] ?? ''} onChange={(e) => setChoice({ ...choice, [u.stockItemId]: e.target.value })}>
                           <option value="">{I.notYet}</option>
                           {USAGE_VALUES.map((v) => <option key={v} value={v}>{RT.usage[v]}</option>)}
@@ -171,9 +171,9 @@ export default function IssuedItemsPage() {
               </tbody>
             </table>
           </div>
-          <p className="text-xs text-slate-500">{t(I.selected, { chosen, open: open.length })}</p>
+          <p className="text-xs text-muted-foreground">{t(I.selected, { chosen, open: open.length })}</p>
           <DialogFooter>
-            <Button className="bg-green-600 hover:bg-green-700 text-white" disabled={!chosen || busyId === split?.req.id} onClick={saveSplit}>{t(I.record, { count: chosen || '' })}</Button>
+            <Button className="bg-primary hover:bg-primary-hover text-white" disabled={!chosen || busyId === split?.req.id} onClick={saveSplit}>{t(I.record, { count: chosen || '' })}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

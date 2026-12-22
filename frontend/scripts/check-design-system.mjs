@@ -1,0 +1,112 @@
+#!/usr/bin/env node
+/**
+ * Design-system guard. Zero dependencies, same shape as check-i18n.mjs.
+ *
+ * Without a guard the codebase drifts back: the audit found 5,991 raw palette
+ * classes against 239 token uses, in a project that already had a complete
+ * token sheet. This script makes that regression a build failure.
+ *
+ * Run: npm run check:design
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+
+const SRC = path.join(process.cwd(), 'src');
+const files = [];
+(function walk(d) {
+  for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+    const p = path.join(d, e.name);
+    if (e.isDirectory()) walk(p);
+    else if (/\.(tsx|ts)$/.test(e.name)) files.push(p);
+  }
+})(SRC);
+
+const PALETTE =
+  '(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)';
+
+/** rule: { id, re, message, level, allow?: (rel) => boolean } */
+const RULES = [
+  {
+    id: 'raw-palette-class',
+    re: new RegExp(`\\b(?:bg|text|border|ring|divide|fill|stroke|from|to|via|outline|decoration|shadow|accent|caret)-${PALETTE}-\\d{2,3}\\b`, 'g'),
+    message: 'Raw Tailwind palette class. Use a semantic token (WMS-DESIGN-SYSTEM.md §2).',
+    level: 'error',
+  },
+  {
+    id: 'raw-white-surface',
+    re: /\bbg-white\b/g,
+    message: 'Use bg-card for surfaces (identical colour, themeable).',
+    level: 'error',
+  },
+  {
+    id: 'arbitrary-font-size',
+    re: /\btext-\[\d+px\]/g,
+    message: 'Arbitrary font size. Use the type scale: text-xs | text-sm | text-base | text-lg | text-xl | text-2xl.',
+    level: 'error', // owned by P5 (type scale)
+  },
+  {
+    id: 'native-confirm',
+    re: /\bwindow\.(confirm|alert|prompt)\s*\(/g,
+    message: 'Native dialog breaks out of the app and cannot be translated. Use <ConfirmDialog>.',
+    level: 'error', // owned by P3 (feedback)
+  },
+  {
+    id: 'hardcoded-dialog-copy',
+    re: /\b(?:window\.confirm|window\.alert)\s*\(\s*['"`][A-Z]/g,
+    message: 'Hardcoded English in a dialog. Use the i18n catalogue.',
+    level: 'error',
+  },
+  {
+    id: 'dark-variant',
+    re: /\bdark:[a-z-]+/g,
+    message: 'Dark mode was removed (no ThemeProvider exists). Remove the dark: variant.',
+    level: 'warn',
+    allow: (rel) => rel.startsWith('components/ui/'),
+  },
+];
+
+const results = [];
+for (const file of files) {
+  const rel = path.relative(SRC, file).replace(/\\/g, '/');
+  const src = fs.readFileSync(file, 'utf8');
+  const lines = src.split('\n');
+  for (const rule of RULES) {
+    if (rule.allow?.(rel)) continue;
+    lines.forEach((line, i) => {
+      // skip comment-only lines so documentation can mention the banned token
+      if (/^\s*(\/\/|\*|\/\*)/.test(line)) return;
+      rule.re.lastIndex = 0;
+      let m;
+      while ((m = rule.re.exec(line))) {
+        results.push({ rule, rel, line: i + 1, match: m[0] });
+      }
+    });
+  }
+}
+
+const errors = results.filter((r) => r.rule.level === 'error');
+const warns = results.filter((r) => r.rule.level === 'warn');
+
+const byRule = (list) => {
+  const m = new Map();
+  for (const r of list) m.set(r.rule.id, [...(m.get(r.rule.id) ?? []), r]);
+  return m;
+};
+
+for (const [id, list] of byRule(warns)) {
+  console.log(`\n  warn  ${id} — ${list[0].rule.message}`);
+  console.log(`        ${list.length} occurrence(s)`);
+}
+
+if (errors.length === 0) {
+  console.log(`\n  design-system check passed — ${files.length} files, 0 errors${warns.length ? `, ${warns.length} warning(s)` : ''}\n`);
+  process.exit(0);
+}
+
+for (const [id, list] of byRule(errors)) {
+  console.error(`\n  error  ${id} — ${list[0].rule.message}`);
+  for (const r of list.slice(0, 20)) console.error(`         src/${r.rel}:${r.line}  ${r.match}`);
+  if (list.length > 20) console.error(`         … and ${list.length - 20} more`);
+}
+console.error(`\n  design-system check FAILED — ${errors.length} error(s) in ${files.length} files\n`);
+process.exit(1);

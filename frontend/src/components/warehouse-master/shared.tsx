@@ -45,11 +45,11 @@ export const isPos = (n: number | undefined) => n === undefined || (Number.isFin
 export function ModalWrap({ title, onClose, children, widthClass = 'max-w-md' }: { title: string; onClose: () => void; children: React.ReactNode; widthClass?: string }) {
   const { m } = useT();
   return (
-    <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4" role="dialog" aria-modal="true">
-      <div className={cn('bg-white rounded-2xl shadow-2xl w-full max-h-[92vh] flex flex-col overflow-hidden', widthClass)}>
-        <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100">
-          <h2 className="font-semibold text-slate-900">{title}</h2>
-          <button type="button" onClick={onClose} className="text-slate-400 hover:text-slate-600" aria-label={m.common.actions.close}><X className="w-5 h-5" /></button>
+    <div className="fixed inset-0 z-50 bg-foreground/40 flex items-center justify-center p-4" role="dialog" aria-modal="true">
+      <div className={cn('bg-card rounded-2xl shadow-2xl w-full max-h-[92vh] flex flex-col overflow-hidden', widthClass)}>
+        <div className="flex items-center justify-between px-5 py-4 border-b border-border">
+          <h2 className="font-semibold text-foreground">{title}</h2>
+          <button type="button" onClick={onClose} className="text-muted-foreground hover:text-foreground-secondary" aria-label={m.common.actions.close}><X className="w-5 h-5" /></button>
         </div>
         <div className="p-5 overflow-y-auto">{children}</div>
       </div>
@@ -60,9 +60,9 @@ export function ModalWrap({ title, onClose, children, widthClass = 'max-w-md' }:
 export function Field({ label, hint, children, className }: { label: string; hint?: string; children: React.ReactNode; className?: string }) {
   return (
     <div className={className}>
-      <label className="text-xs font-medium text-slate-600 block mb-1">{label}</label>
+      <label className="text-xs font-medium text-foreground-secondary block mb-1">{label}</label>
       {children}
-      {hint && <p className="mt-1 text-xs text-slate-400">{hint}</p>}
+      {hint && <p className="mt-1 text-xs text-muted-foreground">{hint}</p>}
     </div>
   );
 }
@@ -70,34 +70,34 @@ export function Field({ label, hint, children, className }: { label: string; hin
 export function Pill({ tone = 'slate', children }: { tone?: 'green' | 'slate' | 'amber'; children: React.ReactNode }) {
   return (
     <span className={cn('inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap',
-      tone === 'green' ? 'bg-green-50 text-green-700 ring-1 ring-green-200'
-        : tone === 'amber' ? 'bg-amber-50 text-amber-700 ring-1 ring-amber-200'
-          : 'bg-slate-100 text-slate-600')}>
+      tone === 'green' ? 'bg-accent text-primary ring-1 ring-ring'
+        : tone === 'amber' ? 'bg-warning-subtle text-warning-foreground ring-1 ring-warning'
+          : 'bg-muted text-foreground-secondary')}>
       {children}
     </span>
   );
 }
 
-export const selectClass = 'w-full h-9 border border-slate-200 rounded-lg px-3 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-green-500/30';
+export const selectClass = 'w-full h-9 border border-border rounded-lg px-3 text-sm bg-card focus:outline-none focus:ring-2 focus:ring-ring/30';
 
 /** Label + value row used in detail panels. */
 export function Fact({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="min-w-0">
-      <dt className="text-xs text-slate-500">{label}</dt>
-      <dd className="mt-0.5 text-sm font-medium text-slate-800 break-words">{children}</dd>
+      <dt className="text-xs text-muted-foreground">{label}</dt>
+      <dd className="mt-0.5 text-sm font-medium text-foreground break-words">{children}</dd>
     </div>
   );
 }
 
 /** Calm status colours for slots (one accent + neutrals). */
 export const SLOT_STATUS_STYLE: Record<string, string> = {
-  EMPTY: 'bg-white border-slate-200 text-slate-600',
-  OCCUPIED: 'bg-green-100 border-green-300 text-green-800',
-  RESERVED: 'bg-green-50 border-green-200 border-dashed text-green-700',
-  BLOCKED: 'bg-slate-200 border-slate-300 text-slate-500',
-  QUARANTINE: 'bg-amber-50 border-amber-200 text-amber-700',
-  RTV: 'bg-amber-50 border-amber-200 text-amber-700',
+  EMPTY: 'bg-card border-border text-foreground-secondary',
+  OCCUPIED: 'bg-accent border-success-border text-primary',
+  RESERVED: 'bg-accent border-success-border border-dashed text-primary',
+  BLOCKED: 'bg-border border-border-strong text-muted-foreground',
+  QUARANTINE: 'bg-warning-subtle border-warning-border text-warning-foreground',
+  RTV: 'bg-warning-subtle border-warning-border text-warning-foreground',
 };
 
 export const SLOT_TYPES = ['STANDARD', 'PALLET', 'BULK', 'COLD', 'HAZMAT', 'OVERSIZE'] as const;

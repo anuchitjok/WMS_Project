@@ -19,11 +19,11 @@ export const fmtPct = (n: number | null | undefined) => (n === null || n === und
 
 type Tone = 'green' | 'amber' | 'red' | 'slate' | 'blue';
 const TONE: Record<Tone, string> = {
-  green: 'bg-green-50 text-green-700 border-green-200',
-  amber: 'bg-amber-50 text-amber-700 border-amber-200',
-  red: 'bg-red-50 text-red-700 border-red-200',
-  slate: 'bg-slate-100 text-slate-600 border-slate-200',
-  blue: 'bg-sky-50 text-sky-700 border-sky-200',
+  green: 'bg-accent text-primary border-success-border',
+  amber: 'bg-warning-subtle text-warning-foreground border-warning-border',
+  red: 'bg-danger-subtle text-danger-foreground border-danger-border',
+  slate: 'bg-muted text-foreground-secondary border-border',
+  blue: 'bg-info-subtle text-info-foreground border-info-border',
 };
 
 export function Pill({ tone = 'slate', children, title }: { tone?: Tone; children: React.ReactNode; title?: string }) {
@@ -76,12 +76,12 @@ export const MOVEMENT_LABEL: Record<string, string> = {
 
 export function Section({ title, subtitle, action, children, className }: { title?: string; subtitle?: string; action?: React.ReactNode; children: React.ReactNode; className?: string }) {
   return (
-    <div className={cn('bg-white rounded-xl border border-slate-200 shadow-sm', className)}>
+    <div className={cn('bg-card rounded-xl border border-border shadow-sm', className)}>
       {(title || action) && (
-        <div className="flex items-start justify-between gap-3 px-4 py-3 border-b border-slate-100">
+        <div className="flex items-start justify-between gap-3 px-4 py-3 border-b border-border">
           <div>
-            {title && <h3 className="text-sm font-semibold text-slate-800">{title}</h3>}
-            {subtitle && <p className="text-xs text-slate-500 mt-0.5">{subtitle}</p>}
+            {title && <h3 className="text-sm font-semibold text-foreground">{title}</h3>}
+            {subtitle && <p className="text-xs text-muted-foreground mt-0.5">{subtitle}</p>}
           </div>
           {action}
         </div>
@@ -93,7 +93,7 @@ export function Section({ title, subtitle, action, children, className }: { titl
 
 export function Note({ children, tone = 'slate' }: { children: React.ReactNode; tone?: 'slate' | 'amber' }) {
   return (
-    <div className={cn('text-xs rounded-lg border px-3 py-2.5', tone === 'amber' ? 'bg-amber-50 border-amber-200 text-amber-800' : 'bg-slate-50 border-slate-200 text-slate-600')}>
+    <div className={cn('text-xs rounded-lg border px-3 py-2.5', tone === 'amber' ? 'bg-warning-subtle border-warning-border text-warning-foreground' : 'bg-background border-border text-foreground-secondary')}>
       {children}
     </div>
   );
@@ -101,16 +101,16 @@ export function Note({ children, tone = 'slate' }: { children: React.ReactNode; 
 
 export const TH = 'px-4 py-3 font-medium';
 export const TD = 'px-4 py-3';
-export const THEAD = 'bg-slate-50 border-b border-slate-100';
-export const THEAD_ROW = 'text-left text-xs uppercase text-slate-500';
-export const SELECT = 'h-9 rounded-md border border-slate-200 bg-white px-3 text-sm';
+export const THEAD = 'bg-background border-b border-border';
+export const THEAD_ROW = 'text-left text-xs uppercase text-muted-foreground';
+export const SELECT = 'h-9 rounded-md border border-border bg-card px-3 text-sm';
 
 export function Field({ label, children, hint, className }: { label: string; children: React.ReactNode; hint?: string; className?: string }) {
   return (
     <label className={cn('block space-y-1', className)}>
-      <span className="text-xs font-medium text-slate-600">{label}</span>
+      <span className="text-xs font-medium text-foreground-secondary">{label}</span>
       {children}
-      {hint && <span className="block text-[11px] text-slate-400">{hint}</span>}
+      {hint && <span className="block text-[11px] text-muted-foreground">{hint}</span>}
     </label>
   );
 }
@@ -134,18 +134,18 @@ export function ProductPicker({ value, onChange, placeholder = 'Search SKU or na
 
   if (value) {
     return (
-      <div className="flex items-center gap-2 h-9 rounded-md border border-slate-200 bg-white px-3 text-sm">
-        <span className="font-mono text-slate-800">{value.code}</span>
-        <span className="text-slate-500 truncate">{value.name}</span>
-        <button className="ml-auto text-xs text-slate-400 hover:text-slate-700" onClick={() => { onChange(null); setTerm(''); }}>Change</button>
+      <div className="flex items-center gap-2 h-9 rounded-md border border-border bg-card px-3 text-sm">
+        <span className="font-mono text-foreground">{value.code}</span>
+        <span className="text-muted-foreground truncate">{value.name}</span>
+        <button className="ml-auto text-xs text-muted-foreground hover:text-foreground-secondary" onClick={() => { onChange(null); setTerm(''); }}>Change</button>
       </div>
     );
   }
   return (
     <div className="relative">
-      <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-slate-400" />
+      <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
       <input
-        className="h-9 w-full rounded-md border border-slate-200 bg-white pl-8 pr-3 text-sm"
+        className="h-9 w-full rounded-md border border-border bg-card pl-8 pr-3 text-sm"
         placeholder={placeholder}
         value={term}
         onFocus={() => setOpen(true)}
@@ -153,12 +153,12 @@ export function ProductPicker({ value, onChange, placeholder = 'Search SKU or na
         onChange={(e) => { setTerm(e.target.value); setOpen(true); }}
       />
       {open && results.length > 0 && (
-        <div className="absolute z-20 mt-1 w-full max-h-64 overflow-auto rounded-md border border-slate-200 bg-white shadow-lg">
+        <div className="absolute z-20 mt-1 w-full max-h-64 overflow-auto rounded-md border border-border bg-card shadow-lg">
           {results.map((p) => (
-            <button key={p.id} className="block w-full text-left px-3 py-2 text-sm hover:bg-slate-50"
+            <button key={p.id} className="block w-full text-left px-3 py-2 text-sm hover:bg-muted"
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => { onChange({ id: p.id, code: p.code, name: p.name }); setOpen(false); }}>
-              <span className="font-mono text-slate-800">{p.code}</span> <span className="text-slate-500">{p.name}</span>
+              <span className="font-mono text-foreground">{p.code}</span> <span className="text-muted-foreground">{p.name}</span>
             </button>
           ))}
         </div>
@@ -184,7 +184,7 @@ export function BarChart({ points, compare, height = 140, compareLabel }: {
   height?: number;
   compareLabel?: string;
 }) {
-  if (!points.length) return <p className="text-xs text-slate-400 px-4 py-6 text-center">No data</p>;
+  if (!points.length) return <p className="text-xs text-muted-foreground px-4 py-6 text-center">No data</p>;
   const max = Math.max(1, ...points.map((p) => p.value), ...(compare ?? []).map((v) => v ?? 0));
   return (
     <div className="px-4 py-3">
@@ -193,15 +193,15 @@ export function BarChart({ points, compare, height = 140, compareLabel }: {
           const c = compare?.[i];
           return (
             <div key={p.label + i} className="relative flex-1 h-full flex items-end" title={`${p.label}: ${fmtQty(p.value)}${c != null ? ` · ${compareLabel ?? 'compare'}: ${fmtQty(c)}` : ''}`}>
-              <div className="w-full rounded-t bg-green-500/80" style={{ height: `${(p.value / max) * 100}%` }} />
-              {c != null && <div className="absolute bottom-0 left-0 right-0 rounded-t border-2 border-slate-400/70 border-b-0" style={{ height: `${(c / max) * 100}%` }} />}
+              <div className="w-full rounded-t bg-primary/80" style={{ height: `${(p.value / max) * 100}%` }} />
+              {c != null && <div className="absolute bottom-0 left-0 right-0 rounded-t border-2 border-border-strong/70 border-b-0" style={{ height: `${(c / max) * 100}%` }} />}
             </div>
           );
         })}
       </div>
       <div className="flex gap-1 mt-1">
         {points.map((p, i) => (
-          <div key={p.label + i} className="flex-1 text-center text-[10px] text-slate-400 truncate">
+          <div key={p.label + i} className="flex-1 text-center text-[10px] text-muted-foreground truncate">
             {points.length <= 12 || i % Math.ceil(points.length / 12) === 0 ? p.label : ''}
           </div>
         ))}
@@ -213,12 +213,12 @@ export function BarChart({ points, compare, height = 140, compareLabel }: {
 export function Pager({ page, pageSize, total, onPage }: { page: number; pageSize: number; total: number; onPage: (p: number) => void }) {
   const pages = Math.max(1, Math.ceil(total / pageSize));
   return (
-    <div className="flex items-center justify-between px-4 py-3 border-t border-slate-100 text-xs text-slate-500">
+    <div className="flex items-center justify-between px-4 py-3 border-t border-border text-xs text-muted-foreground">
       <span>{total.toLocaleString()} row(s)</span>
       <div className="flex items-center gap-2">
-        <button className="rounded-md border border-slate-200 px-2 py-1 disabled:opacity-40" disabled={page <= 1} onClick={() => onPage(page - 1)}>Previous</button>
+        <button className="rounded-md border border-border px-2 py-1 disabled:opacity-40" disabled={page <= 1} onClick={() => onPage(page - 1)}>Previous</button>
         <span>Page {page} of {pages}</span>
-        <button className="rounded-md border border-slate-200 px-2 py-1 disabled:opacity-40" disabled={page >= pages} onClick={() => onPage(page + 1)}>Next</button>
+        <button className="rounded-md border border-border px-2 py-1 disabled:opacity-40" disabled={page >= pages} onClick={() => onPage(page + 1)}>Next</button>
       </div>
     </div>
   );

@@ -54,12 +54,12 @@ export function WarrantyLookup() {
       <div className="flex flex-wrap items-end gap-3">
         <Field label="Serial number" className="w-full sm:w-80">
           <div className="relative">
-            <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-slate-400" />
+            <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
             <input className={`${SELECT} w-full pl-8`} value={serial} onChange={(e) => setSerial(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') go(); }} placeholder="Scan or type a serial" />
           </div>
         </Field>
         <Field label="Check as of" hint="Blank = today"><input type="date" className={SELECT} value={asOf} onChange={(e) => setAsOf(e.target.value)} /></Field>
-        <Button className="bg-green-600 hover:bg-green-700 text-white" disabled={busy || !serial.trim()} onClick={go}>{busy ? 'Checking…' : 'Check warranty'}</Button>
+        <Button className="bg-primary hover:bg-primary-hover text-white" disabled={busy || !serial.trim()} onClick={go}>{busy ? 'Checking…' : 'Check warranty'}</Button>
       </div>
       {res && res.results.length === 0 && <Note>No unit with this serial number in the warehouses you can see. The check was logged as “not found”.</Note>}
       {res?.results.map((r: any) => <LookupResult key={r.checkId} r={r} />)}
@@ -80,31 +80,31 @@ function LookupResult({ r }: { r: any }) {
     <Section title={`${r.stockItem.serialNumber} · ${r.product.code} — ${r.product.name}`} subtitle={`Unit status ${String(r.stockItem.status).toLowerCase()} · received ${fmtDate(r.stockItem.receivedDate)}`} action={<WarrantyPill status={r.status} />}>
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 px-4 py-3">
         <dl className="grid grid-cols-2 gap-y-1.5 text-sm">
-          <dt className="text-slate-500">Rule applied</dt><dd>{r.rule ? <><span className="font-mono">{r.rule.ruleCode}</span> v{r.rule.version}</> : '—'}</dd>
-          <dt className="text-slate-500">Warranty type</dt><dd>{r.rule?.warrantyType ?? '—'}</dd>
-          <dt className="text-slate-500">Coverage</dt><dd>{r.rule ? `${r.rule.durationValue} ${String(r.rule.durationUnit).toLowerCase()}` : '—'}</dd>
-          <dt className="text-slate-500">Starts from</dt><dd>{r.startBasis ? BASIS_LABEL[r.startBasis] ?? r.startBasis : '—'}</dd>
-          <dt className="text-slate-500">Start date</dt><dd>{fmtDate(r.startDate)}</dd>
-          <dt className="text-slate-500">Expiry date</dt><dd>{fmtDate(r.expiryDate)} <span className="text-xs text-slate-400">(last covered day)</span></dd>
-          <dt className="text-slate-500">Days remaining</dt><dd>{r.daysRemaining ?? '—'}</dd>
+          <dt className="text-muted-foreground">Rule applied</dt><dd>{r.rule ? <><span className="font-mono">{r.rule.ruleCode}</span> v{r.rule.version}</> : '—'}</dd>
+          <dt className="text-muted-foreground">Warranty type</dt><dd>{r.rule?.warrantyType ?? '—'}</dd>
+          <dt className="text-muted-foreground">Coverage</dt><dd>{r.rule ? `${r.rule.durationValue} ${String(r.rule.durationUnit).toLowerCase()}` : '—'}</dd>
+          <dt className="text-muted-foreground">Starts from</dt><dd>{r.startBasis ? BASIS_LABEL[r.startBasis] ?? r.startBasis : '—'}</dd>
+          <dt className="text-muted-foreground">Start date</dt><dd>{fmtDate(r.startDate)}</dd>
+          <dt className="text-muted-foreground">Expiry date</dt><dd>{fmtDate(r.expiryDate)} <span className="text-xs text-muted-foreground">(last covered day)</span></dd>
+          <dt className="text-muted-foreground">Days remaining</dt><dd>{r.daysRemaining ?? '—'}</dd>
         </dl>
         <div className="text-sm space-y-2">
-          <p className="text-slate-700">{ex.reason}</p>
+          <p className="text-foreground-secondary">{ex.reason}</p>
           <div>
-            <p className="text-xs font-medium text-slate-500 mb-1">Dates known for this unit</p>
-            <ul className="text-xs text-slate-600 space-y-0.5">
-              {Object.entries(ex.datesKnown).map(([k, v]: [string, any]) => <li key={k}>{BASIS_LABEL[k] ?? k}: {v ?? <span className="text-slate-400">not recorded</span>}</li>)}
+            <p className="text-xs font-medium text-muted-foreground mb-1">Dates known for this unit</p>
+            <ul className="text-xs text-foreground-secondary space-y-0.5">
+              {Object.entries(ex.datesKnown).map(([k, v]: [string, any]) => <li key={k}>{BASIS_LABEL[k] ?? k}: {v ?? <span className="text-muted-foreground">not recorded</span>}</li>)}
             </ul>
           </div>
           {ex.candidates?.length > 0 && (
             <div>
-              <p className="text-xs font-medium text-slate-500 mb-1">Rules considered (most specific first: {ex.precedence.map((p: string) => SCOPE_LABEL[p] ?? p).join(' › ')})</p>
-              <ul className="text-xs text-slate-600 space-y-0.5">
-                {ex.candidates.map((c: any, i: number) => <li key={i}><span className="font-mono">{c.ruleCode}</span> v{c.version} · {scopeOf(c.scope, r)} · priority {c.priority}{c.note ? <span className="text-slate-400"> — {c.note}</span> : ''}</li>)}
+              <p className="text-xs font-medium text-muted-foreground mb-1">Rules considered (most specific first: {ex.precedence.map((p: string) => SCOPE_LABEL[p] ?? p).join(' › ')})</p>
+              <ul className="text-xs text-foreground-secondary space-y-0.5">
+                {ex.candidates.map((c: any, i: number) => <li key={i}><span className="font-mono">{c.ruleCode}</span> v{c.version} · {scopeOf(c.scope, r)} · priority {c.priority}{c.note ? <span className="text-muted-foreground"> — {c.note}</span> : ''}</li>)}
               </ul>
             </div>
           )}
-          {ex.conflictingRules?.length > 0 && <p className="text-xs text-amber-700">Conflicting rules: {ex.conflictingRules.map((c: any) => `${c.ruleCode} v${c.version}`).join(', ')} — change a priority to resolve.</p>}
+          {ex.conflictingRules?.length > 0 && <p className="text-xs text-warning-foreground">Conflicting rules: {ex.conflictingRules.map((c: any) => `${c.ruleCode} v${c.version}`).join(', ')} — change a priority to resolve.</p>}
         </div>
       </div>
     </Section>
@@ -170,26 +170,26 @@ export function WarrantyRules() {
       </Note>
       <div className="flex flex-wrap items-center gap-2">
         <div className="relative">
-          <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-slate-400" />
+          <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
           <input className={`${SELECT} pl-8 w-56`} placeholder="Code or name" value={search} onChange={(e) => setSearch(e.target.value)} />
         </div>
         <select className={SELECT} value={status} onChange={(e) => setStatus(e.target.value)}>
           <option value="">All statuses</option><option value="ACTIVE">Active</option><option value="DRAFT">Draft</option><option value="INACTIVE">Inactive</option><option value="SUPERSEDED">Superseded</option>
         </select>
-        <Button className="ml-auto bg-green-600 hover:bg-green-700 text-white" onClick={() => edit()}>New rule</Button>
+        <Button className="ml-auto bg-primary hover:bg-primary-hover text-white" onClick={() => edit()}>New rule</Button>
       </div>
 
-      <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+      <div className="bg-card rounded-xl border border-border shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead className={THEAD}><tr className={THEAD_ROW}><th className={TH}>Rule</th><th className={TH}>Scope</th><th className={TH}>Coverage</th><th className={TH}>Starts from</th><th className={TH}>Effective</th><th className={`${TH} text-right`}>Priority</th><th className={TH}>Status</th><th className={TH} /></tr></thead>
-            <tbody className="divide-y divide-slate-50">
+            <tbody className="divide-y divide-border">
               {!rules ? [...Array(3)].map((_, i) => <tr key={i}><td colSpan={8} className="px-4 py-3"><Skeleton className="h-6" /></td></tr>)
-                : rules.length === 0 ? <tr><td colSpan={8} className="px-4 py-10 text-center text-slate-400">No warranty rules yet</td></tr>
+                : rules.length === 0 ? <tr><td colSpan={8} className="px-4 py-10 text-center text-muted-foreground">No warranty rules yet</td></tr>
                 : rules.map((r) => (
                   <tr key={r.id}>
-                    <td className={TD}><span className="font-mono">{r.ruleCode}</span> <span className="text-xs text-slate-400">v{r.version}</span><div className="text-xs text-slate-500">{r.name} · {r.warrantyType}</div></td>
-                    <td className={TD}>{SCOPE_LABEL[r.scopeType]}<div className="text-xs text-slate-500 font-mono truncate max-w-[180px]">{scopeText(r)}</div></td>
+                    <td className={TD}><span className="font-mono">{r.ruleCode}</span> <span className="text-xs text-muted-foreground">v{r.version}</span><div className="text-xs text-muted-foreground">{r.name} · {r.warrantyType}</div></td>
+                    <td className={TD}>{SCOPE_LABEL[r.scopeType]}<div className="text-xs text-muted-foreground font-mono truncate max-w-[180px]">{scopeText(r)}</div></td>
                     <td className={TD}>{r.durationValue} {String(r.durationUnit).toLowerCase()}</td>
                     <td className={`${TD} text-xs`}>{BASIS_LABEL[r.startBasis]}</td>
                     <td className={`${TD} text-xs`}>{fmtDate(r.effectiveFrom)} → {r.effectiveTo ? fmtDate(r.effectiveTo) : 'open'}</td>
@@ -237,15 +237,15 @@ export function WarrantyRules() {
                 <Field label="Effective from"><input type="date" className={`${SELECT} w-full`} value={draft.effectiveFrom} onChange={(e) => setDraft({ ...draft, effectiveFrom: e.target.value })} /></Field>
                 <Field label="Effective to (optional)"><input type="date" className={`${SELECT} w-full`} value={draft.effectiveTo} onChange={(e) => setDraft({ ...draft, effectiveTo: e.target.value })} /></Field>
               </div>
-              <Field label="Terms and conditions"><textarea className="w-full rounded-md border border-slate-200 px-3 py-2 text-sm" rows={3} value={draft.terms} onChange={(e) => setDraft({ ...draft, terms: e.target.value })} /></Field>
+              <Field label="Terms and conditions"><textarea className="w-full rounded-md border border-border px-3 py-2 text-sm" rows={3} value={draft.terms} onChange={(e) => setDraft({ ...draft, terms: e.target.value })} /></Field>
               <Field label="Change note"><input className={`${SELECT} w-full`} value={draft.changeNote} onChange={(e) => setDraft({ ...draft, changeNote: e.target.value })} /></Field>
-              <p className="text-xs text-slate-500">A rule applies to a unit only if its effective dates cover the unit’s warranty start date. Expiry is the last covered day (start + duration − 1 day).</p>
-              {errors.length > 0 && <ul className="text-xs text-red-600 bg-red-50 border border-red-200 rounded-md px-3 py-2 list-disc list-inside">{errors.map((e, i) => <li key={i}>{e}</li>)}</ul>}
+              <p className="text-xs text-muted-foreground">A rule applies to a unit only if its effective dates cover the unit’s warranty start date. Expiry is the last covered day (start + duration − 1 day).</p>
+              {errors.length > 0 && <ul className="text-xs text-danger-foreground bg-danger-subtle border border-danger-border rounded-md px-3 py-2 list-disc list-inside">{errors.map((e, i) => <li key={i}>{e}</li>)}</ul>}
             </div>
           )}
           <DialogFooter>
             <Button variant="outline" onClick={() => setDraft(null)}>Cancel</Button>
-            <Button className="bg-green-600 hover:bg-green-700 text-white" onClick={save}>Save draft</Button>
+            <Button className="bg-primary hover:bg-primary-hover text-white" onClick={save}>Save draft</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -255,7 +255,7 @@ export function WarrantyRules() {
           <DialogHeader><DialogTitle>Version history — {versions?.[0]?.ruleCode}</DialogTitle></DialogHeader>
           <table className="w-full text-sm">
             <thead className={THEAD}><tr className={THEAD_ROW}><th className={TH}>Version</th><th className={TH}>Coverage</th><th className={TH}>Effective</th><th className={TH}>Status</th><th className={TH}>Activated</th><th className={TH}>Note</th></tr></thead>
-            <tbody className="divide-y divide-slate-50">
+            <tbody className="divide-y divide-border">
               {versions?.map((v) => (
                 <tr key={v.id}><td className={TD}>v{v.version}</td><td className={TD}>{v.durationValue} {String(v.durationUnit).toLowerCase()}</td><td className={`${TD} text-xs`}>{fmtDate(v.effectiveFrom)} → {v.effectiveTo ? fmtDate(v.effectiveTo) : 'open'}</td><td className={TD}><Pill tone={RULE_TONE[v.status] ?? 'slate'}>{String(v.status).toLowerCase()}</Pill></td><td className={`${TD} text-xs`}>{v.activatedAt ? new Date(v.activatedAt).toLocaleString() : '—'}</td><td className={`${TD} text-xs`}>{v.changeNote ?? '—'}</td></tr>
               ))}
@@ -302,8 +302,8 @@ export function WarrantyHistory() {
             action={<Button size="sm" variant="outline" className="h-8" onClick={() => setRec({ dateType: 'INSTALLATION_DATE', date: '', reference: '', source: '', notes: '' })}>Record date</Button>}>
             <table className="w-full text-sm">
               <thead className={THEAD}><tr className={THEAD_ROW}><th className={TH}>Type</th><th className={TH}>Date</th><th className={TH}>Reference</th><th className={TH}>Source</th><th className={TH}>Updated</th></tr></thead>
-              <tbody className="divide-y divide-slate-50">
-                {dates.length === 0 ? <tr><td colSpan={5} className="px-4 py-6 text-center text-slate-400">None recorded</td></tr> : dates.map((d) => (
+              <tbody className="divide-y divide-border">
+                {dates.length === 0 ? <tr><td colSpan={5} className="px-4 py-6 text-center text-muted-foreground">None recorded</td></tr> : dates.map((d) => (
                   <tr key={d.id}><td className={TD}>{BASIS_LABEL[d.dateType] ?? d.dateType}</td><td className={TD}>{fmtDate(d.date)}</td><td className={TD}>{d.reference ?? '—'}</td><td className={TD}>{d.source ?? '—'}</td><td className={`${TD} text-xs`}>{new Date(d.updatedAt).toLocaleString()}</td></tr>
                 ))}
               </tbody>
@@ -312,8 +312,8 @@ export function WarrantyHistory() {
           <Section title="Warranty checks" subtitle="Every lookup is logged with the rule version used, so past answers can be explained later">
             <table className="w-full text-sm">
               <thead className={THEAD}><tr className={THEAD_ROW}><th className={TH}>Checked</th><th className={TH}>As of</th><th className={TH}>Result</th><th className={TH}>Rule</th><th className={TH}>Start → expiry</th><th className={TH}>Context</th><th className={TH}>By</th></tr></thead>
-              <tbody className="divide-y divide-slate-50">
-                {rows.length === 0 ? <tr><td colSpan={7} className="px-4 py-6 text-center text-slate-400">No checks for this serial</td></tr> : rows.map((h) => (
+              <tbody className="divide-y divide-border">
+                {rows.length === 0 ? <tr><td colSpan={7} className="px-4 py-6 text-center text-muted-foreground">No checks for this serial</td></tr> : rows.map((h) => (
                   <tr key={h.id}>
                     <td className={`${TD} text-xs`}>{new Date(h.createdAt).toLocaleString()}</td>
                     <td className={TD}>{fmtDate(h.asOf)}</td>
@@ -344,7 +344,7 @@ export function WarrantyHistory() {
           )}
           <DialogFooter>
             <Button variant="outline" onClick={() => setRec(null)}>Cancel</Button>
-            <Button className="bg-green-600 hover:bg-green-700 text-white" disabled={!rec?.date} onClick={saveDate}>Save</Button>
+            <Button className="bg-primary hover:bg-primary-hover text-white" disabled={!rec?.date} onClick={saveDate}>Save</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

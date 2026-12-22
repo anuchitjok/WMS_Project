@@ -35,10 +35,10 @@ const slotState = (s: SlotData): SlotState =>
   isBlocked(s) ? 'blocked' : !isOccupied(s) ? 'empty' : slotUtil(s) >= 90 ? 'full' : 'inUse';
 
 const STATE_CFG: Record<SlotState, { label: string; cell: string; pill: string }> = {
-  empty:   { label: 'Empty',   cell: 'bg-white border-slate-200 text-slate-500 hover:border-slate-300', pill: 'bg-slate-100 text-slate-600' },
-  inUse:   { label: 'In use',  cell: 'bg-emerald-50 border-emerald-300 text-emerald-800 hover:border-emerald-400', pill: 'bg-emerald-50 text-emerald-700' },
-  full:    { label: 'Full',    cell: 'bg-emerald-600 border-emerald-700 text-white hover:bg-emerald-700', pill: 'bg-emerald-600 text-white' },
-  blocked: { label: 'Blocked', cell: 'bg-red-50 border-red-300 text-red-700 hover:border-red-400', pill: 'bg-red-50 text-red-700' },
+  empty:   { label: 'Empty',   cell: 'bg-card border-border text-muted-foreground hover:border-border-strong', pill: 'bg-muted text-foreground-secondary' },
+  inUse:   { label: 'In use',  cell: 'bg-accent border-success-border text-primary hover:border-primary', pill: 'bg-accent text-primary' },
+  full:    { label: 'Full',    cell: 'bg-primary border-primary text-white hover:bg-primary-hover', pill: 'bg-primary text-white' },
+  blocked: { label: 'Blocked', cell: 'bg-danger-subtle border-danger-border text-danger-foreground hover:border-danger-border', pill: 'bg-danger-subtle text-danger-foreground' },
 };
 
 type StateFilter = 'all' | 'inUse' | 'empty' | 'blocked';
@@ -63,40 +63,40 @@ function RackRow({ rack, slots, expanded, onToggle, onSelectSlot, selectedSlotId
   const L = msg.layout3d;
   const m = rackMetrics(rack);
   return (
-    <div className="border-b border-slate-100 last:border-b-0">
+    <div className="border-b border-border last:border-b-0">
       <button
         onClick={onToggle}
         aria-expanded={expanded}
-        className="w-full flex items-center gap-3 px-4 py-3 hover:bg-slate-50 transition-colors text-left"
+        className="w-full flex items-center gap-3 px-4 py-3 hover:bg-muted transition-colors text-left"
       >
-        <ChevronRight className={cn('h-4 w-4 text-slate-400 flex-shrink-0 transition-transform', expanded && 'rotate-90')} />
+        <ChevronRight className={cn('h-4 w-4 text-muted-foreground flex-shrink-0 transition-transform', expanded && 'rotate-90')} />
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-semibold text-slate-900">
+          <p className="text-sm font-semibold text-foreground">
             {rack.code}
-            {rack.name && <span className="ml-2 font-normal text-slate-500">{rack.name}</span>}
+            {rack.name && <span className="ml-2 font-normal text-muted-foreground">{rack.name}</span>}
           </p>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-muted-foreground">
             {[rack.zone, labelOf(L.rackType, rack.rackType)].filter(Boolean).join(' · ')}
           </p>
         </div>
-        <div className="hidden sm:flex items-center gap-5 text-right flex-shrink-0 text-xs text-slate-500 tabular-nums">
-          <span className="font-medium text-slate-700">{t(L.cc.rackSlots, { occupied: m.occupied, total: m.total })}</span>
-          <span className="font-medium text-slate-700">{t(L.cc.rackUsed, { pct: m.utilPct })}</span>
-          {m.blocked > 0 && <span className="text-red-600">{t(L.cc.rackBlocked, { n: m.blocked })}</span>}
+        <div className="hidden sm:flex items-center gap-5 text-right flex-shrink-0 text-xs text-muted-foreground tabular-nums">
+          <span className="font-medium text-foreground-secondary">{t(L.cc.rackSlots, { occupied: m.occupied, total: m.total })}</span>
+          <span className="font-medium text-foreground-secondary">{t(L.cc.rackUsed, { pct: m.utilPct })}</span>
+          {m.blocked > 0 && <span className="text-danger-foreground">{t(L.cc.rackBlocked, { n: m.blocked })}</span>}
         </div>
-        <div className="w-16 h-1.5 rounded-full bg-slate-100 overflow-hidden flex-shrink-0" aria-hidden>
-          <div className="h-full bg-emerald-500" style={{ width: `${m.utilPct}%` }} />
+        <div className="w-16 h-1.5 rounded-full bg-muted overflow-hidden flex-shrink-0" aria-hidden>
+          <div className="h-full bg-primary" style={{ width: `${m.utilPct}%` }} />
         </div>
       </button>
 
       {expanded && (
-        <div className="px-4 pb-4 pt-1 bg-slate-50/60">
+        <div className="px-4 pb-4 pt-1 bg-background/60">
           {rack.slots.length === 0 ? (
-            <p className="text-xs text-slate-500 py-3">
+            <p className="text-xs text-muted-foreground py-3">
               {L.cc.noSlotsYet}
             </p>
           ) : slots.length === 0 ? (
-            <p className="text-xs text-slate-500 py-3">{L.cc.noSlotsMatch}</p>
+            <p className="text-xs text-muted-foreground py-3">{L.cc.noSlotsMatch}</p>
           ) : (
             <div className="flex flex-wrap gap-1.5">
               {slots.map((s) => {
@@ -112,8 +112,8 @@ function RackRow({ rack, slots, expanded, onToggle, onSelectSlot, selectedSlotId
                     className={cn(
                       'h-11 min-w-[3.25rem] px-1.5 rounded-md border text-left flex flex-col justify-center transition-colors',
                       STATE_CFG[st].cell,
-                      selectedSlotId === s.id && 'ring-2 ring-emerald-700 ring-offset-1',
-                      hit && selectedSlotId !== s.id && 'ring-2 ring-amber-400 ring-offset-1',
+                      selectedSlotId === s.id && 'ring-2 ring-ring ring-offset-1',
+                      hit && selectedSlotId !== s.id && 'ring-2 ring-warning ring-offset-1',
                     )}
                   >
                     <span className="text-[11px] font-semibold leading-tight font-mono">{shortCode(rack, s)}</span>
@@ -134,7 +134,7 @@ function RackRow({ rack, slots, expanded, onToggle, onSelectSlot, selectedSlotId
 function Legend() {
   const { m } = useT();
   return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-2.5 border-t border-slate-100 text-xs text-slate-500">
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-2.5 border-t border-border text-xs text-muted-foreground">
       {(Object.keys(STATE_CFG) as SlotState[]).map((k) => (
         <span key={k} className="flex items-center gap-1.5">
           <span className={cn('h-3 w-3 rounded-sm border', STATE_CFG[k].cell)} />{m.layout3d.state[k]}
@@ -155,10 +155,10 @@ function LocationPanel({ wh, rack, slot, detail, detailState, onRetry, onAction,
   const L = m.layout3d, C = L.cc;
   if (!slot) {
     return (
-      <div className="rounded-xl border border-slate-200 bg-white p-6 text-center">
-        <MapPin className="h-7 w-7 mx-auto text-slate-300" />
-        <p className="mt-2 text-sm font-medium text-slate-700">{C.noLocation}</p>
-        <p className="text-xs text-slate-500">{C.noLocationHint}</p>
+      <div className="rounded-xl border border-border bg-card p-6 text-center">
+        <MapPin className="h-7 w-7 mx-auto text-muted-foreground" />
+        <p className="mt-2 text-sm font-medium text-foreground-secondary">{C.noLocation}</p>
+        <p className="text-xs text-muted-foreground">{C.noLocationHint}</p>
       </div>
     );
   }
@@ -188,11 +188,11 @@ function LocationPanel({ wh, rack, slot, detail, detailState, onRetry, onAction,
   ];
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white overflow-hidden">
-      <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between gap-2">
+    <div className="rounded-xl border border-border bg-card overflow-hidden">
+      <div className="px-4 py-3 border-b border-border flex items-center justify-between gap-2">
         <div className="min-w-0">
-          <p className="text-xs text-slate-500">{C.location}</p>
-          <p className="text-base font-semibold text-slate-900 font-mono truncate">{slot.code}</p>
+          <p className="text-xs text-muted-foreground">{C.location}</p>
+          <p className="text-base font-semibold text-foreground font-mono truncate">{slot.code}</p>
         </div>
         <span className={cn('rounded-full px-2.5 py-0.5 text-xs font-medium', STATE_CFG[st].pill)}>{L.state[st]}</span>
       </div>
@@ -200,38 +200,38 @@ function LocationPanel({ wh, rack, slot, detail, detailState, onRetry, onAction,
       <dl className="px-4 py-3 space-y-1.5">
         {rows.map(([k, v]) => (
           <div key={k} className="flex items-center justify-between gap-3 text-sm">
-            <dt className="text-slate-500">{k}</dt>
-            <dd className="font-medium text-slate-800 text-right tabular-nums">{v}</dd>
+            <dt className="text-muted-foreground">{k}</dt>
+            <dd className="font-medium text-foreground text-right tabular-nums">{v}</dd>
           </div>
         ))}
       </dl>
 
       <div className="px-4 pb-3">
-        <p className="text-xs font-medium text-slate-500 mb-1.5">{C.stockInLocation}</p>
+        <p className="text-xs font-medium text-muted-foreground mb-1.5">{C.stockInLocation}</p>
         {loadingDetail ? (
           <div className="space-y-1.5"><Skeleton className="h-5" /><Skeleton className="h-5" /></div>
         ) : detailState === 'error' ? (
-          <div className="flex items-center justify-between gap-2 rounded-md bg-red-50 px-2.5 py-2 text-xs text-red-700">
+          <div className="flex items-center justify-between gap-2 rounded-md bg-danger-subtle px-2.5 py-2 text-xs text-danger-foreground">
             <span className="flex items-center gap-1.5"><AlertTriangle className="h-3.5 w-3.5" /> {C.loadError}</span>
             <button className="font-medium underline-offset-2 hover:underline" onClick={onRetry}>{C.retry}</button>
           </div>
         ) : items.length === 0 ? (
-          <p className="text-xs text-slate-400">{C.empty}</p>
+          <p className="text-xs text-muted-foreground">{C.empty}</p>
         ) : (
           <ul className="space-y-1 max-h-44 overflow-y-auto">
             {items.map((it) => (
               <li key={it.id} className="flex items-center gap-2 text-xs">
-                <Package className="h-3.5 w-3.5 text-slate-300 flex-shrink-0" />
-                <span className="font-mono font-medium text-slate-700">{it.product?.code}</span>
-                <span className="text-slate-500 truncate flex-1">{it.product?.name}</span>
-                <span className="tabular-nums text-slate-700">{it.quantity}</span>
+                <Package className="h-3.5 w-3.5 text-muted-foreground flex-shrink-0" />
+                <span className="font-mono font-medium text-foreground-secondary">{it.product?.code}</span>
+                <span className="text-muted-foreground truncate flex-1">{it.product?.name}</span>
+                <span className="tabular-nums text-foreground-secondary">{it.quantity}</span>
               </li>
             ))}
           </ul>
         )}
       </div>
 
-      <div className="px-4 py-3 border-t border-slate-100 grid grid-cols-2 gap-2">
+      <div className="px-4 py-3 border-t border-border grid grid-cols-2 gap-2">
         {ACTIONS.filter((a) => !a.hidden).map((a) => {
           const Icon = a.icon;
           return (
@@ -240,7 +240,7 @@ function LocationPanel({ wh, rack, slot, detail, detailState, onRetry, onAction,
               variant="outline"
               size="sm"
               onClick={() => onAction(a.id)}
-              className={cn('h-8 justify-start gap-1.5 text-xs', a.danger && 'hover:border-red-300 hover:bg-red-50 hover:text-red-700')}
+              className={cn('h-8 justify-start gap-1.5 text-xs', a.danger && 'hover:border-danger-border hover:bg-danger-subtle hover:text-danger-foreground')}
             >
               <Icon className="h-3.5 w-3.5" /> {a.label}
             </Button>
@@ -253,7 +253,7 @@ function LocationPanel({ wh, rack, slot, detail, detailState, onRetry, onAction,
 
 // ─── Dialogs (shared Dialog component) ──────────────────────────────────────────
 
-const selectCls = 'h-9 w-full rounded-md border border-slate-200 bg-white px-3 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/30';
+const selectCls = 'h-9 w-full rounded-md border border-border bg-card px-3 text-sm focus:outline-none focus:ring-2 focus:ring-ring/30';
 
 function CreateRackDialog({ wh, open, onClose, onDone }: { wh: WarehouseData | null; open: boolean; onClose: () => void; onDone: () => void }) {
   const { m, t } = useT();
@@ -298,11 +298,11 @@ function CreateRackDialog({ wh, open, onClose, onDone }: { wh: WarehouseData | n
             <div className="space-y-1"><Label>{C.levels}</Label><Input type="number" min={1} value={form.levels} onChange={set('levels')} /></div>
             <div className="space-y-1"><Label>{C.columns}</Label><Input type="number" min={1} value={form.columns} onChange={set('columns')} /></div>
           </div>
-          <p className="text-xs text-slate-500">{C.createHint}</p>
-          {error && <p className="text-xs text-red-600">{error}</p>}
+          <p className="text-xs text-muted-foreground">{C.createHint}</p>
+          {error && <p className="text-xs text-danger-foreground">{error}</p>}
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose}>{C.cancel}</Button>
-            <Button type="submit" className="bg-emerald-600 hover:bg-emerald-700 text-white" disabled={busy}>{busy ? C.creating : C.createRack}</Button>
+            <Button type="submit" className="bg-primary hover:bg-primary-hover text-white" disabled={busy}>{busy ? C.creating : C.createRack}</Button>
           </DialogFooter>
         </form>
       </DialogContent>
@@ -356,15 +356,15 @@ function EditSlotDialog({ slot, onClose, onDone }: { slot: SlotData | null; onCl
             </div>
             <div className="space-y-1"><Label>{C.capacity}</Label><Input type="number" min={1} value={form.capacity} onChange={(e) => setForm({ ...form, capacity: e.target.value })} /></div>
           </div>
-          <label className="flex items-start gap-2 text-sm text-slate-700">
+          <label className="flex items-start gap-2 text-sm text-foreground-secondary">
             <input type="checkbox" className="mt-0.5" checked={form.blocked} onChange={(e) => setForm({ ...form, blocked: e.target.checked })} />
-            <span>{C.blocked}<span className="block text-xs text-slate-500">{C.blockedHint}</span></span>
+            <span>{C.blocked}<span className="block text-xs text-muted-foreground">{C.blockedHint}</span></span>
           </label>
-          <p className="text-xs text-slate-500">{C.inUseHint}</p>
-          {error && <p className="text-xs text-red-600">{error}</p>}
+          <p className="text-xs text-muted-foreground">{C.inUseHint}</p>
+          {error && <p className="text-xs text-danger-foreground">{error}</p>}
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose}>{C.cancel}</Button>
-            <Button type="submit" className="bg-emerald-600 hover:bg-emerald-700 text-white" disabled={busy}>{busy ? C.saving : C.save}</Button>
+            <Button type="submit" className="bg-primary hover:bg-primary-hover text-white" disabled={busy}>{busy ? C.saving : C.save}</Button>
           </DialogFooter>
         </form>
       </DialogContent>
@@ -521,26 +521,26 @@ export function ControlCenter({ wh, loading, onReload, focus }: {
     <>
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-4 items-start">
         {/* Racks & slots */}
-        <div className="xl:col-span-2 rounded-xl border border-slate-200 bg-white overflow-hidden">
-          <div className="flex flex-wrap items-center gap-2 px-4 py-3 border-b border-slate-100">
+        <div className="xl:col-span-2 rounded-xl border border-border bg-card overflow-hidden">
+          <div className="flex flex-wrap items-center gap-2 px-4 py-3 border-b border-border">
             <div className="relative flex-1 min-w-[180px]">
-              <Search className="h-4 w-4 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+              <Search className="h-4 w-4 text-muted-foreground absolute left-2.5 top-1/2 -translate-y-1/2" />
               <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={C.searchPlaceholder} className="h-9 pl-8 text-sm" aria-label={C.searchPlaceholder} />
             </div>
-            <div className="flex rounded-md border border-slate-200 overflow-hidden" role="group" aria-label={C.filterAria}>
+            <div className="flex rounded-md border border-border overflow-hidden" role="group" aria-label={C.filterAria}>
               {FILTERS.map((f) => (
                 <button
                   key={f}
                   onClick={() => setFilter(f)}
                   aria-pressed={filter === f}
-                  className={cn('px-3 h-9 text-xs border-r border-slate-200 last:border-r-0', filter === f ? 'bg-emerald-50 text-emerald-800 font-medium' : 'bg-white text-slate-600 hover:bg-slate-50')}
+                  className={cn('px-3 h-9 text-xs border-r border-border last:border-r-0', filter === f ? 'bg-accent text-primary font-medium' : 'bg-card text-foreground-secondary hover:bg-muted')}
                 >
                   {filterLabel(L, f)}
                 </button>
               ))}
             </div>
             {canCreateStructure && (
-              <Button size="sm" className="h-9 bg-emerald-600 hover:bg-emerald-700 text-white gap-1.5" onClick={() => setCreateOpen(true)} disabled={!wh}>
+              <Button size="sm" className="h-9 bg-primary hover:bg-primary-hover text-white gap-1.5" onClick={() => setCreateOpen(true)} disabled={!wh}>
                 <Plus className="w-4 h-4" /> {C.newRack}
               </Button>
             )}
@@ -549,17 +549,17 @@ export function ControlCenter({ wh, loading, onReload, focus }: {
           {loading ? (
             <div className="p-4 space-y-2">{[...Array(4)].map((_, i) => <Skeleton key={i} className="h-12" />)}</div>
           ) : !wh ? (
-            <div className="p-10 text-center text-sm text-slate-500">{C.selectWarehouse}</div>
+            <div className="p-10 text-center text-sm text-muted-foreground">{C.selectWarehouse}</div>
           ) : racks.length === 0 ? (
             <div className="p-10 text-center">
-              <Layers className="h-8 w-8 mx-auto text-slate-300" />
-              <p className="mt-2 text-sm font-medium text-slate-700">{C.noRacks}</p>
-              {canCreateStructure && <p className="text-xs text-slate-500 mt-0.5">{C.noRacksHint}</p>}
+              <Layers className="h-8 w-8 mx-auto text-muted-foreground" />
+              <p className="mt-2 text-sm font-medium text-foreground-secondary">{C.noRacks}</p>
+              {canCreateStructure && <p className="text-xs text-muted-foreground mt-0.5">{C.noRacksHint}</p>}
             </div>
           ) : view.length === 0 ? (
-            <div className="p-10 text-center text-sm text-slate-500">
+            <div className="p-10 text-center text-sm text-muted-foreground">
               {C.nothingMatches}
-              <button className="ml-1 text-emerald-700 hover:underline" onClick={() => { setSearch(''); setFilter('all'); }}>{C.clear}</button>
+              <button className="ml-1 text-primary hover:underline" onClick={() => { setSearch(''); setFilter('all'); }}>{C.clear}</button>
             </div>
           ) : (
             <>

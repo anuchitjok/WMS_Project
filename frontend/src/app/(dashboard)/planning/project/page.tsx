@@ -115,7 +115,7 @@ function Workspace() {
     try { await fn(); toast.success(msg); setDialog(null); await load(scenarioId); } catch (e: any) { toast.error(e.message); } finally { setBusy(false); }
   }
 
-  if (!id) return <div className="p-6 text-slate-500">No project selected. <Link className="text-green-700" href="/planning">Back to projects</Link></div>;
+  if (!id) return <div className="p-6 text-muted-foreground">No project selected. <Link className="text-primary" href="/planning">Back to projects</Link></div>;
   if (loading || !p) return <div className="p-6 space-y-3"><Skeleton className="h-16" /><Skeleton className="h-64" /></div>;
 
   const userName = (uid?: string | null) => p.users.find((u: any) => u.id === uid)?.fullName ?? '—';
@@ -125,32 +125,32 @@ function Workspace() {
 
   return (
     <div className="p-6 space-y-4">
-      <nav className="flex items-center gap-1.5 text-xs text-slate-500">
-        <Link href="/planning" className="text-green-700 hover:underline">Project Planning</Link>
+      <nav className="flex items-center gap-1.5 text-xs text-muted-foreground">
+        <Link href="/planning" className="text-primary hover:underline">Project Planning</Link>
         <ChevronRight className="h-3.5 w-3.5" />
-        <span className="text-slate-700 truncate">{p.name}</span>
+        <span className="text-foreground-secondary truncate">{p.name}</span>
       </nav>
 
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex gap-3 min-w-0">
-          <span className="h-11 w-11 rounded-xl bg-green-50 text-green-700 grid place-items-center shrink-0"><ClipboardList className="h-6 w-6" /></span>
+          <span className="h-11 w-11 rounded-xl bg-accent text-primary grid place-items-center shrink-0"><ClipboardList className="h-6 w-6" /></span>
           <div className="min-w-0 space-y-1">
             <div className="flex items-center gap-2 flex-wrap">
-              <h1 className="text-xl font-bold text-slate-900">{p.name}</h1>
+              <h1 className="text-xl font-bold text-foreground">{p.name}</h1>
               {sales ? <SalesPill status={p.planStatus} /> : <PlanStatusPill status={p.planStatus} />}
             </div>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-muted-foreground">
               <span className="font-mono">{p.code}</span> · {PROJECT_TYPES[p.projectType] ?? p.projectType} · {p.warehouse?.code ?? 'No warehouse'} · {p.plannedStart.slice(0, 10)} → {p.targetEnd.slice(0, 10)}
             </p>
-            {sales && <p className="text-xs text-slate-500">Sales simulation — stock is not read, it is never submitted for approval and it never counts as demand for real plans.</p>}
-            {p.planStatus === 'IN_REVIEW' && <p className="text-xs text-amber-700">Submitted by {userName(p.submittedById)} — waiting for a reviewer. Return to draft to change inputs.</p>}
-            {p.reviewNote && p.planStatus !== 'IN_REVIEW' && <p className="text-xs text-slate-500">Review note: {p.reviewNote} ({userName(p.reviewedById)})</p>}
+            {sales && <p className="text-xs text-muted-foreground">Sales simulation — stock is not read, it is never submitted for approval and it never counts as demand for real plans.</p>}
+            {p.planStatus === 'IN_REVIEW' && <p className="text-xs text-warning-foreground">Submitted by {userName(p.submittedById)} — waiting for a reviewer. Return to draft to change inputs.</p>}
+            {p.reviewNote && p.planStatus !== 'IN_REVIEW' && <p className="text-xs text-muted-foreground">Review note: {p.reviewNote} ({userName(p.reviewedById)})</p>}
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          {dirty && <span className="text-xs text-amber-700">Unsaved changes</span>}
+          {dirty && <span className="text-xs text-warning-foreground">Unsaved changes</span>}
           {run && run.overallStatus !== 'INSUFFICIENT_DATA' && (
-            <Link href={`/planning/summary?id=${id}&run=${run.id}`} className="inline-flex h-9 items-center rounded-md border border-slate-200 bg-white px-3 text-sm text-slate-700 hover:bg-slate-50">
+            <Link href={`/planning/summary?id=${id}&run=${run.id}`} className="inline-flex h-9 items-center rounded-md border border-border bg-card px-3 text-sm text-foreground-secondary hover:bg-muted">
               <FileText className="h-4 w-4 mr-1.5" />Customer summary
             </Link>
           )}
@@ -163,41 +163,41 @@ function Workspace() {
           {p.canApprove && p.planStatus === 'IN_REVIEW' && (
             <>
               <Button variant="outline" onClick={() => setDialog('reject')}>Reject</Button>
-              <Button className="bg-green-600 hover:bg-green-700 text-white" onClick={() => setDialog('approve')}><ShieldCheck className="h-4 w-4 mr-1" />Approve plan</Button>
+              <Button className="bg-primary hover:bg-primary-hover text-white" onClick={() => setDialog('approve')}><ShieldCheck className="h-4 w-4 mr-1" />Approve plan</Button>
             </>
           )}
           {p.canManage && ['IN_REVIEW', 'PLAN_APPROVED', 'PLAN_REJECTED', 'ARCHIVED'].includes(p.planStatus) && (
             <Button variant="outline" onClick={() => act(() => planningApi.reopen(id), 'Returned to draft')}>Return to draft</Button>
           )}
-          {!readOnly && <Button variant="outline" className="border-green-600 text-green-700 hover:bg-green-50" disabled={!dirty || busy} onClick={save}><Save className="h-4 w-4 mr-1" />Save draft</Button>}
+          {!readOnly && <Button variant="outline" className="border-primary text-primary hover:bg-accent" disabled={!dirty || busy} onClick={save}><Save className="h-4 w-4 mr-1" />Save draft</Button>}
           {p.canManage && p.planStatus !== 'ARCHIVED' && (
-            <Button className="bg-green-600 hover:bg-green-700 text-white" disabled={busy || (dirty && readOnly)} onClick={() => calculate()}>
+            <Button className="bg-primary hover:bg-primary-hover text-white" disabled={busy || (dirty && readOnly)} onClick={() => calculate()}>
               <Play className="h-4 w-4 mr-1.5" />{busy ? 'Working…' : 'Run calculation'}
             </Button>
           )}
           {p.canManage && p.planStatus !== 'ARCHIVED' && (
-            <Button variant="ghost" className="text-slate-500" onClick={() => confirm('Archive this project? It stays available under Archived.') && act(() => planningApi.archive(id), 'Archived')}>Archive</Button>
+            <Button variant="ghost" className="text-muted-foreground" onClick={() => confirm('Archive this project? It stays available under Archived.') && act(() => planningApi.archive(id), 'Archived')}>Archive</Button>
           )}
         </div>
       </div>
 
       {/* Scenario + view switch */}
-      <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-2 flex flex-wrap items-center gap-2">
-        <span className="text-xs font-medium text-slate-500 ml-1 mr-1">Scenario</span>
+      <div className="bg-card rounded-xl border border-border shadow-sm p-2 flex flex-wrap items-center gap-2">
+        <span className="text-xs font-medium text-muted-foreground ml-1 mr-1">Scenario</span>
         {p.scenarios.map((s: any) => (
           <button key={s.id} onClick={() => switchScenario(s.id)}
-            className={cn('h-8 px-3 rounded-md border text-sm', s.id === scenarioId ? 'bg-green-50 border-green-300 text-green-800 font-medium' : 'border-slate-200 text-slate-600 hover:bg-slate-50')}>
-            {s.name}{s.isBaseline && <span className="ml-1.5 text-[11px] text-slate-400">baseline</span>}
+            className={cn('h-8 px-3 rounded-md border text-sm', s.id === scenarioId ? 'bg-accent border-success-border text-primary font-medium' : 'border-border text-foreground-secondary hover:bg-muted')}>
+            {s.name}{s.isBaseline && <span className="ml-1.5 text-[11px] text-muted-foreground">baseline</span>}
           </button>
         ))}
         {p.canManage && p.planStatus !== 'ARCHIVED' && <Button size="sm" variant="ghost" className="h-8" onClick={() => setDialog('scenario')}><Copy className="h-3.5 w-3.5 mr-1" />Copy as new scenario</Button>}
         <div className="flex-1" />
-        <div className="flex max-w-full overflow-x-auto rounded-lg bg-slate-100 p-0.5">
+        <div className="flex max-w-full overflow-x-auto rounded-lg bg-muted p-0.5">
           {MODES.map(([k, label, Icon]) => (
             <button key={k} onClick={() => setMode(k)}
-              className={cn('h-8 px-3 rounded-md text-sm inline-flex items-center gap-1.5 whitespace-nowrap', mode === k ? 'bg-white text-green-700 font-medium shadow-sm' : 'text-slate-500 hover:text-slate-800')}>
+              className={cn('h-8 px-3 rounded-md text-sm inline-flex items-center gap-1.5 whitespace-nowrap', mode === k ? 'bg-card text-primary font-medium shadow-sm' : 'text-muted-foreground hover:text-foreground')}>
               <Icon className="h-3.5 w-3.5" />{label}
-              {k === 'dashboard' && run && <span className={cn('inline-block h-2 w-2 rounded-full', run.overallStatus === 'READY_FOR_PLANNING_REVIEW' ? 'bg-green-500' : run.overallStatus === 'NOT_READY' ? 'bg-amber-500' : 'bg-slate-400')} />}
+              {k === 'dashboard' && run && <span className={cn('inline-block h-2 w-2 rounded-full', run.overallStatus === 'READY_FOR_PLANNING_REVIEW' ? 'bg-primary' : run.overallStatus === 'NOT_READY' ? 'bg-warning' : 'bg-border-strong')} />}
             </button>
           ))}
         </div>
@@ -206,19 +206,19 @@ function Workspace() {
       {mode === 'dashboard' && (run ? <ResultsView run={run} aside={card} /> : (
         <div className="grid gap-4 xl:grid-cols-[300px_minmax(0,1fr)] items-start">
           {card}
-          <Section title="No calculation yet"><p className="text-sm text-slate-500">Enter the inputs under Edit inputs, then click Run calculation.</p></Section>
+          <Section title="No calculation yet"><p className="text-sm text-muted-foreground">Enter the inputs under Edit inputs, then click Run calculation.</p></Section>
         </div>
       ))}
 
       {mode === 'inputs' && (
         <>
-          <div className="flex gap-1 border-b border-slate-200 overflow-x-auto">
+          <div className="flex gap-1 border-b border-border overflow-x-auto">
             {INPUT_TABS.map(([k, label]) => (
-              <button key={k} onClick={() => setInputTab(k)} className={cn('px-4 py-2 text-sm -mb-px border-b-2 whitespace-nowrap', inputTab === k ? 'border-green-600 text-green-700 font-medium' : 'border-transparent text-slate-500 hover:text-slate-800')}>{label}</button>
+              <button key={k} onClick={() => setInputTab(k)} className={cn('px-4 py-2 text-sm -mb-px border-b-2 whitespace-nowrap', inputTab === k ? 'border-primary text-primary font-medium' : 'border-transparent text-muted-foreground hover:text-foreground')}>{label}</button>
             ))}
           </div>
           {readOnly && (
-            <p className="text-xs text-slate-500">{p.canManage ? 'Inputs are locked while the plan is in review or archived.' : 'You can view this plan but not change it.'}</p>
+            <p className="text-xs text-muted-foreground">{p.canManage ? 'Inputs are locked while the plan is in review or archived.' : 'You can view this plan but not change it.'}</p>
           )}
           {inputTab === 'project' && (
             <div className="space-y-4">
@@ -256,8 +256,8 @@ function Workspace() {
 }
 
 const PRIORITY_CLS: Record<string, string> = {
-  LOW: 'bg-slate-50 text-slate-600 border-slate-200', NORMAL: 'bg-slate-50 text-slate-700 border-slate-200',
-  HIGH: 'bg-amber-50 text-amber-800 border-amber-200', URGENT: 'bg-red-50 text-red-700 border-red-200',
+  LOW: 'bg-background text-foreground-secondary border-border', NORMAL: 'bg-background text-foreground-secondary border-border',
+  HIGH: 'bg-warning-subtle text-warning-foreground border-warning-border', URGENT: 'bg-danger-subtle text-danger-foreground border-danger-border',
 };
 
 /** Read-only project summary shown beside the dashboard. Editing happens under Edit inputs → Project. */
@@ -265,7 +265,7 @@ function ProjectCard({ p, quantity, userName, onEdit }: { p: any; quantity?: num
   const rows: [string, React.ReactNode][] = [
     ['Project ID', <span key="c" className="font-mono">{p.code}</span>],
     ['Purpose', p.purpose === 'SALES' ? 'Sales simulation' : 'Operational plan'],
-    ...(p.companyTemplate ? [['Started from', <Link key="t" href="/planning/templates" className="text-green-700 hover:underline">{p.companyTemplate.code} — {p.companyTemplate.name}{p.companyTemplate.status !== 'CONFIRMED' ? ` (${p.companyTemplate.status.toLowerCase()})` : ''}</Link>] as [string, React.ReactNode]] : []),
+    ...(p.companyTemplate ? [['Started from', <Link key="t" href="/planning/templates" className="text-primary hover:underline">{p.companyTemplate.code} — {p.companyTemplate.name}{p.companyTemplate.status !== 'CONFIRMED' ? ` (${p.companyTemplate.status.toLowerCase()})` : ''}</Link>] as [string, React.ReactNode]] : []),
     ['Project type', PROJECT_TYPES[p.projectType] ?? p.projectType],
     ['Customer / business unit', p.customer || '—'],
     ['Requesting department', p.department || '—'],
@@ -281,17 +281,17 @@ function ProjectCard({ p, quantity, userName, onEdit }: { p: any; quantity?: num
   ];
   return (
     <Section title="Project information" action={onEdit && (
-      <button onClick={onEdit} className="h-7 w-7 grid place-items-center rounded-md text-slate-500 hover:bg-slate-100 hover:text-green-700" aria-label="Edit project information"><Pencil className="h-3.5 w-3.5" /></button>
+      <button onClick={onEdit} className="h-7 w-7 grid place-items-center rounded-md text-muted-foreground hover:bg-muted hover:text-primary" aria-label="Edit project information"><Pencil className="h-3.5 w-3.5" /></button>
     )}>
       <dl className="space-y-2">
         {rows.map(([k, v]) => (
           <div key={k} className="grid grid-cols-[120px_minmax(0,1fr)] gap-2 text-xs">
-            <dt className="text-slate-500">{k}</dt>
-            <dd className="text-slate-800 break-words">{v}</dd>
+            <dt className="text-muted-foreground">{k}</dt>
+            <dd className="text-foreground break-words">{v}</dd>
           </div>
         ))}
       </dl>
-      {p.scope && <p className="text-xs text-slate-600 mt-3 pt-3 border-t border-slate-100">{p.scope}</p>}
+      {p.scope && <p className="text-xs text-foreground-secondary mt-3 pt-3 border-t border-border">{p.scope}</p>}
     </Section>
   );
 }
@@ -308,7 +308,7 @@ function ProjectInfo({ p, warehouses, readOnly, onSaved }: { p: any; warehouses:
     try { await planningApi.update(p.id, { ...f, version: p.version }); toast.success('Project saved'); onSaved(); } catch (e: any) { toast.error(e.message); } finally { setSaving(false); }
   }
   return (
-    <Section title="Project information" action={!readOnly && <Button size="sm" className="bg-green-600 hover:bg-green-700 text-white" disabled={saving} onClick={save}>Save project</Button>}>
+    <Section title="Project information" action={!readOnly && <Button size="sm" className="bg-primary hover:bg-primary-hover text-white" disabled={saving} onClick={save}>Save project</Button>}>
       <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
         <Field label="Name" className="sm:col-span-2"><TextInput value={f.name} disabled={readOnly} onChange={(e) => set('name', e.target.value)} /></Field>
         <Field label="Type"><SelectInput value={f.projectType} disabled={readOnly} onChange={(e) => set('projectType', e.target.value)}>{Object.entries(PROJECT_TYPES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</SelectInput></Field>
@@ -352,11 +352,11 @@ function ProposalEditor({ p, readOnly, onSaved }: { p: any; readOnly: boolean; o
   return (
     <Section title="Customer proposal wording"
       hint="Printed on the customer summary only when filled in. Nothing is written for you — enter only what your company has agreed to offer."
-      action={!readOnly && <Button size="sm" className="bg-green-600 hover:bg-green-700 text-white" disabled={saving || !dirty} onClick={save}>Save wording</Button>}>
+      action={!readOnly && <Button size="sm" className="bg-primary hover:bg-primary-hover text-white" disabled={saving || !dirty} onClick={save}>Save wording</Button>}>
       <div className="grid md:grid-cols-2 gap-3">
         {PROPOSAL_FIELDS.map(([k, label, hint]) => (
           <Field key={k} label={label} hint={hint}>
-            <textarea aria-label={label} className="w-full min-h-[96px] rounded-md border border-slate-200 px-2.5 py-1.5 text-sm disabled:bg-slate-50" maxLength={4000}
+            <textarea aria-label={label} className="w-full min-h-[96px] rounded-md border border-border px-2.5 py-1.5 text-sm disabled:bg-background" maxLength={4000}
               disabled={readOnly} value={f[k]} onChange={(e) => setF({ ...f, [k]: e.target.value })} />
           </Field>
         ))}
@@ -378,7 +378,7 @@ function Compare({ p }: { p: any }) {
     ['Quantity', (r) => fmt(r.quantity, 0)],
     ['Shifts per day', (r) => r.shifts ?? '—'],
     ['Required / available people', (r) => `${fmt(r.requiredHeadcount, 0)} / ${r.availableHeadcount ?? '—'}`],
-    ['Estimated completion', (r) => <span className={r.scheduleVarianceWorkingDays > 0 ? 'text-red-700' : 'text-green-700'}>{r.estimatedFinish ?? '—'}</span>],
+    ['Estimated completion', (r) => <span className={r.scheduleVarianceWorkingDays > 0 ? 'text-danger-foreground' : 'text-primary'}>{r.estimatedFinish ?? '—'}</span>],
     ['vs target (working days)', (r) => (r.scheduleVarianceWorkingDays === null ? '—' : r.scheduleVarianceWorkingDays > 0 ? `${r.scheduleVarianceWorkingDays} late` : `${-r.scheduleVarianceWorkingDays} spare`)],
     ['Bottleneck', (r) => r.bottleneckStage ?? '—'],
     ['Labour hours', (r) => fmt(r.totalLaborHours)],
@@ -397,22 +397,22 @@ function Compare({ p }: { p: any }) {
             const sname = p.scenarios.find((s: any) => s.id === r.scenarioId)?.name;
             return (
               <button key={r.id} onClick={() => setSel(on ? sel.filter((x) => x !== r.id) : sel.length < 6 ? [...sel, r.id] : sel)}
-                className={cn('h-8 px-3 rounded-md border text-xs', on ? 'bg-green-50 border-green-300 text-green-800' : 'border-slate-200 text-slate-500')}>
+                className={cn('h-8 px-3 rounded-md border text-xs', on ? 'bg-accent border-success-border text-primary' : 'border-border text-muted-foreground')}>
                 {sname} #{r.runNumber}
               </button>
             );
           })}
-          {!p.runs.length && <p className="text-sm text-slate-400">No calculations yet.</p>}
+          {!p.runs.length && <p className="text-sm text-muted-foreground">No calculations yet.</p>}
         </div>
       </Section>
       {!!rows.length && (
-        <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-x-auto">
+        <div className="bg-card rounded-xl border border-border shadow-sm overflow-x-auto">
           <table className="w-full text-sm">
-            <thead className="bg-slate-50"><tr><th className="px-4 py-3 text-left text-xs uppercase text-slate-500 font-medium w-56">Measure</th>
-              {rows.map((r) => <th key={r.runId} className="px-4 py-3 text-left text-sm font-semibold text-slate-800">{r.scenarioName} <span className="text-xs font-normal text-slate-400">#{r.runNumber}</span></th>)}</tr></thead>
-            <tbody className="divide-y divide-slate-50">
+            <thead className="bg-background"><tr><th className="px-4 py-3 text-left text-xs uppercase text-muted-foreground font-medium w-56">Measure</th>
+              {rows.map((r) => <th key={r.runId} className="px-4 py-3 text-left text-sm font-semibold text-foreground">{r.scenarioName} <span className="text-xs font-normal text-muted-foreground">#{r.runNumber}</span></th>)}</tr></thead>
+            <tbody className="divide-y divide-border">
               {metrics.map(([label, fn]) => (
-                <tr key={label}><td className="px-4 py-3 text-xs text-slate-500">{label}</td>{rows.map((r) => <td key={r.runId} className="px-4 py-3 align-top">{fn(r)}</td>)}</tr>
+                <tr key={label}><td className="px-4 py-3 text-xs text-muted-foreground">{label}</td>{rows.map((r) => <td key={r.runId} className="px-4 py-3 align-top">{fn(r)}</td>)}</tr>
               ))}
             </tbody>
           </table>
@@ -428,20 +428,20 @@ function History({ p, userName, onOpen }: { p: any; userName: (id?: string | nul
     <Section title="Calculation history" hint="Every calculation is stored with its exact inputs and the WMS data it read. Verify recalculates a run from that snapshot.">
       <div className="overflow-x-auto">
         <table className="w-full text-sm min-w-[760px]">
-          <thead className="bg-slate-50"><tr className="text-left text-xs uppercase text-slate-500">
+          <thead className="bg-background"><tr className="text-left text-xs uppercase text-muted-foreground">
             {['Run', 'Scenario', 'When', 'By', 'Result', 'Flags', ''].map((h) => <th key={h} className="px-3 py-2.5 font-medium">{h}</th>)}
           </tr></thead>
-          <tbody className="divide-y divide-slate-50">
+          <tbody className="divide-y divide-border">
             {p.runs.map((r: any) => (
               <tr key={r.id}>
-                <td className="px-3 py-2.5">#{r.runNumber}{p.approvedRunId === r.id && <Pill className="ml-1.5 bg-green-50 border-green-200 text-green-700">{p.planStatus === 'PLAN_APPROVED' ? 'approved' : 'submitted'}</Pill>}</td>
+                <td className="px-3 py-2.5">#{r.runNumber}{p.approvedRunId === r.id && <Pill className="ml-1.5 bg-accent border-success-border text-primary">{p.planStatus === 'PLAN_APPROVED' ? 'approved' : 'submitted'}</Pill>}</td>
                 <td className="px-3 py-2.5">{p.scenarios.find((s: any) => s.id === r.scenarioId)?.name}</td>
                 <td className="px-3 py-2.5 text-xs">{new Date(r.createdAt).toLocaleString()}</td>
                 <td className="px-3 py-2.5 text-xs">{userName(r.createdById)}</td>
                 <td className="px-3 py-2.5"><RunStatusPill status={r.overallStatus} /></td>
                 <td className="px-3 py-2.5"><FlagPills flags={r.flags} /></td>
                 <td className="px-3 py-2.5 whitespace-nowrap text-right">
-                  {verify[r.id] && <span className={cn('text-xs mr-2', verify[r.id].resultMatches && verify[r.id].inputsIntact ? 'text-green-700' : 'text-amber-700')}>
+                  {verify[r.id] && <span className={cn('text-xs mr-2', verify[r.id].resultMatches && verify[r.id].inputsIntact ? 'text-primary' : 'text-warning-foreground')}>
                     {verify[r.id].resultMatches && verify[r.id].inputsIntact ? 'Reproduced exactly' : verify[r.id].sameEngine ? 'Differs' : 'Older engine version'}
                   </span>}
                   <Button size="sm" variant="ghost" className="h-7" onClick={() => planningApi.verify(p.id, r.id).then((v) => setVerify((x) => ({ ...x, [r.id]: v }))).catch((e) => toast.error(e.message))}>Verify</Button>
@@ -449,7 +449,7 @@ function History({ p, userName, onOpen }: { p: any; userName: (id?: string | nul
                 </td>
               </tr>
             ))}
-            {!p.runs.length && <tr><td colSpan={7} className="px-3 py-8 text-center text-slate-400">No calculations yet.</td></tr>}
+            {!p.runs.length && <tr><td colSpan={7} className="px-3 py-8 text-center text-muted-foreground">No calculations yet.</td></tr>}
           </tbody>
         </table>
       </div>
@@ -464,7 +464,7 @@ function NewScenarioDialog({ open, onClose, onCreate, busy }: { open: boolean; o
       <DialogContent className="sm:max-w-md">
         <DialogHeader><DialogTitle>New scenario</DialogTitle><DialogDescription>Copies the current scenario&apos;s saved inputs. Change one thing (shifts, headcount, warehouse…) to compare.</DialogDescription></DialogHeader>
         <Field label="Scenario name"><TextInput value={name} maxLength={80} onChange={(e) => setName(e.target.value)} placeholder="e.g. Two shifts" /></Field>
-        <DialogFooter><Button variant="outline" onClick={onClose}>Cancel</Button><Button className="bg-green-600 hover:bg-green-700 text-white" disabled={!name.trim() || busy} onClick={() => { onCreate(name.trim()); setName(''); }}>Create</Button></DialogFooter>
+        <DialogFooter><Button variant="outline" onClick={onClose}>Cancel</Button><Button className="bg-primary hover:bg-primary-hover text-white" disabled={!name.trim() || busy} onClick={() => { onCreate(name.trim()); setName(''); }}>Create</Button></DialogFooter>
       </DialogContent>
     </Dialog>
   );
@@ -497,10 +497,10 @@ function SaveTemplateDialog({ p, run, onClose }: { p: any; run: any; onClose: ()
         </DialogHeader>
         {saved ? (
           <div className="space-y-3 text-sm">
-            <p className="rounded-md border border-green-200 bg-green-50 px-3 py-2 text-green-800"><b>{saved.code}</b> saved as a draft. Ask an approver to confirm it on the Company templates page.</p>
+            <p className="rounded-md border border-success-border bg-accent px-3 py-2 text-primary"><b>{saved.code}</b> saved as a draft. Ask an approver to confirm it on the Company templates page.</p>
             <DialogFooter>
-              <Link href="/planning/templates" className="inline-flex h-9 items-center rounded-md border border-slate-200 bg-white px-3 text-sm text-slate-700 hover:bg-slate-50">Open Company templates</Link>
-              <Button className="bg-green-600 hover:bg-green-700 text-white" onClick={onClose}>Done</Button>
+              <Link href="/planning/templates" className="inline-flex h-9 items-center rounded-md border border-border bg-card px-3 text-sm text-foreground-secondary hover:bg-muted">Open Company templates</Link>
+              <Button className="bg-primary hover:bg-primary-hover text-white" onClick={onClose}>Done</Button>
             </DialogFooter>
           </div>
         ) : (
@@ -522,7 +522,7 @@ function SaveTemplateDialog({ p, run, onClose }: { p: any; run: any; onClose: ()
             </div>
             <DialogFooter>
               <Button variant="outline" onClick={onClose}>Cancel</Button>
-              <Button className="bg-green-600 hover:bg-green-700 text-white" disabled={!form.name.trim() || busy} onClick={save}>{busy ? 'Saving…' : 'Save draft template'}</Button>
+              <Button className="bg-primary hover:bg-primary-hover text-white" disabled={!form.name.trim() || busy} onClick={save}>{busy ? 'Saving…' : 'Save draft template'}</Button>
             </DialogFooter>
           </>
         )}
@@ -540,9 +540,9 @@ function DecisionDialog({ open, onClose, title, description, confirm, onConfirm,
       <DialogContent className="sm:max-w-md">
         <DialogHeader><DialogTitle>{title}</DialogTitle><DialogDescription>{description}</DialogDescription></DialogHeader>
         <Field label={requireNote ? 'Reason' : 'Note (optional)'}>
-          <textarea aria-label="Note" className="w-full min-h-[72px] rounded-md border border-slate-200 px-2.5 py-1.5 text-sm" maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} />
+          <textarea aria-label="Note" className="w-full min-h-[72px] rounded-md border border-border px-2.5 py-1.5 text-sm" maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} />
         </Field>
-        <DialogFooter><Button variant="outline" onClick={onClose}>Cancel</Button><Button className="bg-green-600 hover:bg-green-700 text-white" disabled={busy || (requireNote && !note.trim())} onClick={() => { onConfirm(note.trim()); setNote(''); }}>{confirm}</Button></DialogFooter>
+        <DialogFooter><Button variant="outline" onClick={onClose}>Cancel</Button><Button className="bg-primary hover:bg-primary-hover text-white" disabled={busy || (requireNote && !note.trim())} onClick={() => { onConfirm(note.trim()); setNote(''); }}>{confirm}</Button></DialogFooter>
       </DialogContent>
     </Dialog>
   );

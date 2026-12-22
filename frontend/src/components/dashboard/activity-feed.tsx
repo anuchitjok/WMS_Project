@@ -12,9 +12,9 @@ import type { ActivityEvent } from '@/lib/api';
 import { labelOf, useT } from '@/i18n';
 
 const DOMAIN_DOT: Record<string, string> = {
-  RECEIVING: 'bg-teal-500', PUTAWAY: 'bg-emerald-500', APPROVAL: 'bg-amber-500',
-  FULFILLMENT: 'bg-violet-500', SHIPMENT: 'bg-orange-500', RMA: 'bg-red-500',
-  INVENTORY: 'bg-slate-400', OTHER: 'bg-slate-400',
+  RECEIVING: 'bg-info', PUTAWAY: 'bg-primary', APPROVAL: 'bg-warning',
+  FULFILLMENT: 'bg-info', SHIPMENT: 'bg-warning', RMA: 'bg-destructive',
+  INVENTORY: 'bg-border-strong', OTHER: 'bg-border-strong',
 };
 
 // Priority order matching the warehouse flow.
@@ -52,9 +52,9 @@ export function ActivityFeed({
   const visible = filter === 'ALL' ? classified : classified.filter((c) => c.meta.domain === filter);
 
   return (
-    <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
+    <div className="bg-card border border-border rounded-xl p-5 shadow-sm">
       <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-        <h2 className="text-sm font-semibold text-slate-900 uppercase tracking-wide">{title ?? m.dashboard.activity.title}</h2>
+        <h2 className="text-sm font-semibold text-foreground uppercase tracking-wide">{title ?? m.dashboard.activity.title}</h2>
         {showFilters && !loading && domains.length > 0 && (
           <div className="flex flex-wrap gap-1.5">
             <Chip active={filter === 'ALL'} onClick={() => setFilter('ALL')}>{m.common.states.all}</Chip>
@@ -70,22 +70,22 @@ export function ActivityFeed({
       {loading ? (
         <div className="space-y-1">{[...Array(7)].map((_, i) => <Skeleton key={i} className="h-12" />)}</div>
       ) : !visible.length ? (
-        <p className="text-sm text-slate-400 py-8 text-center">{m.dashboard.activity.empty}</p>
+        <p className="text-sm text-muted-foreground py-8 text-center">{m.dashboard.activity.empty}</p>
       ) : (
-        <ul className={cn('divide-y divide-slate-100 overflow-y-auto', maxBodyClass)}>
+        <ul className={cn('divide-y divide-border overflow-y-auto', maxBodyClass)}>
           {visible.map(({ e, meta }) => (
             <li key={e.id} className="flex items-center gap-3 py-2.5">
               <span className={cn('w-2.5 h-2.5 rounded-full flex-shrink-0', DOMAIN_DOT[meta.domain])} />
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2">
-                  <span className="text-sm font-medium text-slate-800 truncate">{(m.status.action as Record<string, string>)[e.action] ?? meta.label}</span>
-                  <span className="text-[10px] font-semibold uppercase tracking-wide text-slate-400 flex-shrink-0">{domainLabel(meta.domain)}</span>
+                  <span className="text-sm font-medium text-foreground truncate">{(m.status.action as Record<string, string>)[e.action] ?? meta.label}</span>
+                  <span className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground flex-shrink-0">{domainLabel(meta.domain)}</span>
                 </div>
-                <p className="text-xs text-slate-400 truncate">
+                <p className="text-xs text-muted-foreground truncate">
                   {e.user?.fullName ?? m.common.states.system}{e.entityType ? ` · ${e.entityType}` : ''}
                 </p>
               </div>
-              <time className="text-xs text-slate-400 whitespace-nowrap flex-shrink-0 tabular-nums">{fmt.dateTime(e.createdAt)}</time>
+              <time className="text-xs text-muted-foreground whitespace-nowrap flex-shrink-0 tabular-nums">{fmt.dateTime(e.createdAt)}</time>
             </li>
           ))}
         </ul>
@@ -101,7 +101,7 @@ function Chip({ active, onClick, children }: { active: boolean; onClick: () => v
       onClick={onClick}
       className={cn(
         'rounded-full px-3 py-1 text-xs font-medium transition-colors',
-        active ? 'bg-green-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200',
+        active ? 'bg-primary text-white' : 'bg-muted text-foreground-secondary hover:bg-muted',
       )}
     >
       {children}

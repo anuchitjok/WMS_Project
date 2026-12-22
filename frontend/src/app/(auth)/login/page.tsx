@@ -53,7 +53,7 @@ export default function LoginPage() {
 
       <main className={styles.auth}>
         <div className="absolute right-4 top-4 z-10">
-          <LanguageSwitcher className="bg-white/90 shadow-sm ring-1 ring-slate-200" />
+          <LanguageSwitcher className="bg-card/90 shadow-sm ring-1 ring-border" />
         </div>
         <div className={styles.card}>
           <div className={styles.cardBrand}>

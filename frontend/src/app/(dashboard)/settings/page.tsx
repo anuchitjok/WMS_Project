@@ -15,10 +15,10 @@ import { ModuleSettingsCard, HIDDEN_MODULES_KEY } from '@/components/layout/modu
 
 // What is actually in force, so nobody mistakes a stored value for an active rule.
 const STATE_LABEL: Record<string, { text: string; cls: string }> = {
-  configured: { text: 'In force', cls: 'bg-green-50 text-green-700 border-green-200' },
-  disabled: { text: 'Off', cls: 'bg-slate-100 text-slate-600 border-slate-200' },
-  missing: { text: 'Not set — built-in behaviour', cls: 'bg-slate-50 text-slate-500 border-slate-200' },
-  invalid: { text: 'Invalid — ignored', cls: 'bg-red-50 text-red-700 border-red-200' },
+  configured: { text: 'In force', cls: 'bg-accent text-primary border-success-border' },
+  disabled: { text: 'Off', cls: 'bg-muted text-foreground-secondary border-border' },
+  missing: { text: 'Not set — built-in behaviour', cls: 'bg-background text-muted-foreground border-border' },
+  invalid: { text: 'Invalid — ignored', cls: 'bg-danger-subtle text-danger-foreground border-danger-border' },
 };
 
 const LINKS: Record<string, { href: string; label: string }> = {
@@ -75,22 +75,22 @@ export default function SettingsPage() {
             const draft = edits[s.key];
             const current = s.state === 'disabled' ? 'disabled' : s.value;
             return (
-              <div key={s.key} className="bg-white rounded-xl border border-slate-200 shadow-sm p-4 flex flex-col">
+              <div key={s.key} className="bg-card rounded-xl border border-border shadow-sm p-4 flex flex-col">
                 <div className="flex items-start justify-between gap-2 mb-1.5">
-                  <h3 className="text-sm font-semibold text-slate-800">{s.label}</h3>
+                  <h3 className="text-sm font-semibold text-foreground">{s.label}</h3>
                   {s.effect === 'enforced'
                     ? <Badge variant="outline" className={`text-[11px] rounded-full ${st.cls}`}>{st.text}</Badge>
-                    : <Badge variant="outline" className="text-[11px] rounded-full bg-slate-50 text-slate-500">Info only</Badge>}
+                    : <Badge variant="outline" className="text-[11px] rounded-full bg-background text-muted-foreground">Info only</Badge>}
                 </div>
-                {s.description && <p className="text-xs text-slate-500 mb-2 leading-relaxed">{s.description}</p>}
-                {s.problem && <p className="text-xs text-red-600 mb-2">Stored value “{s.value}”: {s.problem}</p>}
+                {s.description && <p className="text-xs text-muted-foreground mb-2 leading-relaxed">{s.description}</p>}
+                {s.problem && <p className="text-xs text-danger-foreground mb-2">Stored value “{s.value}”: {s.problem}</p>}
                 <div className="mt-auto">
                   {s.editable ? (
                     <>
                       <div className="flex gap-2">
                         {s.options ? (
                           <select
-                            className="h-8 flex-1 rounded-md border border-slate-200 bg-white px-2 text-sm"
+                            className="h-8 flex-1 rounded-md border border-border bg-card px-2 text-sm"
                             value={draft ?? current ?? ''}
                             onChange={(e) => setEdits((p) => ({ ...p, [s.key]: e.target.value }))}
                           >
@@ -107,21 +107,21 @@ export default function SettingsPage() {
                             onChange={(e) => setEdits((p) => ({ ...p, [s.key]: e.target.value }))}
                           />
                         )}
-                        <Button size="sm" className="h-8 bg-green-600 hover:bg-green-700 text-white" disabled={draft === undefined || draft === current} onClick={() => save(s.key, draft!)}>Save</Button>
+                        <Button size="sm" className="h-8 bg-primary hover:bg-primary-hover text-white" disabled={draft === undefined || draft === current} onClick={() => save(s.key, draft!)}>Save</Button>
                       </div>
                       <div className="flex items-center justify-between mt-1.5">
-                        <p className="text-[11px] text-slate-400">{s.accepts}</p>
+                        <p className="text-[11px] text-muted-foreground">{s.accepts}</p>
                         {s.canDisable && !s.options && s.state !== 'disabled' && (
-                          <button className="text-[11px] text-slate-500 hover:text-slate-800 underline-offset-2 hover:underline" onClick={() => save(s.key, 'disabled')}>Turn off</button>
+                          <button className="text-[11px] text-muted-foreground hover:text-foreground underline-offset-2 hover:underline" onClick={() => save(s.key, 'disabled')}>Turn off</button>
                         )}
                       </div>
                     </>
                   ) : (
-                    <div className="flex items-start gap-1.5 text-xs text-slate-500 bg-slate-50 rounded-md px-2.5 py-2">
+                    <div className="flex items-start gap-1.5 text-xs text-muted-foreground bg-background rounded-md px-2.5 py-2">
                       <Info className="h-3.5 w-3.5 mt-px shrink-0" />
                       <span>
-                        {s.value && <b className="text-slate-700">{s.value}</b>}{s.value ? ' · ' : ''}{s.accepts}
-                        {LINKS[s.key] && <> · <Link className="text-green-700 hover:underline" href={LINKS[s.key].href}>{LINKS[s.key].label}</Link></>}
+                        {s.value && <b className="text-foreground-secondary">{s.value}</b>}{s.value ? ' · ' : ''}{s.accepts}
+                        {LINKS[s.key] && <> · <Link className="text-primary hover:underline" href={LINKS[s.key].href}>{LINKS[s.key].label}</Link></>}
                       </span>
                     </div>
                   )}
@@ -134,13 +134,13 @@ export default function SettingsPage() {
 
       {!loading && <ModuleSettingsCard row={rows.find((s) => s.key === HIDDEN_MODULES_KEY)} onSaved={load} />}
 
-      <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+      <div className="bg-card rounded-xl border border-border shadow-sm p-5">
         <div className="flex items-start justify-between gap-4 flex-wrap">
           <div className="flex items-start gap-3">
-            <Archive className="h-5 w-5 text-slate-400 mt-0.5" />
+            <Archive className="h-5 w-5 text-muted-foreground mt-0.5" />
             <div>
-              <h3 className="text-sm font-semibold text-slate-800">Audit log retention</h3>
-              <p className="text-xs text-slate-500 mt-0.5 max-w-2xl">
+              <h3 className="text-sm font-semibold text-foreground">Audit log retention</h3>
+              <p className="text-xs text-muted-foreground mt-0.5 max-w-2xl">
                 Moves old operational entries to the audit archive. Nothing runs automatically, nothing is deleted, and security entries (logins, users, roles, settings, approvals) always stay in the live log.
               </p>
             </div>
@@ -151,13 +151,13 @@ export default function SettingsPage() {
         </div>
         <div className="mt-3 text-sm">
           {previewError ? (
-            <p className="text-xs text-slate-500">{previewError}</p>
+            <p className="text-xs text-muted-foreground">{previewError}</p>
           ) : preview ? (
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-              <div><p className="text-[11px] uppercase text-slate-400">Keep</p><p className="font-medium text-slate-900">{preview.retentionDays} days</p></div>
-              <div><p className="text-[11px] uppercase text-slate-400">Eligible now</p><p className="font-medium text-slate-900">{preview.eligible.toLocaleString()}{preview.oldestEligible ? <span className="text-xs text-slate-400"> since {formatDate(preview.oldestEligible)}</span> : null}</p></div>
-              <div><p className="text-[11px] uppercase text-slate-400">Protected (kept)</p><p className="font-medium text-slate-900">{preview.protectedOlderThanCutoff.toLocaleString()}</p></div>
-              <div><p className="text-[11px] uppercase text-slate-400">In archive</p><p className="font-medium text-slate-900">{preview.alreadyArchived.toLocaleString()}</p></div>
+              <div><p className="text-[11px] uppercase text-muted-foreground">Keep</p><p className="font-medium text-foreground">{preview.retentionDays} days</p></div>
+              <div><p className="text-[11px] uppercase text-muted-foreground">Eligible now</p><p className="font-medium text-foreground">{preview.eligible.toLocaleString()}{preview.oldestEligible ? <span className="text-xs text-muted-foreground"> since {formatDate(preview.oldestEligible)}</span> : null}</p></div>
+              <div><p className="text-[11px] uppercase text-muted-foreground">Protected (kept)</p><p className="font-medium text-foreground">{preview.protectedOlderThanCutoff.toLocaleString()}</p></div>
+              <div><p className="text-[11px] uppercase text-muted-foreground">In archive</p><p className="font-medium text-foreground">{preview.alreadyArchived.toLocaleString()}</p></div>
             </div>
           ) : <Skeleton className="h-10" />}
         </div>
