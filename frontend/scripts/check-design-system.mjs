@@ -129,6 +129,30 @@ if (declared) {
   }
 }
 
+// `files` is .ts/.tsx only, but @apply means a stylesheet can carry a utility
+// class too. Run the malformed-token rule - and only that one - over CSS as
+// well, so there is no file in src/ where `py-cell.5` could hide.
+const cssClassProblems = [];
+{
+  const cssFiles2 = [];
+  (function walkCss2(d) {
+    for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+      const p3 = path.join(d, e.name);
+      if (e.isDirectory()) walkCss2(p3);
+      else if (e.name.endsWith('.css')) cssFiles2.push(p3);
+    }
+  })(SRC);
+  const rule = RULES.find((r) => r.id === 'malformed-token-class');
+  for (const file of cssFiles2) {
+    const rel = path.relative(SRC, file).replace(/\\/g, '/');
+    fs.readFileSync(file, 'utf8').split('\n').forEach((line, i) => {
+      rule.re.lastIndex = 0;
+      let m;
+      while ((m = rule.re.exec(line))) cssClassProblems.push({ rel, line: i + 1, match: m[0] });
+    });
+  }
+}
+
 const results = [];
 for (const file of files) {
   const rel = path.relative(SRC, file).replace(/\\/g, '/');
@@ -162,13 +186,17 @@ for (const [id, list] of byRule(warns)) {
   console.log(`        ${list.length} occurrence(s)`);
 }
 
+for (const p of cssClassProblems) {
+  console.log(`\n  error malformed-token-class — ${p.rel}:${p.line} uses "${p.match}", which generates no CSS.`);
+}
+
 for (const p of cssImportProblems) {
   console.log(`\n  error css-import-not-declared — ${p.rel}:${p.line} imports "${p.spec}" but "${p.name}" is not in package.json.`);
   console.log('        It builds here only because node_modules still has it; a clean install will fail.');
 }
 
-if (errors.length === 0 && cssImportProblems.length === 0) {
-  console.log(`\n  design-system check passed — ${files.length} files, 0 errors${warns.length ? `, ${warns.length} warning(s)` : ''}\n`);
+if (errors.length === 0 && cssImportProblems.length === 0 && cssClassProblems.length === 0) {
+  console.log(`\n  design-system check passed — ${files.length + 2} files, 0 errors${warns.length ? `, ${warns.length} warning(s)` : ''}\n`);
   process.exit(0);
 }
 
@@ -177,5 +205,5 @@ for (const [id, list] of byRule(errors)) {
   for (const r of list.slice(0, 20)) console.error(`         src/${r.rel}:${r.line}  ${r.match}`);
   if (list.length > 20) console.error(`         … and ${list.length - 20} more`);
 }
-console.error(`\n  design-system check FAILED — ${errors.length + cssImportProblems.length} error(s) in ${files.length} files\n`);
+console.error(`\n  design-system check FAILED — ${errors.length + cssImportProblems.length + cssClassProblems.length} error(s) in ${files.length} files\n`);
 process.exit(1);
