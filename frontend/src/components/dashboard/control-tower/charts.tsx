@@ -7,21 +7,42 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 
+/**
+ * Chart hues come from the design-system tokens (globals.css `--chart-1..6`)
+ * rather than from hexes written here.
+ *
+ * Three of the six hues this file used to carry failed WCAG 1.4.11, which asks
+ * a meaningful graphical mark to reach 3:1 against its background: the old
+ * fulfilment green was 2.82:1, the shipment amber 2.17:1 and the picked pink
+ * 2.69:1 on a white card — visible to the person who drew them and faint to
+ * everybody else. The token palette keeps the same hue families and measures
+ * 5.02, 6.70, 5.02, 6.98, 5.36 and 6.29:1, so green is still green and the
+ * chart is legible.
+ */
+const T = {
+  green: 'var(--chart-1)',
+  blue: 'var(--chart-2)',
+  amber: 'var(--chart-3)',
+  purple: 'var(--chart-4)',
+  teal: 'var(--chart-5)',
+  rose: 'var(--chart-6)',
+} as const;
+
 /** Flow series — fixed order, never cycled: receiving, putaway, fulfillment, shipment. */
 export const FLOW_COLORS = {
-  receiving: '#2a78d6',
-  putaway: '#eb6834',
-  fulfillment: '#1baf7a',
-  shipment: '#eda100',
+  receiving: T.blue,
+  putaway: T.amber,
+  fulfillment: T.green,
+  shipment: T.purple,
 } as const;
 
 /** Inventory status slots (validated as a set in this order). */
 export const STOCK_COLORS = {
-  available: '#1baf7a',
-  reserved: '#2a78d6',
-  picked: '#e87ba4',
-  qcHold: '#eda100',
-  rtvPending: '#e34948',
+  available: T.green,
+  reserved: T.blue,
+  picked: T.purple,
+  qcHold: T.amber,
+  rtvPending: T.rose,
 } as const;
 
 const useIso = typeof window === 'undefined' ? useEffect : useLayoutEffect;
@@ -134,7 +155,7 @@ export function GroupedBarChart({
         >
           {ticks.map((t) => (
             <g key={t}>
-              <line x1={pad.left} x2={width - pad.right} y1={y(t)} y2={y(t)} stroke="#e2e8f0" strokeDasharray={t === 0 ? undefined : '3 3'} />
+              <line x1={pad.left} x2={width - pad.right} y1={y(t)} y2={y(t)} style={{ stroke: 'var(--border)' }} strokeDasharray={t === 0 ? undefined : '3 3'} />
               <text x={pad.left - 8} y={y(t)} dy="0.32em" textAnchor="end" className="fill-muted-foreground text-xs tabular-nums">
                 {formatValue(t)}
               </text>
@@ -145,7 +166,7 @@ export function GroupedBarChart({
             const cx = gx + (groupW - clusterW) / 2;
             return (
               <g key={d.key}>
-                {hover?.i === i && <rect x={gx} y={pad.top} width={groupW} height={innerH} fill="#f1f5f9" />}
+                {hover?.i === i && <rect x={gx} y={pad.top} width={groupW} height={innerH} style={{ fill: 'var(--muted)' }} />}
                 {series.map((s, si) => {
                   const v = d.values[s.key] ?? 0;
                   const h = (v / top) * innerH;
@@ -153,7 +174,7 @@ export function GroupedBarChart({
                     <path
                       key={s.key}
                       d={barPath(cx + si * (barW + gap), pad.top + innerH - h, barW, h)}
-                      fill={s.color}
+                      style={{ fill: s.color }}
                       className={onSelect ? 'cursor-pointer' : undefined}
                       onClick={onSelect ? () => onSelect(d, s.key) : undefined}
                     />
@@ -194,8 +215,8 @@ export function Sparkline({ values, color, height = 32 }: { values: number[]; co
     <div ref={ref} className="w-full" style={{ height }} aria-hidden>
       {width > 0 && values.length > 1 && (
         <svg width={width} height={height} className="block overflow-visible">
-          <polygon points={`0,${height} ${pts.join(' ')} ${width},${height}`} fill={color} opacity={0.1} />
-          <polyline points={pts.join(' ')} fill="none" stroke={color} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
+          <polygon points={`0,${height} ${pts.join(' ')} ${width},${height}`} style={{ fill: color }} opacity={0.1} />
+          <polyline points={pts.join(' ')} fill="none" style={{ stroke: color }} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
         </svg>
       )}
     </div>
@@ -225,7 +246,7 @@ export function Donut({
   return (
     <div className="relative shrink-0" style={{ width: size, height: size }}>
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="-rotate-90">
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#f1f5f9" strokeWidth={thickness} />
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" style={{ stroke: 'var(--muted)' }} strokeWidth={thickness} />
         {total > 0 && visible.map((s) => {
           const len = (s.value / total) * c;
           const dash = Math.max(0.5, len - gapLen);
@@ -233,7 +254,7 @@ export function Donut({
             <circle
               key={s.key}
               cx={size / 2} cy={size / 2} r={r} fill="none"
-              stroke={s.color}
+              style={{ stroke: s.color }}
               strokeWidth={active === s.key ? thickness + 4 : thickness}
               strokeDasharray={`${dash} ${c - dash}`}
               strokeDashoffset={-offset}

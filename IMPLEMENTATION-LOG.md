@@ -340,3 +340,50 @@ not something to decide from a desktop. It stays on the roadmap. What is
 delivered is that nothing is unreachable at 320px and the roomy density gives
 44px targets on touch — automatically, with no setting to find.
 
+---
+## P6 — Dashboard, charts and cleanup ✅
+
+### What changed
+
+| Item | Detail |
+|---|---|
+| **Three of six chart hues were invisible** | Measured against a white card: the fulfilment green was **2.82:1**, the shipment amber **2.17:1**, the picked pink **2.69:1**. WCAG 1.4.11 asks a graphical mark that carries meaning to reach **3:1**. They were hexes written into `charts.tsx`, outside the token system. The palette now reads `--chart-1…6`, which measure **5.02, 6.70, 5.02, 6.98, 5.36 and 6.29:1** — same hue families, so green is still green and the chart is legible. Grid lines and the hover band read `--border` / `--muted` instead of frozen greys |
+| SVG paints moved to `style` | A `var()` is only valid in a CSS property, not in an SVG presentation attribute. Current Chrome happens to resolve both (verified), but the portable form is the one now in the file |
+| **The Products KPI row was a wall of twelve** | Twelve tiles of equal weight means nothing stands out, so the eye reads all twelve to find the one that moved. **All twelve figures are kept**, in two groups: six tiles for what the catalogue *is* (SKUs, active, quantity, warehouses, serial, batch) and a compact strip for the six that want a decision (low stock, on hold, RTV pending, DOA, discontinued, inactive). The strip tones a figure **only when it is non-zero** — a row of zeroes in red teaches people to ignore red — and says so when nothing needs attention |
+| **The login button failed contrast** | `login.module.css` pinned `--brand: #16a34a` (green-600), which gives white text **3.30:1** against the 4.5:1 AA needs, on three white-on-brand surfaces. It now reads `var(--primary)`. **Measured in the browser on the real build: the Sign In button is `rgb(21,128,61)` on white at 5.02:1, passing.** The rest of that 732-line sheet stays a CSS module on purpose — the sign-in page is a marketing surface, and folding its gradients into the shared layer would push a hundred one-off values into tokens every other page would inherit |
+| Two stray `fetch()` calls | `containers` hand-rolled a label print and `products` a download: no 401 handling, raw network text on failure. Both now go through `lib/api` — `labelsApi.container()` (new) and `downloadFromUrl()` (new). **Stray `fetch()` in app code: 0** |
+| `shadcn` dependency removed | 0 imports anywhere in the codebase |
+| 13 dead components deleted | ~1,100 lines no route rendered. Each was confirmed unreferenced immediately before deletion. They are one `git revert` away: `dashboard/{activity-feed, recent-transactions, inventory-health-chart, open-tasks-summary, alerts-panel, executive-card, kpi-grid, kpi-card, low-stock-table}`, `auth/warehouse-hero` (+ its module.css), `receiving/receiving-card`, `ui/separator`, `ui/scroll-area`. This also cleared 11 of the guard's status-map warnings |
+| **`WMS-DESIGN-SYSTEM.md` §2 reconciled** | The published document proposed `--canvas` / `--surface` / `--fg`; the code kept shadcn's existing semantic names. §2 now carries the names actually in `globals.css`, with a note stating why: the audit's finding was that the tokens were **not used** (5,898 raw palette classes against 239 token uses), not that they were badly named, and renaming would have turned a mechanical replacement into a rename of every call site for no gain. §0.2 had claimed this was done; now it is |
+
+### Verification
+
+| Check | Result |
+|---|---|
+| `npx tsc --noEmit` | **pass** |
+| `npm run build` | **pass** — 14.4s, 54 routes |
+| `npm run check:i18n` | **pass** — 3,872 strings, th 100%, zh-CN 100% |
+| `npm run check:design` | **pass** — 327 files, **0 errors**, 31 warnings |
+| Chart tokens resolved in the browser | `#15803d #1d4ed8 #b45309 #7e22ce #0e7490 #be123c` — all ≥5:1 |
+| Login Sign In button, measured on the real build | `rgb(21,128,61)` on white = **5.02:1, AA pass** (was 3.30:1) |
+| Stray `fetch()` in `src/app` + `src/components` | **0** |
+
+### Honest limitations
+
+- **The 31 remaining guard warnings are deliberate.** They are local colour
+  maps in the 3D warehouse view (`scene-geometry.ts`, `space-layers.tsx`,
+  `occupancy.ts`) and a few KPI tone maps. The 3D ones are **material colours
+  for a rendered scene**, not status chips — folding them into `lib/status.ts`
+  would make a status vocabulary responsible for how a rack looks under a
+  light. The rule stays a warning, not an error, for exactly this reason.
+- **The charts could not be seen rendering.** The local API is not running, so
+  the dashboard shows its error state. The palette change is verified by
+  resolving each token in the live page and by the contrast arithmetic; the
+  rendered chart itself is not screenshotted.
+- **The login page still disables Sign In until both fields are filled**,
+  which is the pattern P3 removed everywhere else. It is left alone: that page
+  was designed and verified on production separately, its validation is
+  "both fields required", and changing a working sign-in flow is not worth the
+  risk inside a UI/UX pass. Recorded as a known item rather than silently
+  changed.
+

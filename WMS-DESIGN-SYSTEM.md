@@ -40,21 +40,38 @@ maps to a token (`bg-canvas`, `text-fg-muted`, …).
 
 ### 2.1 Colour — neutrals
 
-| Token | Value | Tailwind source | Use | Contrast on `--surface` |
+| Token | Value | Tailwind source | Use | Contrast on `--card` |
 |---|---|---|---|---|
-| `--canvas` | `#f8fafc` | slate-50 | App background behind cards | — |
-| `--surface` | `#ffffff` | white | Cards, tables, dialogs, sidebar | — |
-| `--surface-sunken` | `#f1f5f9` | slate-100 | Table headers, footers, inert zones | — |
+| `--background` | `#f8fafc` | slate-50 | App background behind cards | — |
+| `--card` | `#ffffff` | white | Cards, tables, dialogs, sidebar | — |
+| `--muted` | `#f1f5f9` | slate-100 | Table headers, footers, inert zones | — |
 | `--border` | `#e2e8f0` | slate-200 | All hairline borders and dividers | — |
 | `--border-strong` | `#cbd5e1` | slate-300 | Input borders, focused separation | — |
-| `--fg` | `#0f172a` | slate-900 | Primary text, data values | **17.9 : 1** ✓ |
-| `--fg-secondary` | `#475569` | slate-600 | Table headers, secondary values | **7.58 : 1** ✓ |
-| `--fg-muted` | `#64748b` | slate-500 | Labels, metadata, hints, placeholders | **4.76 : 1** ✓ |
-| `--fg-disabled` | `#94a3b8` | slate-400 | **Disabled controls only — never content** | 2.56 : 1 ✗ |
+| `--foreground` | `#0f172a` | slate-900 | Primary text, data values | **17.9 : 1** ✓ |
+| `--foreground-secondary` | `#475569` | slate-600 | Table headers, secondary values | **7.58 : 1** ✓ |
+| `--muted-foreground` | `#64748b` | slate-500 | Labels, metadata, hints, placeholders | **4.76 : 1** ✓ |
+| `--foreground-disabled` | `#94a3b8` | slate-400 | **Disabled controls only — never content** | 2.56 : 1 ✗ |
 
 > **Rule.** `#94a3b8` (slate-400) fails AA at 2.56:1. It is permitted *only* on disabled
-> controls, where WCAG 1.4.3 does not apply. All 554 current content uses move to `--fg-muted`.
+> controls, where WCAG 1.4.3 does not apply. All 554 current content uses move to `--muted-foreground`.
 > `slate-300` is removed from the text palette entirely.
+
+> **Implementation note (reconciled after P0–P6).** The names above are the
+> ones in the code. An earlier draft of this document proposed a fresh
+> vocabulary — `--canvas`, `--surface`, `--fg` — and the implementation did
+> not adopt it. The audit's finding was that the tokens already defined in
+> `globals.css` were **not used**, not that they were badly named: 5,898 raw
+> palette classes sat next to 239 token uses. Renaming the tokens as well
+> would have turned a mechanical find-and-replace into a rename of every
+> token's call site for no gain, and would have left this project's CSS
+> disagreeing with every shadcn component the team may add later. So the
+> existing shadcn semantic names were kept and only the genuinely missing
+> tokens were added: `--foreground-secondary`, `--border-strong`,
+> `--destructive-foreground`, `--chart-6`, the four status tones with their
+> `-foreground` / `-subtle` / `-border` variants, the density measurements and
+> the motion durations. `--foreground-disabled` is the one name above that is
+> **not** in `globals.css`: disabled text uses `--muted-foreground` at reduced
+> opacity through the component variants, so no separate token was needed.
 
 ### 2.2 Colour — brand and action
 
@@ -263,8 +280,8 @@ from.
 | Variant | Fill | Text | Border | Use |
 |---|---|---|---|---|
 | `primary` | `--primary` | `--primary-fg` | none | **One per view.** The main action. |
-| `secondary` | `--surface` | `--fg` | `--border-strong` | Supporting actions |
-| `ghost` | transparent | `--fg-secondary` | none | Toolbar and row actions |
+| `secondary` | `--card` | `--foreground` | `--border-strong` | Supporting actions |
+| `ghost` | transparent | `--foreground-secondary` | none | Toolbar and row actions |
 | `danger` | `--danger` | white | none | Destructive, confirmed |
 | `danger-ghost` | transparent | `--danger-fg` | none | Destructive in a row, before confirmation |
 | `link` | — | `--primary` | — | Inline navigation |
@@ -291,11 +308,11 @@ pointers, and always carry an `aria-label`.
 ### 3.2 Input, Select, Textarea
 
 ```
-Label (13px / 500 / --fg)            ← always <Label htmlFor>
+Label (13px / 500 / --foreground)            ← always <Label htmlFor>
 ┌──────────────────────────────┐
-│ Value (14px / --fg)          │     ← height per density; border --border-strong
+│ Value (14px / --foreground)          │     ← height per density; border --border-strong
 └──────────────────────────────┘
-Hint (12px / --fg-muted)             ← bound via aria-describedby
+Hint (12px / --muted-foreground)             ← bound via aria-describedby
 Error (12px / --danger-fg) ⚠         ← replaces hint; aria-invalid="true"
 ```
 
@@ -340,10 +357,10 @@ dependency, currently imported by zero files (audit F-06).
 ```
 ┌─ Toolbar ────────────────────────────────────────────────────┐
 │ [search]  [filter ▾] [filter ▾]   N results   [⚙ cols] [↓]  │
-├─ Header (sticky, --surface-sunken, 12px/600/uppercase) ──────┤
+├─ Header (sticky, --muted, 12px/600/uppercase) ──────┤
 │ □ │ CODE ⇅ │ DESCRIPTION ⇅ │ QTY ⇅ │ STATUS │       │
 ├──────────────────────────────────────────────────────────────┤
-│ □ │ rows: 40px, hover --canvas, selected --primary-subtle    │
+│ □ │ rows: 40px, hover --background, selected --primary-subtle    │
 ├─ Footer ─────────────────────────────────────────────────────┤
 │ 1–50 of 1,284          [‹] 1 2 3 … 26 [›]    50 per page ▾  │
 └──────────────────────────────────────────────────────────────┘
@@ -351,10 +368,10 @@ dependency, currently imported by zero files (audit F-06).
 
 | Property | Specification |
 |---|---|
-| Header | `sticky top-0 z-10`, `--surface-sunken`, 12px/600/uppercase/`tracking-wide`, `--fg-secondary` — **always sticky, on every table** |
+| Header | `sticky top-0 z-10`, `--muted`, 12px/600/uppercase/`tracking-wide`, `--foreground-secondary` — **always sticky, on every table** |
 | Row height | per density (32 / 40 / 48px) |
 | Cell padding | `px-3 py-2` at Default density; one rule, not twenty |
-| Row hover | `--canvas`; selected row `--primary-subtle` |
+| Row hover | `--background`; selected row `--primary-subtle` |
 | Numeric columns | right-aligned, `tabular-nums` |
 | Sort | every sortable column header is a `<button>` with an `aria-sort` attribute and a visible chevron |
 | Selection | a single checkbox model with a header "select all on page" |
@@ -392,11 +409,11 @@ Replaces `StatTile` and the twelve-tile row (audit F-20).
 
 | Property | Specification |
 |---|---|
-| Surface | `--surface`, `--border`, elevation 1. **No tinted background, ever.** |
-| Label | 12px / 500 / `--fg-muted`, above the value |
-| Value | 24px / 600 / `--fg`, `tabular-nums` |
+| Surface | `--card`, `--border`, elevation 1. **No tinted background, ever.** |
+| Label | 12px / 500 / `--muted-foreground`, above the value |
+| Value | 24px / 600 / `--foreground`, `tabular-nums` |
 | Delta | 12px, success or danger foreground, with an arrow glyph |
-| Icon | 16px, `--fg-muted`; decorative, `aria-hidden` |
+| Icon | 16px, `--muted-foreground`; decorative, `aria-hidden` |
 | Alert state | when a value needs attention, the **value** turns `--danger-fg` or `--warning-fg` and a 3px left border in that tone appears. The surface stays white. |
 | Interaction | the whole tile is a link to the filtered list that explains the number |
 
@@ -410,9 +427,9 @@ filter chips on the table, where they are more useful anyway.
 One component for all 54 pages. Extends the existing `PageHeader`.
 
 ```
-Warehouse  ›  Goods Receiving                      ← breadcrumb, 12px, --fg-muted
+Warehouse  ›  Goods Receiving                      ← breadcrumb, 12px, --muted-foreground
 Goods Receiving                        [⟳] [+ New Receipt]
-Record inbound stock and run inspection            ← 14px, --fg-muted
+Record inbound stock and run inspection            ← 14px, --muted-foreground
 ────────────────────────────────────────────────────────────
 ```
 
@@ -420,7 +437,7 @@ Record inbound stock and run inspection            ← 14px, --fg-muted
 |---|---|
 | Breadcrumb | required on every page below the top level; last item is plain text, not a link |
 | Title | the page's single `<h1>`, 24px/600 |
-| Subtitle | 14px `--fg-muted`, one line, optional |
+| Subtitle | 14px `--muted-foreground`, one line, optional |
 | Actions | at most **one** `primary` button; everything else `secondary` or in an overflow menu |
 | Icon | **removed.** The tinted green icon chip adds no information and competes with the title. |
 
@@ -429,10 +446,10 @@ Record inbound stock and run inspection            ← 14px, --fg-muted
 | Property | Specification |
 |---|---|
 | Scrim | `rgb(15 23 42 / 0.4)` — the current `bg-black/10` is too faint to separate the modal |
-| Surface | `--surface`, `--radius-lg`, elevation 2 |
+| Surface | `--card`, `--radius-lg`, elevation 2 |
 | Width | `sm` 420px · `md` 640px · `lg` 880px · `full` for workspace dialogs. One of four. |
 | Header | title (16px/600), optional description bound via `aria-describedby`, close button 36×36 with a **translated** label |
-| Footer | `--surface-sunken`, actions right-aligned, primary last; stacks full-width below `sm` |
+| Footer | `--muted`, actions right-aligned, primary last; stacks full-width below `sm` |
 | Focus | trapped; returns to the trigger on close |
 | Escape | closes, through the discard guard when the form is dirty |
 | Scroll | body scrolls, header and footer stay fixed |
@@ -473,7 +490,7 @@ Each has one component, used everywhere.
 
 | State | Specification |
 |---|---|
-| **Empty — no data yet** | Icon 32px `--fg-muted`, title 14px/600 `--fg`, one explanatory line 13px `--fg-muted`, and **a primary action** ("Create the first product"). |
+| **Empty — no data yet** | Icon 32px `--muted-foreground`, title 14px/600 `--foreground`, one explanatory line 13px `--muted-foreground`, and **a primary action** ("Create the first product"). |
 | **Empty — no results for a filter** | Different copy, and the action is "Clear filters", not "Create". These are not the same state and must not share wording. |
 | **Loading** | Shaped skeletons matching the real layout. Never a centred spinner for initial load. A spinner is only for an in-place refresh of something already on screen. |
 | **Error** | Icon, a human sentence, a Retry button, and a secondary escape route. **Never render the raw exception message** — the current `(dashboard)/error.tsx:24` does, which can leak internal API phrasing. Log the detail; show the user a mapped message. |

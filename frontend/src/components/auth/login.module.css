@@ -1,8 +1,20 @@
-/* Login page — HSNT WMS. Brand green follows globals.css (--primary #16a34a). */
+/* Login page — HSNT WMS. Brand green follows globals.css (--primary).
+ *
+ * This sheet stays a CSS module on purpose: the sign-in page is a marketing
+ * surface with gradients and a hero, and folding it into the shared utility
+ * layer would push a hundred one-off values into tokens every other page
+ * would then inherit. What it must not do is disagree with the tokens about
+ * the brand, so --brand reads the token.
+ *
+ * The literal #16a34a it used to carry is green-600, which gives white text
+ * 3.30:1 — below the 4.5:1 WCAG AA asks for. The token is green-700 at
+ * 5.02:1, and the page has three white-on-brand surfaces (lines 32, 227 and
+ * 556) that were failing because of it.
+ */
 
 .page {
-  --brand: #16a34a;
-  --brand-hover: #15803d;
+  --brand: var(--primary, #15803d);
+  --brand-hover: var(--primary-hover, #166534);
   --brand-bright: #22c55e;
   --brand-soft: #ecfdf3;
   --brand-tint: rgba(22, 163, 74, 0.1);

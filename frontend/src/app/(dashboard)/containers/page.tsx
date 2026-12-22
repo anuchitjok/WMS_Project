@@ -23,7 +23,7 @@ import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { inventoryApi, warehouseApi, localizeError } from '@/lib/api';
+import { inventoryApi, warehouseApi, labelsApi, localizeError } from '@/lib/api';
 import { containersApi, type ContainerDetail, type ContainerRow, type ContainerStatus, type ContainerType } from '@/lib/api-containers';
 import { useT } from '@/i18n';
 import { cn } from '@/lib/utils';
@@ -106,16 +106,7 @@ export default function ContainersPage() {
   }
 
   function printLabel(id: string) {
-    const token = typeof window === 'undefined' ? null : localStorage.getItem('wms_token');
-    const base = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
-    fetch(`${base}/api/labels/container/print`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-      body: JSON.stringify({ ids: [id] }),
-    })
-      .then(async (r) => { if (!r.ok) throw new Error(await r.text()); return r.blob(); })
-      .then((blob) => window.open(URL.createObjectURL(blob), '_blank'))
-      .catch(() => toast.error(C.printFailed));
+    labelsApi.container([id]).catch(() => toast.error(C.printFailed));
   }
 
   return (

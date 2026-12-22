@@ -7,6 +7,9 @@ export const products: Messages['products'] = {
   readOnly: 'ดูได้อย่างเดียว — การสร้าง แก้ไข และนำเข้าสินค้าต้องเป็นผู้จัดการคลังหรือผู้ดูแลระบบ',
 
   kpi: {
+    scale: 'แคตตาล็อก',
+    attention: 'ต้องตรวจสอบ',
+    allClear: 'ไม่มีรายการที่ต้องตรวจสอบ',
     totalSku: 'SKU ทั้งหมด',
     totalSkuHint: 'สินค้าใน Product Master ทุกสถานะ',
     active: 'ใช้งาน',

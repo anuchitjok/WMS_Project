@@ -7,6 +7,9 @@ export const products: Messages['products'] = {
   readOnly: '只读 — 创建、编辑和导入产品需要仓库经理或系统管理员角色。',
 
   kpi: {
+    scale: '目录',
+    attention: '需要处理',
+    allClear: '没有需要处理的项目',
     totalSku: 'SKU 总数',
     totalSkuHint: '产品主档中所有状态的产品',
     active: '启用',

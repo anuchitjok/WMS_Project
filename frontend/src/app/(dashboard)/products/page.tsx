@@ -9,7 +9,7 @@ import {
   Info, PauseCircle, PlayCircle, Ban, CircleDot, Zap, GripVertical,
 } from 'lucide-react';
 import { toast } from 'sonner';
-import { productsApi, warehouseApi, labelsApi, localizeError} from '@/lib/api';
+import { productsApi, warehouseApi, labelsApi, localizeError, downloadFromUrl } from '@/lib/api';
 import { canWriteProducts } from '@/lib/api-products';
 import { useAuthStore } from '@/store/auth.store';
 import { Badge } from '@/components/ui/badge';
@@ -52,12 +52,7 @@ function sourceTypeLabel(m: Messages, v?: string | null): string {
 }
 
 function downloadAuthed(url: string, name: string) {
-  let token: string | null = null;
-  try { token = localStorage.getItem('wms_token'); } catch { token = null; }
-  fetch(url, { headers: token ? { Authorization: `Bearer ${token}` } : {} })
-    .then((r) => r.blob())
-    .then((b) => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; a.click(); })
-    .catch((e) => toast.error(localizeError(e)));
+  downloadFromUrl(url, name).catch((e) => toast.error(localizeError(e)));
 }
 
 function ProductStatusBadge({ status }: { status?: string }) {
@@ -76,32 +71,69 @@ function ProductStatusBadge({ status }: { status?: string }) {
 function KpiBar({ kpi, loading }: { kpi: any; loading: boolean }) {
   const { m, fmt } = useT();
   const K = m.products.kpi;
-  const warn = (n: number | undefined, on: string) => ((n ?? 0) > 0 ? on : 'text-muted-foreground');
-  const cards = [
-    { label: K.totalSku,      value: kpi?.totalSku,             icon: Tag,           color: 'text-foreground-secondary', hint: K.totalSkuHint },
-    { label: K.active,        value: kpi?.activeCount,          icon: CircleDot,     color: 'text-primary' },
-    { label: K.inactive,      value: kpi?.inactiveCount,        icon: PauseCircle,   color: warn(kpi?.inactiveCount, 'text-foreground-secondary') },
-    { label: K.discontinued,  value: kpi?.discontinuedCount,    icon: Ban,           color: warn(kpi?.discontinuedCount, 'text-danger-foreground') },
-    { label: K.serialTracked, value: kpi?.serializedItems,      icon: Shield,        color: 'text-foreground-secondary', hint: K.serialTrackedHint },
-    { label: K.batchTracked,  value: kpi?.batchControlledCount, icon: Zap,           color: 'text-foreground-secondary', hint: K.batchTrackedHint },
-    { label: K.lowStock,      value: kpi?.lowStock,             icon: TrendingDown,  color: warn(kpi?.lowStock, 'text-warning-foreground') },
-    { label: K.onHold,        value: kpi?.quarantineCount,      icon: AlertTriangle, color: warn(kpi?.quarantineCount, 'text-danger-foreground') },
-    { label: K.rtvPending,    value: kpi?.rtvPendingCount,      icon: RefreshCw,     color: warn(kpi?.rtvPendingCount, 'text-warning-foreground') },
-    { label: K.doa,           value: kpi?.doaCount,             icon: X,             color: warn(kpi?.doaCount, 'text-danger-foreground') },
-    { label: K.warehouses,    value: kpi?.totalWarehouses,      icon: Building2,     color: 'text-foreground-secondary' },
-    { label: K.totalQty,      value: kpi?.totalQty,             icon: Box,           color: 'text-foreground-secondary' },
+
+  // Twelve tiles of equal weight is a wall of numbers: nothing stands out, so
+  // the eye has to read all twelve to find the one that moved. Same twelve
+  // figures, two groups — what the catalogue IS, and what wants a decision.
+  const scale = [
+    { label: K.totalSku,      value: kpi?.totalSku,             icon: Tag,       hint: K.totalSkuHint },
+    { label: K.active,        value: kpi?.activeCount,          icon: CircleDot, accent: true },
+    { label: K.totalQty,      value: kpi?.totalQty,             icon: Box },
+    { label: K.warehouses,    value: kpi?.totalWarehouses,      icon: Building2 },
+    { label: K.serialTracked, value: kpi?.serializedItems,      icon: Shield,    hint: K.serialTrackedHint },
+    { label: K.batchTracked,  value: kpi?.batchControlledCount, icon: Zap,       hint: K.batchTrackedHint },
   ];
+  // Tone only when the count is non-zero: a row of zeroes in red teaches
+  // people to ignore red.
+  const attention = [
+    { label: K.lowStock,     value: kpi?.lowStock,          icon: TrendingDown,  tone: 'warning' as const },
+    { label: K.onHold,       value: kpi?.quarantineCount,   icon: AlertTriangle, tone: 'danger'  as const },
+    { label: K.rtvPending,   value: kpi?.rtvPendingCount,   icon: RefreshCw,     tone: 'warning' as const },
+    { label: K.doa,          value: kpi?.doaCount,          icon: X,             tone: 'danger'  as const },
+    { label: K.discontinued, value: kpi?.discontinuedCount, icon: Ban,           tone: 'neutral' as const },
+    { label: K.inactive,     value: kpi?.inactiveCount,     icon: PauseCircle,   tone: 'neutral' as const },
+  ];
+  const TONE_TEXT = { warning: 'text-warning-foreground', danger: 'text-danger-foreground', neutral: 'text-foreground-secondary' };
+  const raised = attention.filter((a) => (a.value ?? 0) > 0).length;
+
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-2">
-      {cards.map(({ label, value, icon: Icon, color, hint }) => (
-        <div key={label} title={hint} className="flex items-center gap-2 px-3 py-2.5 rounded-xl border border-border bg-card shadow-sm min-w-0">
-          <Icon className={cn('w-4 h-4 flex-shrink-0', color)} />
-          <div className="min-w-0">
-            {loading ? <Skeleton className="h-5 w-10" /> : <p className={cn('text-lg font-bold tabular-nums leading-none', color)}>{fmt.number(value ?? 0)}</p>}
-            <p className="text-xs text-muted-foreground mt-0.5 leading-tight truncate">{label}</p>
+    <div className="space-y-2">
+      <section aria-label={K.scale}>
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+          {scale.map(({ label, value, icon: Icon, hint, accent }) => (
+            <div key={label} title={hint} className="flex items-center gap-2 px-3 py-2.5 rounded-xl border border-border bg-card shadow-sm min-w-0">
+              <Icon className={cn('w-4 h-4 flex-shrink-0', accent ? 'text-primary' : 'text-muted-foreground')} aria-hidden />
+              <div className="min-w-0">
+                {loading
+                  ? <Skeleton className="h-5 w-10" />
+                  : <p className={cn('text-lg font-bold tabular-nums leading-none', accent ? 'text-primary' : 'text-foreground')}>{fmt.number(value ?? 0)}</p>}
+                <p className="text-xs text-muted-foreground mt-0.5 leading-tight truncate">{label}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section aria-label={K.attention} className="rounded-xl border border-border bg-muted/40 px-3 py-2">
+        <div className="flex items-center gap-2 flex-wrap">
+          <p className="text-xs font-semibold uppercase tracking-wide text-foreground-secondary shrink-0">{K.attention}</p>
+          {!loading && raised === 0 && <p className="text-xs text-muted-foreground">{K.allClear}</p>}
+          <div className="flex items-center gap-x-4 gap-y-1 flex-wrap">
+            {attention.map(({ label, value, icon: Icon, tone }) => {
+              const n = value ?? 0;
+              return (
+                <span key={label} className="inline-flex items-center gap-1.5 min-w-0">
+                  <Icon className={cn('w-3.5 h-3.5 shrink-0', n > 0 ? TONE_TEXT[tone] : 'text-muted-foreground')} aria-hidden />
+                  {loading
+                    ? <Skeleton className="h-4 w-6" />
+                    : <span className={cn('text-sm font-semibold tabular-nums', n > 0 ? TONE_TEXT[tone] : 'text-muted-foreground')}>{fmt.number(n)}</span>}
+                  <span className="text-xs text-muted-foreground truncate">{label}</span>
+                </span>
+              );
+            })}
           </div>
         </div>
-      ))}
+      </section>
     </div>
   );
 }
