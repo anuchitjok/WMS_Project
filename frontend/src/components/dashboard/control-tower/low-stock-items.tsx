@@ -27,7 +27,7 @@ export function LowStockItems({ data, loading, warehouseId }: { data: DashboardO
       icon={PackageSearch}
       className="h-full scroll-mt-20"
       actions={
-        <Link href={balanceHref({ warehouseId })} className="flex items-center gap-0.5 text-xs font-medium text-primary hover:text-primary">
+        <Link href={balanceHref({ warehouseId })} className="-my-1 inline-flex min-h-6 items-center gap-0.5 rounded px-1 -mx-1 text-xs font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
           {m.common.actions.viewAll} <ChevronRight className="h-3.5 w-3.5" />
         </Link>
       }

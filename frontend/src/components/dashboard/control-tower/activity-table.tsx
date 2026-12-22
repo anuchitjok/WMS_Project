@@ -68,12 +68,19 @@ export function ActivityTable({ events, loading }: { events: ActivityEvent[] | n
               type="button"
               onClick={() => setFilter(f)}
               className={cn(
-                'rounded-full px-2.5 py-1 text-xs font-medium transition-colors',
-                filter === f ? 'bg-primary text-white' : 'bg-muted text-foreground-secondary hover:bg-muted',
+                // min-h-6 keeps the chip at the 24px WCAG 2.5.8 asks of a target.
+                'inline-flex min-h-6 items-center rounded-full px-2.5 py-1 text-xs font-medium transition-colors',
+                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                filter === f ? 'bg-primary text-white' : 'bg-muted text-foreground-secondary hover:bg-border',
               )}
+              aria-pressed={filter === f}
             >
               {A.filter[f]}
-              {counts[f] ? <span className={cn('ml-1 tabular-nums', filter === f ? 'text-primary' : 'text-muted-foreground')}>{counts[f]}</span> : null}
+              {/* The count used to be text-primary on both chips. On the active
+                  chip that is green on green — the number was in the DOM and
+                  invisible, at 1:1. Only real data showed it, because a count of
+                  zero is not rendered at all. */}
+              {counts[f] ? <span className={cn('ml-1 tabular-nums', filter === f ? 'text-white/80' : 'text-muted-foreground')}>{counts[f]}</span> : null}
             </button>
           ))}
         </div>
