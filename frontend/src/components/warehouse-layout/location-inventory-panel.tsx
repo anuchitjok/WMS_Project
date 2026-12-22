@@ -77,7 +77,7 @@ export function LocationInventoryPanel({ object, occupancy }: {
       </dl>
 
       <div className="mt-4 pt-3 border-t border-border">
-        <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground mb-2">Stock in location</p>
+        <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-2">Stock in location</p>
         {loading ? (
           <p className="flex items-center gap-2 text-xs text-muted-foreground"><Loader2 className="h-3.5 w-3.5 animate-spin" /> Loading…</p>
         ) : items.length === 0 ? (
@@ -96,7 +96,7 @@ export function LocationInventoryPanel({ object, occupancy }: {
         )}
       </div>
 
-      <p className="mt-3 text-[11px] text-muted-foreground">
+      <p className="mt-3 text-xs text-muted-foreground">
         Read-only. Move stock from Inventory or Stock Transfer — the floor plan never writes inventory.
       </p>
     </div>

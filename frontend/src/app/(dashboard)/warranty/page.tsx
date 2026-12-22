@@ -9,7 +9,7 @@ import { WarrantyHistory, WarrantyLookup, WarrantyRules } from '@/components/war
 export default function WarrantyPage() {
   const [tab, setTab] = useState('lookup');
   return (
-    <div className="p-6 space-y-5">
+    <div className="p-4 sm:p-6 space-y-5">
       <PageHeader title="Warranty" subtitle="Check coverage by serial number, manage warranty rules and see past checks" icon={BadgeCheck} />
       <Tabs value={tab} onValueChange={(v) => setTab(v as string)}>
         <TabsList>

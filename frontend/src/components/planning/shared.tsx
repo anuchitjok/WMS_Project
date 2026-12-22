@@ -76,7 +76,8 @@ export function Section({ title, hint, children, action, className }: { title: s
         </div>
         {action}
       </header>
-      <div className="p-4">{children}</div>
+      {/* Tables inside a Section can be wider than a phone; scroll rather than clip. */}
+      <div className="overflow-x-auto p-4">{children}</div>
     </section>
   );
 }
@@ -88,7 +89,7 @@ export function Field({ label, hint, children, className }: { label: string; hin
     <label className={cn('block', className)}>
       <span className="block text-xs font-medium text-foreground-secondary mb-1">{label}</span>
       {children}
-      {hint && <span className="block text-[11px] text-muted-foreground mt-1">{hint}</span>}
+      {hint && <span className="block text-xs text-muted-foreground mt-1">{hint}</span>}
     </label>
   );
 }
@@ -147,7 +148,7 @@ export function Stat({ label, value, sub, tone = 'neutral' }: { label: string; v
 
 export function Explain({ formula, detail }: { formula: string; detail: string }) {
   return (
-    <div className="text-[11px] leading-relaxed">
+    <div className="text-xs leading-relaxed">
       <p className="font-mono text-muted-foreground">{formula}</p>
       <p className="font-mono text-foreground-secondary">{detail}</p>
     </div>

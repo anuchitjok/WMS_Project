@@ -121,7 +121,7 @@ export default function DoaPage() {
   }
 
   return (
-    <div className="p-6 space-y-5">
+    <div className="p-4 sm:p-6 space-y-5">
       <PageHeader title={D.title} subtitle={D.subtitle} icon={AlertTriangle}
         action={<Button className="bg-destructive hover:bg-destructive/90 text-white" onClick={() => setOpen(true)}><Plus className="h-4 w-4 mr-1" />{D.declare}</Button>} />
 

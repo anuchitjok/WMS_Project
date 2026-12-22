@@ -38,7 +38,7 @@ export function ReceivingStatusBadge({ status }: { status?: string }) {
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 text-[11px] font-semibold px-2 py-0.5 rounded-full whitespace-nowrap',
+        'inline-flex items-center gap-1.5 text-xs font-semibold px-2 py-0.5 rounded-full whitespace-nowrap',
         cfg.bg,
         cfg.text,
       )}
@@ -62,7 +62,7 @@ export function ConditionChip({ condition, count }: { condition: string; count?:
   const ck = (condition ?? '').toLowerCase();
   const c = CONDITION_CFG[(condition ?? '').toLowerCase()] ?? { label: condition || '—', bg: 'bg-muted', text: 'text-foreground-secondary' };
   return (
-    <span className={cn('inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-md whitespace-nowrap', c.bg, c.text)}>
+    <span className={cn('inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-md whitespace-nowrap', c.bg, c.text)}>
       {count != null && <span className="font-semibold">{count}</span>}
       {ck in m.receiving.condition ? labelOf(m.receiving.condition, ck) : c.label}
     </span>

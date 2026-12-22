@@ -47,7 +47,7 @@ export default function NotificationsPage() {
   }
 
   return (
-    <div className="p-6 space-y-5 max-w-3xl mx-auto">
+    <div className="p-4 sm:p-6 space-y-5 max-w-3xl mx-auto">
       <PageHeader title={N.title} subtitle={N.subtitle} icon={Bell}
         action={data?.unread > 0 ? <Button variant="outline" onClick={readAll}><CheckCheck className="h-4 w-4 mr-2" />{N.markAll}</Button> : undefined}
       />
@@ -66,8 +66,8 @@ export default function NotificationsPage() {
                 </div>
                 <p className="text-sm text-muted-foreground mt-0.5">{n.message}</p>
                 <div className="flex items-center gap-2 mt-1">
-                  {n.entityType && <Badge variant="outline" className="text-[10px]">{n.entityType}</Badge>}
-                  {TYPE_ROUTES[n.type] && <span className="text-[11px] text-primary font-medium">{N.clickToOpen}</span>}
+                  {n.entityType && <Badge variant="outline" className="text-xs">{n.entityType}</Badge>}
+                  {TYPE_ROUTES[n.type] && <span className="text-xs text-primary font-medium">{N.clickToOpen}</span>}
                 </div>
               </div>
               {!n.isRead && <div className="h-2.5 w-2.5 rounded-full bg-primary flex-shrink-0 mt-1.5" />}

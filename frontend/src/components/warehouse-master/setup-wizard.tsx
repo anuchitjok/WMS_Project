@@ -154,7 +154,7 @@ export function SetupWizard({ warehouse: initial, rackTypes, isAdmin, onClose, o
           <li key={s} className={cn('flex items-center gap-2 rounded-lg border px-2.5 py-2 text-xs',
             step === i + 1 ? 'border-primary bg-accent text-primary font-medium' : step > i + 1 ? 'border-border text-foreground-secondary' : 'border-border text-muted-foreground')}
             aria-current={step === i + 1 ? 'step' : undefined}>
-            <span className={cn('flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full text-[11px]',
+            <span className={cn('flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full text-xs',
               step > i + 1 ? 'bg-primary text-white' : step === i + 1 ? 'bg-primary text-white' : 'bg-muted text-muted-foreground')}>
               {step > i + 1 ? <Check className="h-3 w-3" /> : i + 1}
             </span>
@@ -383,25 +383,25 @@ function RackPlanTable({ plan }: { plan: SetupRacksResult }) {
         <caption className="sr-only">{wz.tableCaption}</caption>
         <thead className="table-head">
           <tr>
-            <th scope="col" className="px-3 py-2 text-left">{wz.tableCode}</th>
-            <th scope="col" className="px-3 py-2 text-right">{wf.length}</th>
-            <th scope="col" className="px-3 py-2 text-right">{wf.width}</th>
-            <th scope="col" className="px-3 py-2 text-right">{wz.tableArea}</th>
+            <th scope="col" className="px-3 py-cell text-left">{wz.tableCode}</th>
+            <th scope="col" className="px-3 py-cell text-right">{wf.length}</th>
+            <th scope="col" className="px-3 py-cell text-right">{wf.width}</th>
+            <th scope="col" className="px-3 py-cell text-right">{wz.tableArea}</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-border">
           {shown.map((r) => (
             <tr key={r.code}>
-              <td className="px-3 py-1.5 font-medium text-foreground tabular-nums">{r.code}</td>
-              <td className="px-3 py-1.5 text-right tabular-nums text-foreground-secondary">{len(r.lengthCm)}</td>
-              <td className="px-3 py-1.5 text-right tabular-nums text-foreground-secondary">{len(r.widthCm)}</td>
-              <td className="px-3 py-1.5 text-right tabular-nums text-foreground-secondary">{m2(r.footprintM2)}</td>
+              <td className="px-3 py-cell font-medium text-foreground tabular-nums">{r.code}</td>
+              <td className="px-3 py-cell text-right tabular-nums text-foreground-secondary">{len(r.lengthCm)}</td>
+              <td className="px-3 py-cell text-right tabular-nums text-foreground-secondary">{len(r.widthCm)}</td>
+              <td className="px-3 py-cell text-right tabular-nums text-foreground-secondary">{m2(r.footprintM2)}</td>
             </tr>
           ))}
           {rest > 0 && (
             <tr className="bg-background/60 text-muted-foreground">
-              <td className="px-3 py-1.5" colSpan={3}>{t(wz.tableMore, { count: rest })}</td>
-              <td className="px-3 py-1.5 text-right tabular-nums">
+              <td className="px-3 py-cell" colSpan={3}>{t(wz.tableMore, { count: rest })}</td>
+              <td className="px-3 py-cell text-right tabular-nums">
                 {plan.rackFootprintM2 == null ? '—' : m2(Math.round(rest * plan.rackFootprintM2 * 100) / 100)}
               </td>
             </tr>
@@ -409,10 +409,10 @@ function RackPlanTable({ plan }: { plan: SetupRacksResult }) {
         </tbody>
         <tfoot className="border-t border-border bg-background font-medium text-foreground">
           <tr>
-            <td className="px-3 py-2">{t(wz.tableTotal, { count: plan.totalRacks })}</td>
-            <td className="px-3 py-2" />
-            <td className="px-3 py-2" />
-            <td className="px-3 py-2 text-right tabular-nums">{m2(plan.newFootprintM2)}</td>
+            <td className="px-3 py-cell">{t(wz.tableTotal, { count: plan.totalRacks })}</td>
+            <td className="px-3 py-cell" />
+            <td className="px-3 py-cell" />
+            <td className="px-3 py-cell text-right tabular-nums">{m2(plan.newFootprintM2)}</td>
           </tr>
         </tfoot>
       </table>

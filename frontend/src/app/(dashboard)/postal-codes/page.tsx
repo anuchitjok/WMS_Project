@@ -64,7 +64,7 @@ export default function PostalCodesPage() {
   }, [P, t]);
 
   return (
-    <div className="p-6 space-y-5">
+    <div className="p-4 sm:p-6 space-y-5">
       <PageHeader title={P.title} subtitle={P.subtitle} icon={MapPin} />
 
       <div className="rounded-xl border border-border bg-card p-4">
@@ -79,7 +79,7 @@ export default function PostalCodesPage() {
             <Loader2 className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-muted-foreground" />
           )}
         </div>
-        <p className="mt-1.5 text-[11px] text-muted-foreground">{P.hint}</p>
+        <p className="mt-1.5 text-xs text-muted-foreground">{P.hint}</p>
       </div>
 
       {state === 'idle' ? (
@@ -104,49 +104,49 @@ export default function PostalCodesPage() {
             <table className="w-full text-sm">
               <thead className="table-head">
                 <tr>
-                  <th className="px-4 py-3">{P.col.postCode}</th>
-                  <th className="px-4 py-3">{P.col.tambon}</th>
-                  <th className="px-4 py-3">{P.col.district}</th>
-                  <th className="px-4 py-3">{P.col.province}</th>
-                  <th className="px-4 py-3">{P.col.region}</th>
-                  <th className="px-4 py-3" />
+                  <th className="px-4 py-cell">{P.col.postCode}</th>
+                  <th className="px-4 py-cell">{P.col.tambon}</th>
+                  <th className="px-4 py-cell">{P.col.district}</th>
+                  <th className="px-4 py-cell">{P.col.province}</th>
+                  <th className="px-4 py-cell">{P.col.region}</th>
+                  <th className="px-4 py-cell" />
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
                 {res.rows.map((r) => (
                   <tr key={r.id} className="align-top hover:bg-muted">
-                    <td className="px-4 py-3 font-mono font-semibold text-primary whitespace-nowrap">
+                    <td className="px-4 py-cell font-mono font-semibold text-primary whitespace-nowrap">
                       {r.postCode}
                       {r.postCodes && r.postCodes !== r.postCode && (
-                        <span className="mt-0.5 block font-sans text-[11px] font-normal text-warning-foreground">
+                        <span className="mt-0.5 block font-sans text-xs font-normal text-warning-foreground">
                           {t(P.alsoUses, { codes: r.postCodes.split('/').filter((c) => c !== r.postCode).join(', ') })}
                         </span>
                       )}
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="px-4 py-cell">
                       <span className="font-medium text-foreground">{r.nameTh}</span>
                       <span className="block text-xs text-muted-foreground">{r.nameEn}</span>
                       {r.postCodeRemark && (
-                        <span className="mt-1 block rounded bg-warning-subtle px-2 py-1 text-[11px] text-warning-foreground">
+                        <span className="mt-1 block rounded bg-warning-subtle px-2 py-1 text-xs text-warning-foreground">
                           {r.postCodeRemark}
                         </span>
                       )}
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="px-4 py-cell">
                       <span className="text-foreground-secondary">{r.district.nameTh}</span>
                       <span className="block text-xs text-muted-foreground">{r.district.nameEn}</span>
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="px-4 py-cell">
                       <span className="text-foreground-secondary">{r.district.province.nameTh}</span>
                       <span className="block text-xs text-muted-foreground">{r.district.province.nameEn}</span>
                     </td>
-                    <td className="px-4 py-3 text-xs text-muted-foreground">
+                    <td className="px-4 py-cell text-xs text-muted-foreground">
                       {r.district.province.regionOfficial ?? '—'}
                       {r.district.province.metroGroup && (
                         <span className="block text-muted-foreground">{r.district.province.metroGroup}</span>
                       )}
                     </td>
-                    <td className="px-4 py-3 text-right">
+                    <td className="px-4 py-cell text-right">
                       <button type="button" onClick={() => copy(r)}
                         className={cn('rounded-md border border-border px-2.5 py-1 text-xs text-foreground-secondary',
                           'hover:border-success-border hover:bg-accent hover:text-primary')}>

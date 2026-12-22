@@ -60,7 +60,7 @@ export function MrpParameters() {
           <table className="w-full text-sm">
             <thead className={THEAD}><tr className={THEAD_ROW}><th className={TH}>SKU</th><th className={TH}>Planning</th><th className={`${TH} text-right`}>Lead time</th><th className={`${TH} text-right`}>Safety</th><th className={`${TH} text-right`}>MOQ / multiple</th><th className={`${TH} text-right`}>Suppliers</th><th className={TH}>Needs attention</th><th className={TH} /></tr></thead>
             <tbody className="divide-y divide-border">
-              {!res ? [...Array(5)].map((_, i) => <tr key={i}><td colSpan={8} className="px-4 py-3"><Skeleton className="h-6" /></td></tr>)
+              {!res ? [...Array(5)].map((_, i) => <tr key={i}><td colSpan={8} className="px-4 py-cell"><Skeleton className="h-6" /></td></tr>)
                 : res.data.length === 0 ? <tr><td colSpan={8} className="px-4 py-10 text-center text-muted-foreground">No materials</td></tr>
                 : res.data.map((r: any) => (
                   <tr key={r.product.id}>

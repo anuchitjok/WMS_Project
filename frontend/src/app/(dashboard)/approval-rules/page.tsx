@@ -90,7 +90,7 @@ export default function ApprovalRulesPage() {
   const roleName = (key: string) => roles.find((r) => r.key === key)?.name ?? key;
 
   return (
-    <div className="p-6 space-y-5">
+    <div className="p-4 sm:p-6 space-y-5">
       <PageHeader
         title="Approval Rules"
         subtitle="Who approves, in which order"
@@ -107,35 +107,35 @@ export default function ApprovalRulesPage() {
         </span>
       </div>
 
-      <div className="bg-card rounded-xl border border-border shadow-sm overflow-hidden">
+      <div className="bg-card rounded-xl border border-border shadow-sm overflow-x-auto">
         <table className="w-full text-sm">
           <thead className="table-head border-b border-border">
             <tr className="text-left">
-              <th className="px-4 py-3">Rule</th>
-              <th className="px-4 py-3">Applies to</th>
-              <th className="px-4 py-3">Steps</th>
-              <th className="px-4 py-3">Priority</th>
-              <th className="px-4 py-3">Status</th>
-              <th className="px-4 py-3" />
+              <th className="px-4 py-cell">Rule</th>
+              <th className="px-4 py-cell">Applies to</th>
+              <th className="px-4 py-cell">Steps</th>
+              <th className="px-4 py-cell">Priority</th>
+              <th className="px-4 py-cell">Status</th>
+              <th className="px-4 py-cell" />
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
-            {loading ? [...Array(3)].map((_, i) => <tr key={i}><td colSpan={6} className="px-4 py-3"><Skeleton className="h-6" /></td></tr>)
+            {loading ? [...Array(3)].map((_, i) => <tr key={i}><td colSpan={6} className="px-4 py-cell"><Skeleton className="h-6" /></td></tr>)
               : rules.length === 0 ? <tr><td colSpan={6} className="px-4 py-10 text-center text-muted-foreground">No rules — the single default approval step applies.</td></tr>
               : rules.map((r) => (
                 <tr key={r.id}>
-                  <td className="px-4 py-3 font-medium text-foreground">{r.name}</td>
-                  <td className="px-4 py-3 text-foreground-secondary">{ENTITY_LABEL[r.entityType] ?? r.entityType}</td>
-                  <td className="px-4 py-3 text-foreground-secondary">
+                  <td className="px-4 py-cell font-medium text-foreground">{r.name}</td>
+                  <td className="px-4 py-cell text-foreground-secondary">{ENTITY_LABEL[r.entityType] ?? r.entityType}</td>
+                  <td className="px-4 py-cell text-foreground-secondary">
                     {r.steps.map((s: any, i: number) => (
                       <span key={s.id}>{i > 0 && <span className="text-muted-foreground mx-1">→</span>}{s.stepName} <span className="text-xs text-muted-foreground">({roleName(s.roleKey)})</span></span>
                     ))}
                   </td>
-                  <td className="px-4 py-3 text-foreground-secondary">{r.priority}</td>
-                  <td className="px-4 py-3">
+                  <td className="px-4 py-cell text-foreground-secondary">{r.priority}</td>
+                  <td className="px-4 py-cell">
                     <Badge variant="outline" className={`rounded-full ${r.isActive ? 'bg-accent text-primary border-success-border' : 'bg-muted text-muted-foreground'}`}>{r.isActive ? 'Active' : 'Disabled'}</Badge>
                   </td>
-                  <td className="px-4 py-3 text-right whitespace-nowrap">
+                  <td className="px-4 py-cell text-right whitespace-nowrap">
                     <Button size="sm" variant="outline" className="h-7 mr-2" onClick={() => edit(r)}>Edit</Button>
                     <Button size="sm" variant="outline" className="h-7" onClick={() => toggle(r)}>{r.isActive ? 'Disable' : 'Enable'}</Button>
                   </td>

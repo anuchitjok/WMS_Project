@@ -74,7 +74,7 @@ function SlotGrid({ slots, levels, bays, selectedId, onPick }: {
     <div className="space-y-1" data-testid="smart3d-slot-grid">
       {Array.from({ length: levels }, (_, i) => levels - i).map((lvl) => (
         <div key={lvl} className="flex items-center gap-1">
-          <span className="w-6 shrink-0 text-[10px] font-medium text-muted-foreground">L{lvl}</span>
+          <span className="w-6 shrink-0 text-xs font-medium text-muted-foreground">L{lvl}</span>
           <div className="grid flex-1 gap-1" style={{ gridTemplateColumns: `repeat(${bays}, minmax(0, 1fr))` }}>
             {Array.from({ length: bays }, (_, b) => {
               const s = at.get(`${lvl}:${b + 1}`);
@@ -82,7 +82,7 @@ function SlotGrid({ slots, levels, bays, selectedId, onPick }: {
               return (
                 <button key={s.id} type="button" onClick={() => onPick(s.id)} data-testid={`smart3d-grid-${s.id}`}
                   title={t(m.layout3d.smart.details.slotCell, { id: s.id, status: m.layout3d.smart.status[s.status] })}
-                  className={cn('h-6 rounded border text-[9px] font-medium text-white/90 transition-transform hover:scale-105',
+                  className={cn('h-6 rounded border text-xs font-medium text-white/90 transition-transform hover:scale-105',
                     s.id === selectedId ? 'border-border-strong ring-2 ring-foreground/40' : 'border-black/10')}
                   style={{ background: colors[s.status] }}>
                   {String(b + 1).padStart(2, '0')}
@@ -116,7 +116,7 @@ export function DetailsPanel({ data, index, onOpenRack, onOpenSlot }: {
       <div data-testid="smart3d-details-slot">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
-            <p className="text-[11px] uppercase tracking-wide text-muted-foreground">{D.slotId}</p>
+            <p className="text-xs uppercase tracking-wide text-muted-foreground">{D.slotId}</p>
             <p className="break-all font-mono text-sm font-semibold text-foreground" data-testid="smart3d-details-id">{slot.id}</p>
           </div>
           <StatusPill status={slot.status} />
@@ -153,7 +153,7 @@ export function DetailsPanel({ data, index, onOpenRack, onOpenSlot }: {
     const counts = index.counts.get(rack.id) ?? statusCounts([]);
     body = (
       <div data-testid="smart3d-details-rack">
-        <p className="text-[11px] uppercase tracking-wide text-muted-foreground">{D.rackId}</p>
+        <p className="text-xs uppercase tracking-wide text-muted-foreground">{D.rackId}</p>
         <p className="break-all font-mono text-sm font-semibold text-foreground" data-testid="smart3d-details-id">{rack.id}</p>
         <dl className="mt-3 divide-y divide-border">
           <Row label={D.warehouse}>{wh ? `${wh.code} · ${wh.name}` : '—'}</Row>
@@ -194,7 +194,7 @@ export function DetailsPanel({ data, index, onOpenRack, onOpenSlot }: {
   return (
     <aside className="flex h-full w-80 shrink-0 flex-col border-l border-border bg-card" aria-label={D.title} data-testid="smart3d-details">
       <div className="flex items-center justify-between border-b border-border px-4 py-2.5">
-        <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">{D.title}</p>
+        <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{D.title}</p>
         <button type="button" aria-label={m.layout3d.smart.toolbar.toggleDetails} onClick={() => st.setRightOpen(false)}
           className="grid h-6 w-6 place-items-center rounded text-muted-foreground hover:bg-muted hover:text-foreground-secondary">
           <X className="h-3.5 w-3.5" />

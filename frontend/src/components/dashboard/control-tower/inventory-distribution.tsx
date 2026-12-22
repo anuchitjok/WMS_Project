@@ -54,7 +54,7 @@ export function InventoryDistribution({ data, loading, warehouseId }: { data: Da
             center={
               <div>
                 <p className="text-2xl font-bold leading-none tabular-nums text-foreground">{fmt.number(total)}</p>
-                <p className="mt-1 text-[11px] text-muted-foreground">{I.totalUnits}</p>
+                <p className="mt-1 text-xs text-muted-foreground">{I.totalUnits}</p>
               </div>
             }
           />

@@ -181,10 +181,11 @@ export function WarrantyRules() {
 
       <div className="bg-card rounded-xl border border-border shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
+          <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead className={THEAD}><tr className={THEAD_ROW}><th className={TH}>Rule</th><th className={TH}>Scope</th><th className={TH}>Coverage</th><th className={TH}>Starts from</th><th className={TH}>Effective</th><th className={`${TH} text-right`}>Priority</th><th className={TH}>Status</th><th className={TH} /></tr></thead>
             <tbody className="divide-y divide-border">
-              {!rules ? [...Array(3)].map((_, i) => <tr key={i}><td colSpan={8} className="px-4 py-3"><Skeleton className="h-6" /></td></tr>)
+              {!rules ? [...Array(3)].map((_, i) => <tr key={i}><td colSpan={8} className="px-4 py-cell"><Skeleton className="h-6" /></td></tr>)
                 : rules.length === 0 ? <tr><td colSpan={8} className="px-4 py-10 text-center text-muted-foreground">No warranty rules yet</td></tr>
                 : rules.map((r) => (
                   <tr key={r.id}>
@@ -206,6 +207,7 @@ export function WarrantyRules() {
                 ))}
             </tbody>
           </table>
+          </div>
         </div>
       </div>
 
@@ -253,6 +255,7 @@ export function WarrantyRules() {
       <Dialog open={!!versions} onOpenChange={(o) => { if (!o) setVersions(null); }}>
         <DialogContent className="sm:max-w-3xl">
           <DialogHeader><DialogTitle>Version history — {versions?.[0]?.ruleCode}</DialogTitle></DialogHeader>
+          <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead className={THEAD}><tr className={THEAD_ROW}><th className={TH}>Version</th><th className={TH}>Coverage</th><th className={TH}>Effective</th><th className={TH}>Status</th><th className={TH}>Activated</th><th className={TH}>Note</th></tr></thead>
             <tbody className="divide-y divide-border">
@@ -261,6 +264,7 @@ export function WarrantyRules() {
               ))}
             </tbody>
           </table>
+          </div>
         </DialogContent>
       </Dialog>
     </div>
@@ -300,7 +304,8 @@ export function WarrantyHistory() {
         <>
           <Section title="Recorded dates" subtitle="Invoice, installation and activation dates are not captured by the WMS; record them here when a rule starts from them"
             action={<Button size="sm" variant="outline" className="h-8" onClick={() => setRec({ dateType: 'INSTALLATION_DATE', date: '', reference: '', source: '', notes: '' })}>Record date</Button>}>
-            <table className="w-full text-sm">
+            <div className="overflow-x-auto">
+          <table className="w-full text-sm">
               <thead className={THEAD}><tr className={THEAD_ROW}><th className={TH}>Type</th><th className={TH}>Date</th><th className={TH}>Reference</th><th className={TH}>Source</th><th className={TH}>Updated</th></tr></thead>
               <tbody className="divide-y divide-border">
                 {dates.length === 0 ? <tr><td colSpan={5} className="px-4 py-10 text-center text-muted-foreground">None recorded</td></tr> : dates.map((d) => (
@@ -308,9 +313,11 @@ export function WarrantyHistory() {
                 ))}
               </tbody>
             </table>
+          </div>
           </Section>
           <Section title="Warranty checks" subtitle="Every lookup is logged with the rule version used, so past answers can be explained later">
-            <table className="w-full text-sm">
+            <div className="overflow-x-auto">
+          <table className="w-full text-sm">
               <thead className={THEAD}><tr className={THEAD_ROW}><th className={TH}>Checked</th><th className={TH}>As of</th><th className={TH}>Result</th><th className={TH}>Rule</th><th className={TH}>Start → expiry</th><th className={TH}>Context</th><th className={TH}>By</th></tr></thead>
               <tbody className="divide-y divide-border">
                 {rows.length === 0 ? <tr><td colSpan={7} className="px-4 py-10 text-center text-muted-foreground">No checks for this serial</td></tr> : rows.map((h) => (
@@ -326,6 +333,7 @@ export function WarrantyHistory() {
                 ))}
               </tbody>
             </table>
+          </div>
           </Section>
         </>
       )}

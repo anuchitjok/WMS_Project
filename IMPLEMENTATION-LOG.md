@@ -296,3 +296,47 @@ pattern to make the number look better.
 | Breadcrumb anchoring over every nested route | correct — `/returns` does not capture `/warehouse/returns` |
 | Routes with no sidebar highlight | **0** (was 5) |
 
+---
+## P5 — Density and responsive ✅
+
+### What changed
+
+| Item | Detail |
+|---|---|
+| **The type scale is now closed** | 244 arbitrary sizes — `text-[9px]`, `text-[10px]`, `text-[11px]`, `text-[13px]`, `text-[15px]`, `text-[1.75rem]`, `text-[2rem]` — were mapped onto the scale across 71 files. 9, 10 and 11px all became 12px: that is the smallest size an operator can read on a warehouse floor, and density is the right lever for fitting more on screen, not shrinking the type below legibility. **Measured in the browser: the smallest rendered text on a page is now 12px.** The `arbitrary-font-size` guard rule, which had 242 errors, **passes** |
+| `lib/density.ts` + `components/layout/density-control.tsx` (new) | Four settings — Automatic, Compact, Standard, Roomy — written to `data-density` on `<html>` and kept in `localStorage`. **Automatic deliberately writes no attribute**, which lets the existing `@media (pointer: coarse)` rule choose the roomy set on a tablet and the standard set on a desktop. The control sits in the header **beside the language switcher, not in System Settings**: density is a personal display preference, and System Settings is admin-only — the operators who most need the roomy setting could never have opened it |
+| **Density now moves rows, not just controls** | The row tokens existed from P0 but no table read them: switching density moved the buttons and left every row at its hardcoded height. 699 table cells across 54 files, plus the shared `TableCell` and `TableHead`, now take their vertical padding from `--cell-py`. Verified in the browser: 4px compact / 8px standard / 12px roomy, while the empty-state cell keeps its own generous padding |
+| One page gutter | Seven different fixed gutters (`p-3` … `p-8`) meant the content started in a different place on almost every page, and a fixed `p-6` spent 48px of a 375px screen on margins. **43 pages are now `p-4 sm:p-6`**; the two full-height board pages already used the matching `px-4 sm:px-6` on their own shell |
+| **Tables clipped on narrow screens; now they scroll** | The common pattern was a card with `overflow-hidden` wrapped around a wide table — on a phone the columns that did not fit were not merely cut off, they were **unreachable**. 11 cards were changed from clipping to scrolling and 2 more given a scroll container; the `Section` wrappers that hold the MRP and Planning tables scroll their children, covering 20 more; and the Audit, Shipment detail and four Warranty dialog tables were wrapped individually |
+
+### Verification — measured in a browser against the real static build
+
+The export was served on `localhost:4173` and driven at an emulated 320×760.
+The API is not running locally, so pages show their error and empty states —
+which is itself the P3 work on display.
+
+| Check | Result |
+|---|---|
+| `npx tsc --noEmit` | **pass** |
+| `npm run build` | **pass** — 13.4s, 54 routes |
+| `npm run check:i18n` | **pass** — 3,869 strings, th 100%, zh-CN 100% |
+| `npm run check:design` | **passes with 0 errors** (was 242) — 340 files, 42 warnings all in code P6 removes |
+| Arbitrary font sizes left in the codebase | **0** (was 244) |
+| `/login`, `/dashboard`, `/business-partners`, `/scrap`, `/audit` at **320px** | **no horizontal overflow on any of them** — `scrollWidth === innerWidth` |
+| Same pages at **640px** (200% zoom on a 1280px desktop) | **no horizontal overflow** |
+| Smallest rendered text | **12px** |
+| Tables reachable by scrolling at 320px | **all of them** on every page measured |
+| `--control-h` by density | 2rem / 2.25rem / 2.75rem — **tracks the setting** |
+| `--cell-py` by density | 4px / 8px / 12px — **tracks the setting** |
+| Console | only `ERR_CONNECTION_REFUSED` from the absent local API; **no JavaScript errors** |
+
+### Honest limitation
+
+The six floor-operation pages (Receiving, Putaway, Containers, Relocation,
+Handover, Scanner) now reflow and their tables scroll, but they were **not
+redesigned mobile-first** into a card-per-task layout. That is a workflow
+redesign that needs an operator to try it on a real device in a real aisle,
+not something to decide from a desktop. It stays on the roadmap. What is
+delivered is that nothing is unreachable at 320px and the roomy density gives
+44px targets on touch — automatically, with no setting to find.
+

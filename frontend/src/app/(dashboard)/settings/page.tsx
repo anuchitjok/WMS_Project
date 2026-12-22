@@ -67,7 +67,7 @@ export default function SettingsPage() {
   }
 
   return (
-    <div className="p-6 space-y-5">
+    <div className="p-4 sm:p-6 space-y-5">
       <PageHeader title="System Settings" subtitle="Rules the system applies — each card shows whether it is in force" icon={SettingsIcon} />
       {loading ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">{[...Array(6)].map((_, i) => <Skeleton key={i} className="h-40 rounded-xl" />)}</div>
@@ -82,8 +82,8 @@ export default function SettingsPage() {
                 <div className="flex items-start justify-between gap-2 mb-1.5">
                   <h3 className="text-sm font-semibold text-foreground">{s.label}</h3>
                   {s.effect === 'enforced'
-                    ? <Badge variant="outline" className={`text-[11px] rounded-full ${st.cls}`}>{st.text}</Badge>
-                    : <Badge variant="outline" className="text-[11px] rounded-full bg-background text-muted-foreground">Info only</Badge>}
+                    ? <Badge variant="outline" className={`text-xs rounded-full ${st.cls}`}>{st.text}</Badge>
+                    : <Badge variant="outline" className="text-xs rounded-full bg-background text-muted-foreground">Info only</Badge>}
                 </div>
                 {s.description && <p className="text-xs text-muted-foreground mb-2 leading-relaxed">{s.description}</p>}
                 {s.problem && <p className="text-xs text-danger-foreground mb-2">Stored value “{s.value}”: {s.problem}</p>}
@@ -113,9 +113,9 @@ export default function SettingsPage() {
                         <Button size="sm" className="h-8 bg-primary hover:bg-primary-hover text-white" disabled={draft === undefined || draft === current} onClick={() => save(s.key, draft!)}>Save</Button>
                       </div>
                       <div className="flex items-center justify-between mt-1.5">
-                        <p className="text-[11px] text-muted-foreground">{s.accepts}</p>
+                        <p className="text-xs text-muted-foreground">{s.accepts}</p>
                         {s.canDisable && !s.options && s.state !== 'disabled' && (
-                          <button className="text-[11px] text-muted-foreground hover:text-foreground underline-offset-2 hover:underline" onClick={() => save(s.key, 'disabled')}>Turn off</button>
+                          <button className="text-xs text-muted-foreground hover:text-foreground underline-offset-2 hover:underline" onClick={() => save(s.key, 'disabled')}>Turn off</button>
                         )}
                       </div>
                     </>
@@ -157,10 +157,10 @@ export default function SettingsPage() {
             <p className="text-xs text-muted-foreground">{previewError}</p>
           ) : preview ? (
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-              <div><p className="text-[11px] uppercase text-muted-foreground">Keep</p><p className="font-medium text-foreground">{preview.retentionDays} days</p></div>
-              <div><p className="text-[11px] uppercase text-muted-foreground">Eligible now</p><p className="font-medium text-foreground">{preview.eligible.toLocaleString()}{preview.oldestEligible ? <span className="text-xs text-muted-foreground"> since {formatDate(preview.oldestEligible)}</span> : null}</p></div>
-              <div><p className="text-[11px] uppercase text-muted-foreground">Protected (kept)</p><p className="font-medium text-foreground">{preview.protectedOlderThanCutoff.toLocaleString()}</p></div>
-              <div><p className="text-[11px] uppercase text-muted-foreground">In archive</p><p className="font-medium text-foreground">{preview.alreadyArchived.toLocaleString()}</p></div>
+              <div><p className="text-xs uppercase text-muted-foreground">Keep</p><p className="font-medium text-foreground">{preview.retentionDays} days</p></div>
+              <div><p className="text-xs uppercase text-muted-foreground">Eligible now</p><p className="font-medium text-foreground">{preview.eligible.toLocaleString()}{preview.oldestEligible ? <span className="text-xs text-muted-foreground"> since {formatDate(preview.oldestEligible)}</span> : null}</p></div>
+              <div><p className="text-xs uppercase text-muted-foreground">Protected (kept)</p><p className="font-medium text-foreground">{preview.protectedOlderThanCutoff.toLocaleString()}</p></div>
+              <div><p className="text-xs uppercase text-muted-foreground">In archive</p><p className="font-medium text-foreground">{preview.alreadyArchived.toLocaleString()}</p></div>
             </div>
           ) : <Skeleton className="h-10" />}
         </div>

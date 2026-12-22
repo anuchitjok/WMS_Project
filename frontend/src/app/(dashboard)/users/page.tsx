@@ -264,26 +264,26 @@ export default function UsersPage() {
             <SortableTh sortKey="name" sort={sort} onSort={toggleSort} className="px-4 py-3">{U.cols.name}</SortableTh>
             <SortableTh sortKey="username" sort={sort} onSort={toggleSort} className="px-4 py-3">{U.cols.username}</SortableTh>
             <SortableTh sortKey="role" sort={sort} onSort={toggleSort} className="px-4 py-3">{U.cols.role}</SortableTh>
-            <th className="text-left px-4 py-3">{U.cols.warehouses}</th>
+            <th className="text-left px-4 py-cell">{U.cols.warehouses}</th>
             <SortableTh sortKey="lastLogin" sort={sort} onSort={toggleSort} className="px-4 py-3">{U.cols.lastLogin}</SortableTh>
             <SortableTh sortKey="status" sort={sort} onSort={toggleSort} className="px-4 py-3">{U.cols.status}</SortableTh>
-            <th className="text-left px-4 py-3">{U.cols.actions}</th>
+            <th className="text-left px-4 py-cell">{U.cols.actions}</th>
           </tr></thead>
           <tbody className="divide-y divide-border">
-            {loading ? [...Array(4)].map((_, i) => <tr key={i}>{[...Array(7)].map((_, j) => <td key={j} className="px-4 py-3"><Skeleton className="h-4" /></td>)}</tr>)
+            {loading ? [...Array(4)].map((_, i) => <tr key={i}>{[...Array(7)].map((_, j) => <td key={j} className="px-4 py-cell"><Skeleton className="h-4" /></td>)}</tr>)
               : users.length === 0 ? (
                 <tr><td colSpan={7} className="px-4 py-10 text-center text-muted-foreground">{U.empty}</td></tr>
               ) : sortedUsers.map((u: any) => {
                 const scope = warehouseScopeLabel(u, U, t);
                 return (
                   <tr key={u.id} className="hover:bg-muted">
-                    <td className="px-4 py-3 font-medium text-foreground">{u.fullName}</td>
-                    <td className="px-4 py-3 font-mono text-sm text-muted-foreground">{u.username}</td>
-                    <td className="px-4 py-3"><Badge variant="outline" className="rounded-full">{u.rbacRole?.name ?? labelOf(m.nav.roles, u.role)}</Badge></td>
-                    <td className="px-4 py-3 text-sm"><span className={scope.open ? 'text-muted-foreground' : 'text-foreground font-medium'}>{scope.text}</span></td>
-                    <td className="px-4 py-3 text-sm text-muted-foreground whitespace-nowrap">{u.lastLoginAt ? fmt.dateTime(u.lastLoginAt) : '—'}</td>
-                    <td className="px-4 py-3"><Badge variant="outline" className={cn('rounded-full', u.isActive ? 'bg-accent text-primary border-success-border' : 'bg-muted text-foreground-secondary')}>{u.isActive ? U.status.active : U.status.inactive}</Badge></td>
-                    <td className="px-4 py-3">
+                    <td className="px-4 py-cell font-medium text-foreground">{u.fullName}</td>
+                    <td className="px-4 py-cell font-mono text-sm text-muted-foreground">{u.username}</td>
+                    <td className="px-4 py-cell"><Badge variant="outline" className="rounded-full">{u.rbacRole?.name ?? labelOf(m.nav.roles, u.role)}</Badge></td>
+                    <td className="px-4 py-cell text-sm"><span className={scope.open ? 'text-muted-foreground' : 'text-foreground font-medium'}>{scope.text}</span></td>
+                    <td className="px-4 py-cell text-sm text-muted-foreground whitespace-nowrap">{u.lastLoginAt ? fmt.dateTime(u.lastLoginAt) : '—'}</td>
+                    <td className="px-4 py-cell"><Badge variant="outline" className={cn('rounded-full', u.isActive ? 'bg-accent text-primary border-success-border' : 'bg-muted text-foreground-secondary')}>{u.isActive ? U.status.active : U.status.inactive}</Badge></td>
+                    <td className="px-4 py-cell">
                       <div className="flex gap-1">
                         {can.manageUsers ? (
                           <>

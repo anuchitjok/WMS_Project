@@ -63,7 +63,7 @@ export function KpiCard({ label, value, icon: Icon, tone = 'blue', status, delta
         {!loading && status && (
           <span className="flex items-center gap-1.5">
             <span className={cn('h-2 w-2 rounded-full', STATUS_DOT[status])} />
-            <span className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">{m.dashboard.kpiStatus[status]}</span>
+            <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{m.dashboard.kpiStatus[status]}</span>
           </span>
         )}
         {!loading && !status && typeof delta === 'number' && delta !== 0 && (
@@ -75,11 +75,11 @@ export function KpiCard({ label, value, icon: Icon, tone = 'blue', status, delta
       {loading ? (
         <Skeleton className="h-9 w-16 mt-3" />
       ) : (
-        <p className="mt-3 text-[2rem] font-bold text-foreground tabular-nums leading-none">
+        <p className="mt-3 text-3xl font-bold text-foreground tabular-nums leading-none">
           {value === null ? (emptyText ?? m.common.states.notAvailable) : typeof value === 'number' ? fmt.number(value) : value}
         </p>
       )}
-      <p className="mt-2 text-[13px] font-medium text-muted-foreground leading-tight">{label}</p>
+      <p className="mt-2 text-label font-medium text-muted-foreground leading-tight">{label}</p>
     </div>
   );
 

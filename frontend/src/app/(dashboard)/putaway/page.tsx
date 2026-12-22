@@ -105,29 +105,29 @@ export default function PutawayPage() {
   const boxGuard = useDiscardGuard(hasUnsavedChanges(box, BLANK_BOX_FORM), () => { setTarget(null); setBox(BLANK_BOX_FORM); setFit(null); setLoc(BLANK_LOC); });
 
   return (
-    <div className="p-6 space-y-5">
+    <div className="p-4 sm:p-6 space-y-5">
       <PageHeader title={P.title} subtitle={P.subtitle} icon={MapPin} />
-      <div className="bg-card rounded-xl border border-border shadow-sm overflow-hidden">
+      <div className="bg-card rounded-xl border border-border shadow-sm overflow-x-auto">
         <table className="w-full text-sm">
           <thead className="table-head"><tr className="border-b border-border">
-            <th className="text-left px-4 py-3">{P.table.stockItem}</th>
-            <th className="text-left px-4 py-3">{P.table.product}</th>
-            <th className="text-left px-4 py-3">{P.table.qty}</th>
-            <th className="text-left px-4 py-3">{P.table.suggested}</th>
-            <th className="text-left px-4 py-3">{P.table.status}</th>
-            <th className="text-left px-4 py-3">{P.table.action}</th>
+            <th className="text-left px-4 py-cell">{P.table.stockItem}</th>
+            <th className="text-left px-4 py-cell">{P.table.product}</th>
+            <th className="text-left px-4 py-cell">{P.table.qty}</th>
+            <th className="text-left px-4 py-cell">{P.table.suggested}</th>
+            <th className="text-left px-4 py-cell">{P.table.status}</th>
+            <th className="text-left px-4 py-cell">{P.table.action}</th>
           </tr></thead>
           <tbody className="divide-y divide-border">
-            {loading ? [...Array(4)].map((_, i) => <tr key={i}>{[...Array(6)].map((_, j) => <td key={j} className="px-4 py-3"><Skeleton className="h-4" /></td>)}</tr>)
+            {loading ? [...Array(4)].map((_, i) => <tr key={i}>{[...Array(6)].map((_, j) => <td key={j} className="px-4 py-cell"><Skeleton className="h-4" /></td>)}</tr>)
               : rows.length === 0 ? <tr><td colSpan={6} className="px-4 py-10 text-center text-muted-foreground">{P.empty}</td></tr>
               : rows.map((i) => (
                 <tr key={i.id} className="hover:bg-muted">
-                  <td className="px-4 py-3 font-mono text-xs">{i.serialNumber ?? i.batchNumber ?? i.id.slice(-8)}</td>
-                  <td className="px-4 py-3"><span className="font-medium text-foreground">{i.product?.name}</span><br /><span className="text-xs text-muted-foreground">{i.product?.code}</span></td>
-                  <td className="px-4 py-3 font-medium">{i.quantity}</td>
-                  <td className="px-4 py-3 text-xs text-foreground-secondary">{[i.warehouse?.code, i.rack?.code, i.slot?.code].filter(Boolean).join(' › ') || '—'}</td>
-                  <td className="px-4 py-3"><Badge variant="outline" className="bg-warning-subtle text-warning-foreground whitespace-nowrap">{P.pending}</Badge></td>
-                  <td className="px-4 py-3"><Button size="sm" className="h-7 bg-primary hover:bg-primary-hover text-white" onClick={() => openConfirm(i)}>{P.confirmBtn}</Button></td>
+                  <td className="px-4 py-cell font-mono text-xs">{i.serialNumber ?? i.batchNumber ?? i.id.slice(-8)}</td>
+                  <td className="px-4 py-cell"><span className="font-medium text-foreground">{i.product?.name}</span><br /><span className="text-xs text-muted-foreground">{i.product?.code}</span></td>
+                  <td className="px-4 py-cell font-medium">{i.quantity}</td>
+                  <td className="px-4 py-cell text-xs text-foreground-secondary">{[i.warehouse?.code, i.rack?.code, i.slot?.code].filter(Boolean).join(' › ') || '—'}</td>
+                  <td className="px-4 py-cell"><Badge variant="outline" className="bg-warning-subtle text-warning-foreground whitespace-nowrap">{P.pending}</Badge></td>
+                  <td className="px-4 py-cell"><Button size="sm" className="h-7 bg-primary hover:bg-primary-hover text-white" onClick={() => openConfirm(i)}>{P.confirmBtn}</Button></td>
                 </tr>
               ))}
           </tbody>
@@ -176,11 +176,11 @@ export default function PutawayPage() {
                         <span className="font-mono font-medium text-foreground">{x.slotCode}</span>
                         <span className="text-muted-foreground">{[x.rackCode, x.zone].filter(Boolean).join(' · ')}</span>
                         <span className="text-muted-foreground">{t(P.suggest.free, { free: x.free, capacity: x.capacity })}</span>
-                        {x.holdsSameProduct && <span className="rounded-full bg-accent px-1.5 py-0.5 text-[10px] font-medium text-primary">{P.suggest.sameProduct}</span>}
-                        {x.fits === true && <span className="rounded-full bg-muted px-1.5 py-0.5 text-[10px] text-foreground-secondary">{P.suggest.fits}{x.unitsBySize ? ` · ${t(P.suggest.holdsUnits, { n: x.unitsBySize })}` : ''}</span>}
-                        {x.fits === null && <span className="rounded-full bg-muted px-1.5 py-0.5 text-[10px] text-muted-foreground">{P.suggest.sizeUnknown}</span>}
+                        {x.holdsSameProduct && <span className="rounded-full bg-accent px-1.5 py-0.5 text-xs font-medium text-primary">{P.suggest.sameProduct}</span>}
+                        {x.fits === true && <span className="rounded-full bg-muted px-1.5 py-0.5 text-xs text-foreground-secondary">{P.suggest.fits}{x.unitsBySize ? ` · ${t(P.suggest.holdsUnits, { n: x.unitsBySize })}` : ''}</span>}
+                        {x.fits === null && <span className="rounded-full bg-muted px-1.5 py-0.5 text-xs text-muted-foreground">{P.suggest.sizeUnknown}</span>}
                         <Button type="button" size="sm" variant={chosen ? 'default' : 'outline'}
-                          className={`ml-auto h-6 px-2 text-[11px] ${chosen ? 'bg-primary text-white hover:bg-primary-hover' : 'bg-card'}`}
+                          className={`ml-auto h-6 px-2 text-xs ${chosen ? 'bg-primary text-white hover:bg-primary-hover' : 'bg-card'}`}
                           onClick={() => useSuggestion(x)}>
                           {P.suggest.use}
                         </Button>
@@ -191,7 +191,7 @@ export default function PutawayPage() {
               )}
 
               {!sugLoading && sug && (sug.skipped.full + sug.skipped.blocked + sug.skipped.tooSmall) > 0 && (
-                <p className="mt-1.5 text-[11px] text-muted-foreground">
+                <p className="mt-1.5 text-xs text-muted-foreground">
                   {t(P.suggest.skipped, { full: sug.skipped.full, blocked: sug.skipped.blocked, tooSmall: sug.skipped.tooSmall })}
                 </p>
               )}

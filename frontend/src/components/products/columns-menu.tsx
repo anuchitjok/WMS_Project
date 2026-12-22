@@ -45,7 +45,7 @@ export function ColumnsMenu({ columns, order, hidden, onToggle, onShift, onReset
             const ids = order.filter((id) => byId.get(id)?.group === g);
             return (
               <div key={g} className="mb-2">
-                <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground py-1">{P.groups[g]}</p>
+                <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground py-1">{P.groups[g]}</p>
                 {ids.map((id, i) => (
                   <div key={id} className="flex items-center gap-2 py-0.5">
                     <label className="flex flex-1 items-center gap-2 text-sm text-foreground-secondary cursor-pointer min-w-0">

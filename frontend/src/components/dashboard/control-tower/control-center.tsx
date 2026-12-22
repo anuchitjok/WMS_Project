@@ -83,13 +83,13 @@ export function ControlCenter({ data, loading }: { data: DashboardOverview | nul
                     <span className="flex items-center gap-2">
                       <span className="truncate text-sm font-semibold text-foreground">{it.label}</span>
                     </span>
-                    <span className="mt-0.5 block text-[11px] leading-snug text-muted-foreground line-clamp-2">{it.hint}</span>
+                    <span className="mt-0.5 block text-xs leading-snug text-muted-foreground line-clamp-2">{it.hint}</span>
                   </span>
                   <span className="flex shrink-0 flex-col items-end gap-1">
                     <span className={cn('text-xl font-bold leading-none tabular-nums', it.level === 'critical' ? 'text-danger-foreground' : it.level === 'attention' ? 'text-warning-foreground' : 'text-foreground')}>
                       {fmt.number(it.count)}
                     </span>
-                    <span className={cn('rounded-full px-1.5 py-px text-[10px] font-semibold uppercase tracking-wide', L.badge)}>
+                    <span className={cn('rounded-full px-1.5 py-px text-xs font-semibold uppercase tracking-wide', L.badge)}>
                       {m.dashboard.kpiStatus[it.level]}
                     </span>
                   </span>

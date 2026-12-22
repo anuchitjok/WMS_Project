@@ -54,30 +54,30 @@ export function RackTypesTab({ rackTypes, loading, isAdmin, onChanged }: { rackT
           <table className="w-full text-sm">
             <thead className="table-head">
               <tr>
-                <th className="text-left px-5 py-2">{rt.code}</th>
-                <th className="text-left px-3 py-2">{rt.category}</th>
-                <th className="text-left px-3 py-2">{rt.size}</th>
-                <th className="text-left px-3 py-2">{rt.grid}</th>
-                <th className="text-right px-3 py-2">{rt.slotCapacity}</th>
-                <th className="text-right px-3 py-2">{rt.racksUsing}</th>
-                <th className="text-left px-3 py-2">{rt.status}</th>
-                {isAdmin && <th className="px-5 py-2" />}
+                <th className="text-left px-5 py-cell">{rt.code}</th>
+                <th className="text-left px-3 py-cell">{rt.category}</th>
+                <th className="text-left px-3 py-cell">{rt.size}</th>
+                <th className="text-left px-3 py-cell">{rt.grid}</th>
+                <th className="text-right px-3 py-cell">{rt.slotCapacity}</th>
+                <th className="text-right px-3 py-cell">{rt.racksUsing}</th>
+                <th className="text-left px-3 py-cell">{rt.status}</th>
+                {isAdmin && <th className="px-5 py-cell" />}
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
               {rows.map((r) => (
                 <tr key={r.id} className={cn(!r.isActive && 'text-muted-foreground')}>
-                  <td className="px-5 py-2.5"><p className="font-medium text-foreground">{r.code}</p><p className="text-xs text-muted-foreground">{r.name}</p></td>
-                  <td className="px-3 py-2.5 text-foreground-secondary">{m.warehouseMaster.category[r.category] ?? r.category}</td>
-                  <td className="px-3 py-2.5 tabular-nums text-foreground-secondary">
+                  <td className="px-5 py-cell.5"><p className="font-medium text-foreground">{r.code}</p><p className="text-xs text-muted-foreground">{r.name}</p></td>
+                  <td className="px-3 py-cell.5 text-foreground-secondary">{m.warehouseMaster.category[r.category] ?? r.category}</td>
+                  <td className="px-3 py-cell.5 tabular-nums text-foreground-secondary">
                     {formatLength(r.lengthCm, unit, { withUnit: false, format: fmt.number })} × {formatLength(r.widthCm, unit, { withUnit: false, format: fmt.number })} × {formatLength(r.heightCm, unit, { format: fmt.number })}
                   </td>
-                  <td className="px-3 py-2.5 tabular-nums text-foreground-secondary">{r.levels} × {r.columns}</td>
-                  <td className="px-3 py-2.5 text-right tabular-nums">{r.slotCapacity}</td>
-                  <td className="px-3 py-2.5 text-right tabular-nums">{r._count?.racks ?? 0}</td>
-                  <td className="px-3 py-2.5">{r.isActive ? <Pill tone="green">{rt.active}</Pill> : <Pill>{rt.inactive}</Pill>}</td>
+                  <td className="px-3 py-cell.5 tabular-nums text-foreground-secondary">{r.levels} × {r.columns}</td>
+                  <td className="px-3 py-cell.5 text-right tabular-nums">{r.slotCapacity}</td>
+                  <td className="px-3 py-cell.5 text-right tabular-nums">{r._count?.racks ?? 0}</td>
+                  <td className="px-3 py-cell.5">{r.isActive ? <Pill tone="green">{rt.active}</Pill> : <Pill>{rt.inactive}</Pill>}</td>
                   {isAdmin && (
-                    <td className="px-5 py-2.5 text-right whitespace-nowrap">
+                    <td className="px-5 py-cell.5 text-right whitespace-nowrap">
                       <Button size="sm" variant="ghost" className="gap-1" onClick={() => setModal({ mode: 'edit', data: r })}><Pencil className="w-4 h-4" /> {m.common.actions.edit}</Button>
                       <Button size="sm" variant="ghost" className="gap-1" onClick={() => toggle(r)}>
                         {r.isActive ? <><PowerOff className="w-4 h-4" /> {rt.deactivate}</> : <><Power className="w-4 h-4" /> {rt.activate}</>}

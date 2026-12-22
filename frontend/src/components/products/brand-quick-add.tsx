@@ -52,7 +52,7 @@ export function BrandQuickAdd({ onCreated }: { onCreated: (brand: { id: string; 
         <Field className="space-y-1">
           <Label className="text-xs">{F.brandCode}</Label>
           <Input value={code} onChange={(e) => setCode(e.target.value)} placeholder="BR-####" className="h-8 text-sm" />
-          <p className="text-[11px] text-muted-foreground">{F.brandCodeHint}</p>
+          <p className="text-xs text-muted-foreground">{F.brandCodeHint}</p>
         </Field>
         <Field className="space-y-1">
           <Label className="text-xs">{F.brandName} *</Label>

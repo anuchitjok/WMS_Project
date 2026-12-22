@@ -84,7 +84,7 @@ export function LayoutToolbar({
 
         <div className="ml-auto flex items-center gap-2">
           {isDirty && !saving && (
-            <span className="text-[11px] font-medium text-warning-foreground">Unsaved changes</span>
+            <span className="text-xs font-medium text-warning-foreground">Unsaved changes</span>
           )}
           {isDirty && (
             <Button variant="outline" size="sm" className="h-8 gap-1.5 bg-card text-xs" onClick={onDiscard} disabled={saving}>
@@ -99,14 +99,14 @@ export function LayoutToolbar({
       </div>
 
       <div>
-        <p className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground mb-1.5">Add object</p>
+        <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-1.5">Add object</p>
         <div className="flex flex-wrap gap-1.5">
           {PALETTE.map((p) => {
             const s = OBJECT_STYLES[p.type];
             return (
               <button key={p.type} type="button" onClick={() => onAdd(p.type)}
                 title={`Add ${p.label}`}
-                className="flex items-center gap-1.5 h-7 pl-1.5 pr-2.5 rounded-md border border-border text-[11px] font-medium text-foreground-secondary hover:border-success-border hover:bg-accent hover:text-primary transition-colors">
+                className="flex items-center gap-1.5 h-7 pl-1.5 pr-2.5 rounded-md border border-border text-xs font-medium text-foreground-secondary hover:border-success-border hover:bg-accent hover:text-primary transition-colors">
                 <span className="h-3 w-3 rounded-sm border flex-shrink-0"
                   style={{ background: s.fill === 'transparent' ? '#fff' : s.fill, borderColor: s.stroke,
                            borderStyle: s.dashed ? 'dashed' : 'solid' }} />

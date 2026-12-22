@@ -45,7 +45,7 @@ export default function WorkQueuePage() {
   const shown = useMemo(() => (stage ? items.filter((i) => i.stage === stage) : items), [items, stage]);
 
   return (
-    <div className="p-6 space-y-5">
+    <div className="p-4 sm:p-6 space-y-5">
       <PageHeader title={W.title} subtitle={W.subtitle} icon={ListTodo}
         action={<Button variant="outline" onClick={load} disabled={loading} className="gap-1.5"><RefreshCw className={cn('h-4 w-4', loading && 'animate-spin')} /> {m.common.actions.refresh}</Button>} />
 
@@ -65,25 +65,25 @@ export default function WorkQueuePage() {
       <div className="bg-card rounded-xl border border-border shadow-sm overflow-x-auto">
         <table className="w-full text-sm">
           <thead className="table-head"><tr className="border-b border-border">
-            <th className="text-left px-4 py-3">{W.col.stage}</th>
-            <th className="text-left px-4 py-3">{W.col.reference}</th>
-            <th className="text-left px-4 py-3">{W.col.what}</th>
-            <th className="text-left px-4 py-3">{W.col.next}</th>
-            <th className="text-left px-4 py-3">{W.col.responsible}</th>
-            <th className="text-left px-4 py-3">{W.col.waiting}</th>
+            <th className="text-left px-4 py-cell">{W.col.stage}</th>
+            <th className="text-left px-4 py-cell">{W.col.reference}</th>
+            <th className="text-left px-4 py-cell">{W.col.what}</th>
+            <th className="text-left px-4 py-cell">{W.col.next}</th>
+            <th className="text-left px-4 py-cell">{W.col.responsible}</th>
+            <th className="text-left px-4 py-cell">{W.col.waiting}</th>
           </tr></thead>
           <tbody className="divide-y divide-border">
-            {loading ? [...Array(5)].map((_, i) => <tr key={i}>{[...Array(6)].map((_, j) => <td key={j} className="px-4 py-3"><Skeleton className="h-4" /></td>)}</tr>)
+            {loading ? [...Array(5)].map((_, i) => <tr key={i}>{[...Array(6)].map((_, j) => <td key={j} className="px-4 py-cell"><Skeleton className="h-4" /></td>)}</tr>)
               : shown.length === 0 ? <tr><td colSpan={6} className="px-4 py-10 text-center text-muted-foreground">{stage ? t(W.nothingIn, { stage: stageLabel(stage) }) : W.nothing}</td></tr>
               : shown.map((i, idx) => {
                 const w = waited(i.waitingSince, now, W, t);
                 return (
                   <tr key={`${i.stage}-${i.ref}-${idx}`} className="hover:bg-muted">
-                    <td className="px-4 py-3 text-foreground-secondary whitespace-nowrap">{stageLabel(i.stage)}</td>
-                    <td className="px-4 py-3 font-mono text-xs font-semibold text-primary">{i.ref}</td>
-                    <td className="px-4 py-3 text-foreground-secondary">{i.summary}</td>
-                    <td className="px-4 py-3"><Link href={i.href} className="text-primary underline underline-offset-2">{i.nextAction}</Link></td>
-                    <td className="px-4 py-3 text-foreground-secondary">{i.owner}</td>
+                    <td className="px-4 py-cell text-foreground-secondary whitespace-nowrap">{stageLabel(i.stage)}</td>
+                    <td className="px-4 py-cell font-mono text-xs font-semibold text-primary">{i.ref}</td>
+                    <td className="px-4 py-cell text-foreground-secondary">{i.summary}</td>
+                    <td className="px-4 py-cell"><Link href={i.href} className="text-primary underline underline-offset-2">{i.nextAction}</Link></td>
+                    <td className="px-4 py-cell text-foreground-secondary">{i.owner}</td>
                     <td className={cn('px-4 py-3 whitespace-nowrap tabular-nums', w.hours >= 48 ? 'text-danger-foreground font-medium' : w.hours >= 24 ? 'text-warning-foreground' : 'text-foreground-secondary')}>{w.text}</td>
                   </tr>
                 );

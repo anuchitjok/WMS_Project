@@ -79,7 +79,7 @@ export function ActivityFeed({
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2">
                   <span className="text-sm font-medium text-foreground truncate">{(m.status.action as Record<string, string>)[e.action] ?? meta.label}</span>
-                  <span className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground flex-shrink-0">{domainLabel(meta.domain)}</span>
+                  <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground flex-shrink-0">{domainLabel(meta.domain)}</span>
                 </div>
                 <p className="text-xs text-muted-foreground truncate">
                   {e.user?.fullName ?? m.common.states.system}{e.entityType ? ` · ${e.entityType}` : ''}

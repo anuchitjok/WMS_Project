@@ -113,7 +113,7 @@ export default function ScrapPage() {
   }
 
   return (
-    <div className="p-6 space-y-5">
+    <div className="p-4 sm:p-6 space-y-5">
       <PageHeader
         title={S.title}
         subtitle={S.subtitle}
@@ -212,7 +212,7 @@ export default function ScrapPage() {
       )}
 
       {/* Table */}
-      <div className="bg-card rounded-xl border border-border shadow-sm overflow-hidden">
+      <div className="bg-card rounded-xl border border-border shadow-sm overflow-x-auto">
         <table className="w-full text-sm">
           <thead className="table-head">
             <tr className="border-b border-border">
@@ -223,34 +223,34 @@ export default function ScrapPage() {
               <SortableTh sortKey="qty" sort={sort} onSort={toggleSort} className="px-4 py-3">{S.col.qty}</SortableTh>
               <SortableTh sortKey="requestedBy" sort={sort} onSort={toggleSort} className="px-4 py-3">{S.col.requestedBy}</SortableTh>
               <SortableTh sortKey="status" sort={sort} onSort={toggleSort} className="px-4 py-3">{S.col.status}</SortableTh>
-              <th className="text-left px-4 py-3">{S.col.actions}</th>
+              <th className="text-left px-4 py-cell">{S.col.actions}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
             {loading
               ? [...Array(4)].map((_, i) => (
-                  <tr key={i}>{[...Array(8)].map((_, j) => <td key={j} className="px-4 py-3"><Skeleton className="h-4" /></td>)}</tr>
+                  <tr key={i}>{[...Array(8)].map((_, j) => <td key={j} className="px-4 py-cell"><Skeleton className="h-4" /></td>)}</tr>
                 ))
               : rows.length === 0
               ? <tr><td colSpan={8} className="px-4 py-10 text-center text-muted-foreground">{S.empty}</td></tr>
               : sortedRows.map((c: any) => (
                   <tr key={c.id} className="hover:bg-muted">
-                    <td className="px-4 py-3 font-mono text-xs font-semibold text-danger-foreground">{c.refNumber}</td>
-                    <td className="px-4 py-3">
+                    <td className="px-4 py-cell font-mono text-xs font-semibold text-danger-foreground">{c.refNumber}</td>
+                    <td className="px-4 py-cell">
                       <p className="font-medium text-foreground">{c.stockItem?.product?.name ?? '—'}</p>
                       <p className="text-xs text-muted-foreground">{c.stockItem?.serialNumber ?? c.stockItem?.product?.code ?? '—'}</p>
                     </td>
-                    <td className="px-4 py-3 text-foreground-secondary max-w-[140px] truncate">{c.reason}</td>
-                    <td className="px-4 py-3 text-foreground-secondary">{c.disposalMethod ? disposalLabel(c.disposalMethod) : '—'}</td>
-                    <td className="px-4 py-3 text-foreground-secondary">{c.quantity}</td>
-                    <td className="px-4 py-3 text-foreground-secondary">{c.requestedBy?.fullName ?? '—'}</td>
-                    <td className="px-4 py-3">
+                    <td className="px-4 py-cell text-foreground-secondary max-w-[140px] truncate">{c.reason}</td>
+                    <td className="px-4 py-cell text-foreground-secondary">{c.disposalMethod ? disposalLabel(c.disposalMethod) : '—'}</td>
+                    <td className="px-4 py-cell text-foreground-secondary">{c.quantity}</td>
+                    <td className="px-4 py-cell text-foreground-secondary">{c.requestedBy?.fullName ?? '—'}</td>
+                    <td className="px-4 py-cell">
                       <Badge variant="outline" className={STATUS_COLOR[c.status] ?? 'bg-muted text-foreground-secondary'}>
                         {statusLabel(c.status)}
                       </Badge>
                       {stockNote(c.status) && <p className="mt-1 text-xs text-muted-foreground">{stockNote(c.status)}</p>}
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="px-4 py-cell">
                       <div className="flex gap-1 flex-wrap">
                         {(SCRAP_FLOW[c.status] ?? []).map((next) => (
                           <Button

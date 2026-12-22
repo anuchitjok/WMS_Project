@@ -55,7 +55,7 @@ type View = 'operations' | 'space';
 
 export default function DashboardPage() {
   return (
-    <Suspense fallback={<div className="min-h-full bg-background p-3 sm:p-5"><Skeleton className="h-[600px] rounded-xl" /></div>}>
+    <Suspense fallback={<div className="min-h-full bg-background p-4 sm:p-6"><Skeleton className="h-[600px] rounded-xl" /></div>}>
       <DashboardShell />
     </Suspense>
   );
@@ -184,7 +184,7 @@ function OperationsControlTower() {
             <LayoutDashboard className="h-5 w-5" />
           </span>
           <div className="min-w-0">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-primary">{m.dashboard.company}</p>
+            <p className="text-xs font-semibold uppercase tracking-wider text-primary">{m.dashboard.company}</p>
             <h1 className="text-xl font-bold leading-tight text-foreground sm:text-2xl">{C.title}</h1>
             <p className="text-xs text-muted-foreground sm:text-sm">{C.subtitle} · {fmt.dateLong(new Date())}</p>
           </div>

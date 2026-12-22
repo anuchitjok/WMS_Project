@@ -38,7 +38,7 @@ type Modal =
 
 export default function WarehouseMasterPage() {
   return (
-    <Suspense fallback={<div className="p-5"><Skeleton className="h-[600px]" /></div>}>
+    <Suspense fallback={<div className="p-4 sm:p-6"><Skeleton className="h-[600px]" /></div>}>
       <WarehouseMasterInner />
     </Suspense>
   );
@@ -109,7 +109,7 @@ function WarehouseMasterInner() {
   const tabLabel: Record<Tab, string> = { structure: wm.tabs.structure, 'rack-types': wm.tabs.rackTypes, simulator: wm.tabs.simulator };
 
   return (
-    <div className="p-4 sm:p-5 space-y-4 bg-background min-h-full">
+    <div className="p-4 sm:p-6 sm:p-5 space-y-4 bg-background min-h-full">
       {/* Header */}
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>

@@ -34,7 +34,7 @@ export default function PlanningListPage() {
   useEffect(() => { warehouseApi.list().then(setWarehouses).catch(() => setWarehouses([])); }, []);
 
   return (
-    <div className="p-6 space-y-5">
+    <div className="p-4 sm:p-6 space-y-5">
       <PageHeader
         title="Project Planning"
         subtitle="Plan manpower, materials, space, timeline and cost before a project starts. Planning only — nothing here reserves stock or creates orders."
@@ -75,28 +75,28 @@ export default function PlanningListPage() {
         <table className="w-full text-sm min-w-[860px]">
           <thead className="table-head border-b border-border">
             <tr className="text-left">
-              <th className="px-4 py-3">Project</th>
-              <th className="px-4 py-3">Type</th>
-              <th className="px-4 py-3">Warehouse</th>
-              <th className="px-4 py-3">Dates</th>
-              <th className="px-4 py-3">Plan status</th>
-              <th className="px-4 py-3">Latest calculation</th>
+              <th className="px-4 py-cell">Project</th>
+              <th className="px-4 py-cell">Type</th>
+              <th className="px-4 py-cell">Warehouse</th>
+              <th className="px-4 py-cell">Dates</th>
+              <th className="px-4 py-cell">Plan status</th>
+              <th className="px-4 py-cell">Latest calculation</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
-            {loading ? [...Array(4)].map((_, i) => <tr key={i}><td colSpan={6} className="px-4 py-3"><Skeleton className="h-6" /></td></tr>)
+            {loading ? [...Array(4)].map((_, i) => <tr key={i}><td colSpan={6} className="px-4 py-cell"><Skeleton className="h-6" /></td></tr>)
               : rows.length === 0 ? <tr><td colSpan={6} className="px-4 py-10 text-center text-muted-foreground">No projects yet. Create one to start planning.</td></tr>
               : rows.map((p) => (
                 <tr key={p.id} className="hover:bg-muted/60 cursor-pointer" onClick={() => router.push(`/planning/project?id=${p.id}`)} tabIndex={0} onKeyDown={keyActivate}>
-                  <td className="px-4 py-3">
+                  <td className="px-4 py-cell">
                     <Link href={`/planning/project?id=${p.id}`} className="font-medium text-foreground hover:text-primary" onClick={(e) => e.stopPropagation()}>{p.name}</Link>
                     <p className="text-xs text-muted-foreground font-mono">{p.code}</p>
                   </td>
-                  <td className="px-4 py-3 text-foreground-secondary">{PROJECT_TYPES[p.projectType] ?? p.projectType}</td>
-                  <td className="px-4 py-3 text-foreground-secondary">{p.warehouse?.code ?? '—'}</td>
-                  <td className="px-4 py-3 text-foreground-secondary text-xs">{p.plannedStart?.slice(0, 10)} → {p.targetEnd?.slice(0, 10)}</td>
-                  <td className="px-4 py-3">{p.purpose === 'SALES' ? <SalesPill status={p.planStatus} /> : <PlanStatusPill status={p.planStatus} />}</td>
-                  <td className="px-4 py-3 space-y-1">
+                  <td className="px-4 py-cell text-foreground-secondary">{PROJECT_TYPES[p.projectType] ?? p.projectType}</td>
+                  <td className="px-4 py-cell text-foreground-secondary">{p.warehouse?.code ?? '—'}</td>
+                  <td className="px-4 py-cell text-foreground-secondary text-xs">{p.plannedStart?.slice(0, 10)} → {p.targetEnd?.slice(0, 10)}</td>
+                  <td className="px-4 py-cell">{p.purpose === 'SALES' ? <SalesPill status={p.planStatus} /> : <PlanStatusPill status={p.planStatus} />}</td>
+                  <td className="px-4 py-cell space-y-1">
                     {p.latestRun ? <><RunStatusPill status={p.latestRun.overallStatus} /><FlagPills flags={p.latestRun.flags.filter((f: string) => f !== 'INSUFFICIENT_DATA')} /></> : <span className="text-xs text-muted-foreground">Not calculated</span>}
                   </td>
                 </tr>

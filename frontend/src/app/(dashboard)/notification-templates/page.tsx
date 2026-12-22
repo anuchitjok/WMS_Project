@@ -69,7 +69,7 @@ export default function NotificationTemplatesPage() {
   const email = status?.email;
 
   return (
-    <div className="p-6 space-y-5">
+    <div className="p-4 sm:p-6 space-y-5">
       <PageHeader title="Notification Templates" subtitle="Wording of in-app and email notifications" icon={BellRing} />
 
       {email && (
@@ -85,28 +85,28 @@ export default function NotificationTemplatesPage() {
         )
       )}
 
-      <div className="bg-card rounded-xl border border-border shadow-sm overflow-hidden">
+      <div className="bg-card rounded-xl border border-border shadow-sm overflow-x-auto">
         <table className="w-full text-sm">
           <thead className="table-head border-b border-border">
             <tr className="text-left">
-              <th className="px-4 py-3">Notification</th>
-              <th className="px-4 py-3">Title</th>
-              <th className="px-4 py-3">Wording</th>
-              <th className="px-4 py-3" />
+              <th className="px-4 py-cell">Notification</th>
+              <th className="px-4 py-cell">Title</th>
+              <th className="px-4 py-cell">Wording</th>
+              <th className="px-4 py-cell" />
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
-            {loading ? [...Array(5)].map((_, i) => <tr key={i}><td colSpan={4} className="px-4 py-3"><Skeleton className="h-6" /></td></tr>)
+            {loading ? [...Array(5)].map((_, i) => <tr key={i}><td colSpan={4} className="px-4 py-cell"><Skeleton className="h-6" /></td></tr>)
               : rows.map((r) => (
                 <tr key={r.type}>
-                  <td className="px-4 py-3 font-medium text-foreground">{typeLabel(r.type)}</td>
-                  <td className="px-4 py-3 text-foreground-secondary">{(r.custom ?? r.default).title}</td>
-                  <td className="px-4 py-3">
+                  <td className="px-4 py-cell font-medium text-foreground">{typeLabel(r.type)}</td>
+                  <td className="px-4 py-cell text-foreground-secondary">{(r.custom ?? r.default).title}</td>
+                  <td className="px-4 py-cell">
                     {r.custom
                       ? <Badge variant="outline" className={`rounded-full ${r.custom.isActive ? 'bg-accent text-primary border-success-border' : 'bg-muted text-muted-foreground'}`}>{r.custom.isActive ? 'Custom' : 'Custom (off)'}</Badge>
                       : <Badge variant="outline" className="rounded-full bg-background text-muted-foreground">Default</Badge>}
                   </td>
-                  <td className="px-4 py-3 text-right whitespace-nowrap">
+                  <td className="px-4 py-cell text-right whitespace-nowrap">
                     <Button size="sm" variant="outline" className="h-7 mr-2" onClick={() => edit(r)}>Edit</Button>
                     {r.custom && <Button size="sm" variant="outline" className="h-7" onClick={() => { setResetTarget(r.type); confirmReset.ask(() => reset(r.type)); }}>Reset</Button>}
                   </td>
@@ -123,7 +123,7 @@ export default function NotificationTemplatesPage() {
             <div className="space-y-3">
               <div className="text-xs text-muted-foreground">
                 Variables:{' '}
-                {draft.variables.map((v) => <code key={v} className="mr-1.5 rounded bg-muted px-1.5 py-0.5 font-mono text-[11px] text-foreground-secondary">{`{{${v}}}`}</code>)}
+                {draft.variables.map((v) => <code key={v} className="mr-1.5 rounded bg-muted px-1.5 py-0.5 font-mono text-xs text-foreground-secondary">{`{{${v}}}`}</code>)}
               </div>
               <Field className="space-y-1"><Label>Title</Label><Input value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} /></Field>
               <Field className="space-y-1"><Label>Message</Label><Textarea rows={3} value={draft.body} onChange={(e) => setDraft({ ...draft, body: e.target.value })} /></Field>

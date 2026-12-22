@@ -1419,7 +1419,7 @@ function HoverTag({ slot, rack }: { slot: PlacedSlot['slot']; rack: PlacedSlot['
   return (
     <div className="whitespace-nowrap rounded-lg bg-foreground-secondary/90 px-2.5 py-1 text-center text-white shadow-lg">
       <p className="font-mono text-xs font-semibold leading-tight">{slot.code}</p>
-      <p className="flex items-center justify-center gap-1.5 text-[11px] leading-tight text-muted-foreground">
+      <p className="flex items-center justify-center gap-1.5 text-xs leading-tight text-muted-foreground">
         <span className={`h-1.5 w-1.5 rounded-full ${STATE_3D[st].dot}`} />
         {m.layout3d.w3d.status[st]} · {slotUtil(slot)}% · {t(m.layout3d.view.rackN, { rack: rack.code })}
       </p>
@@ -1530,7 +1530,7 @@ export default function WarehouseScene3D(props: Scene3DProps) {
           return (
             <button key={z.zone} ref={reg(`z:${z.zone}`)} type="button" disabled={!onSelectZone}
               onClick={() => onSelectZone?.(z.zone)} title={t(L.zoneFocusTitle, { zone: name })}
-              className={`${place} pointer-events-auto whitespace-nowrap rounded px-1.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider shadow-sm ring-1 transition-colors ${
+              className={`${place} pointer-events-auto whitespace-nowrap rounded px-1.5 py-0.5 text-xs font-semibold uppercase tracking-wider shadow-sm ring-1 transition-colors ${
                 on ? 'bg-card/90 text-foreground-secondary ring-border-strong hover:bg-card hover:text-primary' : 'bg-card/60 text-muted-foreground ring-border'
               }`}>
               {name}
@@ -1547,7 +1547,7 @@ export default function WarehouseScene3D(props: Scene3DProps) {
           <span key={a.id} ref={reg(`a:${a.id}`)}
             className={`${place} whitespace-nowrap text-center leading-tight text-foreground-secondary/80`}>
             <span className="block text-sm font-bold uppercase tracking-[0.2em]">{A[a.type]}</span>
-            {a.name && a.name !== A[a.type] && <span className="block text-[11px] font-medium">{a.name}</span>}
+            {a.name && a.name !== A[a.type] && <span className="block text-xs font-medium">{a.name}</span>}
           </span>
         ))}
         {/* Overhead rack signs: the 3D board carries the code as readable DOM text. */}

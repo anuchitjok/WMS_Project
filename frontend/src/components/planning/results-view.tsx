@@ -84,7 +84,7 @@ function Kpi({ icon: Icon, label, value, sub, tone = 'neutral' }: { icon: Lucide
       <div className="min-w-0">
         <p className="text-xs text-muted-foreground">{label}</p>
         <p className={cn('text-lg font-semibold leading-tight mt-0.5', TONE[tone])}>{value}</p>
-        {sub && <p className="text-[11px] text-muted-foreground mt-1 leading-snug">{sub}</p>}
+        {sub && <p className="text-xs text-muted-foreground mt-1 leading-snug">{sub}</p>}
       </div>
     </div>
   );
@@ -164,9 +164,9 @@ function RisksView({ r }: { r: any }) {
                 <tbody className="divide-y divide-border">
                   {r.whatIfs.map((w: any) => (
                     <tr key={w.key}>
-                      <td className="py-2 pr-2"><p className="text-foreground">{w.label}</p><p className="text-xs text-muted-foreground">{w.tradeOff}</p></td>
-                      <td className="py-2 whitespace-nowrap"><span className={w.meetsTarget ? 'text-primary' : 'text-foreground-secondary'}>{w.finishDate ?? '—'}</span></td>
-                      <td className="py-2">{fmt(w.requiredHeadcount, 0)}</td>
+                      <td className="py-cell pr-2"><p className="text-foreground">{w.label}</p><p className="text-xs text-muted-foreground">{w.tradeOff}</p></td>
+                      <td className="py-cell whitespace-nowrap"><span className={w.meetsTarget ? 'text-primary' : 'text-foreground-secondary'}>{w.finishDate ?? '—'}</span></td>
+                      <td className="py-cell">{fmt(w.requiredHeadcount, 0)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -205,7 +205,7 @@ function WorkflowStrip({ r }: { r: any }) {
   const space = r.summary.spaceStatus;
   return (
     <Section title="Project workflow" action={
-      <div className="flex flex-wrap gap-3 text-[11px] text-muted-foreground">
+      <div className="flex flex-wrap gap-3 text-xs text-muted-foreground">
         {(Object.keys(STATE) as StageState[]).map((k) => <span key={k} className="inline-flex items-center gap-1.5" title={STATE[k].rule}><span className={cn('h-2 w-2 rounded-full', STATE[k].dot)} />{STATE[k].label}</span>)}
       </div>
     }>
@@ -224,8 +224,8 @@ function WorkflowStrip({ r }: { r: any }) {
                       <Icon className="h-5 w-5 text-primary mx-auto" />
                       <p className="text-sm font-medium text-foreground mt-1.5 truncate">{s.name}</p>
                       <p className="text-xs text-foreground-secondary mt-0.5">{fmt(s.processedQty, 0)} units</p>
-                      <p className="text-[11px] text-muted-foreground">{fmt(s.durationWorkingDays, 1)} working day(s)</p>
-                      <p className="mt-1.5 inline-flex items-center gap-1 text-[11px] text-foreground-secondary"><span className={cn('h-1.5 w-1.5 rounded-full', st.dot)} />{s.isBottleneck ? 'Bottleneck' : st.label}</p>
+                      <p className="text-xs text-muted-foreground">{fmt(s.durationWorkingDays, 1)} working day(s)</p>
+                      <p className="mt-1.5 inline-flex items-center gap-1 text-xs text-foreground-secondary"><span className={cn('h-1.5 w-1.5 rounded-full', st.dot)} />{s.isBottleneck ? 'Bottleneck' : st.label}</p>
                     </div>
                   );
                 })}
@@ -234,7 +234,7 @@ function WorkflowStrip({ r }: { r: any }) {
           ))}
         </div>
       </div>
-      <p className="text-[11px] text-muted-foreground mt-2">Units = units processed including rework. Green border = critical path; amber = bottleneck. Stacked stages can run at the same time.</p>
+      <p className="text-xs text-muted-foreground mt-2">Units = units processed including rework. Green border = critical path; amber = bottleneck. Stacked stages can run at the same time.</p>
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mt-4 pt-4 border-t border-border">
         <Foot icon={CalendarRange} label="Total duration" value={`${fmt(spanDays, 1)} working days`} sub={`${r.summary.plannedStart} → ${r.summary.estimatedFinish ?? '—'}`} />
         <Foot icon={Gauge} label="Line pace (bottleneck)" value={`${fmt(r.summary.lineThroughputPerDay)} units/day`} sub={r.summary.bottleneckStage ?? undefined} />
@@ -250,9 +250,9 @@ function Foot({ icon: Icon, label, value, sub, tone = 'neutral' }: { icon: Lucid
     <div className="flex gap-2.5 min-w-0">
       <Icon className="h-5 w-5 text-primary shrink-0 mt-0.5" />
       <div className="min-w-0">
-        <p className="text-[11px] text-muted-foreground">{label}</p>
+        <p className="text-xs text-muted-foreground">{label}</p>
         <p className={cn('text-sm font-semibold', TONE[tone])}>{value}</p>
-        {sub && <p className="text-[11px] text-muted-foreground truncate">{sub}</p>}
+        {sub && <p className="text-xs text-muted-foreground truncate">{sub}</p>}
       </div>
     </div>
   );
@@ -274,10 +274,10 @@ function Gantt({ r }: { r: any }) {
               style={{ left: `${pct(s.startDate)}%`, width: `${Math.max(1, pct(s.finishDate, true) - pct(s.startDate))}%` }}
               title={`${s.startDate} → ${s.finishDate}`} />
           </div>
-          <div className="w-44 shrink-0 text-[11px] text-muted-foreground">{s.startDate} → {s.finishDate}</div>
+          <div className="w-44 shrink-0 text-xs text-muted-foreground">{s.startDate} → {s.finishDate}</div>
         </div>
       ))}
-      <p className="text-[11px] text-muted-foreground pl-40">Dashed line = target date. Green = critical stages.</p>
+      <p className="text-xs text-muted-foreground pl-40">Dashed line = target date. Green = critical stages.</p>
     </div>
   );
 }
@@ -299,22 +299,22 @@ function WorkflowView({ r }: { r: any }) {
         <div className="overflow-x-auto">
           <table className="w-full text-sm min-w-[900px]">
             <thead className="table-head"><tr className="text-left">
-              {['Stage', 'Input', 'Rework', 'Scrap', 'Min/unit', 'Capacity/day', 'Duration (h)', 'Start', 'Finish', 'Start bound by', 'Queue est.'].map((h) => <th key={h} className="px-3 py-2.5">{h}</th>)}
+              {['Stage', 'Input', 'Rework', 'Scrap', 'Min/unit', 'Capacity/day', 'Duration (h)', 'Start', 'Finish', 'Start bound by', 'Queue est.'].map((h) => <th key={h} className="px-3 py-cell.5">{h}</th>)}
             </tr></thead>
             <tbody className="divide-y divide-border">
               {r.stages.map((s: any) => (
                 <Fragment key={s.key}>
                   <tr className="cursor-pointer hover:bg-muted/60" onClick={() => setOpen(open === s.key ? null : s.key)} tabIndex={0} onKeyDown={keyActivate}>
-                    <td className="px-3 py-2.5 font-medium text-foreground">{s.name}{s.isBottleneck && <span className="ml-1.5 text-[11px] text-warning-foreground">bottleneck</span>}</td>
-                    <td className="px-3 py-2.5">{s.inputQty}</td><td className="px-3 py-2.5">{s.reworkQty}</td><td className="px-3 py-2.5">{s.scrapQty}</td>
-                    <td className="px-3 py-2.5">{fmt(s.laborMinutesPerUnit)}</td><td className="px-3 py-2.5">{fmt(s.capacityPerDay)}</td>
-                    <td className="px-3 py-2.5">{fmt(s.durationClockHours)}</td><td className="px-3 py-2.5 text-xs">{s.startDate}</td><td className="px-3 py-2.5 text-xs">{s.finishDate}</td>
-                    <td className="px-3 py-2.5 text-xs">{bound(s.startBoundBy)}</td><td className="px-3 py-2.5">{s.queueEstimate}</td>
+                    <td className="px-3 py-cell.5 font-medium text-foreground">{s.name}{s.isBottleneck && <span className="ml-1.5 text-xs text-warning-foreground">bottleneck</span>}</td>
+                    <td className="px-3 py-cell.5">{s.inputQty}</td><td className="px-3 py-cell.5">{s.reworkQty}</td><td className="px-3 py-cell.5">{s.scrapQty}</td>
+                    <td className="px-3 py-cell.5">{fmt(s.laborMinutesPerUnit)}</td><td className="px-3 py-cell.5">{fmt(s.capacityPerDay)}</td>
+                    <td className="px-3 py-cell.5">{fmt(s.durationClockHours)}</td><td className="px-3 py-cell.5 text-xs">{s.startDate}</td><td className="px-3 py-cell.5 text-xs">{s.finishDate}</td>
+                    <td className="px-3 py-cell.5 text-xs">{bound(s.startBoundBy)}</td><td className="px-3 py-cell.5">{s.queueEstimate}</td>
                   </tr>
                   {open === s.key && (
-                    <tr><td colSpan={11} className="px-3 py-3 bg-background/60 space-y-2">
+                    <tr><td colSpan={11} className="px-3 py-cell bg-background/60 space-y-2">
                       {s.explain.map((e: any, i: number) => <Explain key={i} formula={e.formula} detail={e.detail} />)}
-                      <p className="text-[11px] text-muted-foreground">Finish bound by: {bound(s.finishBoundBy)}{s.materialReadyDate ? ` · materials ready ${s.materialReadyDate}` : ''}</p>
+                      <p className="text-xs text-muted-foreground">Finish bound by: {bound(s.finishBoundBy)}{s.materialReadyDate ? ` · materials ready ${s.materialReadyDate}` : ''}</p>
                     </td></tr>
                   )}
                 </Fragment>
@@ -354,10 +354,10 @@ function ManpowerView({ r, cur }: { r: any; cur: string }) {
             <tbody className="divide-y divide-border">
               {m.byStage.map((s: any) => (
                 <tr key={s.key}>
-                  <td className="py-2">{s.name}</td><td className="py-2 text-muted-foreground">{s.skill}</td><td className="py-2">{fmt(s.laborHours)}</td>
-                  <td className="py-2"><div className="flex items-center gap-2"><div className="h-1.5 w-16 bg-muted rounded"><div className="h-1.5 bg-primary rounded" style={{ width: `${s.sharePct}%` }} /></div><span className="text-xs text-muted-foreground">{fmt(s.sharePct, 0)}%</span></div></td>
-                  <td className="py-2">{s.crewPerShift}</td>
-                  {r.cost && <td className="py-2 text-xs">{money(r.cost.byStage.find((c: any) => c.key === s.key)?.labor, cur)}</td>}
+                  <td className="py-cell">{s.name}</td><td className="py-cell text-muted-foreground">{s.skill}</td><td className="py-cell">{fmt(s.laborHours)}</td>
+                  <td className="py-cell"><div className="flex items-center gap-2"><div className="h-1.5 w-16 bg-muted rounded"><div className="h-1.5 bg-primary rounded" style={{ width: `${s.sharePct}%` }} /></div><span className="text-xs text-muted-foreground">{fmt(s.sharePct, 0)}%</span></div></td>
+                  <td className="py-cell">{s.crewPerShift}</td>
+                  {r.cost && <td className="py-cell text-xs">{money(r.cost.byStage.find((c: any) => c.key === s.key)?.labor, cur)}</td>}
                 </tr>
               ))}
             </tbody>
@@ -367,7 +367,7 @@ function ManpowerView({ r, cur }: { r: any; cur: string }) {
           <table className="w-full text-sm">
             <thead className="table-head"><tr className="text-left"><th className="pb-2">Skill</th><th className="pb-2">Hours</th><th className="pb-2">Peak crew/shift</th><th className="pb-2">Headcount</th></tr></thead>
             <tbody className="divide-y divide-border">
-              {m.bySkill.map((s: any) => <tr key={s.skill}><td className="py-2">{s.skill}</td><td className="py-2">{fmt(s.laborHours)}</td><td className="py-2">{s.peakCrewPerShift}</td><td className="py-2">{s.headcount}</td></tr>)}
+              {m.bySkill.map((s: any) => <tr key={s.skill}><td className="py-cell">{s.skill}</td><td className="py-cell">{fmt(s.laborHours)}</td><td className="py-cell">{s.peakCrewPerShift}</td><td className="py-cell">{s.headcount}</td></tr>)}
             </tbody>
           </table>
           <p className="text-xs text-muted-foreground mt-3">{m.byShift.map((s: any) => `Shift ${s.shift}: ${s.peakCrew} people at peak`).join(' · ')}</p>
@@ -389,7 +389,7 @@ function MaterialsView({ r, cur }: { r: any; cur: string }) {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <p className="text-sm font-medium text-foreground">{m.code} <span className="text-muted-foreground font-normal">{m.name}</span></p>
-                <p className="text-[11px] text-muted-foreground">{m.source === 'MANUAL' ? 'Manually defined' : m.source} · {m.demandType === 'PLAN_APPROVED' ? 'Confirmed planning demand' : 'Planned (forecast) demand'} · used at {m.stages.join(', ')}</p>
+                <p className="text-xs text-muted-foreground">{m.source === 'MANUAL' ? 'Manually defined' : m.source} · {m.demandType === 'PLAN_APPROVED' ? 'Confirmed planning demand' : 'Planned (forecast) demand'} · used at {m.stages.join(', ')}</p>
               </div>
               {m.shortage > 0 || !m.arrivesInTime
                 ? <Pill className="bg-danger-subtle text-danger-foreground border-danger-border">Short {m.shortage} {m.unit}{!m.arrivesInTime ? ' · late' : ''}</Pill>
@@ -412,7 +412,7 @@ function MaterialsView({ r, cur }: { r: any; cur: string }) {
               </div>
             )}
             <p className="text-xs text-foreground-secondary mt-2">{m.explanation}</p>
-            {m.totalCost !== null && <p className="text-[11px] text-muted-foreground mt-1">{money(m.unitCost, cur)} × {m.totalRequirement} = {money(m.totalCost, cur)} ({m.unitCostSource === 'MANUAL_ESTIMATE' ? 'manual estimate' : 'Product Master standard cost'})</p>}
+            {m.totalCost !== null && <p className="text-xs text-muted-foreground mt-1">{money(m.unitCost, cur)} × {m.totalRequirement} = {money(m.totalCost, cur)} ({m.unitCostSource === 'MANUAL_ESTIMATE' ? 'manual estimate' : 'Product Master standard cost'})</p>}
           </div>
         ))}
       </div>
@@ -427,7 +427,7 @@ function ProcureCard({ m, cur }: { m: any; cur: string }) {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <p className="text-sm font-medium text-foreground">{m.code}{m.name !== m.code && <span className="text-muted-foreground font-normal"> {m.name}</span>}</p>
-          <p className="text-[11px] text-muted-foreground">{m.productId ? 'Product Master item' : 'Free-text item'} · stock not checked · used at {m.stages.join(', ')}</p>
+          <p className="text-xs text-muted-foreground">{m.productId ? 'Product Master item' : 'Free-text item'} · stock not checked · used at {m.stages.join(', ')}</p>
         </div>
         {!m.arrivesInTime
           ? <Pill className="bg-danger-subtle text-danger-foreground border-danger-border">Arrives after it is needed</Pill>
@@ -440,7 +440,7 @@ function ProcureCard({ m, cur }: { m: any; cur: string }) {
         ].map(([k, v]) => <div key={k as string}><p className="text-muted-foreground">{k}</p><p className="text-foreground font-medium">{typeof v === 'number' ? fmt(v) : v}</p></div>)}
       </div>
       <p className="text-xs text-foreground-secondary mt-2">{m.explanation}</p>
-      {m.totalCost !== null && <p className="text-[11px] text-muted-foreground mt-1">{money(m.unitCost, cur)} × {m.totalRequirement} = {money(m.totalCost, cur)} ({m.unitCostSource === 'MANUAL_ESTIMATE' ? 'manual estimate' : 'Product Master standard cost'})</p>}
+      {m.totalCost !== null && <p className="text-xs text-muted-foreground mt-1">{money(m.unitCost, cur)} × {m.totalRequirement} = {money(m.totalCost, cur)} ({m.unitCostSource === 'MANUAL_ESTIMATE' ? 'manual estimate' : 'Product Master standard cost'})</p>}
     </div>
   );
 }
@@ -482,10 +482,10 @@ function CostView({ r }: { r: any }) {
         <table className="w-full text-sm">
           <tbody className="divide-y divide-border">
             {c.lines.map((l: any, i: number) => (
-              <tr key={i}><td className="py-2"><p className="text-foreground">{l.label}</p><p className="text-[11px] text-muted-foreground">{l.basis}</p></td>
-                <td className="py-2 text-right whitespace-nowrap">{l.amount === null ? <span className="text-muted-foreground">missing</span> : money(l.amount, c.currency)}{l.status === 'MISSING' && l.amount !== null && <span className="text-[11px] text-warning-foreground block">partial</span>}</td></tr>
+              <tr key={i}><td className="py-cell"><p className="text-foreground">{l.label}</p><p className="text-xs text-muted-foreground">{l.basis}</p></td>
+                <td className="py-cell text-right whitespace-nowrap">{l.amount === null ? <span className="text-muted-foreground">missing</span> : money(l.amount, c.currency)}{l.status === 'MISSING' && l.amount !== null && <span className="text-xs text-warning-foreground block">partial</span>}</td></tr>
             ))}
-            <tr className="font-semibold"><td className="py-2">Total{!c.complete && <span className="text-xs font-normal text-warning-foreground ml-2">incomplete</span>}</td><td className="py-2 text-right">{money(c.total, c.currency)}</td></tr>
+            <tr className="font-semibold"><td className="py-cell">Total{!c.complete && <span className="text-xs font-normal text-warning-foreground ml-2">incomplete</span>}</td><td className="py-cell text-right">{money(c.total, c.currency)}</td></tr>
             <tr><td className="py-1 text-muted-foreground text-xs">Per delivered unit</td><td className="py-1 text-right text-xs">{money(c.costPerUnit, c.currency)}</td></tr>
           </tbody>
         </table>
@@ -495,7 +495,7 @@ function CostView({ r }: { r: any }) {
         <table className="w-full text-sm">
           <thead className="table-head"><tr className="text-left"><th className="pb-2">Stage</th><th className="pb-2 text-right">Labour</th><th className="pb-2 text-right">Material</th></tr></thead>
           <tbody className="divide-y divide-border">
-            {c.byStage.map((s: any) => <tr key={s.key}><td className="py-2">{s.name}</td><td className="py-2 text-right">{money(s.labor, c.currency)}</td><td className="py-2 text-right">{money(s.material, c.currency)}</td></tr>)}
+            {c.byStage.map((s: any) => <tr key={s.key}><td className="py-cell">{s.name}</td><td className="py-cell text-right">{money(s.labor, c.currency)}</td><td className="py-cell text-right">{money(s.material, c.currency)}</td></tr>)}
           </tbody>
         </table>
       </Section>
@@ -523,13 +523,13 @@ function QuoteCard({ q }: { q: any }) {
               <div key={k} className="rounded-lg border border-border px-3 py-2">
                 <p className="text-xs text-muted-foreground">{k}</p>
                 <p className={cn('font-semibold', k === 'Margin' && q.belowCost ? 'text-danger-foreground' : 'text-foreground')}>{v}</p>
-                <p className="text-[11px] text-muted-foreground">{sub}</p>
+                <p className="text-xs text-muted-foreground">{sub}</p>
               </div>
             ))}
           </div>
           {q.belowCost && <p className="text-xs text-danger-foreground bg-danger-subtle rounded-md px-3 py-2 mt-3">The selling price is below the estimated cost — this quote makes a loss.</p>}
           {q.reason && !q.belowCost && <p className="text-xs text-warning-foreground bg-warning-subtle rounded-md px-3 py-2 mt-3">{q.reason}</p>}
-          <p className="text-[11px] text-muted-foreground mt-2">{q.validUntil ? `Valid until ${q.validUntil}. ` : ''}A planning quote only — not an order, invoice or accounting entry.</p>
+          <p className="text-xs text-muted-foreground mt-2">{q.validUntil ? `Valid until ${q.validUntil}. ` : ''}A planning quote only — not an order, invoice or accounting entry.</p>
         </>
       )}
     </Section>
@@ -560,8 +560,8 @@ function AssumptionsView({ run }: { run: any }) {
             Floor Plan: {lay.hasLayout ? `drawn in ${lay.layoutUnit}` : 'none'}; receiving {fmt(lay.receivingAreaM2)} m², dispatch {fmt(lay.dispatchAreaM2)} m², staging {fmt(lay.stagingAreaM2)} m², work {fmt(lay.workAreaM2)} m².
           </p>
         )}
-        <p className="text-[11px] font-mono text-muted-foreground break-all">Input hash {run.inputHash}</p>
-        <p className="text-[11px] text-muted-foreground mt-1">Flags: {r.flags.map((f: string) => FLAG[f] ?? f).join(', ') || 'none'}</p>
+        <p className="text-xs font-mono text-muted-foreground break-all">Input hash {run.inputHash}</p>
+        <p className="text-xs text-muted-foreground mt-1">Flags: {r.flags.map((f: string) => FLAG[f] ?? f).join(', ') || 'none'}</p>
       </Section>
     </div>
   );

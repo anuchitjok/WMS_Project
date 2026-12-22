@@ -305,7 +305,7 @@ function RackDetails({ warehouse, onBack }: { warehouse: WarehouseSpaceSummary; 
                     <td className={td}>
                       <span className="font-medium text-foreground">{r.rackCode}</span>
                       {r.zone && <span className="ml-1.5 text-xs text-muted-foreground">{r.zone}</span>}
-                      {gap && <span className="ml-2 rounded bg-muted px-1.5 py-0.5 text-[11px] text-muted-foreground" title={gap.hint}>{gap.chip}</span>}
+                      {gap && <span className="ml-2 rounded bg-muted px-1.5 py-0.5 text-xs text-muted-foreground" title={gap.hint}>{gap.chip}</span>}
                     </td>
                     <td className={tdR}>
                       {r.rackSizeM2 != null ? area(r.rackSizeM2)

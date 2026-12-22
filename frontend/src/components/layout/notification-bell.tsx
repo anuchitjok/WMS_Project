@@ -303,7 +303,7 @@ export function NotificationBell() {
                       <p className="text-xs text-muted-foreground mt-0.5 line-clamp-2 break-words">
                         {n.message}
                       </p>
-                      <p className="text-[10px] text-muted-foreground mt-1 tabular-nums">
+                      <p className="text-xs text-muted-foreground mt-1 tabular-nums">
                         {fmt.dateTime(n.createdAt)}
                       </p>
                     </div>
@@ -356,7 +356,7 @@ export function NotificationBell() {
         <Bell className="h-5 w-5 text-muted-foreground" />
         {unread > 0 && (
           <span
-            className="absolute top-1 right-1 h-4 min-w-4 rounded-full bg-destructive text-[10px] text-white flex items-center justify-center font-bold px-0.5 tabular-nums"
+            className="absolute top-1 right-1 h-4 min-w-4 rounded-full bg-destructive text-xs text-white flex items-center justify-center font-bold px-0.5 tabular-nums"
             aria-hidden="true"
           >
             {unread > 9 ? '9+' : unread}

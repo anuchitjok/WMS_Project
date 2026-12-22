@@ -41,7 +41,7 @@ export default function SetupChecklistPage() {
   useEffect(() => { load(); }, [load]);
 
   return (
-    <div className="p-6 space-y-5 max-w-4xl">
+    <div className="p-4 sm:p-6 space-y-5 max-w-4xl">
       <PageHeader
         title={S.title}
         subtitle={S.subtitle}
@@ -77,7 +77,7 @@ export default function SetupChecklistPage() {
                 <div className="flex-1 min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
                     <h3 className="text-sm font-semibold text-foreground">{stepTitle(s.key, s.title)}</h3>
-                    <span className={cn('rounded-md px-2 py-0.5 text-[11px] font-medium ring-1', STATUS_CLS[s.status])} data-status={s.status}>
+                    <span className={cn('rounded-md px-2 py-0.5 text-xs font-medium ring-1', STATUS_CLS[s.status])} data-status={s.status}>
                       {S.status[s.status]}
                     </span>
                   </div>

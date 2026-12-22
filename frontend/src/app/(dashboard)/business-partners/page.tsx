@@ -129,19 +129,19 @@ function BrandTab() {
             <SortableTh sortKey="contact" sort={sort} onSort={toggleSort} className="px-4 py-3">{B.cols.contact}</SortableTh>
             <SortableTh sortKey="products" sort={sort} onSort={toggleSort} align="center" className="px-4 py-3">{B.cols.products}</SortableTh>
             <SortableTh sortKey="status" sort={sort} onSort={toggleSort} className="px-4 py-3">{B.cols.status}</SortableTh>
-            <th className="text-left px-4 py-3">{B.cols.actions}</th>
+            <th className="text-left px-4 py-cell">{B.cols.actions}</th>
           </tr></thead>
           <tbody className="divide-y divide-border">
-            {loading ? [...Array(4)].map((_, i) => <tr key={i}>{[...Array(6)].map((_, j) => <td key={j} className="px-4 py-3"><Skeleton className="h-4" /></td>)}</tr>)
+            {loading ? [...Array(4)].map((_, i) => <tr key={i}>{[...Array(6)].map((_, j) => <td key={j} className="px-4 py-cell"><Skeleton className="h-4" /></td>)}</tr>)
               : rows.length === 0 ? <tr><td colSpan={6} className="px-4 py-10 text-center text-muted-foreground">{B.brand.empty}</td></tr>
               : sortedRows.map((b: any) => (
                 <tr key={b.id} className="hover:bg-muted">
-                  <td className="px-4 py-3 font-mono text-xs font-bold text-primary">{b.code}</td>
-                  <td className="px-4 py-3 font-medium text-foreground">{b.name}</td>
-                  <td className="px-4 py-3 text-muted-foreground">{b.contact || '—'}</td>
-                  <td className="px-4 py-3 text-center tabular-nums text-foreground-secondary">{b._count?.products ?? 0}</td>
-                  <td className="px-4 py-3"><Badge variant="outline" className={cn('rounded-full', b.isActive ? 'bg-accent text-primary' : 'bg-muted text-muted-foreground')}>{b.isActive ? B.active : B.inactive}</Badge></td>
-                  <td className="px-4 py-3">
+                  <td className="px-4 py-cell font-mono text-xs font-bold text-primary">{b.code}</td>
+                  <td className="px-4 py-cell font-medium text-foreground">{b.name}</td>
+                  <td className="px-4 py-cell text-muted-foreground">{b.contact || '—'}</td>
+                  <td className="px-4 py-cell text-center tabular-nums text-foreground-secondary">{b._count?.products ?? 0}</td>
+                  <td className="px-4 py-cell"><Badge variant="outline" className={cn('rounded-full', b.isActive ? 'bg-accent text-primary' : 'bg-muted text-muted-foreground')}>{b.isActive ? B.active : B.inactive}</Badge></td>
+                  <td className="px-4 py-cell">
                     <div className="flex gap-1">
                       <Button size="sm" variant="outline" className="h-7 w-7 p-0" title={B.edit} aria-label={B.edit} onClick={() => { setEdit({ ...b }); setEditBaseline({ ...b }); }}><Pencil className="h-3.5 w-3.5" /></Button>
                       <Button size="sm" variant="outline" className="h-7 w-7 p-0" title={b.isActive ? B.deactivate : B.activate} aria-label={b.isActive ? B.deactivate : B.activate} onClick={() => toggle(b)}><Power className="h-3.5 w-3.5" /></Button>
@@ -260,26 +260,26 @@ function FamilyTab() {
       <div className="bg-card rounded-xl border border-border shadow-sm overflow-x-auto">
         <table className="w-full text-sm">
           <thead className="table-head"><tr className="border-b border-border">
-            <th className="text-left px-4 py-3">{B.cols.code}</th>
-            <th className="text-left px-4 py-3">{B.cols.name}</th>
-            <th className="text-left px-4 py-3">{F.parent}</th>
-            <th className="text-center px-4 py-3">{B.cols.products}</th>
-            <th className="text-center px-4 py-3">{F.subGroups}</th>
-            <th className="text-left px-4 py-3">{B.cols.status}</th>
-            <th className="text-left px-4 py-3">{B.cols.actions}</th>
+            <th className="text-left px-4 py-cell">{B.cols.code}</th>
+            <th className="text-left px-4 py-cell">{B.cols.name}</th>
+            <th className="text-left px-4 py-cell">{F.parent}</th>
+            <th className="text-center px-4 py-cell">{B.cols.products}</th>
+            <th className="text-center px-4 py-cell">{F.subGroups}</th>
+            <th className="text-left px-4 py-cell">{B.cols.status}</th>
+            <th className="text-left px-4 py-cell">{B.cols.actions}</th>
           </tr></thead>
           <tbody className="divide-y divide-border">
-            {loading ? [...Array(4)].map((_, i) => <tr key={i}>{[...Array(7)].map((_, j) => <td key={j} className="px-4 py-3"><Skeleton className="h-4" /></td>)}</tr>)
+            {loading ? [...Array(4)].map((_, i) => <tr key={i}>{[...Array(7)].map((_, j) => <td key={j} className="px-4 py-cell"><Skeleton className="h-4" /></td>)}</tr>)
               : rows.length === 0 ? <tr><td colSpan={7} className="px-4 py-10 text-center text-muted-foreground">{F.empty}</td></tr>
               : rows.map((f) => (
                 <tr key={f.id} className="hover:bg-muted">
-                  <td className="px-4 py-3 font-mono text-xs font-bold text-primary">{f.code}</td>
-                  <td className="px-4 py-3 font-medium text-foreground">{f.name}</td>
-                  <td className="px-4 py-3 text-muted-foreground">{f.parent ? `${f.parent.code} · ${f.parent.name}` : '—'}</td>
-                  <td className="px-4 py-3 text-center tabular-nums text-foreground-secondary">{f._count?.products ?? 0}</td>
-                  <td className="px-4 py-3 text-center tabular-nums text-foreground-secondary">{f._count?.children ?? 0}</td>
-                  <td className="px-4 py-3"><Badge variant="outline" className={cn('rounded-full', f.isActive ? 'bg-accent text-primary' : 'bg-muted text-muted-foreground')}>{f.isActive ? B.active : B.inactive}</Badge></td>
-                  <td className="px-4 py-3">
+                  <td className="px-4 py-cell font-mono text-xs font-bold text-primary">{f.code}</td>
+                  <td className="px-4 py-cell font-medium text-foreground">{f.name}</td>
+                  <td className="px-4 py-cell text-muted-foreground">{f.parent ? `${f.parent.code} · ${f.parent.name}` : '—'}</td>
+                  <td className="px-4 py-cell text-center tabular-nums text-foreground-secondary">{f._count?.products ?? 0}</td>
+                  <td className="px-4 py-cell text-center tabular-nums text-foreground-secondary">{f._count?.children ?? 0}</td>
+                  <td className="px-4 py-cell"><Badge variant="outline" className={cn('rounded-full', f.isActive ? 'bg-accent text-primary' : 'bg-muted text-muted-foreground')}>{f.isActive ? B.active : B.inactive}</Badge></td>
+                  <td className="px-4 py-cell">
                     <div className="flex gap-1">
                       <Button size="sm" variant="outline" className="h-7 w-7 p-0" title={B.edit} aria-label={B.edit} onClick={() => { setEdit({ ...f }); setEditBaseline({ ...f }); }}><Pencil className="h-3.5 w-3.5" /></Button>
                       <Button size="sm" variant="outline" className="h-7 w-7 p-0" title={f.isActive ? B.deactivate : B.activate} aria-label={f.isActive ? B.deactivate : B.activate} onClick={() => toggle(f)}><Power className="h-3.5 w-3.5" /></Button>
@@ -381,26 +381,26 @@ function VendorTab() {
       <div className="bg-card rounded-xl border border-border shadow-sm overflow-x-auto">
         <table className="w-full text-sm">
           <thead className="table-head"><tr className="border-b border-border">
-            <th className="text-left px-4 py-3">{B.cols.code}</th>
-            <th className="text-left px-4 py-3">{B.cols.name}</th>
-            <th className="text-left px-4 py-3">{B.cols.contact}</th>
-            <th className="text-left px-4 py-3">{B.cols.email}</th>
-            <th className="text-center px-4 py-3">{B.cols.rtvCases}</th>
-            <th className="text-left px-4 py-3">{B.cols.status}</th>
-            <th className="text-left px-4 py-3">{B.cols.actions}</th>
+            <th className="text-left px-4 py-cell">{B.cols.code}</th>
+            <th className="text-left px-4 py-cell">{B.cols.name}</th>
+            <th className="text-left px-4 py-cell">{B.cols.contact}</th>
+            <th className="text-left px-4 py-cell">{B.cols.email}</th>
+            <th className="text-center px-4 py-cell">{B.cols.rtvCases}</th>
+            <th className="text-left px-4 py-cell">{B.cols.status}</th>
+            <th className="text-left px-4 py-cell">{B.cols.actions}</th>
           </tr></thead>
           <tbody className="divide-y divide-border">
-            {loading ? [...Array(4)].map((_, i) => <tr key={i}>{[...Array(7)].map((_, j) => <td key={j} className="px-4 py-3"><Skeleton className="h-4" /></td>)}</tr>)
+            {loading ? [...Array(4)].map((_, i) => <tr key={i}>{[...Array(7)].map((_, j) => <td key={j} className="px-4 py-cell"><Skeleton className="h-4" /></td>)}</tr>)
               : rows.length === 0 ? <tr><td colSpan={7} className="px-4 py-10 text-center text-muted-foreground">{B.vendor.empty}</td></tr>
               : rows.map((v) => (
                 <tr key={v.id} className="hover:bg-muted">
-                  <td className="px-4 py-3 font-mono text-xs font-bold text-primary">{v.code}</td>
-                  <td className="px-4 py-3 font-medium text-foreground">{v.name}</td>
-                  <td className="px-4 py-3 text-muted-foreground">{v.contact || '—'}</td>
-                  <td className="px-4 py-3 text-muted-foreground">{v.email || '—'}</td>
-                  <td className="px-4 py-3 text-center tabular-nums text-foreground-secondary">{v._count?.rtvCases ?? 0}</td>
-                  <td className="px-4 py-3"><Badge variant="outline" className={cn('rounded-full', v.isActive ? 'bg-accent text-primary' : 'bg-muted text-muted-foreground')}>{v.isActive ? B.active : B.inactive}</Badge></td>
-                  <td className="px-4 py-3">
+                  <td className="px-4 py-cell font-mono text-xs font-bold text-primary">{v.code}</td>
+                  <td className="px-4 py-cell font-medium text-foreground">{v.name}</td>
+                  <td className="px-4 py-cell text-muted-foreground">{v.contact || '—'}</td>
+                  <td className="px-4 py-cell text-muted-foreground">{v.email || '—'}</td>
+                  <td className="px-4 py-cell text-center tabular-nums text-foreground-secondary">{v._count?.rtvCases ?? 0}</td>
+                  <td className="px-4 py-cell"><Badge variant="outline" className={cn('rounded-full', v.isActive ? 'bg-accent text-primary' : 'bg-muted text-muted-foreground')}>{v.isActive ? B.active : B.inactive}</Badge></td>
+                  <td className="px-4 py-cell">
                     <div className="flex gap-1">
                       <Button size="sm" variant="outline" className="h-7 w-7 p-0" title={B.edit} aria-label={B.edit} onClick={() => { setEdit({ ...v }); setEditBaseline({ ...v }); }}><Pencil className="h-3.5 w-3.5" /></Button>
                       <Button size="sm" variant="outline" className="h-7 w-7 p-0" title={v.isActive ? B.deactivate : B.activate} aria-label={v.isActive ? B.deactivate : B.activate} onClick={() => toggle(v)}><Power className="h-3.5 w-3.5" /></Button>
@@ -455,41 +455,41 @@ function RollupTab() {
       <div className="bg-card rounded-xl border border-border shadow-sm overflow-x-auto">
         <table className="w-full text-sm">
           <thead className="table-head"><tr className="border-b border-border">
-            <th className="text-left px-4 py-3">{B.cols.brand}</th>
-            <th className="text-center px-4 py-3">{B.cols.skus}</th>
-            <th className="text-center px-4 py-3">{B.cols.totalQty}</th>
-            <th className="text-center px-4 py-3">{B.cols.available}</th>
-            <th className="text-center px-4 py-3">{B.cols.reserved}</th>
-            <th className="text-center px-4 py-3">{B.cols.rtvPending}</th>
-            <th className="text-right px-4 py-3">{B.cols.value}</th>
+            <th className="text-left px-4 py-cell">{B.cols.brand}</th>
+            <th className="text-center px-4 py-cell">{B.cols.skus}</th>
+            <th className="text-center px-4 py-cell">{B.cols.totalQty}</th>
+            <th className="text-center px-4 py-cell">{B.cols.available}</th>
+            <th className="text-center px-4 py-cell">{B.cols.reserved}</th>
+            <th className="text-center px-4 py-cell">{B.cols.rtvPending}</th>
+            <th className="text-right px-4 py-cell">{B.cols.value}</th>
           </tr></thead>
           <tbody className="divide-y divide-border">
-            {loading ? [...Array(4)].map((_, i) => <tr key={i}>{[...Array(7)].map((_, j) => <td key={j} className="px-4 py-3"><Skeleton className="h-4" /></td>)}</tr>)
+            {loading ? [...Array(4)].map((_, i) => <tr key={i}>{[...Array(7)].map((_, j) => <td key={j} className="px-4 py-cell"><Skeleton className="h-4" /></td>)}</tr>)
               : rows.length === 0 ? <tr><td colSpan={7} className="px-4 py-10 text-center text-muted-foreground">{B.rollup.empty}</td></tr>
               : rows.map((r) => (
                 <tr key={r.brandId || r.code} className="hover:bg-muted">
-                  <td className="px-4 py-3">
+                  <td className="px-4 py-cell">
                     <span className="font-medium text-foreground">{r.name}</span>
-                    {!r.isActive && <Badge variant="outline" className="ml-2 bg-muted text-muted-foreground text-[11px]">{B.inactiveTag}</Badge>}
+                    {!r.isActive && <Badge variant="outline" className="ml-2 bg-muted text-muted-foreground text-xs">{B.inactiveTag}</Badge>}
                   </td>
-                  <td className="px-4 py-3 text-center tabular-nums">{fmt.number(r.skuCount)}</td>
-                  <td className="px-4 py-3 text-center tabular-nums font-medium">{fmt.number(r.totalQty)}</td>
-                  <td className="px-4 py-3 text-center tabular-nums text-primary">{fmt.number(r.available)}</td>
-                  <td className="px-4 py-3 text-center tabular-nums text-foreground-secondary">{fmt.number(r.reserved)}</td>
-                  <td className="px-4 py-3 text-center tabular-nums text-warning-foreground">{fmt.number(r.rtvPending)}</td>
-                  <td className="px-4 py-3 text-right tabular-nums font-medium">{fmt.currency(r.inventoryValue)}</td>
+                  <td className="px-4 py-cell text-center tabular-nums">{fmt.number(r.skuCount)}</td>
+                  <td className="px-4 py-cell text-center tabular-nums font-medium">{fmt.number(r.totalQty)}</td>
+                  <td className="px-4 py-cell text-center tabular-nums text-primary">{fmt.number(r.available)}</td>
+                  <td className="px-4 py-cell text-center tabular-nums text-foreground-secondary">{fmt.number(r.reserved)}</td>
+                  <td className="px-4 py-cell text-center tabular-nums text-warning-foreground">{fmt.number(r.rtvPending)}</td>
+                  <td className="px-4 py-cell text-right tabular-nums font-medium">{fmt.currency(r.inventoryValue)}</td>
                 </tr>
               ))}
           </tbody>
           {!loading && rows.length > 0 && (
             <tfoot><tr className="border-t-2 border-border bg-background font-semibold">
-              <td className="px-4 py-3 text-foreground-secondary">{B.total}</td>
-              <td className="px-4 py-3 text-center tabular-nums">{fmt.number(totals.skuCount)}</td>
-              <td className="px-4 py-3 text-center tabular-nums">{fmt.number(totals.totalQty)}</td>
-              <td className="px-4 py-3 text-center tabular-nums text-primary">{fmt.number(totals.available)}</td>
-              <td className="px-4 py-3 text-center tabular-nums text-foreground-secondary">{fmt.number(totals.reserved)}</td>
-              <td className="px-4 py-3 text-center tabular-nums text-warning-foreground">{fmt.number(totals.rtvPending)}</td>
-              <td className="px-4 py-3 text-right tabular-nums">{fmt.currency(totals.inventoryValue)}</td>
+              <td className="px-4 py-cell text-foreground-secondary">{B.total}</td>
+              <td className="px-4 py-cell text-center tabular-nums">{fmt.number(totals.skuCount)}</td>
+              <td className="px-4 py-cell text-center tabular-nums">{fmt.number(totals.totalQty)}</td>
+              <td className="px-4 py-cell text-center tabular-nums text-primary">{fmt.number(totals.available)}</td>
+              <td className="px-4 py-cell text-center tabular-nums text-foreground-secondary">{fmt.number(totals.reserved)}</td>
+              <td className="px-4 py-cell text-center tabular-nums text-warning-foreground">{fmt.number(totals.rtvPending)}</td>
+              <td className="px-4 py-cell text-right tabular-nums">{fmt.currency(totals.inventoryValue)}</td>
             </tr></tfoot>
           )}
         </table>

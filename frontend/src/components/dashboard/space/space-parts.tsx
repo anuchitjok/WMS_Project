@@ -282,34 +282,34 @@ export function OfferableSpace({ rows, canOpenSimulator }: { rows: WarehouseSpac
           <table className="w-full min-w-[420px] text-sm">
             <thead className="table-head">
               <tr className="text-left">
-                <th className="px-3 py-2">{M.warehouse}</th>
-                <th className="px-3 py-2 text-right">{M.freeArea}</th>
-                <th className="px-3 py-2 text-right">{M.emptySlots}</th>
-                <th className="px-3 py-2 text-right">{M.used}</th>
+                <th className="px-3 py-cell">{M.warehouse}</th>
+                <th className="px-3 py-cell text-right">{M.freeArea}</th>
+                <th className="px-3 py-cell text-right">{M.emptySlots}</th>
+                <th className="px-3 py-cell text-right">{M.used}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
               {sorted.map((w) => (
                 <tr key={w.warehouseId}>
-                  <td className="max-w-[200px] px-3 py-2">
+                  <td className="max-w-[200px] px-3 py-cell">
                     <p className="truncate font-medium text-foreground">{w.code}</p>
                     <p className="truncate text-xs text-muted-foreground">{w.name}</p>
                   </td>
-                  <td className="px-3 py-2 text-right tabular-nums text-foreground">
+                  <td className="px-3 py-cell text-right tabular-nums text-foreground">
                     {w.freeAreaM2 == null ? <span className="text-xs text-muted-foreground">{M.noSize}</span> : fmt.number(w.freeAreaM2, 1)}
                   </td>
-                  <td className="px-3 py-2 text-right tabular-nums text-foreground">{fmt.number(w.slots.empty)}</td>
-                  <td className="px-3 py-2 text-right tabular-nums text-foreground-secondary">{pct(w.usedAreaPct)}</td>
+                  <td className="px-3 py-cell text-right tabular-nums text-foreground">{fmt.number(w.slots.empty)}</td>
+                  <td className="px-3 py-cell text-right tabular-nums text-foreground-secondary">{pct(w.usedAreaPct)}</td>
                 </tr>
               ))}
             </tbody>
             {rows.length > 1 && (
               <tfoot>
                 <tr className="border-t border-border font-semibold text-foreground">
-                  <td className="px-3 py-2">{M.total}</td>
-                  <td className="px-3 py-2 text-right tabular-nums">{fmt.number(totalFree, 1)}</td>
-                  <td className="px-3 py-2 text-right tabular-nums">{fmt.number(totalEmpty)}</td>
-                  <td className="px-3 py-2" />
+                  <td className="px-3 py-cell">{M.total}</td>
+                  <td className="px-3 py-cell text-right tabular-nums">{fmt.number(totalFree, 1)}</td>
+                  <td className="px-3 py-cell text-right tabular-nums">{fmt.number(totalEmpty)}</td>
+                  <td className="px-3 py-cell" />
                 </tr>
               </tfoot>
             )}

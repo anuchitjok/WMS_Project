@@ -76,7 +76,7 @@ export default function AuditPage() {
   }
 
   return (
-    <div className="p-6 space-y-5">
+    <div className="p-4 sm:p-6 space-y-5">
       <PageHeader title="Audit Trail" subtitle="Every recorded action — who did what, and when" icon={ScrollText} />
 
       <div role="tablist" className="inline-flex rounded-lg border border-border bg-card p-1 text-sm">
@@ -143,37 +143,39 @@ export default function AuditPage() {
         <div className="flex items-center justify-between px-4 py-3 border-b border-border">
           <span className="text-sm text-muted-foreground">{loading ? 'Loading…' : `${total} record${total === 1 ? '' : 's'}`}</span>
         </div>
+        <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead className="table-head">
             <tr className="border-b border-border">
-              <th className="text-left px-4 py-3">Action</th>
-              <th className="text-left px-4 py-3">User</th>
-              <th className="text-left px-4 py-3">Entity</th>
-              <th className="text-left px-4 py-3">Detail</th>
-              <th className="text-left px-4 py-3">Time</th>
+              <th className="text-left px-4 py-cell">Action</th>
+              <th className="text-left px-4 py-cell">User</th>
+              <th className="text-left px-4 py-cell">Entity</th>
+              <th className="text-left px-4 py-cell">Detail</th>
+              <th className="text-left px-4 py-cell">Time</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
             {loading ? (
               [...Array(8)].map((_, i) => (
-                <tr key={i}>{[...Array(5)].map((_, j) => <td key={j} className="px-4 py-3"><Skeleton className="h-4" /></td>)}</tr>
+                <tr key={i}>{[...Array(5)].map((_, j) => <td key={j} className="px-4 py-cell"><Skeleton className="h-4" /></td>)}</tr>
               ))
             ) : logs.length === 0 ? (
               <tr><td colSpan={5} className="px-4 py-10 text-center text-muted-foreground">No audit records match these filters</td></tr>
             ) : logs.map((log) => (
               <tr key={log.id} className="hover:bg-muted">
                 <td className={`px-4 py-3 font-medium ${actionTone(log.action)}`}>{humanAction(log.action)}</td>
-                <td className="px-4 py-3 text-foreground-secondary">{log.user?.fullName ?? 'System'}</td>
-                <td className="px-4 py-3 text-sm text-muted-foreground">{log.entityType ?? '—'}</td>
-                <td className="px-4 py-3 text-sm text-foreground-secondary max-w-md">
+                <td className="px-4 py-cell text-foreground-secondary">{log.user?.fullName ?? 'System'}</td>
+                <td className="px-4 py-cell text-sm text-muted-foreground">{log.entityType ?? '—'}</td>
+                <td className="px-4 py-cell text-sm text-foreground-secondary max-w-md">
                   <p className="truncate" title={log.detail ?? ''}>{log.detail ?? '—'}</p>
                   <ChangesList changes={log.changes} />
                 </td>
-                <td className="px-4 py-3 text-sm text-muted-foreground whitespace-nowrap">{formatDate(log.createdAt)}</td>
+                <td className="px-4 py-cell text-sm text-muted-foreground whitespace-nowrap">{formatDate(log.createdAt)}</td>
               </tr>
             ))}
           </tbody>
         </table>
+        </div>
         {totalPages > 1 && (
           <div className="flex items-center justify-between px-4 py-3 border-t border-border">
             <span className="text-sm text-muted-foreground">Page {page} of {totalPages}</span>

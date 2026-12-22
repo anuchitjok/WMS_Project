@@ -220,9 +220,9 @@ export function InspectionWorkspace({ gr, onSubmit, onClose, busy }: InspectionW
               <div className="bg-accent border-b border-success-border px-4 py-3">
                 <div className="flex items-center gap-1.5 mb-2">
                   <ShieldCheck className="h-3.5 w-3.5 text-primary" />
-                  <span className="text-[10px] font-bold text-primary uppercase tracking-wide">{I.productMaster}</span>
+                  <span className="text-xs font-bold text-primary uppercase tracking-wide">{I.productMaster}</span>
                   {items.length > 1 && (
-                    <span className="ml-auto text-[10px] text-primary font-medium">{t(I.itemOf, { n: idx + 1, total: items.length })}</span>
+                    <span className="ml-auto text-xs text-primary font-medium">{t(I.itemOf, { n: idx + 1, total: items.length })}</span>
                   )}
                 </div>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-x-6 gap-y-1.5">
@@ -372,7 +372,7 @@ export function InspectionWorkspace({ gr, onSubmit, onClose, busy }: InspectionW
 function PF({ label, value, mono = false }: { label: string; value?: string | null; mono?: boolean }) {
   return (
     <div className="min-w-0">
-      <p className="text-[9px] uppercase tracking-wide text-primary font-bold">{label}</p>
+      <p className="text-xs uppercase tracking-wide text-primary font-bold">{label}</p>
       <p className={cn('text-xs text-foreground truncate', mono && 'font-mono', !value && 'text-muted-foreground italic')}>
         {value || '—'}
       </p>
@@ -383,7 +383,7 @@ function PF({ label, value, mono = false }: { label: string; value?: string | nu
 function ControlBadge({ active, label }: { active?: boolean; label: string }) {
   return (
     <span className={cn(
-      'inline-flex items-center gap-1 text-[9px] px-1.5 py-0.5 rounded-full font-semibold border',
+      'inline-flex items-center gap-1 text-xs px-1.5 py-0.5 rounded-full font-semibold border',
       active
         ? 'bg-accent text-primary border-success-border'
         : 'bg-muted text-muted-foreground border-border',

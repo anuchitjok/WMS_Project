@@ -75,8 +75,8 @@ export function StatusLegend({ data, stats }: { data: SmartWarehouseData | null;
           )}
         </div>
       </div>
-      <span className="ml-auto hidden text-[11px] text-muted-foreground md:inline">{L.hints}</span>
-      {stats && <span className="text-[11px] tabular-nums text-muted-foreground">{stats}</span>}
+      <span className="ml-auto hidden text-xs text-muted-foreground md:inline">{L.hints}</span>
+      {stats && <span className="text-xs tabular-nums text-muted-foreground">{stats}</span>}
     </div>
   );
 }

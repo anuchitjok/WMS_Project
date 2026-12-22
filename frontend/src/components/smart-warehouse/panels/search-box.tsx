@@ -75,14 +75,14 @@ export function SearchBox({ index, warehouseId, onPick }: {
                     <span className="block truncate font-mono text-xs font-medium text-foreground">{h.title}</span>
                     {h.detail && <span className="block truncate text-xs text-muted-foreground">{h.detail}</span>}
                   </span>
-                  <span className="shrink-0 rounded bg-muted px-1.5 py-0.5 text-[10px] text-muted-foreground">
+                  <span className="shrink-0 rounded bg-muted px-1.5 py-0.5 text-xs text-muted-foreground">
                     {h.kind === 'rack' ? T.kindRack : T.kindSlot} · {fieldLabel[h.field]}
                   </span>
-                  {h.warehouseId !== warehouseId && <span className="shrink-0 text-[10px] font-medium text-muted-foreground">{h.warehouseId}</span>}
+                  {h.warehouseId !== warehouseId && <span className="shrink-0 text-xs font-medium text-muted-foreground">{h.warehouseId}</span>}
                 </button>
               ))}
               {res.total > res.hits.length && (
-                <p className="border-t border-border px-3 py-1.5 text-[11px] text-muted-foreground">{t(T.showing, { shown: res.hits.length, total: res.total })}</p>
+                <p className="border-t border-border px-3 py-1.5 text-xs text-muted-foreground">{t(T.showing, { shown: res.hits.length, total: res.total })}</p>
               )}
             </>
           )}

@@ -117,8 +117,8 @@ function RackRow({ rack, slots, expanded, onToggle, onSelectSlot, selectedSlotId
                       hit && selectedSlotId !== s.id && 'ring-2 ring-warning ring-offset-1',
                     )}
                   >
-                    <span className="text-[11px] font-semibold leading-tight font-mono">{shortCode(rack, s)}</span>
-                    <span className="text-[11px] leading-tight opacity-80 tabular-nums">
+                    <span className="text-xs font-semibold leading-tight font-mono">{shortCode(rack, s)}</span>
+                    <span className="text-xs leading-tight opacity-80 tabular-nums">
                       {st === 'blocked' ? <Ban className="h-3 w-3 inline" /> : `${slotItems(s)}/${s.capacity}`}
                     </span>
                   </button>

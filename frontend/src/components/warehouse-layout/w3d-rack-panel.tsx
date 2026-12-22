@@ -95,7 +95,7 @@ export function RackPanel({ rack, onClose, onZoom, onShowAll, onPickSlot }: {
             <div className="inline-grid gap-1" style={{ gridTemplateColumns: `1.5rem repeat(${columns}, minmax(1.25rem, 1fr))` }}>
               {Array.from({ length: levels }, (_, i) => levels - i).map((lv) => (
                 <Fragment key={lv}>
-                  <span className="self-center text-right text-[10px] tabular-nums text-muted-foreground">L{lv}</span>
+                  <span className="self-center text-right text-xs tabular-nums text-muted-foreground">L{lv}</span>
                   {Array.from({ length: columns }, (_, c) => c + 1).map((col) => {
                     const s = byPos.get(`${lv}-${col}`);
                     if (!s) return <span key={col} className="h-5 rounded-sm border border-dashed border-border" />;

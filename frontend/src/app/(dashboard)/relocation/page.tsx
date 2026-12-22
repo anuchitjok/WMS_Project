@@ -36,7 +36,7 @@ const fmtQty = (q: number) => Number(q).toLocaleString(undefined, { maximumFract
 
 export default function RelocationPage() {
   return (
-    <Suspense fallback={<div className="p-6"><Skeleton className="h-96 rounded-xl" /></div>}>
+    <Suspense fallback={<div className="p-4 sm:p-6"><Skeleton className="h-96 rounded-xl" /></div>}>
       <RelocationInner />
     </Suspense>
   );
@@ -78,7 +78,7 @@ function RelocationInner() {
   }, [params, canRequest, router]);
 
   return (
-    <div className="p-6 space-y-5">
+    <div className="p-4 sm:p-6 space-y-5">
       <PageHeader title={R.title} subtitle={R.subtitle} icon={ArrowRightLeft}
         action={canRequest && (
           <Button className="bg-primary hover:bg-primary-hover text-white" onClick={() => setCreate({})}>
@@ -102,8 +102,8 @@ function RelocationInner() {
             <tr>
               <SortableTh sortKey="ref" sort={sort} onSort={toggleSort} className="px-4 py-3">{R.col.ref}</SortableTh>
               <SortableTh sortKey="warehouse" sort={sort} onSort={toggleSort} className="px-4 py-3">{R.col.warehouse}</SortableTh>
-              <th className="px-4 py-3">{R.col.items}</th>
-              <th className="px-4 py-3">{R.col.route}</th>
+              <th className="px-4 py-cell">{R.col.items}</th>
+              <th className="px-4 py-cell">{R.col.route}</th>
               <SortableTh sortKey="status" sort={sort} onSort={toggleSort} className="px-4 py-3">{R.col.status}</SortableTh>
               <SortableTh sortKey="requestedBy" sort={sort} onSort={toggleSort} className="px-4 py-3">{R.col.requestedBy}</SortableTh>
               <SortableTh sortKey="created" sort={sort} onSort={toggleSort} className="px-4 py-3">{R.col.created}</SortableTh>
@@ -122,21 +122,21 @@ function RelocationInner() {
               const first = r.lines[0];
               return (
                 <tr key={r.id} className="cursor-pointer hover:bg-muted" onClick={() => setOpenId(r.id)} tabIndex={0} onKeyDown={keyActivate}>
-                  <td className="px-4 py-3 font-mono text-xs font-semibold text-info-foreground whitespace-nowrap">{r.refNumber}</td>
-                  <td className="px-4 py-3 whitespace-nowrap">{r.warehouse?.code}</td>
-                  <td className="px-4 py-3 whitespace-nowrap">
+                  <td className="px-4 py-cell font-mono text-xs font-semibold text-info-foreground whitespace-nowrap">{r.refNumber}</td>
+                  <td className="px-4 py-cell whitespace-nowrap">{r.warehouse?.code}</td>
+                  <td className="px-4 py-cell whitespace-nowrap">
                     <span className="font-mono text-xs">{first?.product?.code}</span> <span className="text-foreground-secondary">× {fmtQty(first?.quantity ?? 0)}</span>
                     {r.lines.length > 1 && <span className="ml-1 text-xs text-muted-foreground">{t(R.moreLines, { n: r.lines.length - 1 })}</span>}
                   </td>
-                  <td className="px-4 py-3 font-mono text-xs whitespace-nowrap">
+                  <td className="px-4 py-cell font-mono text-xs whitespace-nowrap">
                     {slotLabel(first?.fromSlot)} <ArrowRight className="inline h-3 w-3 text-muted-foreground" /> {slotLabel(first?.toSlot)}
                   </td>
-                  <td className="px-4 py-3">
+                  <td className="px-4 py-cell">
                     <span className={cn('inline-block whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-medium', STATUS_COLOR[r.status])}>{labelOf(m.status.relocation, r.status)}</span>
-                    <p className="mt-1 text-[11px] text-muted-foreground">{(R.stockNote as Record<string, string>)[r.status]}</p>
+                    <p className="mt-1 text-xs text-muted-foreground">{(R.stockNote as Record<string, string>)[r.status]}</p>
                   </td>
-                  <td className="px-4 py-3 text-foreground-secondary">{r.requestedBy?.fullName}</td>
-                  <td className="px-4 py-3 text-xs text-muted-foreground whitespace-nowrap">{formatDate(r.createdAt)}</td>
+                  <td className="px-4 py-cell text-foreground-secondary">{r.requestedBy?.fullName}</td>
+                  <td className="px-4 py-cell text-xs text-muted-foreground whitespace-nowrap">{formatDate(r.createdAt)}</td>
                 </tr>
               );
             })}
@@ -350,7 +350,7 @@ function CreateDialog({ initial, onClose, onDone }: { initial: { warehouseId?: s
                         trailing: t(F.pnStock, { qty: fmtQty(x.quantity), unit: x.unit ?? '', slots: x.slots }),
                       }))}
                     />
-                    <p className="text-[11px] text-muted-foreground">{F.productHint}</p>
+                    <p className="text-xs text-muted-foreground">{F.productHint}</p>
                   </>
                 ) : (
                   <>
@@ -364,7 +364,7 @@ function CreateDialog({ initial, onClose, onDone }: { initial: { warehouseId?: s
                       clearLabel={F.clear}
                       items={fromSlots.map((x) => ({ id: x.id, label: x.code, hint: x.rackCode }))}
                     />
-                    <p className="text-[11px] text-muted-foreground">{F.fromSlotHint}</p>
+                    <p className="text-xs text-muted-foreground">{F.fromSlotHint}</p>
                   </>
                 )}
 
@@ -426,7 +426,7 @@ function CreateDialog({ initial, onClose, onDone }: { initial: { warehouseId?: s
                       + `${o.piecesLeft === null ? F.slotPiecesOpen : t(F.slotPieces, { n: fmtQty(o.piecesLeft) })}`,
                   }))}
                 />
-                <p className="text-[11px] text-muted-foreground">
+                <p className="text-xs text-muted-foreground">
                   {!row ? F.destPickRow
                     : dest.state === 'loading' ? F.destLoading
                     : dest.state === 'ready' && options.length === 0 ? F.destNone
@@ -438,7 +438,7 @@ function CreateDialog({ initial, onClose, onDone }: { initial: { warehouseId?: s
                 <Input id="rl-qty" type="number" min={0} max={chosen?.max} step="any" value={qty} disabled={!row || !!row?.serialNumber}
                   onChange={(e) => setQty(e.target.value)} />
                 {chosen && (
-                  <p className="text-[11px] font-medium text-foreground-secondary">
+                  <p className="text-xs font-medium text-foreground-secondary">
                     {t(F.maxHere, { n: fmtQty(chosen.max) })} {row?.product?.unit ?? ''}
                   </p>
                 )}
@@ -570,18 +570,18 @@ function DetailDialog({ id, onClose, onChanged }: { id: string; onClose: () => v
             <div className="overflow-x-auto rounded-lg border border-border">
               <table className="w-full text-xs">
                 <thead className="table-head">
-                  <tr><th className="px-3 py-2">{D.product}</th><th className="px-3 py-2 text-right">{D.qty}</th><th className="px-3 py-2">{D.from}</th><th className="px-3 py-2">{D.to}</th></tr>
+                  <tr><th className="px-3 py-cell">{D.product}</th><th className="px-3 py-cell text-right">{D.qty}</th><th className="px-3 py-cell">{D.from}</th><th className="px-3 py-cell">{D.to}</th></tr>
                 </thead>
                 <tbody className="divide-y divide-border">
                   {r.lines.map((l: any) => (
                     <tr key={l.id}>
-                      <td className="px-3 py-2"><span className="font-mono font-semibold">{l.product?.code}</span> <span className="text-foreground-secondary">{l.product?.name}</span>
+                      <td className="px-3 py-cell"><span className="font-mono font-semibold">{l.product?.code}</span> <span className="text-foreground-secondary">{l.product?.name}</span>
                         {l.stockItem?.serialNumber && <span className="block text-muted-foreground">SN {l.stockItem.serialNumber}</span>}
                         {OPEN.includes(r.status) && l.stockItem?.slotId !== l.fromSlotId && <span className="block text-danger-foreground">{D.notInSource}</span>}
                       </td>
-                      <td className="px-3 py-2 text-right tabular-nums">{fmtQty(l.quantity)} {l.product?.unit}</td>
-                      <td className="px-3 py-2 font-mono">{slotLabel(l.fromSlot)}</td>
-                      <td className="px-3 py-2 font-mono">{slotLabel(l.toSlot)}</td>
+                      <td className="px-3 py-cell text-right tabular-nums">{fmtQty(l.quantity)} {l.product?.unit}</td>
+                      <td className="px-3 py-cell font-mono">{slotLabel(l.fromSlot)}</td>
+                      <td className="px-3 py-cell font-mono">{slotLabel(l.toSlot)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -597,10 +597,10 @@ function DetailDialog({ id, onClose, onChanged }: { id: string; onClose: () => v
                   <table className="w-full text-xs">
                     <thead className="table-head">
                       <tr>
-                        <th className="px-3 py-2">{D.destSlot}</th>
-                        <th className="px-3 py-2 text-right">{D.destAvailable}</th>
-                        <th className="px-3 py-2 text-right">{D.destIncoming}</th>
-                        <th className="px-3 py-2 text-right">{D.destRemaining}</th>
+                        <th className="px-3 py-cell">{D.destSlot}</th>
+                        <th className="px-3 py-cell text-right">{D.destAvailable}</th>
+                        <th className="px-3 py-cell text-right">{D.destIncoming}</th>
+                        <th className="px-3 py-cell text-right">{D.destRemaining}</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-border">
@@ -608,9 +608,9 @@ function DetailDialog({ id, onClose, onChanged }: { id: string; onClose: () => v
                         const tight = (d.placesLeft !== null && d.placesLeft < 0) || (d.piecesLeft !== null && d.piecesLeft < 0);
                         return (
                           <tr key={d.slotId}>
-                            <td className="px-3 py-2 font-mono">{d.slotCode}</td>
-                            <td className="px-3 py-2 text-right tabular-nums">{room(d.placesFree, d.piecesFree)}</td>
-                            <td className="px-3 py-2 text-right tabular-nums">{room(d.incomingPlaces, d.incomingPieces)}</td>
+                            <td className="px-3 py-cell font-mono">{d.slotCode}</td>
+                            <td className="px-3 py-cell text-right tabular-nums">{room(d.placesFree, d.piecesFree)}</td>
+                            <td className="px-3 py-cell text-right tabular-nums">{room(d.incomingPlaces, d.incomingPieces)}</td>
                             <td className={cn('px-3 py-2 text-right tabular-nums', tight && 'font-semibold text-warning-foreground')}>
                               {room(d.placesLeft, d.piecesLeft)}
                             </td>

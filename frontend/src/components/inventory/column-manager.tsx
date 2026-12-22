@@ -156,8 +156,8 @@ export function ColumnManagerButton({
           <div className="fixed inset-0 z-40" onClick={() => setOpen(false)}  role="button" tabIndex={0} onKeyDown={keyActivate}/>
           <div className="absolute right-0 top-full mt-2 z-50 w-64 bg-card border border-border rounded-xl shadow-lg p-2">
             <div className="flex items-center justify-between px-2 py-1 mb-1">
-              <p className="text-[10px] font-bold uppercase tracking-wide text-muted-foreground">Show / Reorder Columns</p>
-              <button type="button" onClick={prefs.reset} className="text-[10px] text-muted-foreground hover:text-primary inline-flex items-center gap-1">
+              <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">Show / Reorder Columns</p>
+              <button type="button" onClick={prefs.reset} className="text-xs text-muted-foreground hover:text-primary inline-flex items-center gap-1">
                 <RotateCcw className="w-3 h-3" /> Reset
               </button>
             </div>

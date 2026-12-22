@@ -225,7 +225,7 @@ function FilterSelect({ label, value, onChange, options, render, width = 'flex-[
   const container = useContext(PopupContainer);
   return (
     <div className={cn('min-w-0 rounded-xl border border-border bg-card px-3 pt-1.5 shadow-sm', width)}>
-      <p className="text-[11px] leading-none text-muted-foreground">{label}</p>
+      <p className="text-xs leading-none text-muted-foreground">{label}</p>
       <Select value={value} onValueChange={(v) => onChange((v as string) ?? ALL)}>
         <SelectTrigger aria-label={label} className="h-8 w-full border-0 bg-transparent px-0 text-sm font-medium shadow-none focus-visible:ring-0">
           <SelectValue>{(v: string) => render(v)}</SelectValue>

@@ -8,6 +8,8 @@ import { useAuthStore } from '@/store/auth.store';
 import { Sidebar } from '@/components/layout/sidebar';
 import { AppHeader } from '@/components/layout/app-header';
 import { CommandPalette } from '@/components/layout/command-palette';
+import { DensityControl } from '@/components/layout/density-control';
+import { useApplyStoredDensity } from '@/lib/density';
 import { cn } from '@/lib/utils';
 import { LanguageSwitcher } from '@/components/layout/language-switcher';
 import { useT } from '@/i18n';
@@ -19,6 +21,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const [mobileOpen, setMobileOpen] = useState(false);
   const { m } = useT();
+  useApplyStoredDensity();
 
   // Wait for React's hydration before enforcing the auth guard.
   //
@@ -89,6 +92,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             <Warehouse className="h-4 w-4 text-white" />
           </div>
           <span className="flex-1 font-bold">{m.common.appName}</span>
+          <DensityControl compact />
           <LanguageSwitcher compact />
           <NotificationBell />
         </header>

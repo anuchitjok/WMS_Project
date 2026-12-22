@@ -120,7 +120,7 @@ export function LinkSlotDialog({ open, object, warehouseId, takenSlotIds, onClos
                       : picked === c.id ? 'bg-accent text-primary' : 'hover:bg-muted')}>
                   <span className="font-mono font-semibold">{c.code}</span>
                   <span className="flex-1 truncate text-muted-foreground">{c.label}</span>
-                  {c.taken && <span className="text-[10px] uppercase tracking-wide">already drawn</span>}
+                  {c.taken && <span className="text-xs uppercase tracking-wide">already drawn</span>}
                 </button>
               ))}
             </div>

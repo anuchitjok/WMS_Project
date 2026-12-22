@@ -209,4 +209,17 @@ export const common = {
     required: 'This is required.',
     chooseOne: 'Choose one.',
   },
+  /** Interface density (design system §2.9). */
+  density: {
+    label: 'Interface density',
+    hint: 'How much fits on screen. Touch screens get the roomy setting automatically.',
+    auto: 'Automatic',
+    autoHint: 'Roomy on touch, standard on desktop',
+    compact: 'Compact',
+    compactHint: 'Most rows per screen',
+    standard: 'Standard',
+    standardHint: 'The default',
+    comfortable: 'Roomy',
+    comfortableHint: 'Largest targets, for gloves and tablets',
+  },
 };

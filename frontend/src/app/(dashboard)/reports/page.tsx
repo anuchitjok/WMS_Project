@@ -228,7 +228,7 @@ export default function ReportsPage() {
   }, []);
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="p-4 sm:p-6 space-y-6">
       <PageHeader title={RP.title} subtitle={RP.subtitle} icon={BarChart3} />
 
       <SummarySection />

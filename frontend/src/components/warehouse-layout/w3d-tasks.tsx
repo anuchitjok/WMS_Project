@@ -155,7 +155,7 @@ function TaskRow({ t, open, onToggle, locate, onGoSlot, stopOf }: {
             const stop = at ? stopOf?.get(at.slotId) : undefined;
             return (
               <li key={l.id} className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-sm">
-                <span className={cn('grid h-5 min-w-5 place-items-center rounded-full px-1 text-[11px] font-bold tabular-nums',
+                <span className={cn('grid h-5 min-w-5 place-items-center rounded-full px-1 text-xs font-bold tabular-nums',
                   left > 0 && at ? 'bg-info text-white' : 'bg-border text-foreground-secondary')}>{i + 1}</span>
                 <span className="font-mono text-xs text-foreground">{l.product?.code ?? '—'}</span>
                 <span className="text-xs tabular-nums text-foreground-secondary">{tr(T.qty, { got: Number(l.qtyPicked) || 0, req: Number(l.qtyRequested) || 0, unit: l.product?.unit ?? '' }).trim()}</span>
@@ -170,7 +170,7 @@ function TaskRow({ t, open, onToggle, locate, onGoSlot, stopOf }: {
                 )}
                 {l.selectedByApprover && left > 0 && <SelectedByApproverBadge />}
                 {stop && (stop.reachable ? (
-                  <span className="rounded-full bg-info-subtle px-2 py-0.5 text-[11px] font-semibold text-info-foreground">{tr(T.stop, { n: stop.order })}</span>
+                  <span className="rounded-full bg-info-subtle px-2 py-0.5 text-xs font-semibold text-info-foreground">{tr(T.stop, { n: stop.order })}</span>
                 ) : (
                   <span className="text-xs text-warning-foreground">{T.noAisle}</span>
                 ))}
@@ -207,7 +207,7 @@ function FlowStrip({ flow, stock, tasks }: { flow: Source<FlowFigures>; stock: S
             {s.src === 'loading' ? <Skeleton className="my-1 h-6 w-12" /> : s.src === 'ok'
               ? <p className="text-xl font-semibold tabular-nums text-foreground">{s.n.toLocaleString()}</p>
               : <p className="text-xl font-semibold text-muted-foreground" title={s.src === 'denied' ? T.noAccess : T.loadError}>—</p>}
-            <p className="truncate text-[11px] text-muted-foreground">{s.unit === 'rows' ? F.unitRows : F.unitTasks}</p>
+            <p className="truncate text-xs text-muted-foreground">{s.unit === 'rows' ? F.unitRows : F.unitTasks}</p>
           </>
         );
         return (

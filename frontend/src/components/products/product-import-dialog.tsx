@@ -137,7 +137,7 @@ export function ProductImportDialog({ open, onClose, onImported }: { open: boole
                       <thead className="table-head">
                         <tr>
                           {[D.col.row, D.col.sku, D.col.brand, D.col.description, D.col.result, D.col.messages].map((h) => (
-                            <th key={h} className="text-left px-3 py-2 whitespace-nowrap">{h}</th>
+                            <th key={h} className="text-left px-3 py-cell whitespace-nowrap">{h}</th>
                           ))}
                         </tr>
                       </thead>
@@ -146,14 +146,14 @@ export function ProductImportDialog({ open, onClose, onImported }: { open: boole
                           const res = rowResult(r);
                           return (
                             <tr key={r.rowNumber} className={res === 'ready' ? '' : res === 'skipped' ? 'bg-warning-subtle/50' : 'bg-danger-subtle/50'}>
-                              <td className="px-3 py-2 tabular-nums text-muted-foreground">{r.rowNumber}</td>
-                              <td className="px-3 py-2 font-mono text-xs whitespace-nowrap">{String(r.data.partNumber || r.data.code || '—')}</td>
-                              <td className="px-3 py-2 whitespace-nowrap">{String(r.data.brandCode || '—')}</td>
-                              <td className="px-3 py-2 max-w-[220px] truncate">{String(r.data.description || r.data.name || '—')}</td>
-                              <td className="px-3 py-2 whitespace-nowrap">
+                              <td className="px-3 py-cell tabular-nums text-muted-foreground">{r.rowNumber}</td>
+                              <td className="px-3 py-cell font-mono text-xs whitespace-nowrap">{String(r.data.partNumber || r.data.code || '—')}</td>
+                              <td className="px-3 py-cell whitespace-nowrap">{String(r.data.brandCode || '—')}</td>
+                              <td className="px-3 py-cell max-w-[220px] truncate">{String(r.data.description || r.data.name || '—')}</td>
+                              <td className="px-3 py-cell whitespace-nowrap">
                                 <span className={cn('rounded-full px-2 py-0.5 text-xs font-semibold', RESULT_PILL[res])}>{D.result[res]}</span>
                               </td>
-                              <td className="px-3 py-2 text-xs">
+                              <td className="px-3 py-cell text-xs">
                                 {r.errors.length > 0 && <span className={res === 'skipped' ? 'text-warning-foreground' : 'text-danger-foreground'}>{r.errors.join('; ')}</span>}
                                 {r.valid && r.notes?.length ? <span className="text-muted-foreground">{r.notes.join('; ')}</span> : null}
                               </td>

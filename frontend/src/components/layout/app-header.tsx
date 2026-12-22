@@ -9,6 +9,7 @@ import { CommandPaletteTrigger } from './command-palette';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { useAuthStore } from '@/store/auth.store';
 import { LanguageSwitcher } from './language-switcher';
+import { DensityControl } from './density-control';
 import { labelOf, useT } from '@/i18n';
 
 export function AppHeader() {
@@ -23,6 +24,7 @@ export function AppHeader() {
       <CommandPaletteTrigger className="w-full max-w-md" />
 
       <div className="ml-auto flex items-center gap-2">
+        <DensityControl />
         <LanguageSwitcher />
         <NotificationBell />
 

@@ -264,9 +264,9 @@ function WorkflowSummary({ inputs, stages, run, fresh, dirty, targetEnd }: { inp
       <div className="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-7 gap-3">
         {tiles.map((t) => (
           <div key={t.label} className="min-w-0">
-            <p className="text-[11px] text-muted-foreground">{t.label}</p>
+            <p className="text-xs text-muted-foreground">{t.label}</p>
             <p className={cn('text-sm font-semibold truncate', t.fromRun && old && ok ? 'text-muted-foreground' : t.tone ?? 'text-foreground')} title={t.fromRun && old && ok ? `From run #${run.runNumber}, before the latest changes` : undefined}>{t.value}</p>
-            {t.sub && <p className="text-[11px] text-muted-foreground truncate">{t.sub}</p>}
+            {t.sub && <p className="text-xs text-muted-foreground truncate">{t.sub}</p>}
           </div>
         ))}
       </div>
@@ -276,7 +276,7 @@ function WorkflowSummary({ inputs, stages, run, fresh, dirty, targetEnd }: { inp
 
 function Legend({ fresh, hasRun }: { fresh: boolean; hasRun: boolean }) {
   return (
-    <p className="text-[11px] text-muted-foreground mt-2 leading-relaxed">
+    <p className="text-xs text-muted-foreground mt-2 leading-relaxed">
       Green outline = selected · dashed amber = required input missing · amber = bottleneck · Estimate / Validated = source of the time standard.
       {hasRun && !fresh && ' Capacity and bottleneck are hidden until the calculation is run with the current inputs.'}
     </p>
@@ -383,7 +383,7 @@ function FlowDiagram({ stages, level, selected, onSelect, results, quantity, pla
     <div className="relative">
       <div className="absolute right-2 top-2 z-10 flex items-center gap-1 rounded-lg border border-border bg-card/95 p-0.5 shadow-sm">
         <Button size="icon-xs" variant="ghost" aria-label={m.common.a11y.zoomOut} onClick={() => setScale(scale - 0.1)}><Minus /></Button>
-        <span className="w-10 text-center text-[11px] tabular-nums text-muted-foreground" aria-live="polite">{Math.round(scale * 100)}%</span>
+        <span className="w-10 text-center text-xs tabular-nums text-muted-foreground" aria-live="polite">{Math.round(scale * 100)}%</span>
         <Button size="icon-xs" variant="ghost" aria-label={m.common.a11y.zoomIn} onClick={() => setScale(scale + 0.1)}><Plus /></Button>
         <Button size="xs" variant="ghost" aria-label={m.common.a11y.fitToScreen} onClick={() => setZoom(-1)}><Maximize2 />Fit</Button>
       </div>
@@ -430,7 +430,7 @@ function Terminal({ box, icon: Icon, title, sub }: { box: Box; icon: typeof Flag
       <Icon className="h-4 w-4 text-primary shrink-0" />
       <div className="min-w-0 leading-tight">
         <p className="text-xs font-semibold text-foreground">{title}</p>
-        <p className="text-[10px] text-muted-foreground truncate">{sub}</p>
+        <p className="text-xs text-muted-foreground truncate">{sub}</p>
       </div>
     </div>
   );
@@ -458,19 +458,19 @@ function StageNode({ box, stage: s, index, selected, onSelect, result }: { box: 
     >
       <div className="flex items-center gap-1.5">
         <Icon className="h-3.5 w-3.5 text-primary shrink-0" />
-        <span className="text-[10px] font-mono text-muted-foreground truncate">{index + 1} · {s.key || '—'}</span>
-        <span className={cn('ml-auto rounded px-1 text-[10px] font-medium', s.productivitySource === 'VALIDATED_STANDARD' ? 'bg-accent text-primary' : 'bg-muted text-muted-foreground')}>
+        <span className="text-xs font-mono text-muted-foreground truncate">{index + 1} · {s.key || '—'}</span>
+        <span className={cn('ml-auto rounded px-1 text-xs font-medium', s.productivitySource === 'VALIDATED_STANDARD' ? 'bg-accent text-primary' : 'bg-muted text-muted-foreground')}>
           {s.productivitySource === 'VALIDATED_STANDARD' ? 'Validated' : 'Estimate'}
         </span>
       </div>
       <p className="text-sm font-semibold text-foreground truncate mt-1">{s.name || 'Unnamed stage'}</p>
-      <p className={cn('text-[11px] truncate', empty(time) ? 'text-warning-foreground' : 'text-foreground-secondary')}>
+      <p className={cn('text-xs truncate', empty(time) ? 'text-warning-foreground' : 'text-foreground-secondary')}>
         {empty(time) ? (perShift ? 'Units / person / shift missing' : 'Minutes per unit missing') : perShift ? `${fmt(time)} units / person / shift` : `${fmt(time)} min / unit`}
       </p>
-      <p className={cn('text-[11px] truncate', empty(s.workstations) ? 'text-warning-foreground' : 'text-foreground-secondary')}>
+      <p className={cn('text-xs truncate', empty(s.workstations) ? 'text-warning-foreground' : 'text-foreground-secondary')}>
         {empty(s.workstations) ? 'Workstations missing' : `${s.workstations} station${s.workstations === 1 ? '' : 's'} × ${s.operatorsPerStation ?? 1} op`}
       </p>
-      <div className="flex items-center gap-1.5 mt-1 text-[10px]">
+      <div className="flex items-center gap-1.5 mt-1 text-xs">
         {result && <span className="text-muted-foreground truncate">≈ {fmt(result.capacityFinalUnitsPerDay, 1)} units/day</span>}
         {bottleneck && <span className="rounded bg-warning-subtle px-1 font-medium text-warning-foreground">Bottleneck</span>}
         {s.isQualityGate && <ShieldCheck className="h-3.5 w-3.5 text-primary ml-auto shrink-0" aria-label={m.common.a11y.qualityGate} />}
@@ -492,17 +492,17 @@ function StageTable({ stages, selected, onSelect, readOnly, ops, onMove, onRemov
       <table className="w-full min-w-[1000px] text-xs">
         <thead className="table-head">
           <tr className="text-left">
-            <th className="px-2 py-2 w-8">#</th>
-            <th className="px-2 py-2 min-w-[150px]">Stage</th>
-            <th className="px-2 py-2">After</th>
-            <th className="px-2 py-2 w-28">Time / unit <span className="text-danger-foreground">*</span></th>
-            <th className="px-2 py-2 w-24">Stations <span className="text-danger-foreground">*</span></th>
-            <th className="px-2 py-2 w-24">Ops / station</th>
-            <th className="px-2 py-2 w-28">Source</th>
-            <th className="px-2 py-2 w-20">Yield %</th>
-            <th className="px-2 py-2 w-20">Rework %</th>
-            <th className="px-2 py-2 w-24">Result</th>
-            <th className="px-2 py-2 w-28" />
+            <th className="px-2 py-cell w-8">#</th>
+            <th className="px-2 py-cell min-w-[150px]">Stage</th>
+            <th className="px-2 py-cell">After</th>
+            <th className="px-2 py-cell w-28">Time / unit <span className="text-danger-foreground">*</span></th>
+            <th className="px-2 py-cell w-24">Stations <span className="text-danger-foreground">*</span></th>
+            <th className="px-2 py-cell w-24">Ops / station</th>
+            <th className="px-2 py-cell w-28">Source</th>
+            <th className="px-2 py-cell w-20">Yield %</th>
+            <th className="px-2 py-cell w-20">Rework %</th>
+            <th className="px-2 py-cell w-24">Result</th>
+            <th className="px-2 py-cell w-28" />
           </tr>
         </thead>
         <tbody className="divide-y divide-border">
@@ -511,31 +511,31 @@ function StageTable({ stages, selected, onSelect, readOnly, ops, onMove, onRemov
             const r = results.get(s.key);
             return (
               <tr key={i} className={cn(selected === i ? 'bg-accent/60' : 'hover:bg-muted/60')}>
-                <td className="px-2 py-1.5 text-muted-foreground font-mono">{i + 1}</td>
-                <td className="px-2 py-1.5">
+                <td className="px-2 py-cell text-muted-foreground font-mono">{i + 1}</td>
+                <td className="px-2 py-cell">
                   <TextInput aria-label={`Stage ${i + 1} name`} className={cell} value={s.name} disabled={readOnly} onChange={(e) => ops.update(i, { name: e.target.value })} />
-                  <span className="text-[10px] font-mono text-muted-foreground">{s.key}</span>
+                  <span className="text-xs font-mono text-muted-foreground">{s.key}</span>
                 </td>
-                <td className="px-2 py-1.5 text-muted-foreground font-mono">{s.dependsOn?.length ? s.dependsOn.join(', ') : 'Start'}</td>
-                <td className="px-2 py-1.5">
+                <td className="px-2 py-cell text-muted-foreground font-mono">{s.dependsOn?.length ? s.dependsOn.join(', ') : 'Start'}</td>
+                <td className="px-2 py-cell">
                   <NumInput placeholder="required" ariaLabel={`${s.name} ${perShift ? 'units per person per shift' : 'minutes per unit'}`} className={cell} value={perShift ? s.unitsPerPersonShift : s.stdMinutesPerUnit} disabled={readOnly}
                     onChange={(v) => ops.update(i, perShift ? { unitsPerPersonShift: v } : { stdMinutesPerUnit: v })} />
-                  <span className="text-[10px] text-muted-foreground">{perShift ? 'units / person / shift' : 'min / unit'}</span>
+                  <span className="text-xs text-muted-foreground">{perShift ? 'units / person / shift' : 'min / unit'}</span>
                 </td>
-                <td className="px-2 py-1.5"><NumInput placeholder="required" ariaLabel={`${s.name} workstations`} className={cell} step="1" value={s.workstations} disabled={readOnly} onChange={(v) => ops.update(i, { workstations: v })} /></td>
-                <td className="px-2 py-1.5"><NumInput ariaLabel={`${s.name} operators per station`} className={cell} step="1" value={s.operatorsPerStation} disabled={readOnly} onChange={(v) => ops.update(i, { operatorsPerStation: v })} /></td>
-                <td className="px-2 py-1.5">
+                <td className="px-2 py-cell"><NumInput placeholder="required" ariaLabel={`${s.name} workstations`} className={cell} step="1" value={s.workstations} disabled={readOnly} onChange={(v) => ops.update(i, { workstations: v })} /></td>
+                <td className="px-2 py-cell"><NumInput ariaLabel={`${s.name} operators per station`} className={cell} step="1" value={s.operatorsPerStation} disabled={readOnly} onChange={(v) => ops.update(i, { operatorsPerStation: v })} /></td>
+                <td className="px-2 py-cell">
                   <SelectInput aria-label={`${s.name} source`} className={cell} value={s.productivitySource} disabled={readOnly} onChange={(e) => ops.update(i, { productivitySource: e.target.value })}>
                     <option value="ESTIMATE">Estimate</option>
                     <option value="VALIDATED_STANDARD">Validated</option>
                   </SelectInput>
                 </td>
-                <td className="px-2 py-1.5"><NumInput ariaLabel={`${s.name} yield`} className={cell} value={s.yieldPct} disabled={readOnly} onChange={(v) => ops.update(i, { yieldPct: v })} /></td>
-                <td className="px-2 py-1.5"><NumInput ariaLabel={`${s.name} rework`} className={cell} value={s.reworkPct} disabled={readOnly} onChange={(v) => ops.update(i, { reworkPct: v ?? 0 })} /></td>
-                <td className="px-2 py-1.5 text-[11px] text-muted-foreground">
+                <td className="px-2 py-cell"><NumInput ariaLabel={`${s.name} yield`} className={cell} value={s.yieldPct} disabled={readOnly} onChange={(v) => ops.update(i, { yieldPct: v })} /></td>
+                <td className="px-2 py-cell"><NumInput ariaLabel={`${s.name} rework`} className={cell} value={s.reworkPct} disabled={readOnly} onChange={(v) => ops.update(i, { reworkPct: v ?? 0 })} /></td>
+                <td className="px-2 py-cell text-xs text-muted-foreground">
                   {r ? <>{fmt(r.capacityFinalUnitsPerDay, 1)}/day{r.isBottleneck && <span className="ml-1 rounded bg-warning-subtle px-1 text-warning-foreground">Bottleneck</span>}</> : '—'}
                 </td>
-                <td className="px-2 py-1.5">
+                <td className="px-2 py-cell">
                   <div className="flex justify-end gap-0.5">
                     <Button size="icon-xs" variant="ghost" aria-label={`Edit all settings of ${s.name}`} onClick={() => onSelect(i)}><SlidersHorizontal /></Button>
                     {!readOnly && (
@@ -552,7 +552,7 @@ function StageTable({ stages, selected, onSelect, readOnly, ops, onMove, onRemov
           })}
         </tbody>
       </table>
-      <p className="px-3 py-2 text-[11px] text-muted-foreground border-t border-border">* Required. Setup, buffer, bench area, skill, order and completion criteria are under each stage&apos;s settings.</p>
+      <p className="px-3 py-2 text-xs text-muted-foreground border-t border-border">* Required. Setup, buffer, bench area, skill, order and completion criteria are under each stage&apos;s settings.</p>
     </div>
   );
 }
@@ -586,7 +586,7 @@ function StagePanel({ idx, stages, readOnly, ops, result, onClose, onMove, onRem
     <section className="bg-card rounded-xl border border-border shadow-sm" aria-label={`Stage ${idx + 1} settings`}>
       <header className="flex items-start justify-between gap-2 px-4 pt-4">
         <div className="min-w-0">
-          <p className="text-[11px] font-mono text-muted-foreground">Stage {idx + 1} · {s.key || '—'}</p>
+          <p className="text-xs font-mono text-muted-foreground">Stage {idx + 1} · {s.key || '—'}</p>
           <p className="text-sm font-semibold text-foreground truncate">{s.name || 'Unnamed stage'}</p>
           <div className="flex flex-wrap gap-1 mt-1">
             <Pill className={s.productivitySource === 'VALIDATED_STANDARD' ? 'bg-accent text-primary border-success-border' : 'bg-background text-foreground-secondary border-border'}>
@@ -611,7 +611,7 @@ function StagePanel({ idx, stages, readOnly, ops, result, onClose, onMove, onRem
           <NumInput value={s.operatorsPerStation} step="1" disabled={readOnly} onChange={(v) => up({ operatorsPerStation: v })} />
         </Field>
 
-        <div className="rounded-lg bg-background px-3 py-2 text-[11px] text-foreground-secondary">
+        <div className="rounded-lg bg-background px-3 py-2 text-xs text-foreground-secondary">
           {result
             ? <>Calculated: ≈ {fmt(result.capacityFinalUnitsPerDay, 1)} finished units/day · {fmt(result.durationWorkingDays, 1)} working day(s) · {result.startDate} → {result.finishDate}</>
             : 'Capacity and dates are calculated when you run the calculation with these values.'}
@@ -636,7 +636,7 @@ function StagePanel({ idx, stages, readOnly, ops, result, onClose, onMove, onRem
                       className={cn('px-2 h-7 rounded-md border text-xs', on ? 'bg-accent border-success-border text-primary' : 'border-border text-muted-foreground')}>{o.key}</button>
                   );
                 })}
-                {!s.dependsOn.length && <span className="text-[11px] text-muted-foreground">Starts at project start</span>}
+                {!s.dependsOn.length && <span className="text-xs text-muted-foreground">Starts at project start</span>}
               </div>
             </Field>
             <Field label="Time basis" className="col-span-2">
@@ -676,7 +676,7 @@ function StagePanel({ idx, stages, readOnly, ops, result, onClose, onMove, onRem
               <Button size="sm" variant="outline" disabled={!changed} onClick={cancel}>Cancel</Button>
               <Button size="sm" className="bg-primary hover:bg-primary-hover text-white" onClick={onClose}>Done</Button>
             </div>
-            <p className="text-[11px] text-muted-foreground">Changes go into this scenario&apos;s draft. Use Save draft or Run calculation to store them.</p>
+            <p className="text-xs text-muted-foreground">Changes go into this scenario&apos;s draft. Use Save draft or Run calculation to store them.</p>
           </>
         )}
       </div>

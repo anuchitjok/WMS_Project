@@ -182,7 +182,7 @@ export function PlanDetail({ plan, snapshot }: { plan: any; snapshot?: any }) {
       )}
 
       {snapshot?.params?.effectiveFrom && (
-        <p className="text-[11px] text-muted-foreground">Parameter version effective from {fmtDate(snapshot.params.effectiveFrom)}{snapshot.params.warehouseId ? ' (warehouse-specific)' : ' (all warehouses)'}.</p>
+        <p className="text-xs text-muted-foreground">Parameter version effective from {fmtDate(snapshot.params.effectiveFrom)}{snapshot.params.warehouseId ? ' (warehouse-specific)' : ' (all warehouses)'}.</p>
       )}
     </div>
   );
@@ -193,7 +193,7 @@ function Kpi({ label, value, hint }: { label: string; value: string; hint?: stri
     <div className="rounded-xl border border-border bg-card p-3">
       <p className="text-xs text-muted-foreground">{label}</p>
       <p className="text-lg font-semibold text-foreground">{value}</p>
-      {hint && <p className="text-[11px] text-muted-foreground mt-0.5">{hint}</p>}
+      {hint && <p className="text-xs text-muted-foreground mt-0.5">{hint}</p>}
     </div>
   );
 }

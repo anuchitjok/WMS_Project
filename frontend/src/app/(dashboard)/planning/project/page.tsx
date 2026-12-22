@@ -116,7 +116,7 @@ function Workspace() {
     try { await fn(); toast.success(msg); setDialog(null); await load(scenarioId); } catch (e: any) { toast.error(localizeError(e)); } finally { setBusy(false); }
   }
 
-  if (!id) return <div className="p-6 text-muted-foreground">No project selected. <Link className="text-primary" href="/planning">Back to projects</Link></div>;
+  if (!id) return <div className="p-4 sm:p-6 text-muted-foreground">No project selected. <Link className="text-primary" href="/planning">Back to projects</Link></div>;
   if (loading || !p) return <div className="p-6 space-y-3"><Skeleton className="h-16" /><Skeleton className="h-64" /></div>;
 
   const userName = (uid?: string | null) => p.users.find((u: any) => u.id === uid)?.fullName ?? '—';
@@ -125,7 +125,7 @@ function Workspace() {
   const card = <ProjectCard p={p} quantity={draft?.quantity ?? run?.result?.summary?.quantity} userName={userName} onEdit={!readOnly ? () => { setMode('inputs'); setInputTab('project'); } : undefined} />;
 
   return (
-    <div className="p-6 space-y-4">
+    <div className="p-4 sm:p-6 space-y-4">
       <nav className="flex items-center gap-1.5 text-xs text-muted-foreground">
         <Link href="/planning" className="text-primary hover:underline">Project Planning</Link>
         <ChevronRight className="h-3.5 w-3.5" />
@@ -188,7 +188,7 @@ function Workspace() {
         {p.scenarios.map((s: any) => (
           <button key={s.id} onClick={() => switchScenario(s.id)}
             className={cn('h-8 px-3 rounded-md border text-sm', s.id === scenarioId ? 'bg-accent border-success-border text-primary font-medium' : 'border-border text-foreground-secondary hover:bg-muted')}>
-            {s.name}{s.isBaseline && <span className="ml-1.5 text-[11px] text-muted-foreground">baseline</span>}
+            {s.name}{s.isBaseline && <span className="ml-1.5 text-xs text-muted-foreground">baseline</span>}
           </button>
         ))}
         {p.canManage && p.planStatus !== 'ARCHIVED' && <Button size="sm" variant="ghost" className="h-8" onClick={() => setDialog('scenario')}><Copy className="h-3.5 w-3.5 mr-1" />Copy as new scenario</Button>}
@@ -410,11 +410,11 @@ function Compare({ p }: { p: any }) {
       {!!rows.length && (
         <div className="bg-card rounded-xl border border-border shadow-sm overflow-x-auto">
           <table className="w-full text-sm">
-            <thead className="table-head"><tr><th className="px-4 py-3 text-left w-56">Measure</th>
-              {rows.map((r) => <th key={r.runId} className="px-4 py-3 text-left text-sm">{r.scenarioName} <span className="text-xs font-normal text-muted-foreground">#{r.runNumber}</span></th>)}</tr></thead>
+            <thead className="table-head"><tr><th className="px-4 py-cell text-left w-56">Measure</th>
+              {rows.map((r) => <th key={r.runId} className="px-4 py-cell text-left text-sm">{r.scenarioName} <span className="text-xs font-normal text-muted-foreground">#{r.runNumber}</span></th>)}</tr></thead>
             <tbody className="divide-y divide-border">
               {metrics.map(([label, fn]) => (
-                <tr key={label}><td className="px-4 py-3 text-xs text-muted-foreground">{label}</td>{rows.map((r) => <td key={r.runId} className="px-4 py-3 align-top">{fn(r)}</td>)}</tr>
+                <tr key={label}><td className="px-4 py-cell text-xs text-muted-foreground">{label}</td>{rows.map((r) => <td key={r.runId} className="px-4 py-cell align-top">{fn(r)}</td>)}</tr>
               ))}
             </tbody>
           </table>
@@ -431,18 +431,18 @@ function History({ p, userName, onOpen }: { p: any; userName: (id?: string | nul
       <div className="overflow-x-auto">
         <table className="w-full text-sm min-w-[760px]">
           <thead className="table-head"><tr className="text-left">
-            {['Run', 'Scenario', 'When', 'By', 'Result', 'Flags', ''].map((h) => <th key={h} className="px-3 py-2.5">{h}</th>)}
+            {['Run', 'Scenario', 'When', 'By', 'Result', 'Flags', ''].map((h) => <th key={h} className="px-3 py-cell.5">{h}</th>)}
           </tr></thead>
           <tbody className="divide-y divide-border">
             {p.runs.map((r: any) => (
               <tr key={r.id}>
-                <td className="px-3 py-2.5">#{r.runNumber}{p.approvedRunId === r.id && <Pill className="ml-1.5 bg-accent border-success-border text-primary">{p.planStatus === 'PLAN_APPROVED' ? 'approved' : 'submitted'}</Pill>}</td>
-                <td className="px-3 py-2.5">{p.scenarios.find((s: any) => s.id === r.scenarioId)?.name}</td>
-                <td className="px-3 py-2.5 text-xs">{new Date(r.createdAt).toLocaleString()}</td>
-                <td className="px-3 py-2.5 text-xs">{userName(r.createdById)}</td>
-                <td className="px-3 py-2.5"><RunStatusPill status={r.overallStatus} /></td>
-                <td className="px-3 py-2.5"><FlagPills flags={r.flags} /></td>
-                <td className="px-3 py-2.5 whitespace-nowrap text-right">
+                <td className="px-3 py-cell.5">#{r.runNumber}{p.approvedRunId === r.id && <Pill className="ml-1.5 bg-accent border-success-border text-primary">{p.planStatus === 'PLAN_APPROVED' ? 'approved' : 'submitted'}</Pill>}</td>
+                <td className="px-3 py-cell.5">{p.scenarios.find((s: any) => s.id === r.scenarioId)?.name}</td>
+                <td className="px-3 py-cell.5 text-xs">{new Date(r.createdAt).toLocaleString()}</td>
+                <td className="px-3 py-cell.5 text-xs">{userName(r.createdById)}</td>
+                <td className="px-3 py-cell.5"><RunStatusPill status={r.overallStatus} /></td>
+                <td className="px-3 py-cell.5"><FlagPills flags={r.flags} /></td>
+                <td className="px-3 py-cell.5 whitespace-nowrap text-right">
                   {verify[r.id] && <span className={cn('text-xs mr-2', verify[r.id].resultMatches && verify[r.id].inputsIntact ? 'text-primary' : 'text-warning-foreground')}>
                     {verify[r.id].resultMatches && verify[r.id].inputsIntact ? 'Reproduced exactly' : verify[r.id].sameEngine ? 'Differs' : 'Older engine version'}
                   </span>}

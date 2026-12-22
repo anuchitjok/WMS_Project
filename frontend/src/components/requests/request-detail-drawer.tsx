@@ -111,11 +111,11 @@ export function RequestDetailDrawer({
                   <table className="w-full text-sm">
                     <thead className="table-head">
                       <tr className="border-b border-border">
-                        <th className="text-left px-3 py-2">{D.sku}</th>
-                        <th className="text-left px-3 py-2">{D.description}</th>
-                        <th className="text-left px-3 py-2">{D.brand}</th>
-                        <th className="text-right px-3 py-2">{D.qty}</th>
-                        <th className="text-right px-3 py-2">{D.available}</th>
+                        <th className="text-left px-3 py-cell">{D.sku}</th>
+                        <th className="text-left px-3 py-cell">{D.description}</th>
+                        <th className="text-left px-3 py-cell">{D.brand}</th>
+                        <th className="text-right px-3 py-cell">{D.qty}</th>
+                        <th className="text-right px-3 py-cell">{D.available}</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-border">
@@ -125,11 +125,11 @@ export function RequestDetailDrawer({
                         const short = Math.max(0, need - avail);
                         return (
                           <tr key={it.id}>
-                            <td className="px-3 py-2 font-mono text-xs font-semibold text-foreground-secondary whitespace-nowrap">{it.product?.code ?? '—'}</td>
-                            <td className="px-3 py-2 text-foreground-secondary">{it.product?.description || it.product?.name || '—'}</td>
-                            <td className="px-3 py-2 text-foreground-secondary">{it.product?.brand?.name ?? '—'}</td>
-                            <td className="px-3 py-2 text-right tabular-nums font-medium">{fmt.number(need)}</td>
-                            <td className="px-3 py-2 text-right whitespace-nowrap">
+                            <td className="px-3 py-cell font-mono text-xs font-semibold text-foreground-secondary whitespace-nowrap">{it.product?.code ?? '—'}</td>
+                            <td className="px-3 py-cell text-foreground-secondary">{it.product?.description || it.product?.name || '—'}</td>
+                            <td className="px-3 py-cell text-foreground-secondary">{it.product?.brand?.name ?? '—'}</td>
+                            <td className="px-3 py-cell text-right tabular-nums font-medium">{fmt.number(need)}</td>
+                            <td className="px-3 py-cell text-right whitespace-nowrap">
                               <span className="tabular-nums text-foreground-secondary">{fmt.number(avail)}</span>
                               {short > 0 ? (
                                 <span className="ml-2 inline-flex items-center gap-1 rounded-full border border-warning-border bg-warning-subtle px-2 py-0.5 text-xs text-warning-foreground">

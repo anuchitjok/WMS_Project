@@ -50,7 +50,7 @@ export default function CycleCountPage() {
   }
 
   return (
-    <div className="p-6 space-y-5">
+    <div className="p-4 sm:p-6 space-y-5">
       <PageHeader title="Cycle Count (history)" subtitle="Past count sessions and their variances" icon={Calculator} />
       <RetiredNotice feature="Cycle Count"
         extra={sessions.some((x) => ACTIVE.includes(x.status))
@@ -105,28 +105,28 @@ export default function CycleCountPage() {
                 <table className="w-full text-sm">
                   <thead className="sticky top-0 z-10 table-head">
                     <tr className="border-b border-border">
-                      <th className="text-left px-3 py-2">Product</th>
-                      <th className="text-left px-3 py-2">Location</th>
-                      <th className="text-center px-3 py-2">Expected</th>
-                      <th className="text-center px-3 py-2">Counted</th>
-                      <th className="text-center px-3 py-2">Variance</th>
+                      <th className="text-left px-3 py-cell">Product</th>
+                      <th className="text-left px-3 py-cell">Location</th>
+                      <th className="text-center px-3 py-cell">Expected</th>
+                      <th className="text-center px-3 py-cell">Counted</th>
+                      <th className="text-center px-3 py-cell">Variance</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border">
                     {selected.lines?.map((l: any) => (
                       <tr key={l.id} className={l.excludedAt ? 'opacity-50' : l.conflictReason ? 'bg-warning-subtle/60' : l.variance !== 0 && l.countedQty !== null ? 'bg-danger-subtle/50' : ''}>
-                        <td className="px-3 py-2 text-sm text-foreground-secondary">
+                        <td className="px-3 py-cell text-sm text-foreground-secondary">
                           {l.productName ?? l.productCode ?? l.productId.slice(-8)}
                           {l.productCode && l.productName && <span className="block text-xs text-muted-foreground font-mono">{l.productCode}</span>}
                           {l.conflictReason && <span className="block text-xs text-warning-foreground">{l.conflictReason}</span>}
                           {l.excludedAt && <span className="block text-xs text-muted-foreground">{l.notes ?? 'Excluded from count'}</span>}
                         </td>
-                        <td className="px-3 py-2 font-mono text-xs text-muted-foreground">{l.locationKey || '—'}</td>
-                        <td className="px-3 py-2 text-center font-medium">{l.expectedQty}</td>
-                        <td className="px-3 py-2 text-center">
+                        <td className="px-3 py-cell font-mono text-xs text-muted-foreground">{l.locationKey || '—'}</td>
+                        <td className="px-3 py-cell text-center font-medium">{l.expectedQty}</td>
+                        <td className="px-3 py-cell text-center">
                           {l.excludedAt || l.countedQty === null ? <span className="text-muted-foreground">—</span> : <span className="font-medium">{l.countedQty}</span>}
                         </td>
-                        <td className="px-3 py-2 text-center">
+                        <td className="px-3 py-cell text-center">
                           {l.countedQty !== null && (
                             <span className={l.variance === 0 ? 'text-primary' : 'text-danger-foreground font-semibold'}>
                               {l.variance > 0 ? '+' : ''}{l.variance ?? '—'}

@@ -72,7 +72,7 @@ export default function SystemMasterPage() {
   const current = TABS.find((t) => t.key === tab)!;
 
   return (
-    <div className="p-6 space-y-5">
+    <div className="p-4 sm:p-6 space-y-5">
       <PageHeader title="Lists & Codes" subtitle="Reason codes, departments and units of measure" icon={ListChecks} />
 
       <div className="flex gap-1 border-b border-border">
@@ -98,31 +98,31 @@ export default function SystemMasterPage() {
         </Button>
       </div>
 
-      <div className="bg-card rounded-xl border border-border shadow-sm overflow-hidden">
+      <div className="bg-card rounded-xl border border-border shadow-sm overflow-x-auto">
         <table className="w-full text-sm">
           <thead className="table-head border-b border-border">
             <tr className="text-left">
-              {tab === 'reasons' && <th className="px-4 py-3">Category</th>}
-              <th className="px-4 py-3">Code</th>
-              <th className="px-4 py-3">{tab === 'reasons' ? 'Description' : 'Name'}</th>
-              <th className="px-4 py-3">Status</th>
-              <th className="px-4 py-3" />
+              {tab === 'reasons' && <th className="px-4 py-cell">Category</th>}
+              <th className="px-4 py-cell">Code</th>
+              <th className="px-4 py-cell">{tab === 'reasons' ? 'Description' : 'Name'}</th>
+              <th className="px-4 py-cell">Status</th>
+              <th className="px-4 py-cell" />
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
-            {loading ? [...Array(4)].map((_, i) => <tr key={i}><td colSpan={5} className="px-4 py-3"><Skeleton className="h-6" /></td></tr>)
+            {loading ? [...Array(4)].map((_, i) => <tr key={i}><td colSpan={5} className="px-4 py-cell"><Skeleton className="h-6" /></td></tr>)
               : rows.length === 0 ? <tr><td colSpan={5} className="px-4 py-10 text-center text-muted-foreground">Nothing defined yet — free text is accepted until the first entry is added.</td></tr>
               : rows.map((r) => (
                 <tr key={r.id} className={r.isActive ? '' : 'text-muted-foreground'}>
-                  {tab === 'reasons' && <td className="px-4 py-3 text-xs">{r.category}</td>}
-                  <td className="px-4 py-3 font-mono text-xs">{r.code}{r.isSystem && <span className="ml-1.5 text-[11px] text-muted-foreground">system</span>}</td>
-                  <td className="px-4 py-2">
+                  {tab === 'reasons' && <td className="px-4 py-cell text-xs">{r.category}</td>}
+                  <td className="px-4 py-cell font-mono text-xs">{r.code}{r.isSystem && <span className="ml-1.5 text-xs text-muted-foreground">system</span>}</td>
+                  <td className="px-4 py-cell">
                     <Input className="h-8 border-transparent hover:border-border-strong focus-visible:border-border-strong" defaultValue={tab === 'reasons' ? r.description : r.name} onBlur={(e) => rename(r, e.target.value)} />
                   </td>
-                  <td className="px-4 py-3">
+                  <td className="px-4 py-cell">
                     <Badge variant="outline" className={`rounded-full ${r.isActive ? 'bg-accent text-primary border-success-border' : 'bg-muted text-muted-foreground'}`}>{r.isActive ? 'Active' : 'Inactive'}</Badge>
                   </td>
-                  <td className="px-4 py-3 text-right">
+                  <td className="px-4 py-cell text-right">
                     {!r.isSystem && <Button size="sm" variant="outline" className="h-7" onClick={() => toggle(r)}>{r.isActive ? 'Deactivate' : 'Activate'}</Button>}
                   </td>
                 </tr>

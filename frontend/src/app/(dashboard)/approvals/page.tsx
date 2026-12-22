@@ -158,7 +158,7 @@ export default function ApprovalsWorkspacePage() {
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="table-head"><tr className="border-b border-border">
-              <th className="w-10 px-4 py-3">
+              <th className="w-10 px-4 py-cell">
                 <input
                   type="checkbox"
                   className="h-4 w-4 accent-primary align-middle"
@@ -178,11 +178,11 @@ export default function ApprovalsWorkspacePage() {
               <th className={TH}>{A.col.action}</th>
             </tr></thead>
             <tbody className="divide-y divide-border">
-              {loading && rows.length === 0 ? [...Array(4)].map((_, i) => <tr key={i}>{[...Array(8)].map((_, j) => <td key={j} className="px-4 py-3"><Skeleton className="h-4" /></td>)}</tr>)
+              {loading && rows.length === 0 ? [...Array(4)].map((_, i) => <tr key={i}>{[...Array(8)].map((_, j) => <td key={j} className="px-4 py-cell"><Skeleton className="h-4" /></td>)}</tr>)
                 : rows.length === 0 ? <tr><td colSpan={8} className="px-4 py-10 text-center text-muted-foreground">{A.empty}</td></tr>
                 : rows.map((r) => (
                   <tr key={r.id} className={selected.has(r.id) ? 'bg-accent/40' : 'hover:bg-muted'}>
-                    <td className="px-4 py-3">
+                    <td className="px-4 py-cell">
                       {PENDING.includes(r.status) && (
                         <input
                           type="checkbox"
@@ -193,14 +193,14 @@ export default function ApprovalsWorkspacePage() {
                         />
                       )}
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="px-4 py-cell">
                       <span className="font-mono text-xs font-semibold text-primary">{r.refNumber}</span>
                       <span className="block text-xs text-muted-foreground whitespace-nowrap">{fmt.dateTime(r.createdAt)}</span>
                     </td>
-                    <td className="px-4 py-3 text-foreground-secondary">{r.requester?.fullName}<br /><span className="text-xs text-muted-foreground">{r.department}</span></td>
-                    <td className="px-4 py-3 text-foreground-secondary">{r.rmaCaseNumber ?? '—'}</td>
-                    <td className="px-4 py-3"><DeliveryMethodBadge value={r.deliveryMethod} /></td>
-                    <td className="px-4 py-3">
+                    <td className="px-4 py-cell text-foreground-secondary">{r.requester?.fullName}<br /><span className="text-xs text-muted-foreground">{r.department}</span></td>
+                    <td className="px-4 py-cell text-foreground-secondary">{r.rmaCaseNumber ?? '—'}</td>
+                    <td className="px-4 py-cell"><DeliveryMethodBadge value={r.deliveryMethod} /></td>
+                    <td className="px-4 py-cell">
                       {r.stockOk ? (
                         <Badge variant="outline" className="border-success-border bg-accent text-primary gap-1">
                           <CheckCircle2 className="h-3 w-3" /> {A.stockAvailable}
@@ -215,8 +215,8 @@ export default function ApprovalsWorkspacePage() {
                         </Badge>
                       )}
                     </td>
-                    <td className="px-4 py-3"><Badge variant="outline" className={REQUEST_STATUS_COLORS[r.status as RequestStatus]}>{labelOf(m.status.request, r.status)}</Badge></td>
-                    <td className="px-4 py-3 space-x-1 whitespace-nowrap">
+                    <td className="px-4 py-cell"><Badge variant="outline" className={REQUEST_STATUS_COLORS[r.status as RequestStatus]}>{labelOf(m.status.request, r.status)}</Badge></td>
+                    <td className="px-4 py-cell space-x-1 whitespace-nowrap">
                       <Button size="sm" variant="ghost" className="h-7 px-2 text-foreground-secondary" onClick={() => setDetailId(r.id)}>
                         <Eye className="h-3.5 w-3.5 mr-1" />{A.viewDetails}
                       </Button>

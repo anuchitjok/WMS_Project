@@ -205,4 +205,16 @@ export const common: Messages['common'] = {
     required: '此项为必填。',
     chooseOne: '请选择一项。',
   },
+  density: {
+    label: '界面密度',
+    hint: '控制每屏显示的信息量。触摸屏会自动使用宽松设置。',
+    auto: '自动',
+    autoHint: '触摸屏宽松，桌面端标准',
+    compact: '紧凑',
+    compactHint: '每屏显示最多行',
+    standard: '标准',
+    standardHint: '默认设置',
+    comfortable: '宽松',
+    comfortableHint: '最大点击区域，适合戴手套和平板',
+  },
 };

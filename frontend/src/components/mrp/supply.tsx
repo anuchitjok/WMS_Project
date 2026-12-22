@@ -54,7 +54,7 @@ export function MrpSupply() {
           <table className="w-full text-sm">
             <thead className={THEAD}><tr className={THEAD_ROW}><th className={TH}>PO / line</th><th className={TH}>SKU</th><th className={TH}>Supplier</th><th className={`${TH} text-right`}>Ordered</th><th className={`${TH} text-right`}>Received (PO / WMS)</th><th className={`${TH} text-right`}>Outstanding</th><th className={TH}>Expected</th><th className={TH}>Status</th>{res?.canSeeCost && <th className={`${TH} text-right`}>Unit cost</th>}</tr></thead>
             <tbody className="divide-y divide-border">
-              {!res ? [...Array(4)].map((_, i) => <tr key={i}><td colSpan={9} className="px-4 py-3"><Skeleton className="h-6" /></td></tr>)
+              {!res ? [...Array(4)].map((_, i) => <tr key={i}><td colSpan={9} className="px-4 py-cell"><Skeleton className="h-6" /></td></tr>)
                 : res.data.length === 0 ? <tr><td colSpan={9} className="px-4 py-10 text-center text-muted-foreground">No PO lines imported</td></tr>
                 : res.data.map((l: any) => (
                   <tr key={l.id}>
@@ -79,7 +79,7 @@ export function MrpSupply() {
         <table className="w-full text-sm">
           <thead className={THEAD}><tr className={THEAD_ROW}><th className={TH}>Supplier</th><th className={`${TH} text-right`}>PO lines</th><th className={`${TH} text-right`}>Received</th><th className={`${TH} text-right`}>On time</th><th className={`${TH} text-right`}>Avg / max delay (days)</th><th className={`${TH} text-right`}>Avg actual lead time</th><th className={TH} /></tr></thead>
           <tbody className="divide-y divide-border">
-            {!perf ? <tr><td colSpan={7} className="px-4 py-3"><Skeleton className="h-6" /></td></tr> : perf.length === 0 ? <tr><td colSpan={7} className="px-4 py-10 text-center text-muted-foreground">No data yet</td></tr> : perf.map((p) => (
+            {!perf ? <tr><td colSpan={7} className="px-4 py-cell"><Skeleton className="h-6" /></td></tr> : perf.length === 0 ? <tr><td colSpan={7} className="px-4 py-10 text-center text-muted-foreground">No data yet</td></tr> : perf.map((p) => (
               <tr key={p.vendor}>
                 <td className={TD}>{p.vendor}</td><td className={`${TD} text-right`}>{p.poLines}</td><td className={`${TD} text-right`}>{p.receivedLines}</td>
                 <td className={`${TD} text-right`}>{p.onTimePct == null ? '—' : `${p.onTimePct}%`}</td>
@@ -132,16 +132,16 @@ function ImportDialog({ open, onClose, onDone }: { open: boolean; onClose: () =>
               <p className="text-sm"><span className="text-primary font-medium">{preview.valid} valid</span> · <span className={preview.invalid ? 'text-danger-foreground font-medium' : 'text-muted-foreground'}>{preview.invalid} with errors</span> · {preview.total} total</p>
               <div className="max-h-80 overflow-auto border border-border rounded-lg">
                 <table className="w-full text-xs">
-                  <thead className={`${THEAD} sticky top-0`}><tr className={THEAD_ROW}><th className="px-3 py-2">Row</th><th className="px-3 py-2">PO / line</th><th className="px-3 py-2">SKU</th><th className="px-3 py-2 text-right">Ordered</th><th className="px-3 py-2">Expected</th><th className="px-3 py-2">Result</th></tr></thead>
+                  <thead className={`${THEAD} sticky top-0`}><tr className={THEAD_ROW}><th className="px-3 py-cell">Row</th><th className="px-3 py-cell">PO / line</th><th className="px-3 py-cell">SKU</th><th className="px-3 py-cell text-right">Ordered</th><th className="px-3 py-cell">Expected</th><th className="px-3 py-cell">Result</th></tr></thead>
                   <tbody className="divide-y divide-border">
                     {preview.rows.map((r: any, i: number) => (
                       <tr key={i} className={r.errors.length ? 'bg-danger-subtle/50' : ''}>
-                        <td className="px-3 py-2">{r.row ?? i + 2}</td>
-                        <td className="px-3 py-2 font-mono">{r.poNumber} / {r.lineNumber}</td>
-                        <td className="px-3 py-2 font-mono">{r.sku}</td>
-                        <td className="px-3 py-2 text-right">{r.data?.orderedQty ?? '—'}</td>
-                        <td className="px-3 py-2">{fmtDate(r.data?.expectedDate)}</td>
-                        <td className="px-3 py-2">{r.errors.length ? <span className="text-danger-foreground">{r.errors.join('; ')}</span> : <span className="text-primary">OK</span>}{r.warnings?.length ? <div className="text-warning-foreground">{r.warnings.join('; ')}</div> : null}</td>
+                        <td className="px-3 py-cell">{r.row ?? i + 2}</td>
+                        <td className="px-3 py-cell font-mono">{r.poNumber} / {r.lineNumber}</td>
+                        <td className="px-3 py-cell font-mono">{r.sku}</td>
+                        <td className="px-3 py-cell text-right">{r.data?.orderedQty ?? '—'}</td>
+                        <td className="px-3 py-cell">{fmtDate(r.data?.expectedDate)}</td>
+                        <td className="px-3 py-cell">{r.errors.length ? <span className="text-danger-foreground">{r.errors.join('; ')}</span> : <span className="text-primary">OK</span>}{r.warnings?.length ? <div className="text-warning-foreground">{r.warnings.join('; ')}</div> : null}</td>
                       </tr>
                     ))}
                   </tbody>

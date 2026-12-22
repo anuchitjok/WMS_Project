@@ -21,7 +21,7 @@ export default function MrpPage() {
   const openRun = useCallback((id: string) => { setRunId(id); setTab('plan'); }, []);
 
   return (
-    <div className="p-6 space-y-5">
+    <div className="p-4 sm:p-6 space-y-5">
       <PageHeader title="Material Planning" subtitle="Usage, forecast and replenishment suggestions — for review, never ordered automatically" icon={Boxes} />
       <Tabs value={tab} onValueChange={(v) => setTab(v as string)}>
         <TabsList className="flex-wrap h-auto">

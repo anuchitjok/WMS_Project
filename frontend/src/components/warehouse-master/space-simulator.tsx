@@ -274,27 +274,27 @@ function SimulationResultView({ result }: { result: SimulationResult }) {
           <table className="w-full text-sm">
             <thead className="table-head">
               <tr>
-                <th className="text-left px-5 py-2">{s.lineCol}</th>
-                <th className="text-right px-3 py-2">{s.quantity}</th>
-                <th className="text-right px-3 py-2">{s.perPallet}</th>
-                <th className="text-right px-3 py-2">{s.requiredPallets}</th>
-                <th className="text-right px-3 py-2">{s.requiredSlots}</th>
-                <th className="text-right px-5 py-2">{s.requiredArea}</th>
+                <th className="text-left px-5 py-cell">{s.lineCol}</th>
+                <th className="text-right px-3 py-cell">{s.quantity}</th>
+                <th className="text-right px-3 py-cell">{s.perPallet}</th>
+                <th className="text-right px-3 py-cell">{s.requiredPallets}</th>
+                <th className="text-right px-3 py-cell">{s.requiredSlots}</th>
+                <th className="text-right px-5 py-cell">{s.requiredArea}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
               {result.lines.map((l, i) => (
                 <tr key={i}>
-                  <td className="px-5 py-2">
+                  <td className="px-5 py-cell">
                     <p className="font-medium text-foreground">{l.label}</p>
                     {l.error === 'MISSING_SIZE' && <p className="text-xs text-warning-foreground">{s.missingSize}</p>}
                     {l.oversize && <p className="text-xs text-muted-foreground">{s.oversize}</p>}
                   </td>
-                  <td className="px-3 py-2 text-right tabular-nums">{fmt.number(l.quantity)}</td>
-                  <td className="px-3 py-2 text-right tabular-nums">{l.boxesPerPallet ? fmt.number(l.boxesPerPallet) : '—'}</td>
-                  <td className="px-3 py-2 text-right tabular-nums">{fmt.number(l.pallets)}</td>
-                  <td className="px-3 py-2 text-right tabular-nums">{fmt.number(l.slots)}</td>
-                  <td className="px-5 py-2 text-right tabular-nums">{m2(l.areaM2)}</td>
+                  <td className="px-3 py-cell text-right tabular-nums">{fmt.number(l.quantity)}</td>
+                  <td className="px-3 py-cell text-right tabular-nums">{l.boxesPerPallet ? fmt.number(l.boxesPerPallet) : '—'}</td>
+                  <td className="px-3 py-cell text-right tabular-nums">{fmt.number(l.pallets)}</td>
+                  <td className="px-3 py-cell text-right tabular-nums">{fmt.number(l.slots)}</td>
+                  <td className="px-5 py-cell text-right tabular-nums">{m2(l.areaM2)}</td>
                 </tr>
               ))}
             </tbody>
@@ -307,10 +307,10 @@ function SimulationResultView({ result }: { result: SimulationResult }) {
           <table className="w-full text-sm">
             <thead className="table-head">
               <tr>
-                <th className="text-left px-5 py-2">{s.whCol}</th>
-                {showArea && <><th className="text-right px-3 py-2">{s.freeArea}</th><th className="text-right px-3 py-2">{s.freeAfter}</th></>}
-                {showSlots && <><th className="text-right px-3 py-2">{s.emptySlots}</th><th className="text-right px-3 py-2">{s.emptyAfter}</th></>}
-                <th className="text-left px-5 py-2">{m.common.fields.status}</th>
+                <th className="text-left px-5 py-cell">{s.whCol}</th>
+                {showArea && <><th className="text-right px-3 py-cell">{s.freeArea}</th><th className="text-right px-3 py-cell">{s.freeAfter}</th></>}
+                {showSlots && <><th className="text-right px-3 py-cell">{s.emptySlots}</th><th className="text-right px-3 py-cell">{s.emptyAfter}</th></>}
+                <th className="text-left px-5 py-cell">{m.common.fields.status}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
@@ -319,16 +319,16 @@ function SimulationResultView({ result }: { result: SimulationResult }) {
                 const unknown = showArea && w.fitsArea === null;
                 return (
                   <tr key={w.warehouseId}>
-                    <td className="px-5 py-2"><p className="font-medium text-foreground">{w.code}</p><p className="text-xs text-muted-foreground">{w.name}</p></td>
+                    <td className="px-5 py-cell"><p className="font-medium text-foreground">{w.code}</p><p className="text-xs text-muted-foreground">{w.name}</p></td>
                     {showArea && <>
-                      <td className="px-3 py-2 text-right tabular-nums">{m2(w.freeAreaM2)}</td>
+                      <td className="px-3 py-cell text-right tabular-nums">{m2(w.freeAreaM2)}</td>
                       <td className={cn('px-3 py-2 text-right tabular-nums', (w.freeAreaAfterM2 ?? 0) < 0 && 'text-danger-foreground')}>{m2(w.freeAreaAfterM2)}</td>
                     </>}
                     {showSlots && <>
-                      <td className="px-3 py-2 text-right tabular-nums">{fmt.number(w.emptySlots)}</td>
+                      <td className="px-3 py-cell text-right tabular-nums">{fmt.number(w.emptySlots)}</td>
                       <td className={cn('px-3 py-2 text-right tabular-nums', w.emptySlotsAfter < 0 && 'text-danger-foreground')}>{fmt.number(w.emptySlotsAfter)}</td>
                     </>}
-                    <td className="px-5 py-2">{unknown ? <Pill>{s.unknownSize}</Pill> : fits ? <Pill tone="green">{s.fits}</Pill> : <Pill tone="amber">{s.doesNotFit}</Pill>}</td>
+                    <td className="px-5 py-cell">{unknown ? <Pill>{s.unknownSize}</Pill> : fits ? <Pill tone="green">{s.fits}</Pill> : <Pill tone="amber">{s.doesNotFit}</Pill>}</td>
                   </tr>
                 );
               })}

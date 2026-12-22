@@ -201,25 +201,26 @@ function ShipmentDetailInner() {
       {/* Items */}
       <div className="bg-card rounded-xl border border-border shadow-sm">
         <div className="px-4 py-3 border-b border-border"><h3 className="font-semibold text-foreground">{t(S.items, { count: task.items?.length ?? 0 })}</h3></div>
+        <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead className="table-head"><tr className="border-b border-border">
-            <th className="text-left px-4 py-2">{S.col.product}</th>
-            <th className="text-left px-4 py-2">{S.col.location}</th>
-            <th className="text-left px-4 py-2">{S.col.req}</th>
-            <th className="text-left px-4 py-2">{S.col.picked}</th>
-            <th className="text-left px-4 py-2">{S.col.status}</th>
+            <th className="text-left px-4 py-cell">{S.col.product}</th>
+            <th className="text-left px-4 py-cell">{S.col.location}</th>
+            <th className="text-left px-4 py-cell">{S.col.req}</th>
+            <th className="text-left px-4 py-cell">{S.col.picked}</th>
+            <th className="text-left px-4 py-cell">{S.col.status}</th>
           </tr></thead>
           <tbody className="divide-y divide-border">
             {task.items?.map((it: any) => (
               <tr key={it.id} className="hover:bg-muted">
-                <td className="px-4 py-3">
+                <td className="px-4 py-cell">
                   <p className="font-medium text-foreground">{it.product?.name}</p>
                   <p className="text-xs text-muted-foreground">{it.product?.code}</p>
                 </td>
-                <td className="px-4 py-3 font-mono text-xs text-muted-foreground">{it.binLocation || '—'}</td>
-                <td className="px-4 py-3 font-semibold">{it.qtyRequested}</td>
-                <td className="px-4 py-3 font-semibold">{it.qtyPicked}</td>
-                <td className="px-4 py-3">
+                <td className="px-4 py-cell font-mono text-xs text-muted-foreground">{it.binLocation || '—'}</td>
+                <td className="px-4 py-cell font-semibold">{it.qtyRequested}</td>
+                <td className="px-4 py-cell font-semibold">{it.qtyPicked}</td>
+                <td className="px-4 py-cell">
                   {it.isShortPick ? <Badge variant="outline" className="bg-danger-subtle text-danger-foreground text-xs">{S.shortPick}</Badge>
                     : it.pickedAt ? <Badge variant="outline" className="bg-accent text-primary text-xs">{S.picked}</Badge>
                     : <Badge variant="outline" className="bg-muted text-foreground-secondary text-xs">{S.pending}</Badge>}
@@ -228,6 +229,7 @@ function ShipmentDetailInner() {
             ))}
           </tbody>
         </table>
+        </div>
       </div>
 
       {/* Timeline */}

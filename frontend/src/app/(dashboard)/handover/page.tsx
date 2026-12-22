@@ -50,30 +50,30 @@ export default function HandoverPage() {
   }
 
   return (
-    <div className="p-6 space-y-5">
+    <div className="p-4 sm:p-6 space-y-5">
       <PageHeader title={H.title} subtitle={H.subtitle} icon={CheckCircle2} />
       <div className="bg-card rounded-xl border border-border shadow-sm overflow-x-auto">
         <table className="w-full text-sm">
           <thead className="table-head"><tr className="border-b border-border">
-            <th className="text-left px-4 py-3">{H.col.request}</th>
-            <th className="text-left px-4 py-3">{H.col.receiver}</th>
-            <th className="text-left px-4 py-3">{H.col.items}</th>
-            <th className="text-left px-4 py-3">{H.col.status}</th>
-            <th className="text-left px-4 py-3">{H.col.action}</th>
+            <th className="text-left px-4 py-cell">{H.col.request}</th>
+            <th className="text-left px-4 py-cell">{H.col.receiver}</th>
+            <th className="text-left px-4 py-cell">{H.col.items}</th>
+            <th className="text-left px-4 py-cell">{H.col.status}</th>
+            <th className="text-left px-4 py-cell">{H.col.action}</th>
           </tr></thead>
           <tbody className="divide-y divide-border">
-            {loading ? [...Array(3)].map((_, i) => <tr key={i}>{[...Array(5)].map((_, j) => <td key={j} className="px-4 py-3"><Skeleton className="h-4" /></td>)}</tr>)
+            {loading ? [...Array(3)].map((_, i) => <tr key={i}>{[...Array(5)].map((_, j) => <td key={j} className="px-4 py-cell"><Skeleton className="h-4" /></td>)}</tr>)
               : rows.length === 0 ? <tr><td colSpan={5} className="px-4 py-10 text-center text-muted-foreground">{H.empty}</td></tr>
               : rows.map((r) => (
                 <tr key={r.id} className="hover:bg-muted">
-                  <td className="px-4 py-3 font-mono text-xs">
+                  <td className="px-4 py-cell font-mono text-xs">
                     <span className="font-semibold text-primary">{r.refNumber}</span>
                     {r.requestRef && <span className="block text-muted-foreground">{r.requestRef}</span>}
                   </td>
-                  <td className="px-4 py-3 text-foreground-secondary">{r.requester?.fullName}</td>
-                  <td className="px-4 py-3 text-foreground-secondary">{r.items?.length ?? 0}</td>
-                  <td className="px-4 py-3"><Badge variant="outline" className={REQUEST_STATUS_COLORS[r.status as RequestStatus]}>{(m.status.fulfillment as Record<string, string>)[r.status] ?? labelOf(m.status.request, r.status)}</Badge></td>
-                  <td className="px-4 py-3">
+                  <td className="px-4 py-cell text-foreground-secondary">{r.requester?.fullName}</td>
+                  <td className="px-4 py-cell text-foreground-secondary">{r.items?.length ?? 0}</td>
+                  <td className="px-4 py-cell"><Badge variant="outline" className={REQUEST_STATUS_COLORS[r.status as RequestStatus]}>{(m.status.fulfillment as Record<string, string>)[r.status] ?? labelOf(m.status.request, r.status)}</Badge></td>
+                  <td className="px-4 py-cell">
                     <div className="flex flex-wrap items-center gap-2">
                       {/* Plan P5 5.3: the requester scans this QR and confirms receipt on their phone */}
                       {r.requestRef && <RequestQrButton refNumber={r.requestRef} className="h-7" />}

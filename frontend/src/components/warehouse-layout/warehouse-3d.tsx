@@ -102,7 +102,7 @@ function SlotTag({ slot }: { slot: SlotData }) {
   return (
     <div className="whitespace-nowrap rounded-lg bg-info px-3 py-1.5 text-center text-white shadow-lg shadow-info/30">
       <p className="font-mono text-sm font-semibold leading-tight">{slot.code}</p>
-      <p className="text-[11px] leading-tight text-info-foreground">{m.layout3d.w3d.status[slotState3D(slot)]} · {slotUtil(slot)}%</p>
+      <p className="text-xs leading-tight text-info-foreground">{m.layout3d.w3d.status[slotState3D(slot)]} · {slotUtil(slot)}%</p>
     </div>
   );
 }

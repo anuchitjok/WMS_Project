@@ -83,7 +83,7 @@ export function Sidebar({ collapsible = true }: { collapsible?: boolean } = {}) 
               {mini ? (
                 <div className="mx-2 mb-1.5 border-t border-border" role="presentation" />
               ) : (
-                <p className="mb-1.5 px-3 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{m.nav.groups[g.group]}</p>
+                <p className="mb-1.5 px-3 text-xs font-bold uppercase tracking-wider text-muted-foreground">{m.nav.groups[g.group]}</p>
               )}
               <div className="space-y-0.5">
                 {items.map((item) => {

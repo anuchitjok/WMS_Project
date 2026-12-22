@@ -65,7 +65,7 @@ export function MrpOverview({ onOpenRun }: { onOpenRun: (runId: string) => void 
                 compare={[...s.usageTrend.slice(-12).map(() => null), ...s.forecastTrend.map((p: any) => p.qty)]}
                 compareLabel="forecast"
               />
-              <p className="px-4 pb-3 text-[11px] text-muted-foreground">WAPE pooled over {s.accuracy?.materials ?? 0} material(s) with enough back-test history.</p>
+              <p className="px-4 pb-3 text-xs text-muted-foreground">WAPE pooled over {s.accuracy?.materials ?? 0} material(s) with enough back-test history.</p>
             </Section>
             <Section title="Estimated replenishment cost" subtitle="Per currency — currencies are never added together. Estimates only.">
               {!data.canSeeCost ? <p className="px-4 py-6 text-sm text-muted-foreground">Cost is hidden for your role.</p> : Object.keys(s.costByCurrency ?? {}).length === 0 ? (

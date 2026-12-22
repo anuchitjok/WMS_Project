@@ -312,24 +312,24 @@ function AllSlotsList({ slots, selected, onPick }: { slots: any[]; selected: str
         <table className="w-full text-sm">
           <thead className="table-head">
             <tr>
-              <th className="text-left px-3 py-2">{wm.detail.code}</th>
-              <th className="text-left px-3 py-2">{wm.slot.position}</th>
-              <th className="text-left px-3 py-2">{wm.slot.type}</th>
-              <th className="text-left px-3 py-2">{wm.slot.status}</th>
-              <th className="text-right px-3 py-2">{wm.slot.capacity}</th>
-              <th className="text-right px-3 py-2">{wm.slot.stock}</th>
+              <th className="text-left px-3 py-cell">{wm.detail.code}</th>
+              <th className="text-left px-3 py-cell">{wm.slot.position}</th>
+              <th className="text-left px-3 py-cell">{wm.slot.type}</th>
+              <th className="text-left px-3 py-cell">{wm.slot.status}</th>
+              <th className="text-right px-3 py-cell">{wm.slot.capacity}</th>
+              <th className="text-right px-3 py-cell">{wm.slot.stock}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
             {slots.map((s) => (
               <tr key={s.id} onClick={(e) => onPick(s.id, e.ctrlKey || e.metaKey || e.shiftKey)}
                 className={cn('cursor-pointer', selected.includes(s.id) ? 'bg-accent' : 'hover:bg-muted')} tabIndex={0} onKeyDown={keyActivate}>
-                <td className="px-3 py-1.5 font-medium text-foreground">{s.code}</td>
-                <td className="px-3 py-1.5 text-foreground-secondary">{t(wm.slot.positionValue, { level: s.level, column: s.column })}</td>
-                <td className="px-3 py-1.5 text-foreground-secondary">{labelOf(wm.slotType, s.slotType)}</td>
-                <td className="px-3 py-1.5 text-foreground-secondary">{labelOf(wm.slotStatus, s.status)}</td>
-                <td className="px-3 py-1.5 text-right tabular-nums">{s.capacity}</td>
-                <td className="px-3 py-1.5 text-right tabular-nums">{s._count?.stockItems ?? 0}</td>
+                <td className="px-3 py-cell font-medium text-foreground">{s.code}</td>
+                <td className="px-3 py-cell text-foreground-secondary">{t(wm.slot.positionValue, { level: s.level, column: s.column })}</td>
+                <td className="px-3 py-cell text-foreground-secondary">{labelOf(wm.slotType, s.slotType)}</td>
+                <td className="px-3 py-cell text-foreground-secondary">{labelOf(wm.slotStatus, s.status)}</td>
+                <td className="px-3 py-cell text-right tabular-nums">{s.capacity}</td>
+                <td className="px-3 py-cell text-right tabular-nums">{s._count?.stockItems ?? 0}</td>
               </tr>
             ))}
           </tbody>

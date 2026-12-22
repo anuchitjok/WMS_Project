@@ -50,11 +50,11 @@ export function StockDetailDrawer({ itemId, onClose, onChanged }: { itemId: stri
           <div className="flex items-center gap-2 mb-0.5">
             <p className="font-mono font-bold text-foreground">{loading ? '…' : (data?.serialNumber ?? data?.batchNumber ?? data?.id?.slice(-8) ?? '—')}</p>
             {data && !loading && (
-              <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-muted text-foreground-secondary">{statusLabel(data.status)}</span>
+              <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-muted text-foreground-secondary">{statusLabel(data.status)}</span>
             )}
           </div>
           <p className="text-muted-foreground text-xs">{loading ? '' : data?.product?.name}</p>
-          <p className="text-[11px] text-muted-foreground mt-1">{D.readOnly}</p>
+          <p className="text-xs text-muted-foreground mt-1">{D.readOnly}</p>
         </div>
         <button onClick={onClose} aria-label={m.common.actions.close} className="text-muted-foreground hover:text-foreground-secondary"><X className="w-5 h-5" /></button>
       </div>
@@ -93,7 +93,7 @@ export function StockDetailDrawer({ itemId, onClose, onChanged }: { itemId: stri
                   { l: F.notes, v: data.notes ?? '—' },
                 ].map(({ l, v, mono }) => (
                   <div key={l} className="bg-background rounded-lg p-2">
-                    <p className="text-[10px] text-muted-foreground font-medium uppercase tracking-wide">{l}</p>
+                    <p className="text-xs text-muted-foreground font-medium uppercase tracking-wide">{l}</p>
                     <p className={cn('text-sm mt-0.5 break-all font-medium text-foreground', mono && 'font-mono text-xs text-primary')}>{v}</p>
                   </div>
                 ))}
@@ -123,7 +123,7 @@ export function StockDetailDrawer({ itemId, onClose, onChanged }: { itemId: stri
                     <div key={gri.id} className="bg-background border border-border rounded-xl p-3 space-y-1.5">
                       <div className="flex items-center justify-between">
                         <span className="font-mono text-xs font-bold text-primary">{rcv?.refNumber}</span>
-                        <span className="text-[10px] text-muted-foreground">{fmt(rcv?.receivedDate)}</span>
+                        <span className="text-xs text-muted-foreground">{fmt(rcv?.receivedDate)}</span>
                       </div>
                       {[{ l: F.awb, v: rcv?.awbNumber || '—' }, { l: F.invoice, v: rcv?.invoiceNumber || '—' }, { l: F.customerCase, v: rcv?.gswNumber || '—' }, { l: F.source, v: rcv?.sourceType ? labelOf(m.receiving.sourceType, rcv.sourceType) : '—' }, { l: F.receivedBy, v: rcv?.receivedBy?.fullName || '—' }, { l: F.qty, v: f.number(gri.quantity) }, { l: F.condition, v: gri.condition ? labelOf(m.receiving.condition, String(gri.condition).toLowerCase()) : '—' }].map(({ l, v }) => (
                         <div key={l} className="flex justify-between text-xs"><span className="text-muted-foreground">{l}</span><span className="font-mono text-foreground-secondary">{v}</span></div>
@@ -137,23 +137,23 @@ export function StockDetailDrawer({ itemId, onClose, onChanged }: { itemId: stri
               <div className="space-y-1.5">
                 <div className="border-l-2 border-primary pl-3 py-1.5">
                   <p className="text-xs font-medium text-foreground-secondary">{D.stockReceived}</p>
-                  <p className="text-[10px] text-muted-foreground">{t(D.qtyOn, { qty: f.number(data.quantity), date: fmt(data.receivedDate) })}</p>
+                  <p className="text-xs text-muted-foreground">{t(D.qtyOn, { qty: f.number(data.quantity), date: fmt(data.receivedDate) })}</p>
                 </div>
                 {data.withdrawalRequestItems?.map((wri: any) => (
                   <div key={wri.id} className="flex items-start gap-2 border-l-2 border-success-border pl-3 py-1.5">
                     <div className="flex-1">
                       <p className="text-xs font-medium text-foreground-secondary">{D.withdrawal}</p>
-                      <p className="text-[10px] font-mono text-muted-foreground">{wri.request?.refNumber}</p>
-                      <p className="text-[10px] text-muted-foreground">{wri.request?.department} · {wri.request?.status ? labelOf(m.status.request, wri.request.status) : ''}</p>
+                      <p className="text-xs font-mono text-muted-foreground">{wri.request?.refNumber}</p>
+                      <p className="text-xs text-muted-foreground">{wri.request?.department} · {wri.request?.status ? labelOf(m.status.request, wri.request.status) : ''}</p>
                     </div>
-                    <p className="text-[10px] text-muted-foreground">{fmt(wri.request?.createdAt)}</p>
+                    <p className="text-xs text-muted-foreground">{fmt(wri.request?.createdAt)}</p>
                   </div>
                 ))}
                 {data.rtvCases?.map((rtv: any) => (
                   <div key={rtv.id} className="border-l-2 border-warning-border pl-3 py-1.5">
                     <p className="text-xs font-medium text-warning-foreground">{D.rtvCase}</p>
-                    <p className="text-[10px] font-mono text-muted-foreground">{rtv.refNumber}</p>
-                    <p className="text-[10px] text-muted-foreground">{rtv.vendor?.name} · {rtv.status ? labelOf(m.status.rtv, rtv.status) : ''}</p>
+                    <p className="text-xs font-mono text-muted-foreground">{rtv.refNumber}</p>
+                    <p className="text-xs text-muted-foreground">{rtv.vendor?.name} · {rtv.status ? labelOf(m.status.rtv, rtv.status) : ''}</p>
                   </div>
                 ))}
               </div>
@@ -162,13 +162,13 @@ export function StockDetailDrawer({ itemId, onClose, onChanged }: { itemId: stri
               <div className="space-y-2">
                 {data.withdrawalRequestItems?.filter((w: any) => w.request?.rmaCaseNumber).map((wri: any) => (
                   <div key={wri.id} className="bg-warning-subtle border border-warning-border rounded-lg p-3">
-                    <div className="flex justify-between mb-1"><span className="font-mono text-xs font-bold text-warning-foreground">{wri.request?.refNumber}</span><span className="text-[10px] text-warning-foreground">{wri.request?.status ? labelOf(m.status.request, wri.request.status) : ''}</span></div>
+                    <div className="flex justify-between mb-1"><span className="font-mono text-xs font-bold text-warning-foreground">{wri.request?.refNumber}</span><span className="text-xs text-warning-foreground">{wri.request?.status ? labelOf(m.status.request, wri.request.status) : ''}</span></div>
                     <p className="text-xs text-warning-foreground">{t(D.rma, { ref: wri.request?.rmaCaseNumber })}</p>
                   </div>
                 ))}
                 {data.rtvCases?.map((rtv: any) => (
                   <div key={rtv.id} className="bg-warning-subtle border border-warning-border rounded-lg p-3">
-                    <div className="flex justify-between mb-1"><span className="font-mono text-xs font-bold text-warning-foreground">{rtv.refNumber}</span><span className="text-[10px] text-warning-foreground">{rtv.status ? labelOf(m.status.rtv, rtv.status) : ''}</span></div>
+                    <div className="flex justify-between mb-1"><span className="font-mono text-xs font-bold text-warning-foreground">{rtv.refNumber}</span><span className="text-xs text-warning-foreground">{rtv.status ? labelOf(m.status.rtv, rtv.status) : ''}</span></div>
                     <p className="text-xs text-warning-foreground">{t(D.vendor, { name: rtv.vendor?.name ?? '—' })} · {rtv.reason}</p>
                   </div>
                 ))}
@@ -180,10 +180,10 @@ export function StockDetailDrawer({ itemId, onClose, onChanged }: { itemId: stri
                 {!data.auditLogs?.length && <p className="text-muted-foreground text-center py-6 text-sm">{D.noAudit}</p>}
                 {data.auditLogs?.map((log: any) => (
                   <div key={log.id} className="flex items-start gap-2 text-xs border-b border-border pb-1.5">
-                    <span className="text-[10px] bg-muted text-foreground-secondary rounded px-1.5 py-0.5 font-mono flex-shrink-0 mt-0.5 whitespace-nowrap">{labelOf(m.status.action, log.action)}</span>
+                    <span className="text-xs bg-muted text-foreground-secondary rounded px-1.5 py-0.5 font-mono flex-shrink-0 mt-0.5 whitespace-nowrap">{labelOf(m.status.action, log.action)}</span>
                     <div className="flex-1 min-w-0">
                       <p className="text-foreground-secondary break-words">{log.detail}</p>
-                      <p className="text-muted-foreground text-[10px]">{log.user?.fullName ?? D.system} · {f.dateTime(log.createdAt)}</p>
+                      <p className="text-muted-foreground text-xs">{log.user?.fullName ?? D.system} · {f.dateTime(log.createdAt)}</p>
                     </div>
                   </div>
                 ))}

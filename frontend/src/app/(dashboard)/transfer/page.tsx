@@ -22,30 +22,30 @@ export default function TransferPage() {
   useEffect(() => { load(); }, [load]);
 
   return (
-    <div className="p-6 space-y-5">
+    <div className="p-4 sm:p-6 space-y-5">
       <PageHeader title="Stock Transfer (history)" subtitle="Past transfers between locations" icon={ArrowLeftRight} />
       <RetiredNotice feature="Stock Transfer" />
       <div className="bg-card rounded-xl border border-border shadow-sm overflow-x-auto">
         <table className="w-full text-sm">
           <thead className="table-head"><tr className="border-b border-border">
-            <th className="text-left px-4 py-3">Transfer No.</th>
-            <th className="text-left px-4 py-3">Item</th>
-            <th className="text-left px-4 py-3">From → To</th>
-            <th className="text-left px-4 py-3">Qty</th>
-            <th className="text-left px-4 py-3">Status</th>
-            <th className="text-left px-4 py-3">Created</th>
+            <th className="text-left px-4 py-cell">Transfer No.</th>
+            <th className="text-left px-4 py-cell">Item</th>
+            <th className="text-left px-4 py-cell">From → To</th>
+            <th className="text-left px-4 py-cell">Qty</th>
+            <th className="text-left px-4 py-cell">Status</th>
+            <th className="text-left px-4 py-cell">Created</th>
           </tr></thead>
           <tbody className="divide-y divide-border">
-            {loading ? [...Array(3)].map((_, i) => <tr key={i}>{[...Array(6)].map((_, j) => <td key={j} className="px-4 py-3"><Skeleton className="h-4" /></td>)}</tr>)
+            {loading ? [...Array(3)].map((_, i) => <tr key={i}>{[...Array(6)].map((_, j) => <td key={j} className="px-4 py-cell"><Skeleton className="h-4" /></td>)}</tr>)
               : rows.length === 0 ? <tr><td colSpan={6} className="px-4 py-10 text-center text-muted-foreground">No transfer history</td></tr>
               : rows.map((t) => (
                 <tr key={t.id}>
-                  <td className="px-4 py-3 font-mono text-xs font-semibold text-primary">{t.refNumber}</td>
-                  <td className="px-4 py-3 text-foreground-secondary">{t.productLabel}</td>
-                  <td className="px-4 py-3 text-xs text-foreground-secondary">{t.fromLocation} → {t.toLocation}</td>
-                  <td className="px-4 py-3 font-medium">{t.quantity}</td>
-                  <td className="px-4 py-3"><Badge variant="outline" className={t.status === 'COMPLETED' ? 'bg-accent text-primary' : 'bg-muted text-foreground-secondary'}>{t.status}</Badge></td>
-                  <td className="px-4 py-3 text-xs text-muted-foreground">{t.createdAt ? formatDate(t.createdAt) : '—'}</td>
+                  <td className="px-4 py-cell font-mono text-xs font-semibold text-primary">{t.refNumber}</td>
+                  <td className="px-4 py-cell text-foreground-secondary">{t.productLabel}</td>
+                  <td className="px-4 py-cell text-xs text-foreground-secondary">{t.fromLocation} → {t.toLocation}</td>
+                  <td className="px-4 py-cell font-medium">{t.quantity}</td>
+                  <td className="px-4 py-cell"><Badge variant="outline" className={t.status === 'COMPLETED' ? 'bg-accent text-primary' : 'bg-muted text-foreground-secondary'}>{t.status}</Badge></td>
+                  <td className="px-4 py-cell text-xs text-muted-foreground">{t.createdAt ? formatDate(t.createdAt) : '—'}</td>
                 </tr>
               ))}
           </tbody>

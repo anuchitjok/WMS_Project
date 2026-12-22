@@ -225,7 +225,7 @@ export default function RolesPage() {
           <table className="w-full text-sm border-separate border-spacing-0">
             <thead className="table-head">
               <tr>
-                <th className="sticky top-0 left-0 z-30 border-b border-r border-border text-left px-4 py-3 min-w-[240px] sm:min-w-[320px]">
+                <th className="sticky top-0 left-0 z-30 border-b border-r border-border text-left px-4 py-cell min-w-[240px] sm:min-w-[320px]">
                   {R.permission}
                 </th>
                 {roles.map((r) => {
@@ -233,13 +233,13 @@ export default function RolesPage() {
                   const count = isSuper ? total : (matrix[r.id]?.size ?? 0);
                   const dirty = dirtyRoles.includes(r.id);
                   return (
-                    <th key={r.id} className="sticky top-0 z-20 border-b border-border px-3 py-2.5 text-center align-top min-w-[132px] font-normal">
+                    <th key={r.id} className="sticky top-0 z-20 border-b border-border px-3 py-cell.5 text-center align-top min-w-[132px] font-normal">
                       <div className={cn('text-sm font-semibold text-foreground leading-tight', !r.isActive && 'opacity-50 line-through')}>{r.name}</div>
                       <div className="mt-1 text-xs text-muted-foreground tabular-nums">{isSuper ? R.fullAccess : t(R.count, { count, total })}</div>
                       <div className="mt-1 flex flex-wrap justify-center gap-1">
-                        {r.isSystem && <Badge variant="outline" className="rounded-full text-[11px] text-muted-foreground">{R.system}</Badge>}
-                        {!r.isActive && <Badge variant="outline" className="rounded-full text-[11px] bg-muted text-foreground-secondary">{R.disabled}</Badge>}
-                        {dirty && <Badge variant="outline" className="rounded-full text-[11px] bg-warning-subtle text-warning-foreground border-warning-border">{R.unsaved}</Badge>}
+                        {r.isSystem && <Badge variant="outline" className="rounded-full text-xs text-muted-foreground">{R.system}</Badge>}
+                        {!r.isActive && <Badge variant="outline" className="rounded-full text-xs bg-muted text-foreground-secondary">{R.disabled}</Badge>}
+                        {dirty && <Badge variant="outline" className="rounded-full text-xs bg-warning-subtle text-warning-foreground border-warning-border">{R.unsaved}</Badge>}
                       </div>
                       <div className="mt-1.5 flex justify-center gap-0.5">
                         <button type="button" title={R.actions.clone} aria-label={R.actions.clone} onClick={() => { setCloneTarget(r.id); confirmClone.ask((name) => clone(r.id, name)); }} className="p-1 rounded text-muted-foreground hover:bg-muted hover:text-foreground"><Copy className="h-3.5 w-3.5" /></button>
@@ -261,7 +261,7 @@ export default function RolesPage() {
                 return (
                   <Fragment key={module}>
                     <tr className="bg-background/70">
-                      <td className="sticky left-0 z-10 bg-background border-b border-r border-border px-2 py-2">
+                      <td className="sticky left-0 z-10 bg-background border-b border-r border-border px-2 py-cell">
                         <button type="button" onClick={() => toggleGroup(module)} aria-expanded={open} disabled={searching}
                           className="flex w-full items-center gap-1.5 rounded px-1.5 py-0.5 text-left hover:bg-muted disabled:hover:bg-transparent">
                           <ChevronRight className={cn('h-4 w-4 text-muted-foreground transition-transform', open && 'rotate-90')} />
@@ -274,7 +274,7 @@ export default function RolesPage() {
                         const s = matrix[r.id];
                         const n = isSuper ? perms.length : perms.filter((p) => s?.has(p.id)).length;
                         return (
-                          <td key={r.id} className="border-b border-border px-3 py-2 text-center">
+                          <td key={r.id} className="border-b border-border px-3 py-cell text-center">
                             <div className="flex items-center justify-center gap-1.5">
                               <ModuleCheckbox
                                 checked={n === perms.length && perms.length > 0}
@@ -291,7 +291,7 @@ export default function RolesPage() {
                     </tr>
                     {open && perms.map((p) => (
                       <tr key={p.id} className="group">
-                        <td className="sticky left-0 z-10 bg-card group-hover:bg-muted border-b border-r border-border px-4 py-2 pl-9">
+                        <td className="sticky left-0 z-10 bg-card group-hover:bg-muted border-b border-r border-border px-4 py-cell pl-9">
                           <div className="text-sm text-foreground">{describe(R, p, t)}</div>
                           <div className="font-mono text-xs text-muted-foreground">{p.code}</div>
                         </td>
@@ -316,11 +316,11 @@ export default function RolesPage() {
             </tbody>
             <tfoot>
               <tr>
-                <td className="sticky bottom-0 left-0 z-30 bg-background border-t border-r border-border px-4 py-3 text-xs font-medium uppercase tracking-wide text-muted-foreground">{R.savePerRole}</td>
+                <td className="sticky bottom-0 left-0 z-30 bg-background border-t border-r border-border px-4 py-cell text-xs font-medium uppercase tracking-wide text-muted-foreground">{R.savePerRole}</td>
                 {roles.map((r) => {
                   const dirty = dirtyRoles.includes(r.id);
                   return (
-                    <td key={r.id} className="sticky bottom-0 z-20 bg-background border-t border-border px-3 py-2.5 text-center">
+                    <td key={r.id} className="sticky bottom-0 z-20 bg-background border-t border-border px-3 py-cell.5 text-center">
                       {r.key !== SUPER && (
                         <Button size="sm" className="h-8 bg-primary hover:bg-primary-hover text-white" title={t(R.saveRole, { role: r.name })}
                           disabled={!dirty || savingRole === r.id} onClick={() => saveRole(r)}>

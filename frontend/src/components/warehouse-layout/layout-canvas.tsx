@@ -408,7 +408,7 @@ export function LayoutCanvas({
           className="h-7 w-7 grid place-items-center rounded-md text-foreground-secondary hover:bg-muted hover:text-foreground">
           <Maximize2 className="h-4 w-4" />
         </button>
-        <span className="px-1.5 text-[11px] font-medium tabular-nums text-muted-foreground select-none">{zoomPct}%</span>
+        <span className="px-1.5 text-xs font-medium tabular-nums text-muted-foreground select-none">{zoomPct}%</span>
       </div>
 
       {/* Ruler read-out. Separate from the plan so the figure stays legible at
@@ -416,12 +416,12 @@ export function LayoutCanvas({
       {measuring && (
         <div className="absolute top-3 left-3 z-10 flex items-center gap-2 rounded-lg border border-info-border bg-card/95 px-2.5 py-1.5 shadow-sm backdrop-blur">
           <Ruler className="h-3.5 w-3.5 flex-shrink-0 text-info-foreground" />
-          <span className="text-[11px] font-semibold tabular-nums text-info-foreground">
+          <span className="text-xs font-semibold tabular-nums text-info-foreground">
             {measure ? lengthLabel(metres(planDistance(measure.a, measure.b))) : '—'}
           </span>
           {measure && (
             <button type="button" onClick={() => setMeasure(null)}
-              className="text-[11px] text-muted-foreground underline underline-offset-2 hover:text-foreground">
+              className="text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground">
               {F.measure.clear}
             </button>
           )}
@@ -548,7 +548,7 @@ export function LayoutCanvas({
             the footer cannot push it over the drawing. */}
         <div className="absolute bottom-3 left-3 select-none rounded-lg border border-border bg-card/90 px-2 py-1.5 shadow-sm backdrop-blur"
           title={scaleTitle}>
-          <p className="text-[10px] font-semibold tracking-wide text-muted-foreground">
+          <p className="text-xs font-semibold tracking-wide text-muted-foreground">
             {t(F.scale.ratio, { ratio: fmt.number(sc.ratio, 0) })}
           </p>
           <div className="mt-1 flex items-end gap-1.5">
@@ -558,12 +558,12 @@ export function LayoutCanvas({
               <div className="absolute bottom-0 left-1/2 h-1.5 w-px bg-border-strong" />
               <div className="absolute bottom-0 right-0 h-2 w-px bg-border-strong" />
             </div>
-            <span className="text-[10px] leading-none tabular-nums text-muted-foreground">{lengthLabel(sc.barMetres)}</span>
+            <span className="text-xs leading-none tabular-nums text-muted-foreground">{lengthLabel(sc.barMetres)}</span>
           </div>
         </div>
       </div>
 
-      <div className="flex items-center justify-between gap-3 border-t border-border px-4 py-2 text-[11px] text-muted-foreground">
+      <div className="flex items-center justify-between gap-3 border-t border-border px-4 py-2 text-xs text-muted-foreground">
         <span className={cn(measuring && 'font-medium text-info-foreground')}>
           {measuring ? F.measure.banner : (editable ? F.hints.edit : F.hints.view)}
         </span>
@@ -578,7 +578,7 @@ export function LayoutCanvas({
           drawing). What is NOT allowed is letting the user believe the goods
           followed. So: say it, and point at the screen that really moves stock. */}
       {movedStock && (
-        <div className="flex items-start gap-2 border-t border-warning-border bg-warning-subtle px-4 py-2.5 text-[11px] text-warning-foreground">
+        <div className="flex items-start gap-2 border-t border-warning-border bg-warning-subtle px-4 py-2.5 text-xs text-warning-foreground">
           <AlertTriangle className="mt-px h-3.5 w-3.5 flex-shrink-0" />
           <div className="min-w-0 flex-1">
             <p className="font-semibold">{F.moved.title}</p>

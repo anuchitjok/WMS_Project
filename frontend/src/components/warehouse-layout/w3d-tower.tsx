@@ -52,7 +52,7 @@ export function TowerHeader({ wh, system, updatedAt, refreshing, failed, onRefre
         <div className="min-w-0">
           <p className="flex items-center gap-2">
             <span className="truncate text-sm font-semibold text-foreground">{wh.name}</span>
-            <span className="rounded bg-muted px-1.5 py-0.5 font-mono text-[11px] text-foreground-secondary">{wh.code}</span>
+            <span className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs text-foreground-secondary">{wh.code}</span>
           </p>
           <p className="truncate text-xs text-muted-foreground">
             {a ? (

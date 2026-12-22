@@ -115,20 +115,20 @@ export function OperationsTrend({
           <table className="w-full text-sm">
             <thead className="sticky top-0 z-10 table-head">
               <tr>
-                <th className="px-3 py-2 text-left">{T.period}</th>
-                {series.map((s) => <th key={s.key} className="px-3 py-2 text-right">{s.label}</th>)}
+                <th className="px-3 py-cell text-left">{T.period}</th>
+                {series.map((s) => <th key={s.key} className="px-3 py-cell text-right">{s.label}</th>)}
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
               {rows.map((r) => (
                 <tr key={r.key}>
-                  <td className="whitespace-nowrap px-3 py-2 text-foreground-secondary">{r.tooltipLabel}</td>
-                  {series.map((s) => <td key={s.key} className="px-3 py-2 text-right tabular-nums text-foreground">{fmt.number(r.values[s.key as FlowKey])}</td>)}
+                  <td className="whitespace-nowrap px-3 py-cell text-foreground-secondary">{r.tooltipLabel}</td>
+                  {series.map((s) => <td key={s.key} className="px-3 py-cell text-right tabular-nums text-foreground">{fmt.number(r.values[s.key as FlowKey])}</td>)}
                 </tr>
               ))}
               <tr className="bg-background font-semibold">
-                <td className="px-3 py-2 text-foreground-secondary">{T.total}</td>
-                {series.map((s) => <td key={s.key} className="px-3 py-2 text-right tabular-nums text-foreground">{fmt.number(totals?.[s.key as FlowKey] ?? 0)}</td>)}
+                <td className="px-3 py-cell text-foreground-secondary">{T.total}</td>
+                {series.map((s) => <td key={s.key} className="px-3 py-cell text-right tabular-nums text-foreground">{fmt.number(totals?.[s.key as FlowKey] ?? 0)}</td>)}
               </tr>
             </tbody>
           </table>

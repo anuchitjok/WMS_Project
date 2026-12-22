@@ -22,7 +22,7 @@ const label = (t: string) => t.replace(/_/g, ' ').toLowerCase().replace(/^\w/, (
 function Field({ label: l, children }: { label: string; children: React.ReactNode }) {
   return (
     <div>
-      <label className="text-[11px] font-medium text-muted-foreground block mb-1">{l}</label>
+      <label className="text-xs font-medium text-muted-foreground block mb-1">{l}</label>
       {children}
     </div>
   );
@@ -159,7 +159,7 @@ export function PropertyPanel({ objects, unitLabel, onPatch }: {
               {F.rotate.straighten}
             </button>
           </div>
-          <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">{F.rotate.hint}</p>
+          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{F.rotate.hint}</p>
         </Field>
 
         <div className="grid grid-cols-2 gap-3">
@@ -190,7 +190,7 @@ export function PropertyPanel({ objects, unitLabel, onPatch }: {
         </Field>
       </div>
 
-      <p className="mt-4 pt-3 border-t border-border text-[11px] text-muted-foreground">
+      <p className="mt-4 pt-3 border-t border-border text-xs text-muted-foreground">
         Linking this object to a WMS location arrives in the next sprint.
       </p>
     </div>

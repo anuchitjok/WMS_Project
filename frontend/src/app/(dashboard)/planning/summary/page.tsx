@@ -47,12 +47,12 @@ function Summary() {
   }, [s?.company?.hasLogo]);
 
   if (error) return (
-    <div className="p-6 space-y-3">
+    <div className="p-4 sm:p-6 space-y-3">
       <p className="text-sm text-danger-foreground">{error}</p>
       <Link href={id ? `/planning/project?id=${id}` : '/planning'} className="text-sm text-primary hover:underline">Back to the project</Link>
     </div>
   );
-  if (!s) return <div className="p-6"><Skeleton className="h-[600px] max-w-[210mm] mx-auto" /></div>;
+  if (!s) return <div className="p-4 sm:p-6"><Skeleton className="h-[600px] max-w-[210mm] mx-auto" /></div>;
 
   const start = toTime(s.plannedStart);
   const end = Math.max(toTime(s.estimatedFinish), toTime(s.targetEnd), ...s.stages.map((x: any) => toTime(x.finishDate)));
@@ -119,7 +119,7 @@ function Summary() {
             )}
           </div>
           {co && (
-            <div className="text-right text-[11px] leading-relaxed text-muted-foreground max-w-[50%]">
+            <div className="text-right text-xs leading-relaxed text-muted-foreground max-w-[50%]">
               {co.address && <p className="whitespace-pre-line">{co.address}</p>}
               {(co.phone || co.email) && <p>{[co.phone, co.email].filter(Boolean).join(' · ')}</p>}
               {co.website && <p>{co.website}</p>}
@@ -164,18 +164,18 @@ function Summary() {
             <table className="w-full text-sm">
               <tbody>
                 <tr className="border-b border-success-border">
-                  <td className="px-4 py-2 text-foreground-secondary">Project price{quote.vatPct ? ' (excluding VAT)' : ''}<span className="block text-xs text-muted-foreground">{fmt(s.quantity, 0)} units × {money(quote.pricePerUnit, quote.currency)}</span></td>
-                  <td className="px-4 py-2 text-right font-semibold whitespace-nowrap">{money(quote.price, quote.currency)}</td>
+                  <td className="px-4 py-cell text-foreground-secondary">Project price{quote.vatPct ? ' (excluding VAT)' : ''}<span className="block text-xs text-muted-foreground">{fmt(s.quantity, 0)} units × {money(quote.pricePerUnit, quote.currency)}</span></td>
+                  <td className="px-4 py-cell text-right font-semibold whitespace-nowrap">{money(quote.price, quote.currency)}</td>
                 </tr>
                 {quote.vatPct ? (
                   <>
                     <tr className="border-b border-success-border">
-                      <td className="px-4 py-2 text-foreground-secondary">VAT {quote.vatPct}%</td>
-                      <td className="px-4 py-2 text-right whitespace-nowrap">{money(quote.vatAmount, quote.currency)}</td>
+                      <td className="px-4 py-cell text-foreground-secondary">VAT {quote.vatPct}%</td>
+                      <td className="px-4 py-cell text-right whitespace-nowrap">{money(quote.vatAmount, quote.currency)}</td>
                     </tr>
                     <tr className="bg-accent">
-                      <td className="px-4 py-2.5 font-semibold text-foreground">Total including VAT</td>
-                      <td className="px-4 py-2.5 text-right text-lg font-bold text-primary whitespace-nowrap">{money(quote.priceIncludingVat, quote.currency)}</td>
+                      <td className="px-4 py-cell.5 font-semibold text-foreground">Total including VAT</td>
+                      <td className="px-4 py-cell.5 text-right text-lg font-bold text-primary whitespace-nowrap">{money(quote.priceIncludingVat, quote.currency)}</td>
                     </tr>
                   </>
                 ) : null}
@@ -188,8 +188,8 @@ function Summary() {
         {/* Delivery */}
         <section className={`keep mt-5 rounded-lg border px-4 py-3 text-sm ${s.meetsTarget ? 'border-success-border bg-accent/50' : 'border-warning-border bg-warning-subtle'}`}>
           <div className="grid grid-cols-2 gap-4">
-            <div><p className="text-[11px] uppercase tracking-wide text-muted-foreground">Requested delivery</p><p className="font-semibold text-foreground">{longDate(s.targetEnd)}</p></div>
-            <div><p className="text-[11px] uppercase tracking-wide text-muted-foreground">Estimated completion</p><p className={`font-semibold ${s.meetsTarget ? 'text-primary' : 'text-warning-foreground'}`}>{longDate(s.estimatedFinish)}</p></div>
+            <div><p className="text-xs uppercase tracking-wide text-muted-foreground">Requested delivery</p><p className="font-semibold text-foreground">{longDate(s.targetEnd)}</p></div>
+            <div><p className="text-xs uppercase tracking-wide text-muted-foreground">Estimated completion</p><p className={`font-semibold ${s.meetsTarget ? 'text-primary' : 'text-warning-foreground'}`}>{longDate(s.estimatedFinish)}</p></div>
           </div>
           <p className={`mt-2 flex items-start gap-1.5 text-xs ${s.meetsTarget ? 'text-primary' : 'text-warning-foreground'}`}>
             {s.meetsTarget
@@ -219,27 +219,27 @@ function Summary() {
           <table className="w-full text-sm mt-2 border-collapse">
             <thead className="table-head">
               <tr className="text-left border-b border-border">
-                <th className="py-2 px-2 w-8">#</th>
-                <th className="py-2 pr-3">Step</th>
-                <th className="py-2 pr-3 whitespace-nowrap">Start</th>
-                <th className="py-2 pr-3 whitespace-nowrap">Finish</th>
-                <th className="py-2 pr-3 text-right whitespace-nowrap">Days</th>
-                <th className="hidden sm:table-cell print:table-cell py-2 pr-2 w-[30%]">Timeline</th>
+                <th className="py-cell px-2 w-8">#</th>
+                <th className="py-cell pr-3">Step</th>
+                <th className="py-cell pr-3 whitespace-nowrap">Start</th>
+                <th className="py-cell pr-3 whitespace-nowrap">Finish</th>
+                <th className="py-cell pr-3 text-right whitespace-nowrap">Days</th>
+                <th className="hidden sm:table-cell print:table-cell py-cell pr-2 w-[30%]">Timeline</th>
               </tr>
             </thead>
             <tbody>
               {s.stages.map((x: any, i: number) => (
                 <tr key={i} className="keep border-b border-border align-top">
-                  <td className="py-2 px-2 text-muted-foreground">{i + 1}</td>
-                  <td className="py-2 pr-3">
+                  <td className="py-cell px-2 text-muted-foreground">{i + 1}</td>
+                  <td className="py-cell pr-3">
                     <span className="font-medium text-foreground">{x.name}</span>
-                    {x.isQualityGate && <span className="ml-1.5 inline-flex items-center gap-0.5 text-[11px] text-primary"><ShieldCheck className="h-3 w-3" />Quality check</span>}
+                    {x.isQualityGate && <span className="ml-1.5 inline-flex items-center gap-0.5 text-xs text-primary"><ShieldCheck className="h-3 w-3" />Quality check</span>}
                     {x.completionCriteria && <span className="block text-xs text-muted-foreground">Done when: {x.completionCriteria}</span>}
                   </td>
-                  <td className="py-2 pr-3 whitespace-nowrap text-xs">{longDate(x.startDate)}</td>
-                  <td className="py-2 pr-3 whitespace-nowrap text-xs">{longDate(x.finishDate)}</td>
-                  <td className="py-2 pr-3 text-right">{fmt(x.workingDays, 1)}</td>
-                  <td className="hidden sm:table-cell print:table-cell py-2.5 pr-2">
+                  <td className="py-cell pr-3 whitespace-nowrap text-xs">{longDate(x.startDate)}</td>
+                  <td className="py-cell pr-3 whitespace-nowrap text-xs">{longDate(x.finishDate)}</td>
+                  <td className="py-cell pr-3 text-right">{fmt(x.workingDays, 1)}</td>
+                  <td className="hidden sm:table-cell print:table-cell py-cell.5 pr-2">
                     <div className="relative h-3 rounded bg-muted">
                       {s.targetEnd && <div className="absolute inset-y-[-3px] w-px bg-border-strong" style={{ left: `${Math.min(100, pos(s.targetEnd) + 100 / span)}%` }} title="Requested date" />}
                       <div className="absolute inset-y-0 rounded bg-primary" style={{ left: `${pos(x.startDate)}%`, width: `${Math.max(1.5, pos(x.finishDate) + 100 / span - pos(x.startDate))}%` }} />
@@ -250,7 +250,7 @@ function Summary() {
             </tbody>
           </table>
           </div>
-          <p className="hidden sm:block print:block mt-1.5 text-[11px] text-muted-foreground">The thin line on the timeline marks the requested delivery date.</p>
+          <p className="hidden sm:block print:block mt-1.5 text-xs text-muted-foreground">The thin line on the timeline marks the requested delivery date.</p>
         </section>
 
         {/* Assumptions / exclusions — only when written for this project */}
@@ -275,13 +275,13 @@ function Summary() {
 
         {s.contact && (
           <section className="keep mt-6 rounded-lg border border-border px-4 py-3 text-sm">
-            <p className="text-[11px] uppercase tracking-wide text-muted-foreground">Contact for this proposal</p>
+            <p className="text-xs uppercase tracking-wide text-muted-foreground">Contact for this proposal</p>
             <p className="font-semibold text-foreground mt-0.5">{s.contact.name}{co ? <span className="font-normal text-muted-foreground"> · {co.name}</span> : null}</p>
             {(s.contact.email || s.contact.phone) && <p className="text-xs text-foreground-secondary">{[s.contact.phone, s.contact.email].filter(Boolean).join(' · ')}</p>}
           </section>
         )}
 
-        <footer className="mt-8 pt-3 border-t border-border text-[11px] text-muted-foreground flex flex-wrap justify-between gap-x-4 gap-y-1">
+        <footer className="mt-8 pt-3 border-t border-border text-xs text-muted-foreground flex flex-wrap justify-between gap-x-4 gap-y-1">
           <span>{s.planApproved && !isSales ? 'Approved operational plan — dates remain estimates until the order and start date are confirmed.' : 'Planning estimate — not a contract or an order confirmation.'}</span>
           <span>{showCode ? `${reference} · ` : ''}Calculated {longDate(s.asOf)}</span>
         </footer>
@@ -297,7 +297,7 @@ function SectionTitle({ children }: { children: React.ReactNode }) {
 function Meta({ label, value, mono }: { label: string; value: string; mono?: boolean }) {
   return (
     <div className="min-w-0">
-      <dt className="text-[10px] uppercase tracking-wide text-muted-foreground">{label}</dt>
+      <dt className="text-xs uppercase tracking-wide text-muted-foreground">{label}</dt>
       <dd className={`font-medium text-foreground truncate ${mono ? 'font-mono' : ''}`}>{value}</dd>
     </div>
   );
@@ -321,11 +321,11 @@ function List({ items, icon, small }: { items: string[]; icon?: boolean; small?:
 function Figure({ label, value, unit, sub, tone }: { label: string; value: string; unit?: string; sub?: string; tone?: 'good' | 'warn' }) {
   return (
     <div className="rounded-lg border border-border border-t-2 border-t-emerald-500 px-3 py-2.5">
-      <p className="text-[10px] uppercase tracking-wide text-muted-foreground">{label}</p>
+      <p className="text-xs uppercase tracking-wide text-muted-foreground">{label}</p>
       <p className={`text-base font-bold mt-0.5 leading-tight ${tone === 'good' ? 'text-primary' : tone === 'warn' ? 'text-warning-foreground' : 'text-foreground'}`}>
         {value}{unit && <span className="ml-1 text-xs font-normal text-muted-foreground">{unit}</span>}
       </p>
-      {sub && <p className="text-[11px] text-muted-foreground mt-0.5">{sub}</p>}
+      {sub && <p className="text-xs text-muted-foreground mt-0.5">{sub}</p>}
     </div>
   );
 }

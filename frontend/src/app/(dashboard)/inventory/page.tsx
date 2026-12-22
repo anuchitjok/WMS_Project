@@ -79,7 +79,7 @@ const STATUS_DEFAULT = { bg: 'bg-muted', text: 'text-foreground-secondary', dot:
 function StatusBadge({ status, m }: { status: string; m: Messages }) {
   const s = STATUS_STYLE[status] ?? STATUS_DEFAULT;
   return (
-    <span className={cn('inline-flex items-center gap-1 text-[11px] font-semibold px-1.5 py-0.5 rounded-full whitespace-nowrap', s.bg, s.text)}>
+    <span className={cn('inline-flex items-center gap-1 text-xs font-semibold px-1.5 py-0.5 rounded-full whitespace-nowrap', s.bg, s.text)}>
       <span className={cn('w-1.5 h-1.5 rounded-full flex-shrink-0', s.dot)} />
       {labelOf(m.status.stock, status)}
     </span>
@@ -89,19 +89,19 @@ function StatusBadge({ status, m }: { status: string; m: Messages }) {
 const CELL_RENDERERS: Record<ColKey, (item: any, ctx: RowCtx) => React.ReactNode> = {
   sku: (item) => (
     <>
-      <p className="font-mono font-bold text-primary text-[11px]">{item.product?.code}</p>
-      {item.product?.partNumber && <p className="text-[10px] text-muted-foreground font-mono">{item.product.partNumber}</p>}
+      <p className="font-mono font-bold text-primary text-xs">{item.product?.code}</p>
+      {item.product?.partNumber && <p className="text-xs text-muted-foreground font-mono">{item.product.partNumber}</p>}
     </>
   ),
   type: (item) => (
-    <Badge variant="outline" className={cn('text-[11px]', item.product?.productType === 'SPARE_PART' ? 'bg-info-subtle text-info-foreground' : 'bg-accent text-primary')}>
+    <Badge variant="outline" className={cn('text-xs', item.product?.productType === 'SPARE_PART' ? 'bg-info-subtle text-info-foreground' : 'bg-accent text-primary')}>
       {typeLabel(item.product?.productType)}
     </Badge>
   ),
   productModel: (item) => (
     <>
       <p className="font-medium text-foreground-secondary truncate">{item.product?.name}</p>
-      {item.product?.model && <p className="text-[10px] text-muted-foreground">{item.product.model}</p>}
+      {item.product?.model && <p className="text-xs text-muted-foreground">{item.product.model}</p>}
     </>
   ),
   brand: (item) => item.product?.brand?.name ?? '—',
@@ -109,7 +109,7 @@ const CELL_RENDERERS: Record<ColKey, (item: any, ctx: RowCtx) => React.ReactNode
   qty: (item) => item.quantity,
   status: (item, ctx) => <StatusBadge status={item.status} m={ctx.m} />,
   ownership: (item, ctx) => (
-    <span className="text-[11px] bg-muted text-foreground-secondary rounded px-1.5 py-0.5 font-medium">{labelOf(ctx.m.reports.drawer.ownership, item.ownershipType)}</span>
+    <span className="text-xs bg-muted text-foreground-secondary rounded px-1.5 py-0.5 font-medium">{labelOf(ctx.m.reports.drawer.ownership, item.ownershipType)}</span>
   ),
   warehouse: (item) => item.warehouse?.code ?? '—',
   zone: (item) => item.rack?.zone ?? '—',
@@ -117,7 +117,7 @@ const CELL_RENDERERS: Record<ColKey, (item: any, ctx: RowCtx) => React.ReactNode
   slot: (item) => item.slot?.code ?? '—',
   receiveDate: (item, ctx) => ctx.fmtDate(item.receivedDate),
   agingDays: (_item, ctx) => (
-    <span className={cn('px-1.5 py-0.5 rounded text-[11px] font-bold tabular-nums',
+    <span className={cn('px-1.5 py-0.5 rounded text-xs font-bold tabular-nums',
       ctx.isAgingCritical ? 'bg-danger-subtle text-danger-foreground' : ctx.isAging ? 'bg-warning-subtle text-warning-foreground' : 'text-muted-foreground')}>
       {ctx.m.inventory.days.replace('{count}', String(ctx.agingDays))}
     </span>
@@ -133,20 +133,20 @@ const CELL_CLASS: Record<ColKey, string> = {
   type: 'px-3 py-2.5',
   productModel: 'px-3 py-2.5 max-w-[150px]',
   brand: 'px-3 py-2.5 whitespace-nowrap text-muted-foreground',
-  serialBatch: 'px-3 py-2.5 font-mono text-[11px] text-info-foreground font-medium whitespace-nowrap',
+  serialBatch: 'px-3 py-2.5 font-mono text-xs text-info-foreground font-medium whitespace-nowrap',
   qty: 'px-3 py-2.5 text-center font-bold tabular-nums',
   status: 'px-3 py-2.5',
   ownership: 'px-3 py-2.5 whitespace-nowrap',
   warehouse: 'px-3 py-2.5 whitespace-nowrap font-medium',
-  zone: 'px-3 py-2.5 whitespace-nowrap text-muted-foreground text-[11px]',
-  rack: 'px-3 py-2.5 whitespace-nowrap font-mono text-[11px] text-foreground-secondary',
-  slot: 'px-3 py-2.5 whitespace-nowrap font-mono text-[11px] text-foreground-secondary',
+  zone: 'px-3 py-2.5 whitespace-nowrap text-muted-foreground text-xs',
+  rack: 'px-3 py-2.5 whitespace-nowrap font-mono text-xs text-foreground-secondary',
+  slot: 'px-3 py-2.5 whitespace-nowrap font-mono text-xs text-foreground-secondary',
   receiveDate: 'px-3 py-2.5 whitespace-nowrap text-muted-foreground',
   agingDays: 'px-3 py-2.5 whitespace-nowrap',
   recvBy: 'px-3 py-2.5 whitespace-nowrap text-muted-foreground',
-  awb: 'px-3 py-2.5 font-mono text-[11px] whitespace-nowrap text-muted-foreground',
-  invoiceNo: 'px-3 py-2.5 font-mono text-[11px] whitespace-nowrap text-muted-foreground',
-  rmaRef: 'px-3 py-2.5 font-mono text-[11px] whitespace-nowrap text-muted-foreground',
+  awb: 'px-3 py-2.5 font-mono text-xs whitespace-nowrap text-muted-foreground',
+  invoiceNo: 'px-3 py-2.5 font-mono text-xs whitespace-nowrap text-muted-foreground',
+  rmaRef: 'px-3 py-2.5 font-mono text-xs whitespace-nowrap text-muted-foreground',
 };
 
 // Groups columns into contiguous header bands, in the user's current order.
@@ -194,7 +194,7 @@ function InventoryKpiBar({
             <Icon className={cn('w-4 h-4 flex-shrink-0', color)} />
             <div className="min-w-0">
               {loading ? <Skeleton className="h-5 w-8" /> : <p className={cn('text-lg font-bold tabular-nums leading-none', color)}>{fmt.number(value ?? 0)}</p>}
-              <p className="text-[10px] text-muted-foreground mt-0.5 leading-tight">{label}</p>
+              <p className="text-xs text-muted-foreground mt-0.5 leading-tight">{label}</p>
             </div>
           </>
         );
@@ -292,7 +292,7 @@ function InventoryRow({ item, isSelected, onSelect, visibleColumns, colSpan }: {
         )}
         onClick={onSelect}
        tabIndex={0} onKeyDown={keyActivate}>
-        <td className="px-2 py-2.5 w-8">
+        <td className="px-2 py-cell.5 w-8">
           <button onClick={(e) => { e.stopPropagation(); setExpanded((v) => !v); }} className="text-muted-foreground hover:text-foreground-secondary">
             {expanded ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}
           </button>
@@ -300,7 +300,7 @@ function InventoryRow({ item, isSelected, onSelect, visibleColumns, colSpan }: {
         {visibleColumns.map((col) => (
           <td key={col.key} className={CELL_CLASS[col.key as ColKey]}>{CELL_RENDERERS[col.key as ColKey](item, ctx)}</td>
         ))}
-        <td className="px-3 py-2.5 text-center">
+        <td className="px-3 py-cell.5 text-center">
           <button onClick={(e) => { e.stopPropagation(); onSelect(); }} className="p-1 rounded hover:bg-accent text-muted-foreground hover:text-primary" title={m.inventory.viewDetail}>
             <Eye className="w-3.5 h-3.5" />
           </button>
@@ -309,7 +309,7 @@ function InventoryRow({ item, isSelected, onSelect, visibleColumns, colSpan }: {
 
       {expanded && (
         <tr className="bg-background/80 border-b border-border">
-          <td colSpan={colSpan} className="px-6 py-3">
+          <td colSpan={colSpan} className="px-6 py-cell">
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
               {detailGroups.map(({ title, icon: Icon, mono, rows }) => (
                 <div key={title}>
@@ -477,7 +477,7 @@ export default function InventoryPage() {
         </div>
 
         {/* Legend */}
-        <div className="flex flex-wrap gap-4 text-[10px] text-muted-foreground flex-shrink-0">
+        <div className="flex flex-wrap gap-4 text-xs text-muted-foreground flex-shrink-0">
           {[{ c: 'border-l-red-600', l: I.legend.doa }, { c: 'border-l-orange-400', l: I.legend.rtv }, { c: 'border-l-red-400', l: I.legend.hold }, { c: 'border-l-amber-400', l: I.legend.aging }].map(({ c, l }) => (
             <div key={c} className={cn('flex items-center gap-1 border-l-2 pl-1.5', c)}>{l}</div>
           ))}
@@ -493,21 +493,21 @@ export default function InventoryPage() {
                 <tr>
                   <th className="border-b border-border w-8" />
                   {bands.map((b, i) => (
-                    <th key={i} colSpan={b.count} className={cn('text-center text-[10px] font-bold py-2 uppercase tracking-widest bg-muted border-b border-r border-border', GROUP_ACCENT[b.group as GroupKey])}>{I.groups[b.group as GroupKey]}</th>
+                    <th key={i} colSpan={b.count} className={cn('text-center text-xs font-bold py-2 uppercase tracking-widest bg-muted border-b border-r border-border', GROUP_ACCENT[b.group as GroupKey])}>{I.groups[b.group as GroupKey]}</th>
                   ))}
                   <th className="border-b border-border" />
                 </tr>
                 <tr>
                   <th className="w-8 border-b border-border" />
                   {visibleColumns.map((col) => (
-                    <th key={col.key} className="text-left px-3 py-2.5 whitespace-nowrap border-b border-r border-border">{col.label}</th>
+                    <th key={col.key} className="text-left px-3 py-cell.5 whitespace-nowrap border-b border-r border-border">{col.label}</th>
                   ))}
-                  <th className="px-3 py-2.5 border-b border-border w-16 text-center">{I.cols.actions}</th>
+                  <th className="px-3 py-cell.5 border-b border-border w-16 text-center">{I.cols.actions}</th>
                 </tr>
               </thead>
               <tbody>
                 {loading
-                  ? [...Array(10)].map((_, i) => <tr key={i} className="border-b border-border">{[...Array(colSpan)].map((_, j) => <td key={j} className="px-3 py-2.5"><Skeleton className="h-3.5" /></td>)}</tr>)
+                  ? [...Array(10)].map((_, i) => <tr key={i} className="border-b border-border">{[...Array(colSpan)].map((_, j) => <td key={j} className="px-3 py-cell.5"><Skeleton className="h-3.5" /></td>)}</tr>)
                   : data.length === 0
                   ? <tr><td colSpan={colSpan} className="px-4 py-10 text-center text-muted-foreground">{I.empty}</td></tr>
                   : data.map((item) => (

@@ -297,7 +297,7 @@ function ItemCard({
                     <span className="flex w-full items-center justify-between gap-3">
                       <span className="truncate">{b.name}</span>
                       {b.why && (
-                        <span className="shrink-0 text-[11px] text-muted-foreground">
+                        <span className="shrink-0 text-xs text-muted-foreground">
                           {labelOf(R.brandWhy, b.why)}
                         </span>
                       )}
@@ -334,7 +334,7 @@ function ItemCard({
                       <span className="font-mono text-xs font-semibold text-foreground truncate">{prod?.code}</span>
                       <span className="text-xs text-muted-foreground truncate">{prod?.name}</span>
                     </div>
-                    <span className={`shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                    <span className={`shrink-0 text-xs font-bold px-2 py-0.5 rounded-full ${
                       qty === 0 ? 'bg-danger-subtle text-danger-foreground' : 'bg-accent text-primary'
                     }`}>
                       {qty}
@@ -672,7 +672,7 @@ export default function RequestsPage() {
   // ── Render ──────────────────────────────────────────────────────────────────
 
   return (
-    <div className="p-6 space-y-5">
+    <div className="p-4 sm:p-6 space-y-5">
       {/* Page header */}
       <div className="flex items-center justify-between">
         <div>
@@ -977,25 +977,25 @@ export default function RequestsPage() {
                 <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">
                   {t(R.detailItems, { count: detailReq.items?.length ?? 0 })}
                 </p>
-                <div className="rounded-lg border border-border overflow-hidden">
+                <div className="rounded-lg border border-border overflow-x-auto">
                   <table className="w-full text-sm">
                     <thead className="table-head">
                       <tr className="border-b border-border">
-                        <th className="text-left px-3 py-2">{R.sku}</th>
-                        <th className="text-left px-3 py-2">{R.product}</th>
-                        <th className="text-right px-3 py-2">{R.qtyRequested}</th>
-                        <th className="text-right px-3 py-2">{R.qtyApproved}</th>
+                        <th className="text-left px-3 py-cell">{R.sku}</th>
+                        <th className="text-left px-3 py-cell">{R.product}</th>
+                        <th className="text-right px-3 py-cell">{R.qtyRequested}</th>
+                        <th className="text-right px-3 py-cell">{R.qtyApproved}</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-border">
                       {detailReq.items?.map((item: any) => (
                         <tr key={item.id}>
-                          <td className="px-3 py-2 font-mono text-xs font-semibold text-foreground-secondary">
+                          <td className="px-3 py-cell font-mono text-xs font-semibold text-foreground-secondary">
                             {item.product?.code ?? '—'}
                           </td>
-                          <td className="px-3 py-2 text-foreground-secondary">{item.product?.name ?? '—'}</td>
-                          <td className="px-3 py-2 text-right font-medium">{item.quantityRequested}</td>
-                          <td className="px-3 py-2 text-right text-muted-foreground">
+                          <td className="px-3 py-cell text-foreground-secondary">{item.product?.name ?? '—'}</td>
+                          <td className="px-3 py-cell text-right font-medium">{item.quantityRequested}</td>
+                          <td className="px-3 py-cell text-right text-muted-foreground">
                             {item.quantityApproved ?? '—'}
                           </td>
                         </tr>
@@ -1094,14 +1094,14 @@ export default function RequestsPage() {
         <table className="w-full text-sm">
           <thead className="table-head">
             <tr className="border-b border-border">
-              <th className="text-left px-4 py-3">{R.table.ref}</th>
-              <th className="text-left px-4 py-3">{R.table.createdBy}</th>
-              <th className="text-left px-4 py-3">{R.table.rmaCase}</th>
-              <th className="text-left px-4 py-3">{R.deliveryCol}</th>
-              <th className="text-left px-4 py-3">{R.table.status}</th>
-              <th className="text-left px-4 py-3">{R.table.items}</th>
-              <th className="text-left px-4 py-3">{R.table.created}</th>
-              <th className="text-left px-4 py-3">{R.table.actions}</th>
+              <th className="text-left px-4 py-cell">{R.table.ref}</th>
+              <th className="text-left px-4 py-cell">{R.table.createdBy}</th>
+              <th className="text-left px-4 py-cell">{R.table.rmaCase}</th>
+              <th className="text-left px-4 py-cell">{R.deliveryCol}</th>
+              <th className="text-left px-4 py-cell">{R.table.status}</th>
+              <th className="text-left px-4 py-cell">{R.table.items}</th>
+              <th className="text-left px-4 py-cell">{R.table.created}</th>
+              <th className="text-left px-4 py-cell">{R.table.actions}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
@@ -1109,7 +1109,7 @@ export default function RequestsPage() {
               [...Array(6)].map((_, i) => (
                 <tr key={i}>
                   {[...Array(8)].map((_, j) => (
-                    <td key={j} className="px-4 py-3"><Skeleton className="h-4" /></td>
+                    <td key={j} className="px-4 py-cell"><Skeleton className="h-4" /></td>
                   ))}
                 </tr>
               ))
@@ -1120,24 +1120,24 @@ export default function RequestsPage() {
             ) : (
               data?.data.map((req) => (
                 <tr key={req.id} className="hover:bg-muted transition-colors">
-                  <td className="px-4 py-3 font-mono text-xs font-semibold text-primary">{req.refNumber}</td>
-                  <td className="px-4 py-3 text-foreground">{req.requester?.fullName ?? '—'}</td>
-                  <td className="px-4 py-3 text-xs font-mono text-muted-foreground">
+                  <td className="px-4 py-cell font-mono text-xs font-semibold text-primary">{req.refNumber}</td>
+                  <td className="px-4 py-cell text-foreground">{req.requester?.fullName ?? '—'}</td>
+                  <td className="px-4 py-cell text-xs font-mono text-muted-foreground">
                     {req.rmaCaseNumber ? (
                       <span className="px-1.5 py-0.5 bg-info-subtle text-info-foreground rounded font-medium">
                         {req.rmaCaseNumber}
                       </span>
                     ) : '—'}
                   </td>
-                  <td className="px-4 py-3">
+                  <td className="px-4 py-cell">
                     <DeliveryMethodBadge value={(req as any).deliveryMethod} />
                   </td>
-                  <td className="px-4 py-3">
+                  <td className="px-4 py-cell">
                     <RequestStageBadge req={req} />
                   </td>
-                  <td className="px-4 py-3 text-foreground-secondary">{req.items?.length ?? 0}</td>
-                  <td className="px-4 py-3 text-xs text-muted-foreground whitespace-nowrap">{fmt.dateTime(req.createdAt)}</td>
-                  <td className="px-4 py-3">
+                  <td className="px-4 py-cell text-foreground-secondary">{req.items?.length ?? 0}</td>
+                  <td className="px-4 py-cell text-xs text-muted-foreground whitespace-nowrap">{fmt.dateTime(req.createdAt)}</td>
+                  <td className="px-4 py-cell">
                     <div className="flex items-center gap-1">
                       <Button
                         variant="ghost"

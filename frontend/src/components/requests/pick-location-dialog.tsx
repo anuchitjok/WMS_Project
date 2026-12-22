@@ -281,11 +281,11 @@ export function PickLocationDialog({ requestId, refNumber, onClose, onApproved }
                                     <span className="min-w-0 flex-1">
                                       <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
                                         <span className={cn('break-all font-medium', s.place ? 'text-foreground' : 'text-foreground-secondary')}>{where}</span>
-                                        {s.fifo && <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-foreground-secondary">{P.fifoBadge}</span>}
+                                        {s.fifo && <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-foreground-secondary">{P.fifoBadge}</span>}
                                       </span>
                                       <span className="mt-0.5 block text-xs text-muted-foreground">{detail}</span>
-                                      {otherWh && <span className="mt-0.5 block text-[11px] text-muted-foreground">{P.otherWarehouse}</span>}
-                                      {tooBig && !otherWh && <span className="mt-0.5 block text-[11px] text-muted-foreground">{P.serialTooBig}</span>}
+                                      {otherWh && <span className="mt-0.5 block text-xs text-muted-foreground">{P.otherWarehouse}</span>}
+                                      {tooBig && !otherWh && <span className="mt-0.5 block text-xs text-muted-foreground">{P.serialTooBig}</span>}
                                     </span>
                                   </button>
 

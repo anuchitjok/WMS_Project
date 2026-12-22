@@ -88,11 +88,11 @@ export function ActivityTable({ events, loading }: { events: ActivityEvent[] | n
           <table className="w-full min-w-[560px] text-sm">
             <thead className="sticky top-0 z-10 table-head">
               <tr>
-                <th className="rounded-l-md px-2 py-2 text-left">{A.time}</th>
-                <th className="px-2 py-2 text-left">{A.reference}</th>
-                <th className="px-2 py-2 text-left">{A.activity}</th>
-                <th className="px-2 py-2 text-left">{A.user}</th>
-                <th className="rounded-r-md px-2 py-2 text-center">{A.status}</th>
+                <th className="rounded-l-md px-2 py-cell text-left">{A.time}</th>
+                <th className="px-2 py-cell text-left">{A.reference}</th>
+                <th className="px-2 py-cell text-left">{A.activity}</th>
+                <th className="px-2 py-cell text-left">{A.user}</th>
+                <th className="rounded-r-md px-2 py-cell text-center">{A.status}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
@@ -101,20 +101,20 @@ export function ActivityTable({ events, loading }: { events: ActivityEvent[] | n
                 const href = DOMAIN_HREF[meta.domain];
                 return (
                   <tr key={e.id} className={cn(href && 'cursor-pointer hover:bg-muted')} onClick={href ? () => router.push(href) : undefined} tabIndex={0} onKeyDown={keyActivate}>
-                    <td className="whitespace-nowrap px-2 py-2.5 tabular-nums text-muted-foreground" title={fmt.dateTime(e.createdAt)}>
+                    <td className="whitespace-nowrap px-2 py-cell.5 tabular-nums text-muted-foreground" title={fmt.dateTime(e.createdAt)}>
                       <span className="block text-foreground-secondary">{fmt.time(e.createdAt)}</span>
-                      <span className="block text-[11px] text-muted-foreground">{fmt.date(e.createdAt)}</span>
+                      <span className="block text-xs text-muted-foreground">{fmt.date(e.createdAt)}</span>
                     </td>
-                    <td className="max-w-[160px] truncate px-2 py-2.5 font-mono text-xs text-foreground-secondary" title={e.ref ?? undefined}>{e.ref ?? '—'}</td>
-                    <td className="px-2 py-2.5">
+                    <td className="max-w-[160px] truncate px-2 py-cell.5 font-mono text-xs text-foreground-secondary" title={e.ref ?? undefined}>{e.ref ?? '—'}</td>
+                    <td className="px-2 py-cell.5">
                       <span className="flex items-center gap-2">
                         <span className={cn('h-2 w-2 shrink-0 rounded-full', DOMAIN_DOT[meta.domain])} />
                         <span className="truncate text-foreground">{(m.status.action as Record<string, string>)[e.action] ?? meta.label}</span>
                       </span>
                     </td>
-                    <td className="max-w-[160px] truncate px-2 py-2.5 text-foreground-secondary">{e.user?.fullName ?? m.common.states.system}</td>
-                    <td className="px-2 py-2.5 text-center">
-                      <span className={cn('inline-block rounded-full px-2 py-0.5 text-[11px] font-semibold', RESULT_CLS[res])}>{A.result[res]}</span>
+                    <td className="max-w-[160px] truncate px-2 py-cell.5 text-foreground-secondary">{e.user?.fullName ?? m.common.states.system}</td>
+                    <td className="px-2 py-cell.5 text-center">
+                      <span className={cn('inline-block rounded-full px-2 py-0.5 text-xs font-semibold', RESULT_CLS[res])}>{A.result[res]}</span>
                     </td>
                   </tr>
                 );

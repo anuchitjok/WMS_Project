@@ -178,7 +178,7 @@ function GrRow({ gr, onInspectSubmit, inspectBusy }: GrRowProps) {
               <span className="font-mono text-sm font-bold text-primary">{gr.refNumber}</span>
               <ReceivingStatusBadge status={gr.statusEnum?.toLowerCase() ?? gr.status} />
               {hasDiscrepancy && (
-                <span className="inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 bg-warning-subtle text-warning-foreground border border-warning-border rounded-full font-semibold">
+                <span className="inline-flex items-center gap-1 text-xs px-1.5 py-0.5 bg-warning-subtle text-warning-foreground border border-warning-border rounded-full font-semibold">
                   <TriangleAlert className="h-2.5 w-2.5" />
                   {t(R.discrepancy, { count: gr.discrepancies.length })}
                 </span>
@@ -287,7 +287,7 @@ function OutcomeChip({ outcome, count }: { outcome: string; count?: number }) {
   const { m } = useT();
   const style = OUTCOME_STYLE[outcome] ?? 'bg-muted text-foreground-secondary border-border';
   return (
-    <span className={cn('inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full border', style)}>
+    <span className={cn('inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full border', style)}>
       {count != null && <span>{count}×</span>}
       {labelOf(m.receiving.outcome, outcome)}
     </span>
@@ -483,21 +483,21 @@ function ImportReceivingDialog({ warehouses, onCreated }: { warehouses: any[]; o
                 <table className="w-full text-xs">
                   <thead className="sticky top-0 z-10 table-head">
                     <tr className="border-b border-border">
-                      <th className="text-left px-2 py-1.5">#</th>
-                      <th className="text-left px-2 py-1.5">{I.colStatus}</th>
-                      {preview.columns.map((c) => <th key={c} className="text-left px-2 py-1.5">{c}</th>)}
-                      <th className="text-left px-2 py-1.5">{I.colErrors}</th>
+                      <th className="text-left px-2 py-cell">#</th>
+                      <th className="text-left px-2 py-cell">{I.colStatus}</th>
+                      {preview.columns.map((c) => <th key={c} className="text-left px-2 py-cell">{c}</th>)}
+                      <th className="text-left px-2 py-cell">{I.colErrors}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border">
                     {preview.rows.map((r) => (
                       <tr key={r.rowNumber} className={r.valid ? '' : 'bg-danger-subtle'}>
-                        <td className="px-2 py-1.5 text-muted-foreground">{r.rowNumber}</td>
-                        <td className="px-2 py-1.5">
+                        <td className="px-2 py-cell text-muted-foreground">{r.rowNumber}</td>
+                        <td className="px-2 py-cell">
                           {r.valid ? <CheckCircle2 className="h-4 w-4 text-primary" /> : <AlertTriangle className="h-4 w-4 text-danger-foreground" />}
                         </td>
-                        {preview.columns.map((c) => <td key={c} className="px-2 py-1.5 text-foreground-secondary">{String(r.data[c] ?? '')}</td>)}
-                        <td className="px-2 py-1.5 text-danger-foreground">{r.errors.join('; ')}</td>
+                        {preview.columns.map((c) => <td key={c} className="px-2 py-cell text-foreground-secondary">{String(r.data[c] ?? '')}</td>)}
+                        <td className="px-2 py-cell text-danger-foreground">{r.errors.join('; ')}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -781,7 +781,7 @@ function ReceiveDialog({ products, warehouses, brands, vendors, onCreated }: {
                 <div className="flex items-center gap-1.5 mb-3">
                   <ShieldCheck className="h-4 w-4 text-primary flex-shrink-0" />
                   <span className="text-xs font-semibold text-primary uppercase tracking-wide">{F.masterInfo}</span>
-                  <span className="ml-auto text-[10px] text-primary bg-accent px-2 py-0.5 rounded-full font-medium">{F.readOnly}</span>
+                  <span className="ml-auto text-xs text-primary bg-accent px-2 py-0.5 rounded-full font-medium">{F.readOnly}</span>
                 </div>
                 <div className="grid grid-cols-2 md:grid-cols-3 gap-x-6 gap-y-2.5">
                   {[
@@ -793,7 +793,7 @@ function ReceiveDialog({ products, warehouses, brands, vendors, onCreated }: {
                     { label: F.uom, value: selectedProduct.unit },
                   ].map(({ label, value, mono }) => (
                     <div key={label} className="min-w-0">
-                      <p className="text-[10px] uppercase tracking-wide text-primary font-semibold mb-0.5">{label}</p>
+                      <p className="text-xs uppercase tracking-wide text-primary font-semibold mb-0.5">{label}</p>
                       <p className={cn('text-sm text-foreground truncate', mono && 'font-mono', !value && 'text-muted-foreground italic')}>
                         {value || '—'}
                       </p>
@@ -801,7 +801,7 @@ function ReceiveDialog({ products, warehouses, brands, vendors, onCreated }: {
                   ))}
                   {selectedProduct.description && (
                     <div className="col-span-2 md:col-span-3 min-w-0">
-                      <p className="text-[10px] uppercase tracking-wide text-primary font-semibold mb-0.5">{F.description}</p>
+                      <p className="text-xs uppercase tracking-wide text-primary font-semibold mb-0.5">{F.description}</p>
                       <p className="text-sm text-foreground truncate">{selectedProduct.description}</p>
                     </div>
                   )}
@@ -1011,7 +1011,7 @@ export default function ReceivingPage() {
   ];
 
   return (
-    <div className="p-6 space-y-5">
+    <div className="p-4 sm:p-6 space-y-5">
       {/* Page header */}
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div>
@@ -1054,7 +1054,7 @@ export default function ReceivingPage() {
               {t.dot && <span className={cn('w-1.5 h-1.5 rounded-full', t.dot)} />}
               {t.label}
               <span className={cn(
-                'rounded-full px-1.5 py-0.5 text-[10px] font-semibold',
+                'rounded-full px-1.5 py-0.5 text-xs font-semibold',
                 t.key === 'queue' && t.count > 0 ? 'bg-warning-subtle text-warning-foreground'
                   : tab === t.key ? 'bg-accent text-primary'
                   : 'bg-border text-muted-foreground',
@@ -1096,23 +1096,23 @@ export default function ReceivingPage() {
 
       {/* ── All Records tab ── */}
       {tab === 'all' && (
-        <div className="bg-card rounded-xl border border-border shadow-sm overflow-hidden">
+        <div className="bg-card rounded-xl border border-border shadow-sm overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="table-head">
               <tr className="border-b border-border">
-                <th className="text-left px-4 py-3">{RV.table.grNo}</th>
-                <th className="text-left px-4 py-3">{RV.table.source}</th>
-                <th className="text-left px-4 py-3">{RV.table.items}</th>
-                <th className="text-left px-4 py-3">{RV.table.outcomes}</th>
-                <th className="text-left px-4 py-3">{RV.table.status}</th>
-                <th className="text-left px-4 py-3">{RV.table.received}</th>
-                {canReverse && <th className="px-4 py-3" />}
+                <th className="text-left px-4 py-cell">{RV.table.grNo}</th>
+                <th className="text-left px-4 py-cell">{RV.table.source}</th>
+                <th className="text-left px-4 py-cell">{RV.table.items}</th>
+                <th className="text-left px-4 py-cell">{RV.table.outcomes}</th>
+                <th className="text-left px-4 py-cell">{RV.table.status}</th>
+                <th className="text-left px-4 py-cell">{RV.table.received}</th>
+                {canReverse && <th className="px-4 py-cell" />}
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
               {loading
                 ? [...Array(5)].map((_, i) => (
-                  <tr key={i}>{[...Array(canReverse ? 7 : 6)].map((_, j) => <td key={j} className="px-4 py-3"><Skeleton className="h-4" /></td>)}</tr>
+                  <tr key={i}>{[...Array(canReverse ? 7 : 6)].map((_, j) => <td key={j} className="px-4 py-cell"><Skeleton className="h-4" /></td>)}</tr>
                 ))
                 : allRows.length === 0
                 ? (
@@ -1128,20 +1128,20 @@ export default function ReceivingPage() {
                   }, {});
                   return (
                     <tr key={gr.id} className="hover:bg-muted transition-colors">
-                      <td className="px-4 py-3 font-mono text-xs font-bold text-primary">{gr.refNumber}</td>
-                      <td className="px-4 py-3 text-foreground-secondary">{labelOf(RV.sourceType, gr.sourceType)}</td>
-                      <td className="px-4 py-3 text-muted-foreground text-xs">{m.common.units.items.replace('{count}', String(gr.items?.length ?? 0))}</td>
-                      <td className="px-4 py-3">
+                      <td className="px-4 py-cell font-mono text-xs font-bold text-primary">{gr.refNumber}</td>
+                      <td className="px-4 py-cell text-foreground-secondary">{labelOf(RV.sourceType, gr.sourceType)}</td>
+                      <td className="px-4 py-cell text-muted-foreground text-xs">{m.common.units.items.replace('{count}', String(gr.items?.length ?? 0))}</td>
+                      <td className="px-4 py-cell">
                         <div className="flex gap-1 flex-wrap">
                           {Object.entries(outcomes).map(([o, c]) => <OutcomeChip key={o} outcome={o} count={c as number} />)}
                         </div>
                       </td>
-                      <td className="px-4 py-3">
+                      <td className="px-4 py-cell">
                         <ReceivingStatusBadge status={gr.statusEnum?.toLowerCase() ?? gr.status} />
                       </td>
-                      <td className="px-4 py-3 text-xs text-muted-foreground">{fmt.dateTime(gr.receivedDate)}</td>
+                      <td className="px-4 py-cell text-xs text-muted-foreground">{fmt.dateTime(gr.receivedDate)}</td>
                       {canReverse && (
-                        <td className="px-4 py-3 text-right">
+                        <td className="px-4 py-cell text-right">
                           {canBeReversed(gr) && gr.receivedById !== user?.id
                             ? <ReverseReceiptDialog gr={gr} onDone={load} />
                             : null}

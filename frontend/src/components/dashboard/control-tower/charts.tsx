@@ -135,7 +135,7 @@ export function GroupedBarChart({
           {ticks.map((t) => (
             <g key={t}>
               <line x1={pad.left} x2={width - pad.right} y1={y(t)} y2={y(t)} stroke="#e2e8f0" strokeDasharray={t === 0 ? undefined : '3 3'} />
-              <text x={pad.left - 8} y={y(t)} dy="0.32em" textAnchor="end" className="fill-muted-foreground text-[11px] tabular-nums">
+              <text x={pad.left - 8} y={y(t)} dy="0.32em" textAnchor="end" className="fill-muted-foreground text-xs tabular-nums">
                 {formatValue(t)}
               </text>
             </g>
@@ -160,7 +160,7 @@ export function GroupedBarChart({
                   );
                 })}
                 {i % every === 0 && (
-                  <text x={gx + groupW / 2} y={height - 8} textAnchor="middle" className="fill-foreground-secondary text-[11px]">
+                  <text x={gx + groupW / 2} y={height - 8} textAnchor="middle" className="fill-foreground-secondary text-xs">
                     {d.label}
                   </text>
                 )}

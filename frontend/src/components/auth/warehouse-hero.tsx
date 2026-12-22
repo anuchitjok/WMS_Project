@@ -144,7 +144,7 @@ export function WarehouseHero() {
         style={{ background: C.white, borderColor: C.border }}>
         {OVERVIEW.map((o) => (
           <div key={o.label}>
-            <p className="text-[11px]" style={{ color: C.muted }}>{o.label}</p>
+            <p className="text-xs" style={{ color: C.muted }}>{o.label}</p>
             <p className="text-lg font-bold" style={{ color: o.accent ? C.green : C.text }}>{o.value}</p>
           </div>
         ))}
@@ -164,7 +164,7 @@ function FloatCard({ className, icon: Icon, label, value, filled }: {
         <Icon className="h-4 w-4" />
       </span>
       <div>
-        <p className="text-[11px]" style={{ color: C.muted }}>{label}</p>
+        <p className="text-xs" style={{ color: C.muted }}>{label}</p>
         <p className="text-sm font-semibold" style={{ color: C.text }}>{value}</p>
       </div>
     </div>

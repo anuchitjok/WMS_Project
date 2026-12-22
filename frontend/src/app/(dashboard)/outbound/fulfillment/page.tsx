@@ -309,7 +309,7 @@ function ProgressCell({ task }: { task: any }) {
       <div className="flex-1 h-1.5 bg-border rounded-full overflow-hidden min-w-[40px]">
         <div className={cn('h-full rounded-full transition-all', bar)} style={{ width: `${Math.min(pct, 100)}%` }} />
       </div>
-      <span className="text-[11px] text-muted-foreground tabular-nums whitespace-nowrap">{picked}/{items}</span>
+      <span className="text-xs text-muted-foreground tabular-nums whitespace-nowrap">{picked}/{items}</span>
     </div>
   );
 }
@@ -327,7 +327,7 @@ function StatusBadge({ status }: { status: string }) {
     status === 'DELIVERED'     ? 'bg-accent text-primary border-success-border' :
     'bg-danger-subtle text-danger-foreground border-danger-border';
   return (
-    <span className={cn('inline-flex items-center border rounded-full px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap', cls)}>
+    <span className={cn('inline-flex items-center border rounded-full px-2 py-0.5 text-xs font-semibold whitespace-nowrap', cls)}>
       {labelOf(m.status.fulfillment, status)}
     </span>
   );
@@ -367,7 +367,7 @@ function SortTh({
       <button
         onClick={() => onSort(field)}
         className={cn(
-          'flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wide whitespace-nowrap group',
+          'flex items-center gap-1 text-xs font-semibold uppercase tracking-wide whitespace-nowrap group',
           active ? 'text-foreground' : 'text-muted-foreground hover:text-foreground-secondary',
         )}
       >
@@ -506,7 +506,7 @@ function ActionQueueTable({
               key={key}
               onClick={() => onSubFilter(key)}
               className={cn(
-                'px-3 py-1 rounded-full text-[11px] border transition-colors',
+                'px-3 py-1 rounded-full text-xs border transition-colors',
                 subFilter === key
                   ? 'bg-muted border-border-strong text-foreground font-medium'
                   : 'border-border text-muted-foreground hover:text-foreground-secondary hover:border-border-strong',
@@ -534,17 +534,17 @@ function ActionQueueTable({
               <thead className="table-head">
                 <tr className="border-b border-border">
                   <SortTh label={F.col.requestTime} field="time" current={sortField} asc={sortAsc} onSort={onSort} className="w-[110px]" />
-                  <th className="px-3 py-2.5 text-left w-[130px]">{F.col.orderNo}</th>
-                  <th className="px-3 py-2.5 text-left w-[120px]">{F.col.status}</th>
+                  <th className="px-3 py-cell.5 text-left w-[130px]">{F.col.orderNo}</th>
+                  <th className="px-3 py-cell.5 text-left w-[120px]">{F.col.status}</th>
                   <SortTh label={F.col.sla} field="sla"  current={sortField} asc={sortAsc} onSort={onSort} className="w-[72px]" />
-                  <th className="px-3 py-2.5 text-center w-[56px]">{F.col.items}</th>
-                  <th className="px-3 py-2.5 text-left w-[96px]">
+                  <th className="px-3 py-cell.5 text-center w-[56px]">{F.col.items}</th>
+                  <th className="px-3 py-cell.5 text-left w-[96px]">
                     {ownerColHeader(selectedLane, F)}
                   </th>
-                  <th className="px-3 py-2.5 text-left w-[140px]">
+                  <th className="px-3 py-cell.5 text-left w-[140px]">
                     {extraColHeader(selectedLane, F)}
                   </th>
-                  <th className="px-3 py-2.5 text-left">{F.col.action}</th>
+                  <th className="px-3 py-cell.5 text-left">{F.col.action}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
@@ -552,32 +552,32 @@ function ActionQueueTable({
                   const effectiveLane = selectedLane === 'all' ? task._lane : selectedLane;
                   return (
                     <tr key={task.id} className="hover:bg-muted/70 transition-colors">
-                      <td className="px-3 py-3 font-mono text-xs text-foreground-secondary">
+                      <td className="px-3 py-cell font-mono text-xs text-foreground-secondary">
                         {formatRequestTime(task.createdAt ?? task.updatedAt, locale)}
                       </td>
-                      <td className="px-3 py-3">
+                      <td className="px-3 py-cell">
                         <div className="flex flex-col">
                           <span className="font-mono text-xs font-semibold text-primary">{task.refNumber}</span>
                           {task.requestRef && task.requestRef !== task.refNumber && (
-                            <span className="font-mono text-[11px] text-muted-foreground">{task.requestRef}</span>
+                            <span className="font-mono text-xs text-muted-foreground">{task.requestRef}</span>
                           )}
                           <DeliveryMethodBadge value={task.deliveryMethod} className="mt-1 self-start" />
                         </div>
                       </td>
-                      <td className="px-3 py-3"><StatusBadge status={task.status} /></td>
-                      <td className="px-3 py-3">
+                      <td className="px-3 py-cell"><StatusBadge status={task.status} /></td>
+                      <td className="px-3 py-cell">
                         <SlaCell createdAt={task.createdAt ?? task.updatedAt} />
                       </td>
-                      <td className="px-3 py-3 text-center text-xs text-muted-foreground">
+                      <td className="px-3 py-cell text-center text-xs text-muted-foreground">
                         {task.items?.length ?? 0}
                       </td>
-                      <td className="px-3 py-3 text-xs text-muted-foreground truncate max-w-[96px]">
+                      <td className="px-3 py-cell text-xs text-muted-foreground truncate max-w-[96px]">
                         {task.assignedTo ?? task.owner ?? '—'}
                       </td>
-                      <td className="px-3 py-3">
+                      <td className="px-3 py-cell">
                         <ExtraCell task={task} lane={effectiveLane} />
                       </td>
-                      <td className="px-3 py-3">
+                      <td className="px-3 py-cell">
                         <ActionCell
                           task={task}
                           onAdvance={onAdvance}
@@ -596,8 +596,8 @@ function ActionQueueTable({
 
         {rows.length > 0 && (
           <div className="px-3 py-2 border-t border-border bg-background flex items-center justify-between">
-            <span className="text-[11px] text-muted-foreground">{t(F.showing, { count: rows.length, total: totalCount })}</span>
-            <span className="text-[11px] text-muted-foreground">{F.defaultSort}</span>
+            <span className="text-xs text-muted-foreground">{t(F.showing, { count: rows.length, total: totalCount })}</span>
+            <span className="text-xs text-muted-foreground">{F.defaultSort}</span>
           </div>
         )}
       </div>
@@ -848,7 +848,7 @@ export default function FulfillmentBoardPage() {
       </div>
 
       {/* Legend */}
-      <div className="bg-card border-t border-border px-5 py-2 flex flex-wrap gap-4 text-[10px] text-muted-foreground flex-shrink-0">
+      <div className="bg-card border-t border-border px-5 py-2 flex flex-wrap gap-4 text-xs text-muted-foreground flex-shrink-0">
         <span><Clock className="w-3 h-3 inline mr-0.5 text-primary" /> {F.legend.ok}</span>
         <span><Clock className="w-3 h-3 inline mr-0.5 text-warning-foreground" /> {F.legend.warn}</span>
         <span><Clock className="w-3 h-3 inline mr-0.5 text-danger-foreground" /> {F.legend.risk}</span>
@@ -932,7 +932,7 @@ export default function FulfillmentBoardPage() {
               <Field className="space-y-1 col-span-2"><Label className="text-xs">{F.shipping.warehouseNumber}</Label>
                 <Input value={shipForm.warehouseNumber}
                   onChange={(e) => setShipForm((f) => ({ ...f, warehouseNumber: e.target.value }))} />
-                <p className="text-[11px] text-muted-foreground">{F.shipping.logisticsLater}</p>
+                <p className="text-xs text-muted-foreground">{F.shipping.logisticsLater}</p>
               </Field>
             </div>
             <Field className="space-y-1"><Label className="text-xs">{F.shipping.receiver}</Label>

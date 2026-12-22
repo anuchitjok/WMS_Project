@@ -41,12 +41,12 @@ export function LowStockItems({ data, loading, warehouseId }: { data: DashboardO
           <table className="w-full min-w-[480px] text-sm">
             <thead className="table-head">
               <tr>
-                <th className="rounded-l-md px-2 py-2 text-left">{L.product}</th>
-                <th className="px-2 py-2 text-left">{L.warehouse}</th>
-                <th className="px-2 py-2 text-right">{L.current}</th>
-                <th className="px-2 py-2 text-right">{L.min}</th>
-                <th className="px-2 py-2 text-right">{L.shortage}</th>
-                <th className="rounded-r-md px-2 py-2 text-center">{L.status}</th>
+                <th className="rounded-l-md px-2 py-cell text-left">{L.product}</th>
+                <th className="px-2 py-cell text-left">{L.warehouse}</th>
+                <th className="px-2 py-cell text-right">{L.current}</th>
+                <th className="px-2 py-cell text-right">{L.min}</th>
+                <th className="px-2 py-cell text-right">{L.shortage}</th>
+                <th className="rounded-r-md px-2 py-cell text-center">{L.status}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
@@ -60,18 +60,18 @@ export function LowStockItems({ data, loading, warehouseId }: { data: DashboardO
                     className="cursor-pointer hover:bg-muted"
                     onClick={() => router.push(balanceHref({ warehouseId, q: p.code }))}
                    tabIndex={0} onKeyDown={keyActivate}>
-                    <td className="max-w-[200px] px-2 py-2.5">
+                    <td className="max-w-[200px] px-2 py-cell.5">
                       <span className="block truncate font-medium text-foreground">{p.code}</span>
-                      <span className="block truncate text-[11px] text-muted-foreground" title={p.name}>{p.name}</span>
+                      <span className="block truncate text-xs text-muted-foreground" title={p.name}>{p.name}</span>
                     </td>
                     <td className={cn('max-w-[120px] truncate px-2 py-2.5 text-xs', p.warehouses.length ? 'text-foreground-secondary' : 'text-muted-foreground')} title={where}>{where}</td>
-                    <td className="px-2 py-2.5 text-right tabular-nums text-foreground">{fmt.number(p.available)}</td>
-                    <td className="px-2 py-2.5 text-right tabular-nums text-foreground-secondary" title={p.thresholdSource === 'system' ? L.systemMin : undefined}>
+                    <td className="px-2 py-cell.5 text-right tabular-nums text-foreground">{fmt.number(p.available)}</td>
+                    <td className="px-2 py-cell.5 text-right tabular-nums text-foreground-secondary" title={p.thresholdSource === 'system' ? L.systemMin : undefined}>
                       {fmt.number(p.minStock)}{p.thresholdSource === 'system' && <span className="text-muted-foreground">*</span>}
                     </td>
-                    <td className="px-2 py-2.5 text-right font-semibold tabular-nums text-danger-foreground">−{fmt.number(p.shortage)}</td>
-                    <td className="px-2 py-2.5 text-center">
-                      <span className={cn('inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold', p.severity === 'critical' ? 'bg-danger-subtle text-danger-foreground' : 'bg-warning-subtle text-warning-foreground')}>
+                    <td className="px-2 py-cell.5 text-right font-semibold tabular-nums text-danger-foreground">−{fmt.number(p.shortage)}</td>
+                    <td className="px-2 py-cell.5 text-center">
+                      <span className={cn('inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold', p.severity === 'critical' ? 'bg-danger-subtle text-danger-foreground' : 'bg-warning-subtle text-warning-foreground')}>
                         <span className={cn('h-1.5 w-1.5 rounded-full', p.severity === 'critical' ? 'bg-destructive' : 'bg-warning')} />
                         {p.severity === 'critical' ? L.critical : L.warning}
                       </span>
@@ -82,7 +82,7 @@ export function LowStockItems({ data, loading, warehouseId }: { data: DashboardO
             </tbody>
           </table>
           {rows.some((p) => p.thresholdSource === 'system') && (
-            <p className="mt-2 px-2 text-[11px] text-muted-foreground">* {L.systemMin}</p>
+            <p className="mt-2 px-2 text-xs text-muted-foreground">* {L.systemMin}</p>
           )}
         </div>
       )}

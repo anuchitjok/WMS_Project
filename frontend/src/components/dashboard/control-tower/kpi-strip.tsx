@@ -87,7 +87,7 @@ export function KpiStrip({ data, loading, warehouseId }: { data: DashboardOvervi
               <span className={cn('grid h-9 w-9 shrink-0 place-items-center rounded-lg', c.danger ? 'bg-danger-subtle text-danger-foreground' : 'bg-accent text-primary')}>
                 <c.icon className="h-[18px] w-[18px]" />
               </span>
-              <span className="text-[13px] font-medium leading-tight text-foreground-secondary line-clamp-2">{c.label}</span>
+              <span className="text-label font-medium leading-tight text-foreground-secondary line-clamp-2">{c.label}</span>
             </div>
             {!loading && <span className={cn('mt-1 h-2 w-2 shrink-0 rounded-full', STATUS_DOT[c.status])} aria-label={m.dashboard.kpiStatus[c.status]} title={m.dashboard.kpiStatus[c.status]} />}
           </div>
@@ -95,13 +95,13 @@ export function KpiStrip({ data, loading, warehouseId }: { data: DashboardOvervi
           {loading ? (
             <Skeleton className="mt-3 h-8 w-20" />
           ) : (
-            <p className="mt-2.5 flex items-baseline gap-1.5 text-[1.75rem] font-bold leading-none tabular-nums text-foreground">
+            <p className="mt-2.5 flex items-baseline gap-1.5 text-3xl font-bold leading-none tabular-nums text-foreground">
               {c.value === null ? m.common.states.notAvailable : fmt.number(c.value)}
               {c.suffix && c.value !== null && <span className="text-xs font-medium text-muted-foreground">{c.suffix}</span>}
             </p>
           )}
 
-          <div className="mt-2 min-h-[16px] text-[11px] leading-tight">
+          <div className="mt-2 min-h-[16px] text-xs leading-tight">
             {loading ? null : c.change ? <ChangeText d={c.change} /> : <span className="text-muted-foreground">{K.liveSnapshot}</span>}
           </div>
 

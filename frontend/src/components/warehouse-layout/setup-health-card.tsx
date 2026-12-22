@@ -47,19 +47,19 @@ export function SetupHealthCard({ wh, placement, onRack, showMasterLink = true }
       <span className="ml-1 inline-flex flex-wrap items-center gap-1 align-middle">
         {shown.map((r) => onRack ? (
           <button key={r.id} type="button" onClick={() => onRack(r.id)}
-            className="rounded border border-warning-border bg-card px-1.5 py-px font-mono text-[11px] text-warning-foreground hover:border-warning-border hover:bg-warning-subtle">
+            className="rounded border border-warning-border bg-card px-1.5 py-px font-mono text-xs text-warning-foreground hover:border-warning-border hover:bg-warning-subtle">
             {r.code}
           </button>
         ) : (
-          <span key={r.id} className="rounded border border-warning-border bg-card px-1.5 py-px font-mono text-[11px] text-warning-foreground">{r.code}</span>
+          <span key={r.id} className="rounded border border-warning-border bg-card px-1.5 py-px font-mono text-xs text-warning-foreground">{r.code}</span>
         ))}
-        {item.racks.length > MAX_CODES && <span className="text-[11px] text-warning-foreground/70">{t(S.more, { n: item.racks.length - MAX_CODES })}</span>}
+        {item.racks.length > MAX_CODES && <span className="text-xs text-warning-foreground/70">{t(S.more, { n: item.racks.length - MAX_CODES })}</span>}
       </span>
     );
   };
   const section = (head: string, items: HealthItem<string>[]) => items.length > 0 && (
     <div className="min-w-0">
-      <p className="text-[11px] font-semibold uppercase tracking-wide text-warning-foreground/80">{head}</p>
+      <p className="text-xs font-semibold uppercase tracking-wide text-warning-foreground/80">{head}</p>
       <ul className="mt-1 space-y-1 pl-4 text-xs text-warning-foreground">
         {items.map((g) => (
           <li key={g.key} className="list-disc break-words leading-relaxed">{text(g.key, g.racks.length)}{codes(g)}</li>

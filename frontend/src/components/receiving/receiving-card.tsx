@@ -76,22 +76,22 @@ export function ReceivingCard({ gr, warehouseName, onVerify, defaultExpanded = f
             <table className="w-full text-sm">
               <thead className="table-head">
                 <tr>
-                  <th className="text-left font-normal py-1.5">Product</th>
-                  <th className="text-right font-normal py-1.5">Qty</th>
-                  <th className="text-right font-normal py-1.5">Serial</th>
-                  <th className="text-right font-normal py-1.5">Condition</th>
+                  <th className="text-left font-normal py-cell">Product</th>
+                  <th className="text-right font-normal py-cell">Qty</th>
+                  <th className="text-right font-normal py-cell">Serial</th>
+                  <th className="text-right font-normal py-cell">Condition</th>
                 </tr>
               </thead>
               <tbody>
                 {items.map((it) => (
                   <tr key={it.id} className="border-t border-border">
-                    <td className="py-2 text-foreground-secondary">
+                    <td className="py-cell text-foreground-secondary">
                       <span className="font-mono text-xs text-muted-foreground">{it.product?.code}</span>
                       {it.product?.name ? <span className="text-foreground-secondary"> — {it.product.name}</span> : null}
                     </td>
-                    <td className="py-2 text-right text-foreground-secondary">{Number(it.quantity ?? 0).toLocaleString()}</td>
-                    <td className="py-2 text-right font-mono text-xs text-muted-foreground">{it.serialNumber || '—'}</td>
-                    <td className="py-2 text-right"><ConditionChip condition={it.condition} /></td>
+                    <td className="py-cell text-right text-foreground-secondary">{Number(it.quantity ?? 0).toLocaleString()}</td>
+                    <td className="py-cell text-right font-mono text-xs text-muted-foreground">{it.serialNumber || '—'}</td>
+                    <td className="py-cell text-right"><ConditionChip condition={it.condition} /></td>
                   </tr>
                 ))}
               </tbody>

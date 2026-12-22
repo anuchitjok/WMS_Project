@@ -87,7 +87,7 @@ export default function CompanyProfilePage() {
 
   const name = form.displayName || form.legalName;
   return (
-    <div className="p-6 space-y-5 max-w-5xl">
+    <div className="p-4 sm:p-6 space-y-5 max-w-5xl">
       <PageHeader title="Company Profile" icon={BadgeCheck}
         subtitle="Your company's official name, contact details and logo, printed on customer proposals and quotations. Never enter a customer's details here." />
 
@@ -125,7 +125,7 @@ export default function CompanyProfilePage() {
                 {logo && <img src={logo} alt="" className="h-12 w-auto max-w-[180px] object-contain" />}
                 {name ? <span className="text-lg font-semibold text-foreground truncate">{name}</span> : <span className="text-sm text-muted-foreground">Company name not set</span>}
               </div>
-              <div className="text-right text-[11px] leading-relaxed text-muted-foreground max-w-[55%]">
+              <div className="text-right text-xs leading-relaxed text-muted-foreground max-w-[55%]">
                 {form.legalName && <p className="font-medium text-foreground-secondary">{form.legalName}</p>}
                 {form.address && <p className="whitespace-pre-line">{form.address}</p>}
                 <p>{[form.phone, form.email, form.website].filter(Boolean).join(' · ')}</p>

@@ -122,7 +122,7 @@ export function MrpWorkspace({ runId, onRunChange }: { runId: string | null; onR
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
-              {loading && !res ? [...Array(5)].map((_, i) => <tr key={i}><td colSpan={cols.length} className="px-4 py-3"><Skeleton className="h-6" /></td></tr>)
+              {loading && !res ? [...Array(5)].map((_, i) => <tr key={i}><td colSpan={cols.length} className="px-4 py-cell"><Skeleton className="h-6" /></td></tr>)
                 : res?.data?.length === 0 ? <tr><td colSpan={cols.length} className="px-4 py-10 text-center text-muted-foreground">No lines match these filters</td></tr>
                 : res?.data?.map((l: any) => (
                   <tr key={l.id} className="hover:bg-muted cursor-pointer" onClick={() => openLine(l)} tabIndex={0} onKeyDown={keyActivate}>

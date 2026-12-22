@@ -89,7 +89,8 @@ export function Section({ title, subtitle, action, children, className }: { titl
           {action}
         </div>
       )}
-      {children}
+      {/* Tables inside a Section can be wider than a phone; scroll rather than clip. */}
+      <div className="overflow-x-auto">{children}</div>
     </div>
   );
 }
@@ -113,7 +114,7 @@ export function Field({ label, children, hint, className }: { label: string; chi
     <label className={cn('block space-y-1', className)}>
       <span className="text-xs font-medium text-foreground-secondary">{label}</span>
       {children}
-      {hint && <span className="block text-[11px] text-muted-foreground">{hint}</span>}
+      {hint && <span className="block text-xs text-muted-foreground">{hint}</span>}
     </label>
   );
 }
@@ -204,7 +205,7 @@ export function BarChart({ points, compare, height = 140, compareLabel }: {
       </div>
       <div className="flex gap-1 mt-1">
         {points.map((p, i) => (
-          <div key={p.label + i} className="flex-1 text-center text-[10px] text-muted-foreground truncate">
+          <div key={p.label + i} className="flex-1 text-center text-xs text-muted-foreground truncate">
             {points.length <= 12 || i % Math.ceil(points.length / 12) === 0 ? p.label : ''}
           </div>
         ))}

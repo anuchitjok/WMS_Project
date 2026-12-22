@@ -121,21 +121,21 @@ export function ImportUsersDialog({ open, onOpenChange, onImported }: { open: bo
                 <table className="w-full text-sm">
                   <thead className="sticky top-0 z-10 table-head">
                     <tr className="border-b border-border">
-                      <th className="text-left px-3 py-2">#</th>
-                      <th className="text-left px-3 py-2">{D.col.status}</th>
-                      {preview.columns.map((c) => <th key={c} className="text-left px-3 py-2">{c}</th>)}
-                      <th className="text-left px-3 py-2">{D.col.errors}</th>
+                      <th className="text-left px-3 py-cell">#</th>
+                      <th className="text-left px-3 py-cell">{D.col.status}</th>
+                      {preview.columns.map((c) => <th key={c} className="text-left px-3 py-cell">{c}</th>)}
+                      <th className="text-left px-3 py-cell">{D.col.errors}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border">
                     {preview.rows.slice(0, MAX_ROWS).map((r) => (
                       <tr key={r.rowNumber} className={r.valid ? '' : 'bg-danger-subtle/60'}>
-                        <td className="px-3 py-2 text-muted-foreground">{r.rowNumber}</td>
-                        <td className="px-3 py-2">{r.valid ? <CheckCircle2 className="h-4 w-4 text-primary" /> : <AlertTriangle className="h-4 w-4 text-danger-foreground" />}</td>
+                        <td className="px-3 py-cell text-muted-foreground">{r.rowNumber}</td>
+                        <td className="px-3 py-cell">{r.valid ? <CheckCircle2 className="h-4 w-4 text-primary" /> : <AlertTriangle className="h-4 w-4 text-danger-foreground" />}</td>
                         {preview.columns.map((c) => (
-                          <td key={c} className="px-3 py-2 text-foreground-secondary whitespace-nowrap">{c === 'password' && r.data[c] ? '••••••' : String(r.data[c] ?? '')}</td>
+                          <td key={c} className="px-3 py-cell text-foreground-secondary whitespace-nowrap">{c === 'password' && r.data[c] ? '••••••' : String(r.data[c] ?? '')}</td>
                         ))}
-                        <td className="px-3 py-2 text-xs">
+                        <td className="px-3 py-cell text-xs">
                           {r.errors.length > 0 && <span className="text-danger-foreground">{r.errors.join('; ')}</span>}
                           {r.valid && r.notes?.length ? <span className="text-muted-foreground">{r.notes.join('; ')}</span> : null}
                         </td>

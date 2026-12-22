@@ -102,7 +102,7 @@ function UsageView({ productId, warehouseId }: { productId: string; warehouseId:
       </div>
       <Section title="How usage is counted"><ul className="px-4 py-3 text-xs text-foreground-secondary list-disc list-inside space-y-0.5">{data.notes.map((n: string, i: number) => <li key={i}>{n}</li>)}</ul></Section>
       <Section title="Source transactions" subtitle="Most recent 200">
-        <div className="max-h-80 overflow-y-auto">
+        <div className="max-h-80 overflow-y-auto overflow-x-auto">
           <table className="w-full text-sm">
             <thead className={`${THEAD} sticky top-0`}><tr className={THEAD_ROW}><th className={TH}>Date</th><th className={TH}>Type</th><th className={`${TH} text-right`}>Qty</th><th className={TH}>Reference</th></tr></thead>
             <tbody className="divide-y divide-border">

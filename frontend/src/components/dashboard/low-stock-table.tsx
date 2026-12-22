@@ -52,13 +52,13 @@ export function LowStockTable({ items, loading, limit = 6 }: { items?: LowStockI
                 const gap = p.minStock - p.available;
                 return (
                   <tr key={p.id} className="hover:bg-danger-subtle/40">
-                    <td className="py-2 pr-2 min-w-0">
+                    <td className="py-cell pr-2 min-w-0">
                       <p className="font-mono text-xs font-bold text-foreground">{p.code}</p>
                       <p className="text-xs text-muted-foreground truncate max-w-[16rem]">{p.name}</p>
                     </td>
-                    <td className="py-2 px-2 text-right tabular-nums font-semibold text-danger-foreground">{p.available}</td>
-                    <td className="py-2 px-2 text-right tabular-nums text-muted-foreground">{p.minStock}</td>
-                    <td className="py-2 pl-2 text-right">
+                    <td className="py-cell px-2 text-right tabular-nums font-semibold text-danger-foreground">{p.available}</td>
+                    <td className="py-cell px-2 text-right tabular-nums text-muted-foreground">{p.minStock}</td>
+                    <td className="py-cell pl-2 text-right">
                       <span className={cn('inline-block rounded-md px-2 py-0.5 text-xs font-bold tabular-nums',
                         gap > 0 ? 'bg-danger-subtle text-danger-foreground' : 'bg-muted text-muted-foreground')}>
                         −{gap}

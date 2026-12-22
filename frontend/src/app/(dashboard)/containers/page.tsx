@@ -156,33 +156,33 @@ export default function ContainersPage() {
         <table className="w-full text-sm">
           <thead className="table-head">
             <tr>
-              <th className="px-4 py-3">{C.code}</th>
-              <th className="px-4 py-3">{C.name}</th>
-              <th className="px-4 py-3">{C.kind}</th>
-              <th className="px-4 py-3">{C.place}</th>
-              <th className="px-4 py-3 text-right">{C.contents}</th>
-              <th className="px-4 py-3">{C.status}</th>
-              <th className="px-4 py-3" />
+              <th className="px-4 py-cell">{C.code}</th>
+              <th className="px-4 py-cell">{C.name}</th>
+              <th className="px-4 py-cell">{C.kind}</th>
+              <th className="px-4 py-cell">{C.place}</th>
+              <th className="px-4 py-cell text-right">{C.contents}</th>
+              <th className="px-4 py-cell">{C.status}</th>
+              <th className="px-4 py-cell" />
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
             {loading ? [...Array(4)].map((_, i) => (
-              <tr key={i}>{[...Array(7)].map((_, j) => <td key={j} className="px-4 py-3"><Skeleton className="h-4" /></td>)}</tr>
+              <tr key={i}>{[...Array(7)].map((_, j) => <td key={j} className="px-4 py-cell"><Skeleton className="h-4" /></td>)}</tr>
             )) : shown.length === 0 ? (
               <tr><td colSpan={7} className="px-4 py-10 text-center text-muted-foreground">{C.empty}</td></tr>
             ) : shown.map((r) => (
               <tr key={r.id} className="hover:bg-muted">
-                <td className="px-4 py-3 font-mono font-medium text-foreground">{r.code}</td>
-                <td className="px-4 py-3 text-foreground-secondary">{r.name || <span className="text-muted-foreground">—</span>}</td>
-                <td className="px-4 py-3 text-foreground-secondary">{C.types[r.type] ?? r.type}</td>
-                <td className="px-4 py-3 text-xs text-foreground-secondary">{placeOf(r) || <span className="text-muted-foreground">{C.notPlaced}</span>}</td>
-                <td className="px-4 py-3 text-right tabular-nums">{r._count?.stockItems ?? 0}</td>
-                <td className="px-4 py-3">
+                <td className="px-4 py-cell font-mono font-medium text-foreground">{r.code}</td>
+                <td className="px-4 py-cell text-foreground-secondary">{r.name || <span className="text-muted-foreground">—</span>}</td>
+                <td className="px-4 py-cell text-foreground-secondary">{C.types[r.type] ?? r.type}</td>
+                <td className="px-4 py-cell text-xs text-foreground-secondary">{placeOf(r) || <span className="text-muted-foreground">{C.notPlaced}</span>}</td>
+                <td className="px-4 py-cell text-right tabular-nums">{r._count?.stockItems ?? 0}</td>
+                <td className="px-4 py-cell">
                   <Badge variant="outline" className={r.status === 'CLOSED' ? 'bg-muted text-foreground-secondary' : 'bg-accent text-primary'}>
                     {r.status === 'CLOSED' ? C.sealed : C.active}
                   </Badge>
                 </td>
-                <td className="px-4 py-3 text-right">
+                <td className="px-4 py-cell text-right">
                   <Button size="sm" variant="outline" className="h-7 bg-card text-xs" onClick={() => reopen(r.id)}>{C.openBox}</Button>
                 </td>
               </tr>

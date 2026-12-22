@@ -39,7 +39,7 @@ export default function CompanyTemplatesPage() {
   useEffect(() => { load(); }, [load]);
 
   return (
-    <div className="p-6 space-y-5">
+    <div className="p-4 sm:p-6 space-y-5">
       <Link href="/planning" className="inline-flex items-center gap-1 text-sm text-primary hover:underline"><ArrowLeft className="h-4 w-4" />Project Planning</Link>
       <PageHeader
         title="Company templates"
@@ -68,16 +68,16 @@ export default function CompanyTemplatesPage() {
           ) : (
             <table className="w-full text-sm min-w-[720px]">
               <thead className="table-head">
-                <tr><th className="px-4 py-2.5">Template</th><th className="px-4 py-2.5">Type</th><th className="px-4 py-2.5">Stages</th><th className="px-4 py-2.5">Status</th><th className="px-4 py-2.5">Confirmed</th></tr>
+                <tr><th className="px-4 py-cell.5">Template</th><th className="px-4 py-cell.5">Type</th><th className="px-4 py-cell.5">Stages</th><th className="px-4 py-cell.5">Status</th><th className="px-4 py-cell.5">Confirmed</th></tr>
               </thead>
               <tbody className="divide-y divide-border">
                 {data.rows.map((t) => (
                   <tr key={t.id} className="hover:bg-muted cursor-pointer" onClick={() => setOpenId(t.id)} tabIndex={0} onKeyDown={keyActivate}>
-                    <td className="px-4 py-3"><p className="font-medium text-foreground">{t.name}</p><p className="text-xs text-muted-foreground font-mono">{t.code}</p></td>
-                    <td className="px-4 py-3 text-foreground-secondary">{PROJECT_TYPES[t.projectType] ?? t.projectType}</td>
-                    <td className="px-4 py-3 text-foreground-secondary"><span className="line-clamp-1">{t.stageNames.join(' → ')}</span></td>
-                    <td className="px-4 py-3"><StatusPill s={t.status} /></td>
-                    <td className="px-4 py-3 text-foreground-secondary text-xs">{t.confirmedAt ? `${day(t.confirmedAt)} · ${t.confirmedBy ?? '—'}` : `Saved by ${t.createdBy ?? '—'}`}</td>
+                    <td className="px-4 py-cell"><p className="font-medium text-foreground">{t.name}</p><p className="text-xs text-muted-foreground font-mono">{t.code}</p></td>
+                    <td className="px-4 py-cell text-foreground-secondary">{PROJECT_TYPES[t.projectType] ?? t.projectType}</td>
+                    <td className="px-4 py-cell text-foreground-secondary"><span className="line-clamp-1">{t.stageNames.join(' → ')}</span></td>
+                    <td className="px-4 py-cell"><StatusPill s={t.status} /></td>
+                    <td className="px-4 py-cell text-foreground-secondary text-xs">{t.confirmedAt ? `${day(t.confirmedAt)} · ${t.confirmedBy ?? '—'}` : `Saved by ${t.createdBy ?? '—'}`}</td>
                   </tr>
                 ))}
               </tbody>
@@ -126,16 +126,16 @@ function TemplateDialog({ id, perms, onClose, onChanged }: { id: string; perms: 
             <div className="overflow-x-auto rounded-lg border border-border">
               <table className="w-full text-sm min-w-[640px]">
                 <thead className="table-head">
-                  <tr><th className="px-3 py-2">Stage</th><th className="px-3 py-2 text-right">Standard</th><th className="px-3 py-2 text-right">Stations × people</th><th className="px-3 py-2 text-right">Yield / rework / buffer</th><th className="px-3 py-2 text-right">Setup</th></tr>
+                  <tr><th className="px-3 py-cell">Stage</th><th className="px-3 py-cell text-right">Standard</th><th className="px-3 py-cell text-right">Stations × people</th><th className="px-3 py-cell text-right">Yield / rework / buffer</th><th className="px-3 py-cell text-right">Setup</th></tr>
                 </thead>
                 <tbody className="divide-y divide-border">
                   {c.stages.map((s: any) => (
                     <tr key={s.key}>
-                      <td className="px-3 py-2"><p className="text-foreground">{s.name}{s.isQualityGate && <span className="ml-1.5 text-[11px] text-primary">quality check</span>}</p><p className="text-[11px] text-muted-foreground">{s.completionCriteria}</p></td>
-                      <td className="px-3 py-2 text-right whitespace-nowrap">{s.timeBasis === 'UNITS_PER_PERSON_SHIFT' ? `${fmt(s.unitsPerPersonShift)} units / person-shift` : `${fmt(s.stdMinutesPerUnit)} min / unit`}</td>
-                      <td className="px-3 py-2 text-right">{s.workstations ?? '—'} × {s.operatorsPerStation ?? 1}</td>
-                      <td className="px-3 py-2 text-right whitespace-nowrap">{s.yieldPct ?? 100}% / {s.reworkPct ?? 0}% / {s.bufferPct ?? 0}%</td>
-                      <td className="px-3 py-2 text-right whitespace-nowrap">{s.setupMinutes ? `${s.setupMinutes} min × ${s.changeovers ?? 0}` : '—'}</td>
+                      <td className="px-3 py-cell"><p className="text-foreground">{s.name}{s.isQualityGate && <span className="ml-1.5 text-xs text-primary">quality check</span>}</p><p className="text-xs text-muted-foreground">{s.completionCriteria}</p></td>
+                      <td className="px-3 py-cell text-right whitespace-nowrap">{s.timeBasis === 'UNITS_PER_PERSON_SHIFT' ? `${fmt(s.unitsPerPersonShift)} units / person-shift` : `${fmt(s.stdMinutesPerUnit)} min / unit`}</td>
+                      <td className="px-3 py-cell text-right">{s.workstations ?? '—'} × {s.operatorsPerStation ?? 1}</td>
+                      <td className="px-3 py-cell text-right whitespace-nowrap">{s.yieldPct ?? 100}% / {s.reworkPct ?? 0}% / {s.bufferPct ?? 0}%</td>
+                      <td className="px-3 py-cell text-right whitespace-nowrap">{s.setupMinutes ? `${s.setupMinutes} min × ${s.changeovers ?? 0}` : '—'}</td>
                     </tr>
                   ))}
                 </tbody>

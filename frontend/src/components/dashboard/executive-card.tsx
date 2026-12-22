@@ -74,7 +74,7 @@ export function ExecutiveCard({ title, icon: Icon, level, headline, subline, met
         <span className={cn('grid place-items-center flex-shrink-0 rounded-xl', dominant ? 'h-12 w-12' : 'h-10 w-10', s.iconTile)}>
           <Icon className={dominant ? 'h-6 w-6' : 'h-5 w-5'} />
         </span>
-        <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">{title}</p>
+        <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{title}</p>
       </div>
 
       {/* Headline status (derived) */}

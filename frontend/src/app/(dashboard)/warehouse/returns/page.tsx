@@ -52,24 +52,24 @@ export default function WarehouseReturnsPage() {
   }
 
   return (
-    <div className="p-6 space-y-5">
+    <div className="p-4 sm:p-6 space-y-5">
       <PageHeader title={W.title} subtitle={W.subtitle} icon={RefreshCw} />
-      <div className="bg-card rounded-xl border border-border shadow-sm overflow-hidden">
+      <div className="bg-card rounded-xl border border-border shadow-sm overflow-x-auto">
         <table className="w-full text-sm">
           <thead className="table-head"><tr className="border-b border-border">
-            <th className="text-left px-4 py-3">{RT.col.request}</th>
-            <th className="text-left px-4 py-3">{RT.col.rma}</th>
-            <th className="text-left px-4 py-3">{RT.col.items}</th>
-            <th className="text-left px-4 py-3">{RT.col.warehouseAction}</th>
+            <th className="text-left px-4 py-cell">{RT.col.request}</th>
+            <th className="text-left px-4 py-cell">{RT.col.rma}</th>
+            <th className="text-left px-4 py-cell">{RT.col.items}</th>
+            <th className="text-left px-4 py-cell">{RT.col.warehouseAction}</th>
           </tr></thead>
           <tbody className="divide-y divide-border">
-            {loading ? [...Array(3)].map((_, i) => <tr key={i}>{[...Array(4)].map((_, j) => <td key={j} className="px-4 py-3"><Skeleton className="h-4" /></td>)}</tr>)
+            {loading ? [...Array(3)].map((_, i) => <tr key={i}>{[...Array(4)].map((_, j) => <td key={j} className="px-4 py-cell"><Skeleton className="h-4" /></td>)}</tr>)
               : rows.length === 0 ? <tr><td colSpan={4} className="px-4 py-10 text-center text-muted-foreground">{W.empty}</td></tr>
               : rows.map((r) => (
                 <tr key={r.id} className="hover:bg-muted">
-                  <td className="px-4 py-3 font-mono text-xs font-semibold text-primary">{r.refNumber}</td>
-                  <td className="px-4 py-3 text-foreground-secondary">{r.rmaCaseNumber ?? '—'}</td>
-                  <td className="px-4 py-3 text-foreground-secondary max-w-xs">
+                  <td className="px-4 py-cell font-mono text-xs font-semibold text-primary">{r.refNumber}</td>
+                  <td className="px-4 py-cell text-foreground-secondary">{r.rmaCaseNumber ?? '—'}</td>
+                  <td className="px-4 py-cell text-foreground-secondary max-w-xs">
                     {r.pendingUnits?.length ? (
                       <div className="space-y-1">
                         {r.pendingUnits.map((u: any) => (
@@ -80,11 +80,11 @@ export default function WarehouseReturnsPage() {
                             <span className="text-muted-foreground">{u.usage === 'WRONG_ITEM' ? W.wrongItem : W.unused}</span>
                           </label>
                         ))}
-                        <p className="text-[11px] text-muted-foreground">{picked[r.id]?.length ? t(W.selected, { count: picked[r.id].length }) : W.noneSelected}</p>
+                        <p className="text-xs text-muted-foreground">{picked[r.id]?.length ? t(W.selected, { count: picked[r.id].length }) : W.noneSelected}</p>
                       </div>
                     ) : <span className="truncate" title={r.items?.map((it: any) => it.product?.code).join(', ')}>{r.items?.map((it: any) => it.product?.code).join(', ')}</span>}
                   </td>
-                  <td className="px-4 py-3 space-x-1 whitespace-nowrap">
+                  <td className="px-4 py-cell space-x-1 whitespace-nowrap">
                     <Button size="sm" className="h-7 bg-primary hover:bg-primary-hover text-white" disabled={busyId === r.id} onClick={() => ret(r.id)}>{W.receiveBack}</Button>
                     <Button size="sm" variant="outline" className="h-7 text-danger-foreground border-danger-border" disabled={busyId === r.id} onClick={() => setDoaTarget(r)}>{W.markDoa}</Button>
                   </td>

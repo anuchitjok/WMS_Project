@@ -96,29 +96,29 @@ export default function RTVPage() {
   }
 
   return (
-    <div className="p-6 space-y-5">
+    <div className="p-4 sm:p-6 space-y-5">
       <PageHeader title={V.title} subtitle={V.subtitle} icon={RotateCcw} />
-      <div className="bg-card rounded-xl border border-border shadow-sm overflow-hidden">
+      <div className="bg-card rounded-xl border border-border shadow-sm overflow-x-auto">
         <table className="w-full text-sm">
           <thead className="table-head"><tr className="border-b border-border">
-            <th className="text-left px-4 py-3">{V.col.case}</th>
-            <th className="text-left px-4 py-3">{V.col.reason}</th>
-            <th className="text-left px-4 py-3">{V.col.item}</th>
-            <th className="text-left px-4 py-3">{V.col.vendor}</th>
-            <th className="text-left px-4 py-3">{V.col.status}</th>
-            <th className="text-left px-4 py-3">{V.col.action}</th>
+            <th className="text-left px-4 py-cell">{V.col.case}</th>
+            <th className="text-left px-4 py-cell">{V.col.reason}</th>
+            <th className="text-left px-4 py-cell">{V.col.item}</th>
+            <th className="text-left px-4 py-cell">{V.col.vendor}</th>
+            <th className="text-left px-4 py-cell">{V.col.status}</th>
+            <th className="text-left px-4 py-cell">{V.col.action}</th>
           </tr></thead>
           <tbody className="divide-y divide-border">
-            {loading ? [...Array(4)].map((_, i) => <tr key={i}>{[...Array(6)].map((_, j) => <td key={j} className="px-4 py-3"><Skeleton className="h-4" /></td>)}</tr>)
+            {loading ? [...Array(4)].map((_, i) => <tr key={i}>{[...Array(6)].map((_, j) => <td key={j} className="px-4 py-cell"><Skeleton className="h-4" /></td>)}</tr>)
               : rows.length === 0 ? <tr><td colSpan={6} className="px-4 py-10 text-center text-muted-foreground">{V.empty}</td></tr>
               : rows.map((c) => (
                 <tr key={c.id} className="hover:bg-muted">
-                  <td className="px-4 py-3 font-mono text-xs font-semibold text-info-foreground">{c.refNumber}</td>
-                  <td className="px-4 py-3"><Badge variant="outline" className="bg-danger-subtle text-danger-foreground">{c.reason}</Badge></td>
-                  <td className="px-4 py-3 text-foreground-secondary">{c.stockItem?.product?.name ?? '—'}<br /><span className="text-xs text-muted-foreground">{c.stockItem?.serialNumber ?? c.stockItem?.product?.code}</span></td>
-                  <td className="px-4 py-3 text-foreground-secondary">{c.vendor?.name ?? '—'}</td>
-                  <td className="px-4 py-3"><Badge variant="outline" className="bg-info-subtle text-info-foreground">{label(c.status)}</Badge></td>
-                  <td className="px-4 py-3">{actions(c)}</td>
+                  <td className="px-4 py-cell font-mono text-xs font-semibold text-info-foreground">{c.refNumber}</td>
+                  <td className="px-4 py-cell"><Badge variant="outline" className="bg-danger-subtle text-danger-foreground">{c.reason}</Badge></td>
+                  <td className="px-4 py-cell text-foreground-secondary">{c.stockItem?.product?.name ?? '—'}<br /><span className="text-xs text-muted-foreground">{c.stockItem?.serialNumber ?? c.stockItem?.product?.code}</span></td>
+                  <td className="px-4 py-cell text-foreground-secondary">{c.vendor?.name ?? '—'}</td>
+                  <td className="px-4 py-cell"><Badge variant="outline" className="bg-info-subtle text-info-foreground">{label(c.status)}</Badge></td>
+                  <td className="px-4 py-cell">{actions(c)}</td>
                 </tr>
               ))}
           </tbody>

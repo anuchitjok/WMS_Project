@@ -237,12 +237,12 @@ function PlanProblemsDialog({ open, onOpenChange, data, loading, error, onRetry,
                     className="rounded-lg border border-border bg-card p-3">
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0 flex-1">
-                        <span className="inline-block rounded-full bg-warning-subtle px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-warning-foreground">
+                        <span className="inline-block rounded-full bg-warning-subtle px-2 py-0.5 text-xs font-bold uppercase tracking-wide text-warning-foreground">
                           {KIND_LABEL[p.kind] ?? p.kind}
                         </span>
                         <p className="mt-1.5 text-sm leading-relaxed text-foreground-secondary">{describe(p)}</p>
                         {/* 3 — both sides of a pair problem, each one reachable. */}
-                        <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[11px]">
+                        <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs">
                           <button type="button" onClick={() => onFocus(p.objectId)}
                             title={P.goTo}
                             className="rounded-md border border-border px-2 py-0.5 font-medium text-foreground-secondary hover:border-success-border hover:bg-accent hover:text-primary">
@@ -266,12 +266,12 @@ function PlanProblemsDialog({ open, onOpenChange, data, loading, error, onRetry,
               </ul>
             )}
 
-            <p className="flex items-start gap-2 border-t border-border pt-3 text-[11px] leading-relaxed text-muted-foreground">
+            <p className="flex items-start gap-2 border-t border-border pt-3 text-xs leading-relaxed text-muted-foreground">
               <Info className="mt-px h-3.5 w-3.5 flex-shrink-0" />
               <span>{P.subtitle}</span>
             </p>
             {data.counts.total > 0 && (
-              <p className="text-[11px] tabular-nums text-muted-foreground">
+              <p className="text-xs tabular-nums text-muted-foreground">
                 {t(P.badgeAria, { count: fmt.number(data.counts.total, 0) })}
               </p>
             )}
@@ -801,7 +801,7 @@ export function FloorPlan({ warehouseId, onPreview3D }: {
           </h2>
           <div className="flex items-center gap-2">
             {!editing && (
-              <span className="rounded-full px-2 py-0.5 text-[10px] font-bold bg-muted text-muted-foreground">Read-only</span>
+              <span className="rounded-full px-2 py-0.5 text-xs font-bold bg-muted text-muted-foreground">Read-only</span>
             )}
             {/* RQ10 — the count is on the control itself, so a plan with
                 problems announces it without the user going looking. Amber, not
@@ -816,7 +816,7 @@ export function FloorPlan({ warehouseId, onPreview3D }: {
               {problemCount > 0 ? <AlertTriangle className="w-3.5 h-3.5" /> : <ListChecks className="w-3.5 h-3.5" />}
               {F.problems.open}
               {problemCount > 0 && (
-                <span className="ml-0.5 rounded-full bg-warning px-1.5 text-[10px] font-bold tabular-nums text-white">
+                <span className="ml-0.5 rounded-full bg-warning px-1.5 text-xs font-bold tabular-nums text-white">
                   {fmt.number(problemCount, 0)}
                 </span>
               )}
@@ -945,7 +945,7 @@ export function FloorPlan({ warehouseId, onPreview3D }: {
           </>
         )}
         <Legend />
-        <p className={cn('flex items-start gap-2 px-1 text-[11px] leading-relaxed text-muted-foreground')}>
+        <p className={cn('flex items-start gap-2 px-1 text-xs leading-relaxed text-muted-foreground')}>
           <Info className="h-3.5 w-3.5 mt-0.5 flex-shrink-0" />
           The floor plan shows where things physically sit. Stock quantities always come from the WMS location on the Control Center tab.
         </p>

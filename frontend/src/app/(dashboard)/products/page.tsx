@@ -511,13 +511,13 @@ function EnterpriseRow({ row, cols, isSelected, canWrite, onSelect, onEdit, onSt
         )}
         onClick={onSelect}
        tabIndex={0} onKeyDown={keyActivate}>
-        <td className="px-2 py-2.5 w-8">
+        <td className="px-2 py-cell.5 w-8">
           <button onClick={(e) => { e.stopPropagation(); setExpanded((v) => !v); }} className="text-muted-foreground hover:text-foreground-secondary" aria-label={R.expand} aria-expanded={expanded}>
             {expanded ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}
           </button>
         </td>
         {cols.map((c) => <td key={c.id} className={cn('px-3 py-2.5 text-xs', c.td)}>{c.render(row)}</td>)}
-        <td className="px-3 py-2.5">
+        <td className="px-3 py-cell.5">
           <div className="flex items-center gap-1">
             <button onClick={(e) => { e.stopPropagation(); onSelect(); }}
               className="p-1 rounded hover:bg-accent text-muted-foreground hover:text-primary" title={R.viewDetail} aria-label={R.viewDetail}>
@@ -550,7 +550,7 @@ function EnterpriseRow({ row, cols, isSelected, canWrite, onSelect, onEdit, onSt
 
       {expanded && (
         <tr className="bg-background border-b border-border">
-          <td colSpan={cols.length + 2} className="px-6 py-3">
+          <td colSpan={cols.length + 2} className="px-6 py-cell">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
               <div>
                 <p className="font-semibold text-foreground-secondary mb-1.5 flex items-center gap-1"><Box className="w-3 h-3" /> {R.invByStatus}</p>
@@ -751,7 +751,7 @@ function EnterpriseMasterTab({ brands, warehouses, canWrite, userId, onBrandCrea
               <tr>
                 <th className="border-b border-border w-8" />
                 {groupSpans.map(({ g, span }) => (
-                  <th key={g} colSpan={span} className="text-center py-2 border-b border-r border-border">
+                  <th key={g} colSpan={span} className="text-center py-cell border-b border-r border-border">
                     {P.groups[g]}
                   </th>
                 ))}
@@ -774,14 +774,14 @@ function EnterpriseMasterTab({ brands, warehouses, canWrite, userId, onBrandCrea
                     </span>
                   </th>
                 ))}
-                <th className="px-3 py-2.5 border-b border-border w-20 text-center">{P.cols.actions}</th>
+                <th className="px-3 py-cell.5 border-b border-border w-20 text-center">{P.cols.actions}</th>
               </tr>
             </thead>
             <tbody>
               {loading
                 ? [...Array(8)].map((_, i) => (
                     <tr key={i} className="border-b border-border">
-                      {[...Array(colCount)].map((_, j) => <td key={j} className="px-3 py-2.5"><Skeleton className="h-3.5" /></td>)}
+                      {[...Array(colCount)].map((_, j) => <td key={j} className="px-3 py-cell.5"><Skeleton className="h-3.5" /></td>)}
                     </tr>
                   ))
                 : rows.length === 0
@@ -961,16 +961,16 @@ function StockRegisterTab({ warehouses, brands, canWrite }: { warehouses: any[];
           <table className="w-full text-xs min-w-[1200px]">
             <thead className="sticky top-0 z-10 table-head">
               <tr>
-                {COLS.map((c) => <th key={c.key} className="text-left px-3 py-2.5 whitespace-nowrap border-b border-border">{c.label}</th>)}
+                {COLS.map((c) => <th key={c.key} className="text-left px-3 py-cell.5 whitespace-nowrap border-b border-border">{c.label}</th>)}
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
-              {loading ? [...Array(8)].map((_, i) => <tr key={i}>{COLS.map((_, j) => <td key={j} className="px-3 py-2"><Skeleton className="h-3.5" /></td>)}</tr>)
+              {loading ? [...Array(8)].map((_, i) => <tr key={i}>{COLS.map((_, j) => <td key={j} className="px-3 py-cell"><Skeleton className="h-3.5" /></td>)}</tr>)
                 : rows.length === 0 ? <tr><td colSpan={COLS.length} className="px-4 py-10 text-center text-muted-foreground">{R.empty}</td></tr>
                 : rows.map((r, i) => (
                   <tr key={r.id} onClick={() => setSelected(r)}
                     className={cn('cursor-pointer transition-colors', i % 2 === 1 ? 'bg-background/60' : 'bg-card', selected?.id === r.id ? 'bg-accent ring-1 ring-inset ring-ring' : 'hover:bg-accent/40')} tabIndex={0} onKeyDown={keyActivate}>
-                    {COLS.map((c) => <td key={c.key} className="px-3 py-2 whitespace-nowrap">{c.render(r)}</td>)}
+                    {COLS.map((c) => <td key={c.key} className="px-3 py-cell whitespace-nowrap">{c.render(r)}</td>)}
                   </tr>
                 ))}
             </tbody>
@@ -1064,7 +1064,7 @@ export default function ProductsPage() {
   }, []);
 
   return (
-    <div className="p-4 sm:p-5 flex flex-col gap-4 h-full overflow-hidden">
+    <div className="p-4 sm:p-6 sm:p-5 flex flex-col gap-4 h-full overflow-hidden">
       <div className="flex items-center justify-between flex-wrap gap-3 flex-shrink-0">
         <div className="flex items-center gap-3">
           <div className="w-9 h-9 bg-primary rounded-xl flex items-center justify-center">

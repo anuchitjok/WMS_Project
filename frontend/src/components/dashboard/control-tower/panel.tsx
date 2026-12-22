@@ -32,7 +32,7 @@ export function Panel({
             </span>
           )}
           <div className="min-w-0">
-            <h2 className="text-[15px] font-semibold leading-tight text-foreground">{title}</h2>
+            <h2 className="text-base font-semibold leading-tight text-foreground">{title}</h2>
             {subtitle && <p className="mt-0.5 text-xs text-muted-foreground">{subtitle}</p>}
           </div>
         </div>
@@ -65,7 +65,7 @@ export function Segmented<T extends string>({
           onClick={() => onChange(o.value)}
           className={cn(
             'rounded-full font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40',
-            size === 'sm' ? 'px-3 py-1 text-xs' : 'px-2.5 py-0.5 text-[11px]',
+            size === 'sm' ? 'px-3 py-1 text-xs' : 'px-2.5 py-0.5 text-xs',
             value === o.value ? 'bg-primary text-white shadow-sm' : 'text-foreground-secondary hover:text-foreground',
           )}
         >

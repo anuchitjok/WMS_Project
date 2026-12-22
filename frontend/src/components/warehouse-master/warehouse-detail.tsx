@@ -131,10 +131,10 @@ export function WarehouseDetail({ warehouse, space, rackTypes, isAdmin, canEditL
             <table className="w-full text-sm">
               <thead className="table-head">
                 <tr>
-                  <th className="text-left px-5 py-2">{wm.warehouse.rackCode}</th>
-                  <th className="text-left px-3 py-2">{wm.warehouse.rackCategory}</th>
-                  <th className="text-left px-3 py-2">{wm.warehouse.rackSize}</th>
-                  <th className="text-right px-5 py-2">{wm.warehouse.rackSlots}</th>
+                  <th className="text-left px-5 py-cell">{wm.warehouse.rackCode}</th>
+                  <th className="text-left px-3 py-cell">{wm.warehouse.rackCategory}</th>
+                  <th className="text-left px-3 py-cell">{wm.warehouse.rackSize}</th>
+                  <th className="text-right px-5 py-cell">{wm.warehouse.rackSlots}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
@@ -143,13 +143,13 @@ export function WarehouseDetail({ warehouse, space, rackTypes, isAdmin, canEditL
                   const known = s.lengthCm != null && s.widthCm != null;
                   return (
                     <tr key={r.id} className={cn('hover:bg-muted cursor-pointer', r.isActive === false && 'text-muted-foreground')} onClick={() => onSelectRack(r.id)} tabIndex={0} onKeyDown={keyActivate}>
-                      <td className="px-5 py-2 font-medium text-foreground">
+                      <td className="px-5 py-cell font-medium text-foreground">
                         {r.code}{r.name ? <span className="ml-1 text-muted-foreground font-normal">· {r.name}</span> : null}
                         {r.isActive === false && <span className="ml-2 align-middle"><Pill>{wm.detail.inactive}</Pill></span>}
                       </td>
-                      <td className="px-3 py-2 text-foreground-secondary">{wm.category[rackCategoryOf(r)]}</td>
-                      <td className="px-3 py-2 text-foreground-secondary tabular-nums">{known ? `${fmt.number(s.lengthCm)} × ${fmt.number(s.widthCm)}${s.heightCm != null ? ` × ${fmt.number(s.heightCm)}` : ''}` : <span className="text-muted-foreground">{wm.warehouse.sizeUnknown}</span>}</td>
-                      <td className="px-5 py-2 text-right tabular-nums text-foreground-secondary">{r._count?.slots ?? r.slots?.length ?? 0}</td>
+                      <td className="px-3 py-cell text-foreground-secondary">{wm.category[rackCategoryOf(r)]}</td>
+                      <td className="px-3 py-cell text-foreground-secondary tabular-nums">{known ? `${fmt.number(s.lengthCm)} × ${fmt.number(s.widthCm)}${s.heightCm != null ? ` × ${fmt.number(s.heightCm)}` : ''}` : <span className="text-muted-foreground">{wm.warehouse.sizeUnknown}</span>}</td>
+                      <td className="px-5 py-cell text-right tabular-nums text-foreground-secondary">{r._count?.slots ?? r.slots?.length ?? 0}</td>
                     </tr>
                   );
                 })}
