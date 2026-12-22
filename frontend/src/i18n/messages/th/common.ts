@@ -132,6 +132,7 @@ export const common: Messages['common'] = {
     costLabel: 'ชื่อรายการต้นทุน',
     defaultCommercialTerms: 'เงื่อนไขการค้าเริ่มต้น',
     editProjectInformation: 'แก้ไขข้อมูลโครงการ',
+    expandRow: 'ขยายแถว',
     fitToScreen: 'พอดีหน้าจอ',
     holidays: 'วันหยุด',
     warehouseIllustration: 'ภาพประกอบคลังสินค้าพร้อมชั้นวาง พาเลท รถยก และรถบรรทุกส่งของ',

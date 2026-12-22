@@ -134,6 +134,7 @@ export const common = {
     costLabel: 'Cost label',
     defaultCommercialTerms: 'Default commercial terms',
     editProjectInformation: 'Edit project information',
+    expandRow: 'Expand row',
     fitToScreen: 'Fit to screen',
     holidays: 'Holidays',
     warehouseIllustration: 'Illustration of a warehouse with racks, pallets, forklifts and delivery trucks',

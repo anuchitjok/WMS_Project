@@ -293,7 +293,9 @@ function InventoryRow({ item, isSelected, onSelect, visibleColumns, colSpan }: {
         onClick={onSelect}
        tabIndex={0} onKeyDown={keyActivate}>
         <td className="px-2 py-cell w-8">
-          <button onClick={(e) => { e.stopPropagation(); setExpanded((v) => !v); }} className="text-muted-foreground hover:text-foreground-secondary">
+          <button onClick={(e) => { e.stopPropagation(); setExpanded((v) => !v); }}
+            aria-label={m.common.a11y.expandRow} aria-expanded={expanded}
+            className="inline-flex min-h-6 min-w-6 items-center justify-center rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring text-muted-foreground hover:text-foreground-secondary">
             {expanded ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}
           </button>
         </td>
@@ -301,7 +303,7 @@ function InventoryRow({ item, isSelected, onSelect, visibleColumns, colSpan }: {
           <td key={col.key} className={CELL_CLASS[col.key as ColKey]}>{CELL_RENDERERS[col.key as ColKey](item, ctx)}</td>
         ))}
         <td className="px-3 py-cell text-center">
-          <button onClick={(e) => { e.stopPropagation(); onSelect(); }} className="p-1 rounded hover:bg-accent text-muted-foreground hover:text-primary" title={m.inventory.viewDetail}>
+          <button onClick={(e) => { e.stopPropagation(); onSelect(); }} className="inline-flex min-h-6 min-w-6 items-center justify-center rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring hover:bg-accent text-muted-foreground hover:text-primary" title={m.inventory.viewDetail} aria-label={m.inventory.viewDetail}>
             <Eye className="w-3.5 h-3.5" />
           </button>
         </td>
@@ -461,14 +463,14 @@ export default function InventoryPage() {
             <option value="FINISHED_GOODS">{F.finishedGoods}</option>
             <option value="SPARE_PART">{F.sparePart}</option>
           </select>
-          <label className="flex items-center gap-1.5 text-xs cursor-pointer select-none">
-            <input type="checkbox" checked={serialOnly} onChange={(e) => setSerialOnly(e.target.checked)} className="accent-primary" />{F.serialOnly}
+          <label className="inline-flex min-h-6 items-center gap-1.5 text-xs cursor-pointer select-none">
+            <input type="checkbox" checked={serialOnly} onChange={(e) => setSerialOnly(e.target.checked)} className="size-4 accent-primary" />{F.serialOnly}
           </label>
-          <label className="flex items-center gap-1.5 text-xs cursor-pointer select-none">
-            <input type="checkbox" checked={aging} onChange={(e) => applyQuickFilter({ aging90: e.target.checked })} className="accent-warning" />{F.aging90}
+          <label className="inline-flex min-h-6 items-center gap-1.5 text-xs cursor-pointer select-none">
+            <input type="checkbox" checked={aging} onChange={(e) => applyQuickFilter({ aging90: e.target.checked })} className="size-4 accent-warning" />{F.aging90}
           </label>
-          <label className="flex items-center gap-1.5 text-xs cursor-pointer select-none">
-            <input type="checkbox" checked={aging365} onChange={(e) => applyQuickFilter({ aging365: e.target.checked })} className="accent-destructive" />{F.aging365}
+          <label className="inline-flex min-h-6 items-center gap-1.5 text-xs cursor-pointer select-none">
+            <input type="checkbox" checked={aging365} onChange={(e) => applyQuickFilter({ aging365: e.target.checked })} className="size-4 accent-destructive" />{F.aging365}
           </label>
           {hasFilter && (
             <button onClick={() => { setStatusFilter(''); setWhFilter(''); setBrandFilter(''); setItemTypeFilter(''); setSerialOnly(false); setAging(false); setAging365(false); }} className="text-xs text-muted-foreground hover:text-foreground-secondary px-2">{F.clear}</button>

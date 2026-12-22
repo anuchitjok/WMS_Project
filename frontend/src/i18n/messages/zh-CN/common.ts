@@ -132,6 +132,7 @@ export const common: Messages['common'] = {
     costLabel: '成本名称',
     defaultCommercialTerms: '默认商务条款',
     editProjectInformation: '编辑项目信息',
+    expandRow: '展开行',
     fitToScreen: '适应屏幕',
     holidays: '假期',
     warehouseIllustration: '仓库插图，包含货架、托盘、叉车和送货卡车',

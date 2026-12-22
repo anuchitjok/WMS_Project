@@ -544,7 +544,7 @@ function EnterpriseRow({ row, cols, isSelected, canWrite, onSelect, onEdit, onSt
         onClick={onSelect}
        tabIndex={0} onKeyDown={keyActivate}>
         <td className="px-2 py-cell w-8">
-          <button onClick={(e) => { e.stopPropagation(); setExpanded((v) => !v); }} className="text-muted-foreground hover:text-foreground-secondary" aria-label={R.expand} aria-expanded={expanded}>
+          <button onClick={(e) => { e.stopPropagation(); setExpanded((v) => !v); }} className="inline-flex min-h-6 min-w-6 items-center justify-center rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring text-muted-foreground hover:text-foreground-secondary" aria-label={R.expand} aria-expanded={expanded}>
             {expanded ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}
           </button>
         </td>
@@ -552,7 +552,7 @@ function EnterpriseRow({ row, cols, isSelected, canWrite, onSelect, onEdit, onSt
         <td className="px-3 py-cell">
           <div className="flex items-center gap-1">
             <button onClick={(e) => { e.stopPropagation(); onSelect(); }}
-              className="p-1 rounded hover:bg-accent text-muted-foreground hover:text-primary" title={R.viewDetail} aria-label={R.viewDetail}>
+              className="inline-flex min-h-6 min-w-6 items-center justify-center rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring hover:bg-accent text-muted-foreground hover:text-primary" title={R.viewDetail} aria-label={R.viewDetail}>
               <Eye className="w-3.5 h-3.5" />
             </button>
             {canWrite && (
@@ -569,7 +569,7 @@ function EnterpriseRow({ row, cols, isSelected, canWrite, onSelect, onEdit, onSt
                 )}
                 {row.productStatus !== 'ACTIVE' && (
                   <button onClick={(e) => { e.stopPropagation(); onStatusChange('ACTIVE'); }}
-                    className="p-1 rounded hover:bg-accent text-muted-foreground hover:text-primary"
+                    className="inline-flex min-h-6 min-w-6 items-center justify-center rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring hover:bg-accent text-muted-foreground hover:text-primary"
                     title={row.productStatus === 'DISCONTINUED' ? R.restore : R.reactivate} aria-label={row.productStatus === 'DISCONTINUED' ? R.restore : R.reactivate}>
                     <PlayCircle className="w-3.5 h-3.5" />
                   </button>
