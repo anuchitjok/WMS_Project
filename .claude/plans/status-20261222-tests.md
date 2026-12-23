@@ -1,11 +1,32 @@
 # Checkpoint — frontend test suite
 
-Paused 22 Dec 2026 at the user's request. Resume on "resume".
+Resumed 23 Dec 2026. **PR #38 is open and both checks are green.**
+https://github.com/anuchitjok/WMS_Project/pull/38
 
 ## Where it stands
 
-Branch **`claude/frontend-tests`**, head **`a857bb8`**, pushed, 0 uncommitted.
-Base: master `3b3273c`. **No PR opened yet — that is the next step.**
+Branch **`claude/frontend-tests`**, base master `3b3273c`, `mergeable: clean`.
+11 files, +2603/-38. 0 files under `backend/`, `app/`, `*.sql` or `schema.prisma`.
+
+**Awaiting the user's say-so to merge.** `gh` is absent so the app cannot bind
+or watch the PR — CI was read through the GitHub API instead.
+
+### CI, read from the run's own logs (run 51221122997)
+
+```
+added 552 packages, and audited 553 packages in 15s
+every language has the same keys and placeholders.
+design-system check passed - 329 files, 0 errors, 31 warning(s)
+[ok] src/lib/status.test.ts                          (39 tests)
+[ok] src/lib/utils.test.ts                           (11 tests)
+[ok] src/lib/length.test.ts                          (16 tests)
+[ok] src/app/(dashboard)/shipment-detail/page.test.tsx (4 tests)
+Test Files  4 passed (4)
+Tests      70 passed (70)
+Compiled successfully in 10.5s
+```
+
+The new workflow passed on its first ever execution; Cloudflare Pages also green.
 
 ## What is done
 
@@ -50,13 +71,11 @@ Cloudflare build, which asserts nothing. Runs `npm ci` → `check:all` → `buil
 Both now assert what the code actually guarantees, and the precision contract
 is documented in the test for the first time.
 
-## Next steps on resume
+## Next step
 
-1. Open the PR for `claude/frontend-tests` (base master) — not yet created
-2. Watch CI: the new workflow runs for the first time on that PR, so expect to
-   fix workflow issues (it has never executed)
-3. The Cloudflare check will also run as usual
-4. Merge only on the user's say-so
+Merge on the user's say-so. Nothing else outstanding — there are no migrations
+and no backend change, so this one is unusual for this repo: merging deploys
+only a frontend that is already proved to build.
 
 ## Verified before pausing
 
