@@ -36,37 +36,11 @@ export interface ApiResponse<T> {
   statusCode?: number;
 }
 
-export interface InventoryItem {
-  id: string;
-  sku: string;
-  name: string;
-  barcode: string;
-  qty: number;
-  location: string;
-  status: 'ACTIVE' | 'QUARANTINE' | 'DOA' | 'RTV';
-  serialNumber?: string;
-  warehouseId: string;
-  updatedAt: string;
-}
-
-export interface Task {
-  id: string;
-  type: 'PICK' | 'PUTAWAY' | 'RECEIVE' | 'TRANSFER' | 'COUNT';
-  status: 'PENDING' | 'IN_PROGRESS' | 'COMPLETED' | 'OVERDUE';
-  priority: 'LOW' | 'MEDIUM' | 'HIGH' | 'URGENT';
-  dueAt: string;
-  assignedTo: string;
-  referenceNo: string;
-  warehouseId: string;
-}
-
-export interface Notification {
-  id: string;
-  type: 'SLA_ALERT' | 'LOW_STOCK' | 'APPROVAL' | 'SYSTEM';
-  title: string;
-  message: string;
-  read: boolean;
-  createdAt: string;
-}
+/**
+ * Entity shapes live in ./entities.ts, read off the running API. The mock
+ * InventoryItem / Task / Notification interfaces that used to sit here were
+ * removed with PR 3: they described a demo payload, not this backend, and
+ * every screen now types against the real shapes.
+ */
 
 export type ScanContext = 'item' | 'location' | 'pick' | 'receive' | 'transfer' | 'count';
