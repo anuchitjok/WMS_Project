@@ -1,0 +1,102 @@
+import type { Messages } from '../en';
+
+// Terminology follows the web app's Thai files so a word means the same thing in
+// both: รับสินค้า (receiving), จัดเก็บ (put-away), หยิบ (pick), แพ็ก (pack),
+// ตำแหน่งจัดเก็บ (location), ย้ายตำแหน่งจัดเก็บ (relocate).
+
+export const common: Messages['common'] = {
+  app: 'WMS',
+  ok: 'ตกลง',
+  cancel: 'ยกเลิก',
+  close: 'ปิด',
+  back: 'ย้อนกลับ',
+  next: 'ถัดไป',
+  done: 'เสร็จสิ้น',
+  save: 'บันทึก',
+  retry: 'ลองอีกครั้ง',
+  tryAgain: 'ลองอีกครั้ง',
+  refresh: 'รีเฟรช',
+  search: 'ค้นหา',
+  clear: 'ล้าง',
+  confirm: 'ยืนยัน',
+  discard: 'ทิ้ง',
+  all: 'ทั้งหมด',
+  none: '—',
+  of: 'จาก',
+  qty: 'จำนวน',
+  quantity: 'จำนวน',
+  unit: 'หน่วย',
+  product: 'สินค้า',
+  location: 'ตำแหน่งจัดเก็บ',
+  warehouse: 'คลังสินค้า',
+  serial: 'ซีเรียล',
+  batch: 'ล็อต',
+  status: 'สถานะ',
+  reason: 'เหตุผล',
+  notes: 'หมายเหตุ',
+  optional: 'ไม่บังคับ',
+  required: 'ต้องกรอก',
+  loading: 'กำลังโหลด…',
+  saving: 'กำลังบันทึก…',
+  sending: 'กำลังส่ง…',
+  working: 'กำลังดำเนินการ…',
+  pullToRefresh: 'ดึงลงเพื่อรีเฟรช',
+  signOut: 'ออกจากระบบ',
+  signedInAs: 'เข้าใช้งานเป็น {name}',
+  language: 'ภาษา',
+  selectLanguage: 'ภาษา',
+};
+
+export const nav: Messages['nav'] = {
+  home: 'หน้าแรก',
+  tasks: 'งานของฉัน',
+  scan: 'สแกน',
+  inventory: 'สต็อก',
+  more: 'เพิ่มเติม',
+};
+
+export const errors: Messages['errors'] = {
+  unreachable: { title: 'ติดต่อเซิร์ฟเวอร์ไม่ได้', detail: 'ตรวจสอบสัญญาณเครือข่ายของเครื่อง แล้วลองอีกครั้ง' },
+  rejected: { title: 'เซิร์ฟเวอร์ไม่รับรายการนี้', detail: 'ข้อมูลที่ส่งไปบางส่วนไม่ถูกต้อง' },
+  signedOut: { title: 'ออกจากระบบแล้ว', detail: 'เข้าสู่ระบบอีกครั้งเพื่อดำเนินการต่อ' },
+  forbidden: { title: 'ไม่มีสิทธิ์', detail: 'บัญชีของคุณอาจไม่ครอบคลุมคลังสินค้านี้' },
+  notFound: { title: 'ไม่พบรายการ', detail: 'อาจถูกย้ายหรือถูกลบไปแล้ว' },
+  conflict: { title: 'มีคนแก้ไขรายการนี้ไปก่อน', detail: 'โหลดใหม่เพื่อดูสถานะล่าสุด' },
+  retired: { title: 'ฟังก์ชันนี้ยกเลิกแล้ว', detail: 'การเปลี่ยนแปลงสต็อกใช้ขั้นตอนอื่นแทน' },
+  throttled: { title: 'ลองมากเกินไป', detail: 'รอสักครู่แล้วลองอีกครั้ง' },
+  server: { title: 'เซิร์ฟเวอร์มีปัญหา', detail: 'HTTP {status}' },
+  unknown: { title: 'คำขอไม่สำเร็จ ({status})', detail: '' },
+  staleData: '{title} — แสดงข้อมูลที่บันทึกไว้',
+  offlineTitle: 'ไม่มีการเชื่อมต่อ',
+  offlineHint: 'จะโหลดเมื่อเครื่องกลับเข้าเครือข่าย',
+  noAccessTitle: 'ไม่มีสิทธิ์',
+  noAccessHint: 'บัญชีของคุณไม่มีสิทธิ์ใช้งาน{what} หากจำเป็นโปรดแจ้งหัวหน้างาน',
+  nothingHere: 'ไม่มีรายการ',
+};
+
+export const auth: Messages['auth'] = {
+  title: 'เข้าสู่ระบบ',
+  subtitle: 'ระบบบริหารคลังสินค้า',
+  username: 'ชื่อผู้ใช้',
+  password: 'รหัสผ่าน',
+  signIn: 'เข้าสู่ระบบ',
+  signingIn: 'กำลังเข้าสู่ระบบ…',
+  usernameRequired: 'กรอกชื่อผู้ใช้',
+  passwordRequired: 'กรอกรหัสผ่าน',
+  failed: 'เข้าสู่ระบบไม่สำเร็จ',
+  badCredentials: 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง',
+  throttled: 'ลองมากเกินไป รอ 1 นาทีแล้วลองอีกครั้ง',
+  serverLabel: 'เซิร์ฟเวอร์',
+};
+
+export const relative: Messages['relative'] = {
+  now: 'เมื่อสักครู่',
+  inSeconds: 'อีก {n} วินาที',
+  secondsAgo: '{n} วินาทีที่ผ่านมา',
+  inMinutes: 'อีก {n} นาที',
+  minutesAgo: '{n} นาทีที่ผ่านมา',
+  inHours: 'อีก {n} ชม.',
+  hoursAgo: '{n} ชม. ที่ผ่านมา',
+  inDays: 'อีก {n} วัน',
+  daysAgo: '{n} วันที่ผ่านมา',
+};

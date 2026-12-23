@@ -1,4 +1,5 @@
 import { api } from './api';
+import { getT } from '../i18n';
 import { deviceId, newClientScanId } from '../lib/device';
 import type { Product, StockItem } from '../types/entities';
 
@@ -143,20 +144,24 @@ export function describeScan(result: ScanResultCode | undefined, message?: strin
   title: string;
   detail: string;
 } {
+  // The server's own message wins where there is one: it names the stock row,
+  // the expected status or the retired workflow, and is not translated.
+  const { m } = getT();
+  const r = m.scan.result;
   switch (result) {
     case 'SUCCESS':
-      return { tone: 'good', title: 'Scanned', detail: message ?? '' };
+      return { tone: 'good', title: r.scanned.title, detail: message ?? r.scanned.detail };
     case 'DUPLICATE':
-      return { tone: 'warn', title: 'Already scanned', detail: message ?? 'This one has been done — nothing was applied again.' };
+      return { tone: 'warn', title: r.duplicate.title, detail: message ?? r.duplicate.detail };
     case 'NOT_FOUND':
-      return { tone: 'bad', title: 'Not in the system', detail: message ?? 'Nothing matches that code.' };
+      return { tone: 'bad', title: r.notFound.title, detail: message ?? r.notFound.detail };
     case 'FORBIDDEN':
-      return { tone: 'bad', title: 'Not permitted', detail: message ?? 'Your role cannot run this scan.' };
+      return { tone: 'bad', title: r.forbidden.title, detail: message ?? r.forbidden.detail };
     case 'OUT_OF_SCOPE':
-      return { tone: 'bad', title: 'Another warehouse', detail: message ?? 'That location is not in your scope.' };
+      return { tone: 'bad', title: r.outOfScope.title, detail: message ?? r.outOfScope.detail };
     case 'RETIRED':
-      return { tone: 'bad', title: 'Retired workflow', detail: message ?? 'That way of moving stock no longer exists.' };
+      return { tone: 'bad', title: r.retired.title, detail: message ?? r.retired.detail };
     default:
-      return { tone: 'bad', title: 'Scan failed', detail: message ?? 'The server could not complete the scan.' };
+      return { tone: 'bad', title: r.failed.title, detail: message ?? r.failed.detail };
   }
 }
