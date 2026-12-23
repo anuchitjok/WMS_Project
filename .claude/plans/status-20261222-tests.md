@@ -1,6 +1,7 @@
 # Checkpoint — frontend test suite
 
-Resumed 23 Dec 2026. **PR #38 is open and both checks are green.**
+**MERGED 23 Dec 2026 — PR #38, master `f3311a3`** (parents `3b3273c` + `cfda984`).
+Post-merge checks on master green; production verified. Nothing outstanding.
 https://github.com/anuchitjok/WMS_Project/pull/38
 
 ## Where it stands
@@ -71,11 +72,12 @@ Cloudflare build, which asserts nothing. Runs `npm ci` → `check:all` → `buil
 Both now assert what the code actually guarantees, and the precision contract
 is documented in the test for the first time.
 
-## Next step
+## Done
 
-Merge on the user's say-so. Nothing else outstanding — there are no migrations
-and no backend change, so this one is unusual for this repo: merging deploys
-only a frontend that is already proved to build.
+Merged, post-merge CI green on master, production verified: 6/6 routes 200,
+backend `status: ok` / `database: up` (first call hit the known Render cold
+start; warm call 0.24s). Confirmed by diff against `3b3273c` that the merge
+changed **no application code and no runtime dependency**.
 
 ## Verified before pausing
 
