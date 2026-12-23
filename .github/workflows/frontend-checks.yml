@@ -1,0 +1,46 @@
+# The frontend's checks, run on every pull request.
+#
+# Until now the only thing standing between a change and production was the
+# Cloudflare Pages build, which compiles the app but asserts nothing about it.
+# That is how a clean-install build failure, 64 table cells with no padding and
+# a screen that rendered nothing all reached master green.
+#
+# This runs the same `npm run check:all` a developer runs: translations,
+# design-system guard, types, and the test suite.
+name: Frontend checks
+
+on:
+  pull_request:
+    paths: ['frontend/**', '.github/workflows/frontend-checks.yml']
+  push:
+    branches: [master]
+    paths: ['frontend/**', '.github/workflows/frontend-checks.yml']
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      # `npm ci` and not `npm install`: it installs exactly the lockfile and
+      # fails if package.json and the lockfile disagree. A dependency that is
+      # imported but never declared — the shadcn CSS import, say — fails here
+      # rather than on a deployment.
+      - name: Install
+        run: npm ci
+
+      - name: Translations, design system, types, tests
+        run: npm run check:all
+
+      # The build stays last: if it breaks, the checks above usually say why.
+      - name: Build
+        run: npm run build
