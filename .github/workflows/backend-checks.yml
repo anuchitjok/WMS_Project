@@ -1,0 +1,61 @@
+# The backend's checks, run on every pull request that touches it.
+#
+# The frontend got CI first (frontend-checks.yml) because that is where the
+# bugs had shipped. The backend has the larger suite — 1184 unit tests and 21
+# integration specs against a real Postgres — and had no CI at all, so a PR
+# touching it was merged on the strength of someone running jest locally.
+name: Backend checks
+
+on:
+  pull_request:
+    paths: ['backend/**', '.github/workflows/backend-checks.yml']
+  push:
+    branches: [master]
+    paths: ['backend/**', '.github/workflows/backend-checks.yml']
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Install
+        run: npm ci
+
+      # Without this the Prisma client does not exist, and `tsc` fails on every
+      # `prisma.<model>` with "Property does not exist on type PrismaService" —
+      # 52 suites fail to compile. It reads schema.prisma only; no database is
+      # contacted.
+      - name: Generate Prisma client
+        run: npx prisma generate
+
+      - name: Types
+        run: npx tsc --noEmit
+
+      - name: Unit tests
+        run: npx jest --ci
+
+      # The integration harness starts PGlite in-process and overwrites
+      # DATABASE_URL with its own socket, so it never reaches a configured
+      # database. It is the only place the SQL migration scripts are exercised
+      # against a real engine.
+      # ~8 minutes: 20 suites, 227 tests, --runInBand against one PGlite
+      # connection. Slow, and the only place the SQL migration scripts
+      # (21_system_control through 28_issued_unit_usage) are proved to apply
+      # cleanly twice over, and that Prisma would never drop the fulfillment
+      # guard-rail indexes.
+      - name: Integration tests
+        run: npm run test:integration
+        timeout-minutes: 25
+
+      - name: Build
+        run: npm run build
