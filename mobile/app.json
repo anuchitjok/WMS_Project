@@ -6,13 +6,16 @@
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
-    "splash": {
-      "image": "./assets/splash-icon.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#081120"
-    },
     "scheme": "hsnt-wms",
     "plugins": [
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "resizeMode": "contain",
+          "backgroundColor": "#081120"
+        }
+      ],
       "expo-router",
       "expo-secure-store",
       [
@@ -22,11 +25,14 @@
         }
       ],
       "expo-sqlite",
-      "expo-image"
+      "expo-image",
+      "expo-font"
     ],
     "android": {
       "adaptiveIcon": {
-        "foregroundImage": "./assets/adaptive-icon.png",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png",
         "backgroundColor": "#081120"
       },
       "package": "com.hsnt.wms"

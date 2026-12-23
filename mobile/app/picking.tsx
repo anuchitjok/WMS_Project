@@ -1,165 +1,286 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, FlatList, TouchableOpacity, Alert } from 'react-native';
+import {
+  View, Text, StyleSheet, FlatList, TouchableOpacity, RefreshControl, ScrollView, Alert, TextInput,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Colors } from '../src/theme/colors';
 import { Badge } from '../src/components/ui/Badge';
-import { ScanInput } from '../src/components/scanner/ScanInput';
 import { Button } from '../src/components/ui/Button';
+import { FulfillmentCard, fulfillmentVariant } from '../src/components/warehouse/FulfillmentCard';
+import { useAuthStore } from '../src/store/auth.store';
+import {
+  useAdvanceTask, useConfirmPick, useFulfillmentList, useFulfillmentTask, useReservationMode, useSetException,
+} from '../src/hooks/use-fulfillment';
+import { useRefresh } from '../src/hooks/use-refresh';
+import { qk } from '../src/lib/query-keys';
+import {
+  EmptyState, ErrorState, InlineError, LoadingState, NoAccessState, describeError,
+} from '../src/components/ui/QueryStates';
+import { PICK_EXCEPTIONS, type PickException } from '../src/types/api';
+import type { FulfillmentItem } from '../src/types/entities';
 
-interface PickLine {
-  id: string;
-  sku: string;
-  name: string;
-  location: string;
-  qty: number;
-  picked: number;
-  status: 'OVERDUE' | 'PENDING' | 'DONE';
+/**
+ * Picking.
+ *
+ * Every confirmed pick goes straight to the server, which owns double-pick
+ * prevention and the inventory transaction. Nothing is marked picked in the UI
+ * before the server says so — a line that looks picked but was refused would
+ * send someone to a shelf twice.
+ */
+export default function PickingScreen() {
+  const params = useLocalSearchParams<{ taskId?: string }>();
+  const can = useAuthStore((s) => s.can);
+  const [openId, setOpenId] = useState<string | null>(params.taskId ?? null);
+
+  if (!can('fulfillment')) {
+    return (
+      <SafeAreaView style={styles.safe} edges={['top']}>
+        <Header title="PICKING" />
+        <NoAccessState what="picking" />
+      </SafeAreaView>
+    );
+  }
+  return openId ? <PickTask id={openId} onClose={() => setOpenId(null)} /> : <PickList onOpen={setOpenId} />;
 }
 
-const INITIAL_PICKS: PickLine[] = [
-  { id: '1', sku: 'SKU-HDD-001', name: 'HDD 1TB SATA 3.5"', location: 'A-01-B2', qty: 2, picked: 0, status: 'OVERDUE' },
-  { id: '2', sku: 'SKU-RAM-004', name: 'RAM DDR4 16GB', location: 'B-02-A1', qty: 5, picked: 0, status: 'PENDING' },
-  { id: '3', sku: 'SKU-SSD-002', name: 'SSD 512GB NVMe', location: 'A-02-B1', qty: 1, picked: 1, status: 'DONE' },
-];
+const PickList: React.FC<{ onOpen: (id: string) => void }> = ({ onOpen }) => {
+  const params = { status: 'PICKING' as const };
+  const picking = useFulfillmentList(params);
+  const allocated = useFulfillmentList({ status: 'ALLOCATED' });
+  const { refreshing, onRefresh } = useRefresh([qk.fulfillment.list(params), qk.fulfillment.list({ status: 'ALLOCATED' })]);
 
-export default function PickingScreen() {
+  const rows = [...(picking.data ?? []), ...(allocated.data ?? [])];
+  const loading = picking.data === undefined && allocated.data === undefined;
+  const err = picking.error ?? allocated.error;
+
+  if (loading) {
+    return (
+      <SafeAreaView style={styles.safe} edges={['top']}>
+        <Header title="PICKING" />
+        {err ? <ErrorState error={err} onRetry={picking.refetch} /> : <LoadingState label="Loading pick tasks…" />}
+      </SafeAreaView>
+    );
+  }
+
+  return (
+    <SafeAreaView style={styles.safe} edges={['top']}>
+      <Header title="PICKING" subtitle={`${rows.length} to pick`} />
+      {err ? <InlineError error={err} onRetry={picking.refetch} /> : null}
+      <FlatList
+        data={rows}
+        keyExtractor={(t) => t.id}
+        contentContainerStyle={rows.length ? styles.list : styles.listEmpty}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={Colors.cyan} />}
+        ListEmptyComponent={<EmptyState icon="checkmark-done-outline" title="Nothing to pick" hint="No allocated or in-progress pick tasks." />}
+        renderItem={({ item }) => <FulfillmentCard task={item} onPress={() => onOpen(item.id)} />}
+      />
+    </SafeAreaView>
+  );
+};
+
+const PickTask: React.FC<{ id: string; onClose: () => void }> = ({ id, onClose }) => {
   const router = useRouter();
-  const [scan, setScan] = useState('');
-  const [picks, setPicks] = useState<PickLine[]>(INITIAL_PICKS);
+  const { data, error, refetch } = useFulfillmentTask(id);
+  const mode = useReservationMode();
+  const advance = useAdvanceTask(id);
+  const exception = useSetException(id);
 
-  const handlePick = (id: string) => {
-    setPicks(prev => prev.map(p => {
-      if (p.id !== id || p.picked >= p.qty) return p;
-      const newPicked = p.picked + 1;
-      return { ...p, picked: newPicked, status: newPicked >= p.qty ? 'DONE' : p.status };
-    }));
-  };
+  if (data === undefined) {
+    return (
+      <SafeAreaView style={styles.safe} edges={['top']}>
+        <Header title="PICK TASK" onBack={onClose} />
+        {error ? <ErrorState error={error} onRetry={refetch} /> : <LoadingState />}
+      </SafeAreaView>
+    );
+  }
 
-  const totalPicked = picks.reduce((a, p) => a + p.picked, 0);
-  const totalQty = picks.reduce((a, p) => a + p.qty, 0);
-  const allDone = totalPicked >= totalQty;
+  const lines = data.items ?? [];
+  const outstanding = lines.filter((l) => l.qtyPicked < l.qtyRequested);
+  const allPicked = lines.length > 0 && outstanding.length === 0;
 
-  const handleComplete = () => {
-    Alert.alert('Complete Pick', 'Mark this pick order as completed?', [
+  const flag = () => {
+    Alert.alert('Report a problem', 'What is wrong with this task?', [
       { text: 'Cancel', style: 'cancel' },
-      { text: 'Complete', onPress: () => router.back() },
+      ...PICK_EXCEPTIONS.map((status: PickException) => ({
+        text: status.replace(/_/g, ' '),
+        onPress: () =>
+          exception.mutate(
+            { status },
+            {
+              onSuccess: () => Alert.alert('Reported', `${data.refNumber} is now ${status.replace(/_/g, ' ')}.`),
+              onError: (e) => {
+                const { title, detail } = describeError(e);
+                Alert.alert(title, detail);
+              },
+            },
+          ),
+      })),
     ]);
   };
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
-      <View style={styles.header}>
-        <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
-          <Ionicons name="arrow-back" size={24} color={Colors.text.primary} />
-        </TouchableOpacity>
-        <View style={{ flex: 1 }}>
-          <Text style={styles.title}>PICK EXECUTION</Text>
-          <Text style={styles.refNo}>PICK-2026-0481</Text>
-        </View>
-        <Badge label="OVERDUE" variant="error" />
-      </View>
-
-      {/* Progress Bar */}
-      <View style={styles.progressContainer}>
-        <View style={styles.progressHeader}>
-          <Text style={styles.progressLabel}>Progress</Text>
-          <Text style={styles.progressCount}>{totalPicked}/{totalQty} items</Text>
-        </View>
-        <View style={styles.progressBar}>
-          <View style={[styles.progressFill, { width: `${(totalPicked / totalQty) * 100}%` }]} />
-        </View>
-      </View>
-
-      <View style={{ paddingHorizontal: 20, marginBottom: 8 }}>
-        <ScanInput value={scan} onChangeText={setScan} onScan={() => {}} label="SCAN ITEM TO PICK" placeholder="Scan item barcode..." />
-      </View>
-
-      <FlatList
-        data={picks}
-        keyExtractor={i => i.id}
-        renderItem={({ item }) => (
-          <View style={[styles.pickCard, item.status === 'DONE' && styles.pickDone]}>
-            <View style={styles.pickRow}>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.pickSku}>{item.sku}</Text>
-                <Text style={styles.pickName}>{item.name}</Text>
-                <View style={styles.metaRow}>
-                  <Ionicons name="location-outline" size={14} color={Colors.text.muted} />
-                  <Text style={styles.meta}>{item.location}</Text>
-                </View>
-              </View>
-              <View style={styles.qtySection}>
-                <View style={styles.qtyBox}>
-                  <Text style={[styles.qtyPicked, { color: item.status === 'DONE' ? Colors.success : Colors.cyan }]}>{item.picked}</Text>
-                  <Text style={styles.qtySep}>/</Text>
-                  <Text style={styles.qtyTotal}>{item.qty}</Text>
-                </View>
-                {item.status !== 'DONE' && (
-                  <TouchableOpacity style={styles.pickBtn} onPress={() => handlePick(item.id)} activeOpacity={0.7}>
-                    <Ionicons name="add" size={20} color={Colors.bg} />
-                  </TouchableOpacity>
-                )}
-              </View>
-            </View>
-            {item.status === 'DONE' && (
-              <View style={styles.doneBadge}>
-                <Ionicons name="checkmark-circle" size={16} color={Colors.success} />
-                <Text style={styles.doneText}>PICKED</Text>
-              </View>
-            )}
-            {item.status === 'OVERDUE' && (
-              <View style={styles.overdueBadge}>
-                <Ionicons name="alert-circle" size={14} color={Colors.error} />
-                <Text style={styles.overdueText}>SLA OVERDUE</Text>
-              </View>
-            )}
+      <Header title={data.refNumber} onBack={onClose} />
+      <ScrollView contentContainerStyle={styles.detail} keyboardShouldPersistTaps="handled">
+        <View style={styles.summary}>
+          <View style={styles.cardRow}>
+            <Badge label={data.status.replace(/_/g, ' ')} variant={fulfillmentVariant(data.status)} />
+            <Text style={styles.sub}>{lines.length - outstanding.length}/{lines.length} lines</Text>
           </View>
-        )}
-        contentContainerStyle={styles.list}
-        ListFooterComponent={
+          {data.requestRef ? <Meta icon="document-text-outline" value={`Request ${data.requestRef}`} /> : null}
+          {mode.data ? <Text style={styles.note}>{mode.data.summary}</Text> : null}
+        </View>
+
+        {exception.error ? <InlineError error={exception.error} /> : null}
+        {advance.error ? <InlineError error={advance.error} /> : null}
+
+        <Text style={styles.sectionTitle}>LINES</Text>
+        {lines.map((line) => (
+          <PickLine key={line.id} taskId={id} line={line} />
+        ))}
+
+        {allPicked ? (
           <Button
-            label={allDone ? 'COMPLETE PICK ORDER' : `PICK IN PROGRESS (${totalPicked}/${totalQty})`}
-            onPress={handleComplete}
-            variant={allDone ? 'primary' : 'secondary'}
+            label="PICKING DONE — SEND ON"
             size="lg"
-            style={{ marginTop: 8 }}
+            loading={advance.isPending}
+            onPress={() =>
+              advance.mutate(
+                {},
+                {
+                  onSuccess: (t) => {
+                    Alert.alert('Task advanced', `${data.refNumber} is now ${t.status.replace(/_/g, ' ')}.`);
+                    router.push({ pathname: '/packing', params: { taskId: id } });
+                  },
+                  onError: (e) => {
+                    const { title, detail } = describeError(e);
+                    Alert.alert(title, detail);
+                  },
+                },
+              )
+            }
           />
-        }
-      />
+        ) : (
+          <Text style={styles.note}>
+            {outstanding.length} {outstanding.length === 1 ? 'line is' : 'lines are'} still short. Confirm each one, or
+            report a problem if the stock is not there.
+          </Text>
+        )}
+
+        <Button label="REPORT A PROBLEM" variant="ghost" size="md" onPress={flag} loading={exception.isPending} />
+      </ScrollView>
     </SafeAreaView>
   );
-}
+};
+
+/** One pick line: the quantity is editable because short picks are normal. */
+const PickLine: React.FC<{ taskId: string; line: FulfillmentItem }> = ({ taskId, line }) => {
+  const confirmPick = useConfirmPick(taskId);
+  const remaining = line.qtyRequested - line.qtyPicked;
+  const [qty, setQty] = useState(String(Math.max(0, remaining)));
+  const done = remaining <= 0;
+
+  const n = Number(qty);
+  const valid = Number.isFinite(n) && n > 0 && n <= remaining;
+
+  return (
+    <View style={[styles.line, done && styles.lineDone]}>
+      <View style={styles.cardRow}>
+        <Text style={styles.ref} numberOfLines={1}>{line.product?.code ?? line.productId}</Text>
+        {done ? (
+          <Badge label="picked" variant="success" />
+        ) : (
+          <Text style={styles.qty}>{line.qtyPicked}/{line.qtyRequested}</Text>
+        )}
+      </View>
+      <Text style={styles.name} numberOfLines={2}>{line.product?.name ?? ''}</Text>
+      {line.binLocation ? <Meta icon="location-outline" value={line.binLocation} /> : null}
+      {line.isShortPick ? <Badge label="short pick" variant="warning" /> : null}
+
+      {!done ? (
+        <>
+          {confirmPick.error ? <InlineError error={confirmPick.error} /> : null}
+          <View style={styles.pickRow}>
+            <TextInput
+              style={styles.qtyInput}
+              value={qty}
+              onChangeText={setQty}
+              keyboardType="number-pad"
+              maxLength={6}
+              selectTextOnFocus
+            />
+            <Button
+              label={`PICK ${valid ? n : ''}`.trim()}
+              size="md"
+              style={{ flex: 1 }}
+              disabled={!valid || confirmPick.isPending}
+              loading={confirmPick.isPending}
+              onPress={() =>
+                confirmPick.mutate(
+                  { itemId: line.id, qty: n },
+                  {
+                    onError: (e) => {
+                      const { title, detail } = describeError(e);
+                      Alert.alert(title, detail);
+                    },
+                  },
+                )
+              }
+            />
+          </View>
+          <Text style={styles.note}>{remaining} still to pick on this line.</Text>
+        </>
+      ) : null}
+    </View>
+  );
+};
+
+const Header: React.FC<{ title: string; subtitle?: string; onBack?: () => void }> = ({ title, subtitle, onBack }) => (
+  <View style={styles.header}>
+    {onBack ? (
+      <TouchableOpacity onPress={onBack} hitSlop={12} style={{ paddingRight: 12 }}>
+        <Ionicons name="chevron-back" size={26} color={Colors.text.primary} />
+      </TouchableOpacity>
+    ) : null}
+    <View style={{ flex: 1 }}>
+      <Text style={styles.title} numberOfLines={1}>{title}</Text>
+      {subtitle ? <Text style={styles.sub}>{subtitle}</Text> : null}
+    </View>
+  </View>
+);
+
+const Meta: React.FC<{ icon: keyof typeof Ionicons.glyphMap; value: string }> = ({ icon, value }) => (
+  <View style={styles.meta}>
+    <Ionicons name={icon} size={14} color={Colors.text.muted} />
+    <Text style={styles.metaText} numberOfLines={1}>{value}</Text>
+  </View>
+);
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: Colors.bg },
-  header: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 20, paddingTop: 16, paddingBottom: 12 },
-  backBtn: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
-  title: { color: Colors.text.primary, fontSize: 16, fontWeight: '800', letterSpacing: 0.5 },
-  refNo: { color: Colors.cyan, fontSize: 12, fontWeight: '600', marginTop: 2 },
-  progressContainer: { paddingHorizontal: 20, marginBottom: 12 },
-  progressHeader: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 6 },
-  progressLabel: { color: Colors.text.muted, fontSize: 11, fontWeight: '600' },
-  progressCount: { color: Colors.text.primary, fontSize: 11, fontWeight: '700' },
-  progressBar: { height: 6, backgroundColor: Colors.surface, borderRadius: 3, overflow: 'hidden' },
-  progressFill: { height: '100%', backgroundColor: Colors.cyan, borderRadius: 3 },
-  list: { paddingHorizontal: 20, paddingBottom: 24 },
-  pickCard: { backgroundColor: Colors.card, borderRadius: 12, padding: 16, borderWidth: 1, borderColor: Colors.border, marginBottom: 10 },
-  pickDone: { opacity: 0.65, borderColor: `${Colors.success}40` },
-  pickRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  pickSku: { color: Colors.cyan, fontSize: 12, fontWeight: '700' },
-  pickName: { color: Colors.text.primary, fontSize: 15, fontWeight: '600', marginTop: 2 },
-  metaRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 6 },
-  meta: { color: Colors.text.muted, fontSize: 13 },
-  qtySection: { alignItems: 'center', gap: 8 },
-  qtyBox: { flexDirection: 'row', alignItems: 'flex-end', gap: 2 },
-  qtyPicked: { fontSize: 28, fontWeight: '800' },
-  qtySep: { color: Colors.text.muted, fontSize: 18, marginBottom: 2 },
-  qtyTotal: { color: Colors.text.muted, fontSize: 20, fontWeight: '600', marginBottom: 1 },
-  pickBtn: { backgroundColor: Colors.cyan, width: 36, height: 36, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
-  doneBadge: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 10 },
-  doneText: { color: Colors.success, fontSize: 12, fontWeight: '700' },
-  overdueBadge: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 10 },
-  overdueText: { color: Colors.error, fontSize: 12, fontWeight: '700' },
+  header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 20, paddingTop: 16, paddingBottom: 12 },
+  title: { color: Colors.text.primary, fontSize: 18, fontWeight: '800', letterSpacing: 1 },
+  sub: { color: Colors.text.secondary, fontSize: 13 },
+  list: { paddingHorizontal: 16, paddingBottom: 24, gap: 10 },
+  listEmpty: { flexGrow: 1 },
+  detail: { paddingHorizontal: 16, paddingBottom: 40, gap: 12 },
+  summary: { backgroundColor: Colors.surface, borderRadius: 12, padding: 14, borderWidth: 1, borderColor: Colors.border, gap: 8 },
+  sectionTitle: { color: Colors.text.muted, fontSize: 11, fontWeight: '800', letterSpacing: 1.2, marginTop: 6 },
+  cardRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
+  ref: { color: Colors.cyan, fontSize: 14, fontWeight: '700', flex: 1 },
+  qty: { color: Colors.text.primary, fontSize: 16, fontWeight: '800' },
+  name: { color: Colors.text.primary, fontSize: 15, fontWeight: '600', lineHeight: 20 },
+  meta: { flexDirection: 'row', alignItems: 'center', gap: 5, flexShrink: 1 },
+  metaText: { color: Colors.text.secondary, fontSize: 12 },
+  line: { backgroundColor: Colors.card, borderRadius: 12, padding: 14, borderWidth: 1, borderColor: Colors.border, gap: 8 },
+  lineDone: { opacity: 0.6 },
+  pickRow: { flexDirection: 'row', gap: 10, alignItems: 'center', marginTop: 2 },
+  qtyInput: {
+    width: 88, height: 52, borderRadius: 10, borderWidth: 1, borderColor: Colors.border,
+    backgroundColor: Colors.surface, color: Colors.text.primary,
+    fontSize: 20, fontWeight: '800', textAlign: 'center',
+  },
+  note: { color: Colors.text.muted, fontSize: 12, lineHeight: 18 },
 });

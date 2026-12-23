@@ -1,9 +1,28 @@
+/** Shape returned by GET /api/auth/me (backend AuthService.getProfile). */
 export interface User {
   id: string;
   username: string;
-  email: string;
+  fullName: string | null;
+  email: string | null;
   role: string;
+  department: string | null;
+  phone?: string | null;
+  avatarUrl?: string | null;
+  isActive?: boolean;
+  lastLoginAt?: string | null;
+  createdAt?: string;
+}
+
+/** Shape returned by GET /api/auth/permissions. */
+export interface AuthPermissions {
+  roleKey: string | null;
+  roleKeys: string[];
+  permissions: string[];
   warehouseIds: string[];
+  /** Legacy role enum — what authorises a user who holds no DB role. */
+  role: string | null;
+  /** True once the user holds any DB role; then permission codes alone decide. */
+  rbacAssigned: boolean;
 }
 
 export interface AuthTokens {

@@ -8,6 +8,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors } from '../../src/theme/colors';
 import { authService } from '../../src/services/auth.service';
+import { BASE_URL } from '../../src/services/api';
 import { useAuthStore } from '../../src/store/auth.store';
 import { Button } from '../../src/components/ui/Button';
 
@@ -17,9 +18,12 @@ const schema = z.object({
 });
 type FormData = z.infer<typeof schema>;
 
+// "https://api.example.com/api" -> "api.example.com"
+const apiHost = BASE_URL.replace(/^https?:\/\//, '').replace(/\/api\/?$/, '');
+
 export default function LoginScreen() {
   const router = useRouter();
-  const { setUser } = useAuthStore();
+  const { setSession } = useAuthStore();
   const [showPass, setShowPass] = useState(false);
   const [loading, setLoading] = useState(false);
 
@@ -30,11 +34,28 @@ export default function LoginScreen() {
   const onSubmit = async ({ username, password }: FormData) => {
     setLoading(true);
     try {
-      const { user } = await authService.login(username, password);
-      setUser(user);
+      const { user, permissions, forcePasswordChange } = await authService.login(username, password);
+      setSession(user, permissions);
+      if (forcePasswordChange) {
+        // No change-password screen yet; say so rather than let the user
+        // wonder why half the app rejects them.
+        Alert.alert(
+          'Password Change Required',
+          'An administrator requires you to change your password. Please sign in on the web app to change it.',
+        );
+      }
       router.replace('/(tabs)');
     } catch (e: any) {
-      Alert.alert('Login Failed', e?.response?.data?.message || 'Invalid credentials');
+      const status = e?.response?.status;
+      const message =
+        e?.response?.data?.message ||
+        (status === 429
+          ? 'Too many attempts. Wait a minute and try again.'
+          : status
+            ? 'Invalid credentials'
+            // No status at all means the request never reached the API.
+            : `Cannot reach the server at ${BASE_URL}. Check that the API is running and that the phone is on the same network.`);
+      Alert.alert('Login Failed', message);
     } finally {
       setLoading(false);
     }
@@ -55,7 +76,9 @@ export default function LoginScreen() {
             <Text style={styles.subtitle}>Warehouse Management System</Text>
             <View style={styles.envBadge}>
               <View style={styles.envDot} />
-              <Text style={styles.envLabel}>PRODUCTION</Text>
+              {/* The badge said PRODUCTION regardless of where the app was
+                  pointing. Show the host it will actually sign in against. */}
+              <Text style={styles.envLabel}>{apiHost.toUpperCase()}</Text>
             </View>
           </View>
 

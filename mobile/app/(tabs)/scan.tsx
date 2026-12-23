@@ -71,6 +71,7 @@ export default function ScanScreen() {
         <View style={styles.cameraContainer}>
           <CameraView
             style={styles.camera}
+            enableTorch={torch}
             onBarcodeScanned={handleBarcode}
             barcodeScannerSettings={{ barcodeTypes: ['code128', 'code39', 'ean13', 'upc_a', 'qr'] }}
           >
