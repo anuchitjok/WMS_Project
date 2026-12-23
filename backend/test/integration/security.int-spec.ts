@@ -7,12 +7,16 @@ import { RealtimeGateway } from '../../src/realtime/realtime.gateway';
 // Phase 1 security regressions: role escalation through every user-management
 // path, token revocation (jti), and the authenticated realtime channel.
 
-// socket.io-client is only a frontend dependency; the test borrows that copy
-// (same 4.8.x line as the server) instead of adding a backend dependency.
+// socket.io-client is a backend devDependency so this suite runs on its own.
+// It used to borrow the frontend's copy, which meant the suite only ran where a
+// sibling package happened to be installed — green locally, "Cannot resolve
+// module 'socket.io-client'" on a CI runner that installs backend/ alone. The
+// frontend path is kept as a fallback for a checkout where only that copy
+// exists. Dev-only: `npm ci --omit=dev` does not install it.
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const { io } = require(
   require.resolve('socket.io-client', {
-    paths: [join(__dirname, '..', '..', '..', 'frontend')],
+    paths: [join(__dirname, '..', '..'), join(__dirname, '..', '..', '..', 'frontend')],
   }),
 );
 
