@@ -5,6 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useMutation } from '@tanstack/react-query';
 import { Colors } from '../../src/theme/colors';
+import { OfflineBanner } from '../../src/components/ui/OfflineBanner';
 import { Badge } from '../../src/components/ui/Badge';
 import { ScanInput } from '../../src/components/scanner/ScanInput';
 import { Meta, sharedStyles as S } from '../../src/components/ui/ScreenBits';
@@ -63,6 +64,7 @@ export default function ScanScreen() {
       </View>
 
       <ScrollView contentContainerStyle={S.detail} keyboardShouldPersistTaps="handled">
+      <OfflineBanner />
         <ScanInput
           label="BARCODE"
           value={code}

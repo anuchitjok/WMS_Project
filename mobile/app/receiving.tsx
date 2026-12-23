@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { Colors } from '../src/theme/colors';
+import { OfflineBanner } from '../src/components/ui/OfflineBanner';
 import { Badge } from '../src/components/ui/Badge';
 import { Button } from '../src/components/ui/Button';
 import { useAuthStore } from '../src/store/auth.store';
@@ -19,7 +20,7 @@ import { INSPECTION_OUTCOMES, type InspectItem, type InspectionOutcome } from '.
 import type { Receiving } from '../src/types/entities';
 import { ScanInput } from '../src/components/scanner/ScanInput';
 import { useWorkflowScan } from '../src/hooks/use-scan';
-import { describeScan } from '../src/services/scan.service';
+import { ScanResultCard } from '../src/components/scanner/ScanResultCard';
 
 /**
  * Goods receiving.
@@ -179,6 +180,7 @@ const ReceiptDetail: React.FC<{ id: string; onClose: () => void }> = ({ id, onCl
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
       <ScreenHeader title={data.refNumber} onBack={onClose} />
+      <OfflineBanner />
       <ScrollView contentContainerStyle={styles.detail}>
         <View style={styles.summary}>
           <Badge label={data.status.replace(/_/g, ' ')} variant={closed ? 'success' : 'warning'} />
@@ -277,11 +279,7 @@ const ReceiptDetail: React.FC<{ id: string; onClose: () => void }> = ({ id, onCl
  */
 const ScanVerify: React.FC<{ grId: string }> = ({ grId }) => {
   const [code, setCode] = useState('');
-  const scan = useWorkflowScan('RECEIVE');
-  const outcome = scan.data;
-  const shown = outcome
-    ? describeScan(outcome.result ?? outcome.event?.result, outcome.message ?? outcome.event?.message)
-    : null;
+  const scan = useWorkflowScan('RECEIVE', `Check against receipt ${grId}`);
 
   return (
     <View style={{ gap: 4 }}>
@@ -293,21 +291,8 @@ const ScanVerify: React.FC<{ grId: string }> = ({ grId }) => {
         placeholder="Scan the unit, or type it and press Enter"
         hint="Checks the unit against this receipt only — nothing is received yet"
       />
-      {scan.isPending ? <Text style={styles.note}>Checking…</Text> : null}
       {scan.error ? <InlineError error={scan.error} /> : null}
-      {shown && !scan.isPending ? (
-        <View style={[styles.scanResult, shown.tone === 'good' ? styles.scanGood : shown.tone === 'warn' ? styles.scanWarn : styles.scanBad]}>
-          <Ionicons
-            name={shown.tone === 'good' ? 'checkmark-circle' : shown.tone === 'warn' ? 'alert-circle' : 'close-circle'}
-            size={22}
-            color={shown.tone === 'good' ? Colors.success : shown.tone === 'warn' ? Colors.warning : Colors.error}
-          />
-          <View style={{ flex: 1 }}>
-            <Text style={styles.scanTitle}>{shown.title}</Text>
-            {shown.detail ? <Text style={styles.note}>{shown.detail}</Text> : null}
-          </View>
-        </View>
-      ) : null}
+      <ScanResultCard attempt={scan.data} pending={scan.isPending} />
     </View>
   );
 };

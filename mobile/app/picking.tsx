@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Colors } from '../src/theme/colors';
+import { OfflineBanner } from '../src/components/ui/OfflineBanner';
 import { Badge } from '../src/components/ui/Badge';
 import { Button } from '../src/components/ui/Button';
 import { FulfillmentCard, fulfillmentVariant } from '../src/components/warehouse/FulfillmentCard';
@@ -21,7 +22,7 @@ import {
 import { PICK_EXCEPTIONS, type PickException } from '../src/types/api';
 import { ScanInput } from '../src/components/scanner/ScanInput';
 import { useWorkflowScan } from '../src/hooks/use-scan';
-import { describeScan } from '../src/services/scan.service';
+import { ScanResultCard } from '../src/components/scanner/ScanResultCard';
 import type { FulfillmentItem } from '../src/types/entities';
 
 /**
@@ -126,6 +127,7 @@ const PickTask: React.FC<{ id: string; onClose: () => void }> = ({ id, onClose }
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
       <Header title={data.refNumber} onBack={onClose} />
+      <OfflineBanner />
       <ScrollView contentContainerStyle={styles.detail} keyboardShouldPersistTaps="handled">
         <View style={styles.summary}>
           <View style={styles.cardRow}>
@@ -193,9 +195,7 @@ const PickTask: React.FC<{ id: string; onClose: () => void }> = ({ id, onClose }
  */
 const ScanPick: React.FC<{ taskId: string }> = ({ taskId }) => {
   const [code, setCode] = useState('');
-  const scan = useWorkflowScan('PICK');
-  const outcome = scan.data;
-  const shown = outcome ? describeScan(outcome.result ?? outcome.event?.result, outcome.message ?? outcome.event?.message) : null;
+  const scan = useWorkflowScan('PICK', `Pick ${taskId}`);
 
   return (
     <View style={{ gap: 4 }}>
@@ -207,28 +207,8 @@ const ScanPick: React.FC<{ taskId: string }> = ({ taskId }) => {
         placeholder="Scan the unit, or type it and press Enter"
         hint="Scanning a unit confirms its whole line — the product code alone will not do"
       />
-      {scan.isPending ? <Text style={styles.note}>Sending the scan…</Text> : null}
       {scan.error ? <InlineError error={scan.error} /> : null}
-      {shown && !scan.isPending ? (
-        <View
-          style={[
-            styles.scanResult,
-            shown.tone === 'good' && styles.scanGood,
-            shown.tone === 'warn' && styles.scanWarn,
-            shown.tone === 'bad' && styles.scanBad,
-          ]}
-        >
-          <Ionicons
-            name={shown.tone === 'good' ? 'checkmark-circle' : shown.tone === 'warn' ? 'alert-circle' : 'close-circle'}
-            size={22}
-            color={shown.tone === 'good' ? Colors.success : shown.tone === 'warn' ? Colors.warning : Colors.error}
-          />
-          <View style={{ flex: 1 }}>
-            <Text style={styles.scanTitle}>{shown.title}</Text>
-            {shown.detail ? <Text style={styles.note}>{shown.detail}</Text> : null}
-          </View>
-        </View>
-      ) : null}
+      <ScanResultCard attempt={scan.data} pending={scan.isPending} />
     </View>
   );
 };

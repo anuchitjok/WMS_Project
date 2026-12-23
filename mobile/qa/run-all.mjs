@@ -52,6 +52,15 @@ const suites = [
   'integration-scan.mjs',
 ];
 let failed = 0;
+let total = suites.length + 1;
+
+// The outbox decision table needs no server. --experimental-strip-types lets
+// node import the TypeScript module directly, so the test cannot drift from it.
+console.log('\n===== unit-outbox.mjs');
+if (spawnSync(process.execPath, ['--experimental-strip-types', 'qa/unit-outbox.mjs'], { stdio: 'inherit' }).status !== 0) {
+  failed++;
+}
+
 for (const s of suites) {
   console.log(`\n===== ${s}`);
   const r = spawnSync(process.execPath, [`qa/${s}`], {
@@ -60,5 +69,5 @@ for (const s of suites) {
   });
   if (r.status !== 0) failed++;
 }
-console.log(`\n${suites.length - failed}/${suites.length} suites green`);
+console.log(`\n${total - failed}/${total} suites green`);
 process.exit(failed ? 1 : 0);

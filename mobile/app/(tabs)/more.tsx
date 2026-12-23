@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter, type Href } from 'expo-router';
 import { Colors } from '../../src/theme/colors';
+import { OfflineBanner } from '../../src/components/ui/OfflineBanner';
 import { useAuthStore } from '../../src/store/auth.store';
 import { authService } from '../../src/services/auth.service';
 import type { AccessKey } from '../../src/lib/access';
@@ -52,6 +53,14 @@ const MENU_SECTIONS: {
       { label: 'Notifications', icon: 'notifications-outline', route: '/notifications', color: Colors.warning },
     ],
   },
+  {
+    title: 'THIS DEVICE',
+    items: [
+      // Everything in here is work the server has not accepted yet, so it is
+      // reachable from the menu and not only from the banner.
+      { label: 'Scan queue', icon: 'cloud-upload-outline', route: '/outbox', color: Colors.info },
+    ],
+  },
 ];
 
 export default function MoreScreen() {
@@ -76,6 +85,7 @@ export default function MoreScreen() {
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
+      <OfflineBanner />
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
         <Text style={styles.title}>MORE</Text>
 
