@@ -1,36 +1,162 @@
 import { api } from './api';
+import { deviceId, newClientScanId } from '../lib/device';
+import type { Product, StockItem } from '../types/entities';
 
 /**
- * POST /api/scan and friends. These are NOT retired: the scan service writes
- * real scan events, ships shipments, records cycle-count lines and flags RTV.
+ * The scan module (backend/src/scan).
+ *
+ * The server parses and resolves a barcode, so the device never guesses what a
+ * code means from its prefix. It understands:
+ *
+ *   TYPE|value   canonical internal codes — SKU|, ITM|, LOC|wh|rack|slot,
+ *                BOX|, REQ|, SHP|, AST|, SN|
+ *   (01)…(21)…   GS1 application identifiers
+ *   a request QR URL
+ *   anything else → tried as a product code, then a serial, then a batch
+ *
+ * Every state-changing scan is logged as an immutable ScanEvent and is
+ * idempotent on `clientScanId`, which is what makes an offline queue safe to
+ * replay through POST /scan/batch.
  */
-export const scanService = {
-  /** Resolve a raw barcode to whatever entity it names. */
-  async resolve(raw: string) {
-    const { data } = await api.get(`/barcode/resolve/${encodeURIComponent(raw)}`);
-    return data as { kind?: string; id?: string; [k: string]: unknown };
-  },
+export type ScanWorkflow =
+  | 'LOOKUP' | 'RECEIVE' | 'PUTAWAY' | 'PICK' | 'PACK' | 'SHIP'
+  | 'TRANSFER' | 'COUNT' | 'ADJUST' | 'RTV';
 
-  /** Check a raw value without committing anything. */
+/** Every outcome the server can report. None of them is an exception. */
+export type ScanResultCode =
+  | 'SUCCESS'
+  | 'NOT_FOUND'
+  | 'DUPLICATE'
+  | 'FORBIDDEN'
+  | 'OUT_OF_SCOPE'
+  | 'RETIRED'
+  | 'ERROR';
+
+/** The three workflows that answer RETIRED: scanning cannot revive them. */
+export const RETIRED_WORKFLOWS: ScanWorkflow[] = ['TRANSFER', 'COUNT', 'ADJUST'];
+
+export type ScanEntityType =
+  | 'product' | 'stockItem' | 'location' | 'container' | 'request' | 'shipment' | 'asset' | 'serial' | null;
+
+export interface ParsedBarcode {
+  symbology: 'CODE128' | 'QR' | 'GS1' | 'DATAMATRIX' | 'UNKNOWN';
+  type: 'product' | 'stockItem' | 'location' | 'container' | 'request' | 'shipment' | 'asset' | 'serial' | 'unknown';
+  value: string;
+  gs1?: { gtin?: string; serial?: string; batch?: string; expiry?: string };
+}
+
+export interface ValidateResult {
+  parsed: ParsedBarcode;
+  found: boolean;
+  entityType: ScanEntityType;
+  entity: (StockItem & Record<string, unknown>) | (Product & Record<string, unknown>) | Record<string, unknown> | null;
+}
+
+export interface ScanEvent {
+  id: string;
+  clientScanId?: string | null;
+  workflow: ScanWorkflow;
+  rawValue: string;
+  symbology?: string | null;
+  entityType?: string | null;
+  entityId?: string | null;
+  warehouseId?: string | null;
+  result: ScanResultCode;
+  message?: string | null;
+  createdAt: string;
+}
+
+export interface ScanOutcome {
+  /** True when this clientScanId was already recorded: nothing was applied. */
+  duplicate: boolean;
+  result?: ScanResultCode;
+  message?: string | null;
+  entityType?: ScanEntityType;
+  entity?: unknown;
+  event: ScanEvent;
+}
+
+export interface ScanContext {
+  locationKey?: string;
+  requestId?: string;
+  taskId?: string;
+  sessionId?: string;
+  lineId?: string;
+  countedQty?: number;
+  grId?: string;
+  transferId?: string;
+  rtvCaseId?: string;
+}
+
+export const scanService = {
+  /** Parse and resolve only — no ScanEvent, no state change. */
   async validate(rawValue: string) {
     const { data } = await api.post('/scan/validate', { rawValue });
-    return data as { valid?: boolean; [k: string]: unknown };
+    return data as ValidateResult;
   },
 
-  /** Commit one scan in a workflow context. */
-  async scan(body: Record<string, unknown>) {
-    const { data } = await api.post('/scan', body);
-    return data as Record<string, unknown>;
+  /** The same answer as validate, as a GET, for a code already in hand. */
+  async resolve(rawValue: string) {
+    const { data } = await api.get(`/barcode/resolve/${encodeURIComponent(rawValue)}`);
+    return data as ValidateResult;
   },
 
-  /** Commit many scans at once — the offline queue drains through this. */
-  async batch(scans: Record<string, unknown>[]) {
-    const { data } = await api.post('/scan/batch', { scans });
-    return data as Record<string, unknown>;
+  /**
+   * Execute a scan. `clientScanId` is generated here unless the caller passes
+   * one — an offline queue passes its own, so a replay is recognised as the
+   * same scan rather than a second one.
+   */
+  async scan(args: {
+    workflow: ScanWorkflow;
+    rawValue: string;
+    context?: ScanContext;
+    clientScanId?: string;
+  }) {
+    const { data } = await api.post('/scan', {
+      workflow: args.workflow,
+      rawValue: args.rawValue,
+      ...(args.context ? { context: args.context } : {}),
+      clientScanId: args.clientScanId ?? newClientScanId(),
+      deviceId: await deviceId(),
+    });
+    return data as ScanOutcome;
   },
 
-  async history(params: { limit?: number; context?: string } = {}) {
+  /** Offline replay. Idempotent per clientScanId; order is preserved. */
+  async batch(scans: { workflow: ScanWorkflow; rawValue: string; context?: ScanContext; clientScanId: string }[]) {
+    const id = await deviceId();
+    const { data } = await api.post('/scan/batch', {
+      scans: scans.map((s) => ({ ...s, deviceId: id })),
+    });
+    return data as { total: number; applied: number; duplicates: number; results: ScanOutcome[] };
+  },
+
+  async history(params: { entityId?: string; serial?: string; workflow?: ScanWorkflow; limit?: number } = {}) {
     const { data } = await api.get('/scan/history', { params });
-    return data as unknown[];
+    return data as ScanEvent[];
   },
 };
+
+/** What a result code means to the person holding the scanner. */
+export function describeScan(result: ScanResultCode | undefined, message?: string | null): {
+  tone: 'good' | 'warn' | 'bad';
+  title: string;
+  detail: string;
+} {
+  switch (result) {
+    case 'SUCCESS':
+      return { tone: 'good', title: 'Scanned', detail: message ?? '' };
+    case 'DUPLICATE':
+      return { tone: 'warn', title: 'Already scanned', detail: message ?? 'This one has been done — nothing was applied again.' };
+    case 'NOT_FOUND':
+      return { tone: 'bad', title: 'Not in the system', detail: message ?? 'Nothing matches that code.' };
+    case 'FORBIDDEN':
+      return { tone: 'bad', title: 'Not permitted', detail: message ?? 'Your role cannot run this scan.' };
+    case 'OUT_OF_SCOPE':
+      return { tone: 'bad', title: 'Another warehouse', detail: message ?? 'That location is not in your scope.' };
+    case 'RETIRED':
+      return { tone: 'bad', title: 'Retired workflow', detail: message ?? 'That way of moving stock no longer exists.' };
+    default:
+      return { tone: 'bad', title: 'Scan failed', detail: message ?? 'The server could not complete the scan.' };
+  }
+}

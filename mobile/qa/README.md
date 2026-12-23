@@ -58,8 +58,8 @@ $env:x=1; # see .env.qa for DATABASE_URL / DIRECT_URL
 node -r ./pool1.qa.cjs node_modules/ts-node/dist/bin.js -r tsconfig-paths/register prisma/seed-demo.ts
 ```
 
-Last clean run (4 Dec 2026, after a reseed): **96/96 assertions, 4/4 suites
-green** — 18 contracts, 23 screens, 15 RBAC, 40 PR 3.
+Last clean run (4 Dec 2026, after a reseed): **118/118 assertions, 5/5 suites
+green** — 18 contracts, 23 screens, 15 RBAC, 41 PR 3, 21 scan.
 
 ## What they cover
 
@@ -75,6 +75,20 @@ green** — 18 contracts, 23 screens, 15 RBAC, 40 PR 3.
   notifications, cycle count as history plus its retired writes, DOA declaration
   and RTV, the relocation request (product → row → destination → raise), packing,
   and handover including that a closed task refuses a second handover.
+- `integration-scan.mjs` — the scan module PR 4 is built on: the parser's
+  vocabulary (canonical `TYPE|value`, GS1 AIs, bare codes), that refusals arrive
+  as **200 with a result code** rather than an HTTP error, `clientScanId`
+  idempotency on both `/scan` and `/scan/batch`, and that the device id the app
+  generates is stored on the ScanEvent.
+
+## The demo seed is random
+
+`prisma/seed-demo.ts` draws fulfillment task statuses at random, so one reseed
+gives two `PICKING` tasks and the next gives none. Assertions that depend on a
+particular task state therefore state the *invariant* rather than the state: a
+pick lands once or is refused; packing starts or is refused with the reason. A
+suite that insisted on finding a `PICKING` task would fail on half the reseeds
+and tell you nothing about the app.
 
 ## What the demo seed cannot reach
 

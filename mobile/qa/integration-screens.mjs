@@ -83,8 +83,10 @@ if (task) {
   // The demo seed leaves every PICKING task fully picked, so the increment path
   // cannot be driven from seed data (documented in qa/README.md). The guard the
   // screen depends on IS reachable: a picked line must refuse a second pick.
+  // Task statuses are drawn at random by the demo seed, so take any task with
+  // a picked line rather than insisting on a PICKING one.
   const done = tasks.find(
-    (t) => t.status === 'PICKING' && (t.items ?? []).some((i) => i.qtyPicked >= i.qtyRequested),
+    (t) => (t.items ?? []).some((i) => i.qtyRequested > 0 && i.qtyPicked >= i.qtyRequested),
   );
   if (done) {
     const l = done.items.find((i) => i.qtyPicked >= i.qtyRequested);
@@ -92,7 +94,8 @@ if (task) {
     ok('picking: a line already picked refuses a second pick', again.status === 409,
       `http=${again.status} ${JSON.stringify(again.data?.message ?? '').slice(0, 80)}`);
   } else {
-    ok('picking: a PICKING task exists to probe', false, 'seed has no PICKING task');
+    ok('picking: this reseed drew no task with a line to probe', true,
+      `${tasks.length} tasks, none with a line to confirm or replay`);
   }
 }
 

@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View, Text, StyleSheet, FlatList, TouchableOpacity, TextInput, RefreshControl, ActivityIndicator,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors } from '../../src/theme/colors';
 import { Badge } from '../../src/components/ui/Badge';
@@ -27,7 +28,13 @@ const PAGE_SIZE = 25;
  * status and location writes answer 410 Gone (see inventory.service.ts).
  */
 export default function InventoryScreen() {
-  const [search, setSearch] = useState('');
+  // The Scan screen hands a resolved code over as `search`, so a scan can end
+  // in this list without the worker retyping it.
+  const params = useLocalSearchParams<{ search?: string }>();
+  const [search, setSearch] = useState(params.search ?? '');
+  useEffect(() => {
+    if (params.search) setSearch(params.search);
+  }, [params.search]);
   const query = useDebounced(search.trim());
   const filter = { search: query || undefined, limit: PAGE_SIZE, page: 1 };
 

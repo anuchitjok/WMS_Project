@@ -1,5 +1,5 @@
-import React from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Alert, Platform } from 'react-native';
+import React, { useState } from 'react';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Alert, Platform, Switch, TextInput } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
@@ -10,6 +10,7 @@ import { useAuthStore } from '../src/store/auth.store';
 import { Badge } from '../src/components/ui/Badge';
 import { ScreenHeader, sharedStyles as S } from '../src/components/ui/ScreenBits';
 import { BASE_URL, BASE_URL_SOURCE } from '../src/services/api';
+import { useScannerStore } from '../src/store/scanner.store';
 
 /**
  * Settings — what the app can actually tell the user and actually change.
@@ -17,12 +18,17 @@ import { BASE_URL, BASE_URL_SOURCE } from '../src/services/api';
  * The API URL is resolved at startup from EXPO_PUBLIC_API_URL or the Expo dev
  * host (see services/api.ts) and is baked into the build, so it is shown with
  * where it came from rather than offered as an editable field that would not
- * take effect. Scanner preferences live with the scanner work, not here.
+ * take effect.
+ *
+ * The scanner preferences below are real and persist: they are kept in the
+ * secure store and read at boot (see store/scanner.store.ts).
  */
 export default function SettingsScreen() {
   const router = useRouter();
   const { user, auth } = useAuthStore();
   const qc = useQueryClient();
+  const { prefs, setPref } = useScannerStore();
+  const [cooldown, setCooldown] = useState(String(prefs.cooldownMs));
 
   const rows: { label: string; value: string; tint?: string }[] = [
     { label: 'Version', value: Constants.expoConfig?.version ?? '—' },
@@ -112,11 +118,66 @@ export default function SettingsScreen() {
           <Ionicons name="chevron-forward" size={16} color={Colors.text.muted} />
         </TouchableOpacity>
 
+        <Text style={S.sectionTitle}>SCANNER</Text>
+        <View style={S.card}>
+          <View style={styles.toggleRow}>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.toggleLabel}>Vibrate on scan</Text>
+              <Text style={S.note}>
+                A short buzz for a good scan, a double one for a refusal. More reliable than sound on a loud floor.
+              </Text>
+            </View>
+            <Switch
+              value={prefs.haptics}
+              onValueChange={(v) => setPref('haptics', v)}
+              trackColor={{ false: Colors.surface, true: Colors.cyan }}
+              thumbColor={Colors.bg}
+            />
+          </View>
+          <View style={[styles.toggleRow, styles.divider]}>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.toggleLabel}>Keep the scan field focused</Text>
+              <Text style={S.note}>
+                A handheld scanner types into whatever field has focus. Leave this on unless you need the keyboard
+                somewhere else.
+              </Text>
+            </View>
+            <Switch
+              value={prefs.keepFocus}
+              onValueChange={(v) => setPref('keepFocus', v)}
+              trackColor={{ false: Colors.surface, true: Colors.cyan }}
+              thumbColor={Colors.bg}
+            />
+          </View>
+          <View style={[styles.divider, { paddingTop: 14, gap: 8 }]}>
+            <Text style={styles.toggleLabel}>Ignore the same code again within</Text>
+            <View style={styles.cooldownRow}>
+              <TextInput
+                style={styles.cooldownInput}
+                value={cooldown}
+                onChangeText={setCooldown}
+                onEndEditing={() => {
+                  const n = Number(cooldown);
+                  const next = Number.isFinite(n) && n >= 0 ? Math.min(n, 10_000) : prefs.cooldownMs;
+                  setPref('cooldownMs', next);
+                  setCooldown(String(next));
+                }}
+                keyboardType="number-pad"
+              />
+              <Text style={styles.unit}>ms</Text>
+            </View>
+            <Text style={S.note}>
+              A held trigger fires repeatedly. 0 turns suppression off — set that when counting identical units one
+              by one.
+            </Text>
+          </View>
+        </View>
+
         <View style={styles.pending}>
           <Badge label="coming next" variant="info" />
           <Text style={S.note}>
-            Scanner preferences (beep, vibration, cooldown) arrive with the scanning work, and language with the
-            translations — a switch here now would save nothing.
+            Language follows with the translations; an audible beep needs an audio package and a sound file, which
+            this project does not carry (see docs/SCANNING.md).
           </Text>
         </View>
       </ScrollView>
@@ -156,4 +217,13 @@ const styles = StyleSheet.create({
   },
   actionLabel: { flex: 1, fontSize: 15, fontWeight: '600' },
   pending: { gap: 8, marginTop: 8, alignItems: 'flex-start' },
+  toggleRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 12, gap: 14 },
+  toggleLabel: { color: Colors.text.primary, fontSize: 15, fontWeight: '600' },
+  divider: { borderTopWidth: 1, borderTopColor: Colors.border },
+  cooldownRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  cooldownInput: {
+    backgroundColor: Colors.bg, borderRadius: 10, borderWidth: 1, borderColor: Colors.border,
+    color: Colors.text.primary, fontSize: 18, fontWeight: '700', textAlign: 'center', height: 52, width: 110,
+  },
+  unit: { color: Colors.text.secondary, fontSize: 14 },
 });

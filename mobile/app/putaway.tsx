@@ -185,9 +185,13 @@ const PutawayDetail: React.FC<{ item: StockItem; onClose: () => void }> = ({ ite
         <ScanInput
           value={manualSlot}
           onChangeText={setManualSlot}
-          onScan={() => {}}
+          // Scanning the slot label IS the confirmation: a worker standing at
+          // the rack should not have to reach for a button afterwards.
+          onScan={(slot) => commit(slot, null, slot)}
+          clearOnScan={false}
           label="SLOT ID"
-          placeholder="Scan or type the slot barcode…"
+          placeholder="Scan the slot label, or type it and press Enter"
+          hint="Scanning a slot puts the item away there straight away"
         />
         <Button
           label="PUT AWAY HERE"

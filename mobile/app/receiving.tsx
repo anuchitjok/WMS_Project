@@ -17,6 +17,9 @@ import {
 } from '../src/components/ui/QueryStates';
 import { INSPECTION_OUTCOMES, type InspectItem, type InspectionOutcome } from '../src/services/receiving.service';
 import type { Receiving } from '../src/types/entities';
+import { ScanInput } from '../src/components/scanner/ScanInput';
+import { useWorkflowScan } from '../src/hooks/use-scan';
+import { describeScan } from '../src/services/scan.service';
 
 /**
  * Goods receiving.
@@ -188,6 +191,13 @@ const ReceiptDetail: React.FC<{ id: string; onClose: () => void }> = ({ id, onCl
           <InlineError error={inspect.error ?? verify.error} />
         )}
 
+        {!closed ? (
+          <>
+            <Text style={styles.sectionTitle}>CHECK A UNIT AGAINST THIS RECEIPT</Text>
+            <ScanVerify grId={id} />
+          </>
+        ) : null}
+
         <Text style={styles.sectionTitle}>LINES ({lines.length})</Text>
         {lines.map((l) => (
           <View key={l.id} style={styles.line}>
@@ -256,6 +266,52 @@ const ReceiptDetail: React.FC<{ id: string; onClose: () => void }> = ({ id, onCl
 
 // ── Bits ────────────────────────────────────────────────────────────────────
 
+/**
+ * Check a scanned unit against this receipt before inspecting it.
+ *
+ * POST /scan workflow RECEIVE looks the serial up among this receipt's lines
+ * and answers SUCCESS or "Item not found in this receiving record". It changes
+ * nothing — it tells the person at the dock whether the box in their hand
+ * belongs to the paperwork in front of them, which is the question a scanner
+ * is for here. Completing the receipt is still inspect or verify below.
+ */
+const ScanVerify: React.FC<{ grId: string }> = ({ grId }) => {
+  const [code, setCode] = useState('');
+  const scan = useWorkflowScan('RECEIVE');
+  const outcome = scan.data;
+  const shown = outcome
+    ? describeScan(outcome.result ?? outcome.event?.result, outcome.message ?? outcome.event?.message)
+    : null;
+
+  return (
+    <View style={{ gap: 4 }}>
+      <ScanInput
+        value={code}
+        onChangeText={setCode}
+        onScan={(raw) => scan.mutate({ rawValue: raw, context: { grId } })}
+        label="UNIT SERIAL"
+        placeholder="Scan the unit, or type it and press Enter"
+        hint="Checks the unit against this receipt only — nothing is received yet"
+      />
+      {scan.isPending ? <Text style={styles.note}>Checking…</Text> : null}
+      {scan.error ? <InlineError error={scan.error} /> : null}
+      {shown && !scan.isPending ? (
+        <View style={[styles.scanResult, shown.tone === 'good' ? styles.scanGood : shown.tone === 'warn' ? styles.scanWarn : styles.scanBad]}>
+          <Ionicons
+            name={shown.tone === 'good' ? 'checkmark-circle' : shown.tone === 'warn' ? 'alert-circle' : 'close-circle'}
+            size={22}
+            color={shown.tone === 'good' ? Colors.success : shown.tone === 'warn' ? Colors.warning : Colors.error}
+          />
+          <View style={{ flex: 1 }}>
+            <Text style={styles.scanTitle}>{shown.title}</Text>
+            {shown.detail ? <Text style={styles.note}>{shown.detail}</Text> : null}
+          </View>
+        </View>
+      ) : null}
+    </View>
+  );
+};
+
 const ScreenHeader: React.FC<{ title: string; subtitle?: string; onBack?: () => void }> = ({ title, subtitle, onBack }) => (
   <View style={styles.header}>
     {onBack ? (
@@ -295,6 +351,14 @@ const styles = StyleSheet.create({
   detail: { paddingHorizontal: 16, paddingBottom: 40, gap: 12 },
   summary: { backgroundColor: Colors.surface, borderRadius: 12, padding: 14, borderWidth: 1, borderColor: Colors.border, gap: 8, alignItems: 'flex-start' },
   sectionTitle: { color: Colors.text.muted, fontSize: 11, fontWeight: '800', letterSpacing: 1.2, marginTop: 6 },
+  scanResult: {
+    flexDirection: 'row', gap: 10, alignItems: 'flex-start', borderRadius: 10,
+    borderWidth: 1, padding: 12, marginBottom: 6,
+  },
+  scanGood: { borderColor: 'rgba(34,197,94,0.35)', backgroundColor: 'rgba(34,197,94,0.08)' },
+  scanWarn: { borderColor: 'rgba(245,158,11,0.35)', backgroundColor: 'rgba(245,158,11,0.08)' },
+  scanBad: { borderColor: 'rgba(239,68,68,0.35)', backgroundColor: 'rgba(239,68,68,0.08)' },
+  scanTitle: { color: Colors.text.primary, fontSize: 14, fontWeight: '700' },
   line: { backgroundColor: Colors.card, borderRadius: 12, padding: 14, borderWidth: 1, borderColor: Colors.border, gap: 7 },
   outcomeRow: { gap: 8, paddingTop: 4 },
   outcome: { paddingHorizontal: 12, height: 36, borderRadius: 18, justifyContent: 'center', backgroundColor: Colors.surface, borderWidth: 1, borderColor: Colors.border },
