@@ -1,0 +1,42 @@
+# The Expo app's checks.
+#
+# Scoped deliberately narrow: types, tests, and that the app still bundles.
+# Building an .ipa/.apk belongs to EAS, not to a PR check.
+name: Mobile checks
+
+on:
+  pull_request:
+    paths: ['mobile/**', '.github/workflows/mobile-checks.yml']
+  push:
+    branches: [master]
+    paths: ['mobile/**', '.github/workflows/mobile-checks.yml']
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+
+      - name: Install
+        run: npm ci
+
+      - name: Types
+        run: npx tsc --noEmit
+
+      - name: Tests
+        run: npx jest --ci
+
+      # The real gate: Metro resolves every import and Hermes compiles the
+      # bundle. A broken import or a native module missing from app.json fails
+      # here rather than on a worker's phone.
+      - name: Bundle
+        run: npx expo export --platform android --output-dir /tmp/export
