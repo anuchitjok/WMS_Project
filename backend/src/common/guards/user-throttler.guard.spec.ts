@@ -119,6 +119,42 @@ describe('UserThrottlerGuard', () => {
     await get(undefined, '3.3.3.3').expect(429);
   });
 
+  // The test above runs with no proxy trusted, which is local/dev. Production
+  // sets `trust proxy` to 1 (Render). That is the configuration that actually
+  // ships, and it was the one with no coverage: with a hop trusted, Express
+  // reads the client IP *from the header*, so the question is whether a caller
+  // can choose it. They cannot, because the real proxy appends the connecting
+  // address - a client-supplied value is never the last entry.
+  it('with one proxy trusted, a client cannot pick its bucket by prepending to X-Forwarded-For', async () => {
+    await build(2, 100, 1);
+    // Each request forges a different leading entry; the proxy-appended address
+    // is the same. All three must land in one bucket, so the third is refused.
+    await get(undefined, '1.1.1.1, 203.0.113.5').expect(200);
+    await get(undefined, '2.2.2.2, 203.0.113.5').expect(200);
+    await get(undefined, '3.3.3.3, 203.0.113.5').expect(429);
+  });
+
+  it('with one proxy trusted, genuinely different clients still get their own quota', async () => {
+    await build(2, 100, 1);
+    // The mirror of the test above: if the appended address differs, the bucket
+    // must differ too - otherwise the fix would just be a blanket limit.
+    await get(undefined, '1.1.1.1, 203.0.113.5').expect(200);
+    await get(undefined, '1.1.1.1, 203.0.113.6').expect(200);
+    await get(undefined, '1.1.1.1, 203.0.113.7').expect(200);
+    await get(undefined, '9.9.9.9, 203.0.113.5').expect(200);
+    await get(undefined, '9.9.9.9, 203.0.113.5').expect(429);
+  });
+
+  it('a long forged X-Forwarded-For chain cannot reach past the trusted hop', async () => {
+    await build(2, 100, 1);
+    // A caller stuffing many entries still only controls everything left of the
+    // address the proxy appended.
+    const chain = '10.0.0.1, 10.0.0.2, 10.0.0.3, 10.0.0.4, 203.0.113.9';
+    await get(undefined, chain).expect(200);
+    await get(undefined, '172.16.0.1, 203.0.113.9').expect(200);
+    await get(undefined, '192.168.1.1, 203.0.113.9').expect(429);
+  });
+
   it('login stays per-IP even when a valid token is sent', async () => {
     await build(100, 100);
     const post = (sub: string) =>
