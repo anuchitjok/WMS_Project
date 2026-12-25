@@ -16,8 +16,8 @@ import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { cn, formatDate } from '@/lib/utils';
 import { getT, labelOf, useT } from '@/i18n';
-import { type WarehouseData, type RackData, type SlotData, slotItems, slotUtil } from './occupancy';
-import { type SlotState3D, type EnvMode, STATE_3D, STATE_ORDER, slotState3D, NO_ZONE } from './scene-geometry';
+import { type WarehouseData, type RackData, type SlotData, isOccupied, slotItems, slotUtil } from './occupancy';
+import { type SlotState3D, type EnvMode, STATE_3D, STATE_ORDER, slotState3D, NO_ZONE, zoneOf } from './scene-geometry';
 import { NOT_IN_LOCATION, type HistoryEntry, type RelatedSlot, type LoadState } from './use-w3d-data';
 import { floorAreaM2 } from './floor-geometry';
 
@@ -158,7 +158,7 @@ function SlotSearch({ warehouseId, slots, racks, onPick, onPickRack }: {
   };
 
   return (
-    <div ref={boxRef} className="relative min-w-0 flex-[1.6_1_16rem]">
+    <div ref={boxRef} className="relative min-w-0 flex-[1.6_1_10rem]">
       <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
       <input
         value={q}
@@ -216,7 +216,7 @@ export const NO_FILTERS: Filters = { zone: ALL, rackId: ALL, status: ALL, fill: 
 /** Where filter dropdowns open. The stage passes itself while fullscreen, since body is not shown then. */
 export const PopupContainer = createContext<HTMLElement | null>(null);
 
-function FilterSelect({ label, value, onChange, options, render, width = 'flex-[1_1_8.5rem]', roomy }: {
+function FilterSelect({ label, value, onChange, options, render, width = 'flex-[1_1_6.5rem]', roomy }: {
   label: string; value: string; onChange: (v: string) => void;
   options: { value: string; label: string }[]; render: (v: string) => string; width?: string;
   /** Long option labels (warehouse code + name): let the list be wider than the box instead of cutting the text off. */
@@ -260,7 +260,7 @@ export function FilterBar({ warehouses, wh, onWarehouse, slots, racks, zones, zo
     <div className="flex flex-wrap items-stretch gap-2">
       <SlotSearch warehouseId={wh.id} slots={slots} racks={racks} onPick={onPickSlot} onPickRack={onPickRack} />
       <FilterSelect label={F.warehouse} value={wh.id} onChange={(v) => v !== ALL && onWarehouse(v)} render={whLabel} roomy
-        options={warehouses.map((w) => ({ value: w.id, label: `${w.code} · ${w.name}` }))} width="flex-[1_1_10rem]" />
+        options={warehouses.map((w) => ({ value: w.id, label: `${w.code} · ${w.name}` }))} width="flex-[1.2_1_8.5rem]" />
       <FilterSelect label={F.zone} value={filters.zone} render={zoneLabel}
         onChange={(v) => onFilters({ ...filters, zone: v, rackId: ALL })}
         options={[{ value: ALL, label: V.allZones }, ...zones.map((z) => ({ value: z, label: zoneLabel(z) }))]} />
@@ -270,10 +270,55 @@ export function FilterBar({ warehouses, wh, onWarehouse, slots, racks, zones, zo
       <FilterSelect label={F.status} value={filters.status} render={statusLabel}
         onChange={(v) => onFilters({ ...filters, status: v })}
         options={[{ value: ALL, label: F.allStatus }, ...STATE_ORDER.map((s) => ({ value: s, label: W.status[s] }))]} />
-      <Button variant="outline" className="h-auto min-h-12 gap-1.5 rounded-xl bg-card px-4" onClick={onReset}>
-        <RotateCcw className="h-4 w-4" /> {F.reset}
+      <Button variant="outline" className="h-auto min-h-12 w-12 rounded-xl bg-card px-0" onClick={onReset} aria-label={F.reset} title={F.reset}>
+        <RotateCcw className="h-4 w-4" />
       </Button>
     </div>
+  );
+}
+
+// ─── Nothing selected: the warehouse at a glance ───────────────────────────────
+
+/** Zones with their slot use; a click focuses the zone. */
+export function WarehouseOverview({ racks, onZone }: { racks: RackData[]; onZone: (zone: string) => void }) {
+  const { m, t, fmt } = useT();
+  const O = m.layout3d.w3d.overview, V = m.layout3d.view;
+  const zones = useMemo(() => {
+    const by = new Map<string, { racks: number; used: number; total: number }>();
+    for (const r of racks) {
+      const z = by.get(zoneOf(r)) ?? { racks: 0, used: 0, total: 0 };
+      z.racks++; z.total += (r.slots ?? []).length; z.used += (r.slots ?? []).filter(isOccupied).length;
+      by.set(zoneOf(r), z);
+    }
+    return [...by].sort(([a], [b]) => (a === NO_ZONE ? 1 : b === NO_ZONE ? -1 : a.localeCompare(b, undefined, { numeric: true })));
+  }, [racks]);
+  return (
+    <section className="rounded-2xl border border-border bg-card shadow-sm" aria-label={O.title}>
+      <div className="px-4 pb-2 pt-3">
+        <h2 className="text-base font-semibold text-foreground">{O.title}</h2>
+        <p className="mt-0.5 text-xs text-muted-foreground">{O.hint}</p>
+      </div>
+      <h3 className="border-t border-border px-4 pt-3 text-xs font-medium text-muted-foreground">{O.zones}</h3>
+      <ul className="max-h-[26rem] overflow-y-auto px-2 pb-2 pt-1">
+        {zones.map(([z, x]) => {
+          const pct = x.total ? Math.round((x.used / x.total) * 100) : 0;
+          return (
+            <li key={z}>
+              <button type="button" onClick={() => onZone(z)} className="w-full rounded-lg px-2 py-2 text-left hover:bg-muted">
+                <span className="flex items-baseline justify-between gap-2 text-sm">
+                  <span className="truncate font-medium text-foreground">{z === NO_ZONE ? V.noZone : t(V.zoneN, { zone: z })}</span>
+                  <span className="tabular-nums text-foreground-secondary">{pct}%</span>
+                </span>
+                <span className="mt-1 block"><Meter value={pct} tone={pct >= 90 ? 'orange' : 'green'} /></span>
+                <span className="mt-1 block text-xs tabular-nums text-muted-foreground">
+                  {t(O.racksN, { n: fmt.number(x.racks) })} · {t(O.zoneSlots, { used: fmt.number(x.used), total: fmt.number(x.total) })}
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }
 
@@ -329,17 +374,7 @@ export function LocationDetails({ wh, rack, slot, detail, detailState, age, ageS
   const role = useAuthStore((x) => x.user?.role);
   const canRelocate = !!role && RELOCATE_ROLES.includes(role);
 
-  if (!slot) {
-    return (
-      <div className="rounded-2xl border border-border bg-card shadow-sm">
-        <div className="border-b border-border px-4 py-3"><h2 className="text-base font-semibold text-foreground">{D.title}</h2></div>
-        <div className="p-8 text-center">
-          <MapPin className="mx-auto h-8 w-8 text-muted-foreground" />
-          <p className="mt-2 text-sm text-muted-foreground">{D.emptyHint}</p>
-        </div>
-      </div>
-    );
-  }
+  if (!slot) return null;
 
   const st = slotState3D(slot);
   const rows = slotItems(slot);
@@ -524,14 +559,7 @@ export function BottomSummary({ rack, slot, detail, detailLoading }: {
   const cell = 'flex min-w-0 items-center gap-3';
   const sep = 'xl:border-l xl:border-border xl:pl-5';
 
-  if (!slot) {
-    return (
-      <div className="flex items-center gap-3 rounded-2xl border border-border bg-card px-5 py-4 shadow-sm">
-        {icon(<MapPin className="h-5 w-5" />)}
-        <div><p className="text-xs text-muted-foreground">{B.selected}</p><p className="text-sm font-medium text-muted-foreground">{B.none}</p></div>
-      </div>
-    );
-  }
+  if (!slot) return null;
   const s = summarizeSlot(slot, detail);
   const rows = slotItems(slot), util = slotUtil(slot);
   const more = rows > s.items.length && !detailLoading;

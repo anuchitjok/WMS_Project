@@ -11,7 +11,7 @@ import { Columns3, LayoutGrid, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { labelOf, useT } from '@/i18n';
-import { type RackData, type SlotData, slotItems } from './occupancy';
+import { type RackData, type SlotData, isBlocked, slotItems } from './occupancy';
 import { STATE_3D, STATE_ORDER, slotState3D, type SlotState3D } from './scene-geometry';
 import { sizeOf } from './setup-health';
 
@@ -29,8 +29,12 @@ export function RackPanel({ rack, onClose, onZoom, onShowAll, onPickSlot }: {
   const slots = rack.slots ?? [];
 
   const counts: Record<SlotState3D, number> = { empty: 0, inUse: 0, full: 0, reserved: 0, blocked: 0 };
-  let rows = 0;
-  for (const s of slots) { counts[slotState3D(s)]++; rows += slotItems(s); }
+  let rows = 0, room = 0, free = 0;
+  for (const s of slots) {
+    counts[slotState3D(s)]++; rows += slotItems(s);
+    // Room left = capacity minus stock rows, over the slots that may be used.
+    if (!isBlocked(s)) { room += s.capacity; free += Math.max(0, s.capacity - slotItems(s)); }
+  }
   const used = counts.inUse + counts.full + counts.reserved; // reserved slots hold stock too
   const usedPct = slots.length ? Math.round((used / slots.length) * 100) : 0;
 
@@ -65,6 +69,7 @@ export function RackPanel({ rack, onClose, onZoom, onShowAll, onPickSlot }: {
         <Row k={R.size} v={sizeText ?? <span className="font-normal text-muted-foreground">{R.sizeNotSet}</span>} />
         <Row k={R.layout} v={t(R.layoutValue, { levels: rack.levels, columns: rack.columns })} />
         <Row k={R.slots} v={t(R.slotsValue, { total: fmt.number(slots.length), used: fmt.number(used), empty: fmt.number(counts.empty) })} />
+        <Row k={R.free} v={room ? t(R.freeValue, { free: fmt.number(free), total: fmt.number(room) }) : '—'} />
         <Row k={R.stockRows} v={fmt.number(rows)} />
       </dl>
 
