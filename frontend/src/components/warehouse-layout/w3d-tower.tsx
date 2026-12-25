@@ -2,7 +2,7 @@
 
 // PR8 Phase 1 — 3D control-tower header bar + KPI row.
 //
-//   [warehouse name · code · area]  [system status · updated hh:mm ⟳]  [view mode]
+//   [warehouse name · area]  [system status · updated hh:mm ⟳]   (one line beside the tabs)
 //   [Stock Ready][Slots Used][Empty Slots][Pending Putaway][Active Picking][Pending Shipment]
 //
 // Every figure is live (see use-tower-data.ts); a card with no data says so
@@ -10,13 +10,12 @@
 
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { AlertTriangle, ArrowDownToLine, Boxes, LayoutGrid, PackageCheck, RefreshCw, ScanLine, Truck, Warehouse as WarehouseIcon } from 'lucide-react';
+import { AlertTriangle, ArrowDownToLine, Boxes, LayoutGrid, PackageCheck, RefreshCw, ScanLine, Truck } from 'lucide-react';
 import { useT } from '@/i18n';
 import { cn } from '@/lib/utils';
 import { Skeleton } from '@/components/ui/skeleton';
 import type { Metrics, WarehouseData } from './occupancy';
-import type { EnvMode } from './scene-geometry';
-import { ENV_MODES, warehouseArea } from './w3d-panels';
+import { warehouseArea } from './w3d-panels';
 import type { Source, StockFigures, SystemStatus, TaskFigures } from './use-tower-data';
 
 const pct1 = (n: number, total: number) => (total ? ((n / total) * 100).toFixed(1) : '0.0');
@@ -29,32 +28,25 @@ const SYS_TONE: Record<Exclude<SystemStatus, null>, { dot: string; text: string 
   down: { dot: 'bg-destructive', text: 'text-danger-foreground' },
 };
 
-export function TowerHeader({ wh, system, updatedAt, refreshing, failed, onRefresh, mode, onMode }: {
+export function TowerHeader({ wh, system, updatedAt, refreshing, failed, onRefresh }: {
   wh: WarehouseData;
   system: SystemStatus;
   updatedAt: Date | null;
   refreshing: boolean;
   failed: boolean;
   onRefresh: () => void;
-  mode: EnvMode;
-  onMode: (m: EnvMode) => void;
 }) {
   const { m, t, fmt } = useT();
-  const T = m.layout3d.w3d.tower, K = m.layout3d.w3d.kpi, V = m.layout3d.w3d.viewMode;
+  const T = m.layout3d.w3d.tower, K = m.layout3d.w3d.kpi;
   const a = warehouseArea(wh);
   const tone = system ? SYS_TONE[system] : null;
 
   return (
-    <div className="flex flex-wrap items-center gap-x-5 gap-y-2 rounded-2xl border border-border bg-card px-4 py-2.5 shadow-sm">
+    <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-4 gap-y-0.5">
       {/* Warehouse */}
-      <div className="flex min-w-0 items-center gap-3">
-        <span className="grid h-9 w-9 flex-shrink-0 place-items-center rounded-xl bg-accent text-primary"><WarehouseIcon className="h-5 w-5" /></span>
-        <div className="min-w-0">
-          <p className="flex items-center gap-2">
-            <span className="truncate text-sm font-semibold text-foreground">{wh.name}</span>
-            <span className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs text-foreground-secondary">{wh.code}</span>
-          </p>
-          <p className="truncate text-xs text-muted-foreground">
+      <p className="flex min-w-0 flex-wrap items-baseline gap-x-2">
+        <span className="truncate text-sm font-semibold text-foreground">{wh.name}</span>
+        <span className="text-xs text-muted-foreground">
             {a ? (
               <>
                 {t(K.areaValue, { value: fmt.number(a.areaM2, 0) })} · {t(K.areaUsable, { value: fmt.number(a.usableM2, 0), pct: fmt.number(a.pct, 0) })}
@@ -64,9 +56,8 @@ export function TowerHeader({ wh, system, updatedAt, refreshing, failed, onRefre
                 {K.areaNotSet} · <Link href="/warehouse-master" className="text-primary underline-offset-2 hover:underline">{K.areaSetLink}</Link>
               </>
             )}
-          </p>
-        </div>
-      </div>
+        </span>
+      </p>
 
       {/* System status + last refresh */}
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sm:ml-auto">
@@ -85,18 +76,6 @@ export function TowerHeader({ wh, system, updatedAt, refreshing, failed, onRefre
           className="grid h-7 w-7 place-items-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-60">
           <RefreshCw className={cn('h-3.5 w-3.5', refreshing && 'animate-spin')} />
         </button>
-      </div>
-
-      {/* View mode */}
-      <div className="flex items-center rounded-lg border border-border bg-background p-0.5" role="radiogroup" aria-label={V.aria}>
-        {ENV_MODES.map((x) => (
-          <button key={x.id} type="button" role="radio" aria-checked={mode === x.id} onClick={() => onMode(x.id)}
-            className={cn('flex items-center gap-1.5 whitespace-nowrap rounded-md px-2 py-1 text-xs transition-colors sm:px-2.5',
-              mode === x.id ? 'bg-card font-semibold text-primary shadow-sm ring-1 ring-border' : 'text-foreground-secondary hover:text-foreground')}>
-            {/* Phones: text only, so the three modes fit on one line. */}
-            <x.icon className={cn('hidden h-3.5 w-3.5 sm:block', mode === x.id ? 'text-primary' : 'text-muted-foreground')} /> {V[x.id]}
-          </button>
-        ))}
       </div>
     </div>
   );

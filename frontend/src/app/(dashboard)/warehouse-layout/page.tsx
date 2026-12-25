@@ -107,6 +107,9 @@ export default function WarehouseOperationsPage() {
   const tab = !showFloor && tabState === 'floor' ? 'control' : tabState;
   // Unsaved changes in the 3D layout editor: ask before a tab switch throws them away.
   const dirty3d = useRef(false);
+  // The 3D tab puts its warehouse line beside the tabs, and leaves the screen to the 3D stage.
+  const is3d = tab === '3d';
+  const [headEl, setHeadEl] = useState<HTMLElement | null>(null);
   const [leaveTo, setLeaveTo] = useState<string | null>(null);
   // RQ13: "Preview in 3D" hands the plan being drawn — unsaved edits included —
   // to the 3D tab. It is never saved; leaving the preview goes back to the
@@ -136,9 +139,10 @@ export default function WarehouseOperationsPage() {
   const selectedWh = useMemo(() => warehouses.find((w) => w.id === selectedWhId) ?? null, [warehouses, selectedWhId]);
 
   return (
-    <div className="p-4 sm:p-6 space-y-4 bg-background min-h-full">
-      {/* Header */}
-      <div className="flex items-start justify-between gap-4">
+    <div className={cn('bg-background min-h-full', is3d ? 'space-y-3 p-3' : 'space-y-4 p-4 sm:p-6')}>
+      {/* Header: on the 3D tab the title is for screen readers only */}
+      {is3d && <h1 className="sr-only">{P.title}</h1>}
+      {!is3d && <div className="flex items-start justify-between gap-4">
         <div className="flex items-center gap-3">
           <span className="h-10 w-10 rounded-xl bg-accent text-primary grid place-items-center"><Warehouse className="h-5 w-5" /></span>
           <div>
@@ -153,7 +157,7 @@ export default function WarehouseOperationsPage() {
             <RefreshCw className={cn('w-4 h-4', loading && 'animate-spin')} /> {P.refresh}
           </Button>
         </div>
-      </div>
+      </div>}
 
       {error && !loading ? (
         <div className="flex items-center justify-between gap-3 rounded-xl border border-danger-border bg-danger-subtle px-4 py-3 text-sm text-danger-foreground">
@@ -163,7 +167,7 @@ export default function WarehouseOperationsPage() {
       ) : null}
 
       {/* Warehouse selector — the 3D tab has its own (in its filter bar) */}
-      {tab === '3d' && warehouses.length > 0 ? null : loading && warehouses.length === 0 ? (
+      {is3d && warehouses.length > 0 ? null : loading && warehouses.length === 0 ? (
         <div className="flex gap-2">{[...Array(3)].map((_, i) => <Skeleton key={i} className="h-9 w-40 rounded-full" />)}</div>
       ) : warehouses.length === 0 && !error ? (
         <div className="rounded-xl border border-border bg-card p-8 text-center text-sm text-muted-foreground">
@@ -174,15 +178,18 @@ export default function WarehouseOperationsPage() {
       )}
 
       {/* The 3D tab shows the same figures as KPI cards. */}
-      {tab !== '3d' && <KpiStrip wh={selectedWh} loading={loading && warehouses.length === 0} />}
+      {!is3d && <KpiStrip wh={selectedWh} loading={loading && warehouses.length === 0} />}
 
       {/* Working area, per tab */}
       <Tabs value={tab} onValueChange={(v) => { if (dirty3d.current) setLeaveTo(v as string); else setTab(v as string); }}>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
         <TabsList>
           <TabsTrigger value="control"><Grid3x3 className="h-4 w-4" /> {T.control}</TabsTrigger>
           {showFloor && <TabsTrigger value="floor"><Map className="h-4 w-4" /> {T.floor}</TabsTrigger>}
           <TabsTrigger value="3d"><Box className="h-4 w-4" /> {T.view3d}</TabsTrigger>
         </TabsList>
+        {is3d && <div ref={setHeadEl} className="flex min-w-0 flex-[1_1_18rem]" />}
+        </div>
 
         <TabsContent value="control" className="mt-4">
           {/* Remounting on warehouse change resets expanded rack / selected slot. */}
@@ -200,13 +207,13 @@ export default function WarehouseOperationsPage() {
           </TabsContent>
         )}
 
-        <TabsContent value="3d" className="mt-4">
+        <TabsContent value="3d" className="mt-1">
           {/* Mounted only while open: three.js loads on first visit to this tab. */}
-          {tab === '3d' && (
+          {is3d && (
             <Warehouse3D key={selectedWhId} warehouses={warehouses} wh={selectedWh}
               onSelectWarehouse={(id) => { setSelectedWhId(id); setFocus(null); setPreview(null); }}
               loading={loading && warehouses.length === 0} onReload={load} onViewStock={viewStock}
-              previewPlan={preview} onExitPreview={() => { setPreview(null); setTab('floor'); }} dirtyRef={dirty3d} />
+              previewPlan={preview} onExitPreview={() => { setPreview(null); setTab('floor'); }} dirtyRef={dirty3d} headEl={headEl} />
           )}
         </TabsContent>
       </Tabs>

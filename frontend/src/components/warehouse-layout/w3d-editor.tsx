@@ -1,6 +1,6 @@
 'use client';
 
-// Layout editor UI: the slim toolbar on the 3D stage, the panel beside it, and the
+// Layout editor UI: the slim toolbar on the 3D stage, what the floating panel shows, and the
 // confirmations (save, add, delete, auto layout). State and saving: use-w3d-editor.ts.
 
 import { useEffect, useMemo, useState, type ReactNode, type Ref } from 'react';
@@ -20,6 +20,7 @@ import { type PlacedRack, NO_ZONE, isFloorRack } from './scene-geometry';
 import type { GizmoMode } from './scene-edit';
 import { SNAPS, type W3dEditor } from './use-w3d-editor';
 import { sizeOf } from './setup-health';
+import { PanelHeader } from './w3d-float';
 
 const byCode = (a: string, b: string) => a.localeCompare(b, undefined, { numeric: true });
 const field = 'h-9 w-full rounded-lg border border-border bg-card px-2.5 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:bg-muted disabled:text-muted-foreground';
@@ -86,7 +87,7 @@ export function EditorBar({ ed, barRef, onSave, onExit }: {
   );
 }
 
-// ─── Panel beside the stage ────────────────────────────────────────────────────
+// ─── Panel over the stage ────────────────────────────────────────────────────
 
 /** A number typed in metres; it counts as one edit when the field is left or Enter is pressed. */
 function MetreInput({ label, title, value, onCommit, disabled, min }: {
@@ -142,6 +143,7 @@ function RackFields({ ed, p, zones }: { ed: W3dEditor; p: PlacedRack; zones: str
             {[0, 90, 180, 270].map((d) => <option key={d} value={d}>{d}°</option>)}
           </select>
         </label>
+        <TurnButtons ed={ed} ids={[id]} />
       </fieldset>
       <fieldset disabled={ed.saving} className="space-y-1.5">
         <legend className="text-xs font-medium text-foreground-secondary">{E.size}</legend>
@@ -176,6 +178,17 @@ function RackFields({ ed, p, zones }: { ed: W3dEditor; p: PlacedRack; zones: str
   );
 }
 
+/** Quarter turns: a rack that runs across becomes one that runs down, and back. */
+function TurnButtons({ ed, ids }: { ed: W3dEditor; ids: string[] }) {
+  const E = useT().m.layout3d.w3d.editor;
+  return (
+    <div className="grid grid-cols-2 gap-2">
+      <Button type="button" variant="outline" size="sm" className="bg-card" disabled={ed.saving} onClick={() => ed.turn(ids, 3)}><RotateCcw className="h-4 w-4" /> {E.turnLeft}</Button>
+      <Button type="button" variant="outline" size="sm" className="bg-card" disabled={ed.saving} onClick={() => ed.turn(ids, 1)}><RotateCw className="h-4 w-4" /> {E.turnRight}</Button>
+    </div>
+  );
+}
+
 function IssueList({ ed, title, tone, groups, onGo }: {
   ed: W3dEditor; title: string; tone: 'danger' | 'warning'; groups: [string, string[]][]; onGo: (rackId: string) => void;
 }) {
@@ -206,8 +219,10 @@ function IssueList({ ed, title, tone, groups, onGo }: {
   );
 }
 
-export function EditorPanel({ ed, canAutoLayout, onGo, onAdd, onDelete, onAutoLayout }: {
+export function EditorPanel({ ed, compact, onCompact, canAutoLayout, onGo, onAdd, onDelete, onAutoLayout }: {
   ed: W3dEditor;
+  /** Short form: finding and turning racks only. */
+  compact: boolean; onCompact: () => void;
   /** There are rack drawings made by 3D to remove. */
   canAutoLayout: boolean;
   /** Select this rack and glide the camera to it. */
@@ -222,12 +237,11 @@ export function EditorPanel({ ed, canAutoLayout, onGo, onAdd, onDelete, onAutoLa
   const warn: [string, string[]][] = i ? [[E.keepClearBefore, i.keepClearBefore], [E.noSlots, i.noSlots], [E.noSize, i.noSize], [E.noZoneSet, i.noZone]] : [];
   const text = 'inline-flex items-center gap-1.5 text-left text-xs font-medium text-foreground-secondary hover:text-primary disabled:text-muted-foreground disabled:hover:text-muted-foreground';
   return (
-    <section aria-label={E.title} className="flex flex-col divide-y divide-border rounded-2xl border border-border bg-card shadow-sm">
+    <>
+      <PanelHeader title={E.title} compact={compact} onCompact={onCompact}
+        badge={<Button type="button" variant="outline" size="sm" className="bg-card" onClick={onAdd} disabled={ed.saving}><Plus className="h-4 w-4" /> {E.add}</Button>} />
+      <div className="min-h-0 flex-1 divide-y divide-border overflow-y-auto border-t border-border">
       <div className="space-y-3 p-4">
-        <div className="flex items-center justify-between gap-2">
-          <h2 className="text-base font-semibold text-foreground">{E.title}</h2>
-          <Button type="button" variant="outline" size="sm" className="bg-card" onClick={onAdd} disabled={ed.saving}><Plus className="h-4 w-4" /> {E.add}</Button>
-        </div>
         <label className="block text-xs text-muted-foreground">{E.findLabel}
           <select className={cn(field, 'mt-1')} value={ed.single?.rack.id ?? ''} disabled={ed.saving} onChange={(e) => { if (e.target.value) onGo(e.target.value); }}>
             <option value="">{E.findPlaceholder}</option>
@@ -238,8 +252,10 @@ export function EditorPanel({ ed, canAutoLayout, onGo, onAdd, onDelete, onAutoLa
             ))}
           </select>
         </label>
+        {compact && ed.sel.length > 0 && <TurnButtons ed={ed} ids={ed.sel} />}
       </div>
 
+      {!compact && <>
       <div className="p-4">
         {ed.single ? (
           <>
@@ -248,7 +264,12 @@ export function EditorPanel({ ed, canAutoLayout, onGo, onAdd, onDelete, onAutoLa
               <Trash2 className="h-3.5 w-3.5" /> {E.remove}
             </button>
           </>
-        ) : <p className="text-sm text-muted-foreground">{ed.sel.length ? t(E.selectedN, { n: ed.sel.length }) : E.pickHint}</p>}
+        ) : (
+          <div className="space-y-3">
+            <p className="text-sm text-muted-foreground">{ed.sel.length ? t(E.selectedN, { n: ed.sel.length }) : E.pickHint}</p>
+            {ed.sel.length > 0 && <TurnButtons ed={ed} ids={ed.sel} />}
+          </div>
+        )}
       </div>
 
       {i && (
@@ -273,7 +294,9 @@ export function EditorPanel({ ed, canAutoLayout, onGo, onAdd, onDelete, onAutoLa
         <button type="button" className={text} disabled={!canAutoLayout || ed.saving} onClick={onAutoLayout}><LayoutGrid className="h-3.5 w-3.5" /> {E.autoLayout}</button>
         <p className="text-xs text-muted-foreground">{E.note}</p>
       </div>
-    </section>
+      </>}
+      </div>
+    </>
   );
 }
 

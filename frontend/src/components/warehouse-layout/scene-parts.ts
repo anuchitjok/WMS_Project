@@ -46,7 +46,8 @@ export const LAMP_GLOW = new THREE.CircleGeometry(0.47, 20).rotateX(Math.PI / 2)
 function canvasTexture(w: number, h: number, draw: (g: CanvasRenderingContext2D) => void) {
   const c = document.createElement('canvas');
   c.width = w; c.height = h;
-  const g = c.getContext('2d');
+  // Kept in ordinary memory: a canvas on the GPU comes back blank after a graphics reset, and the floor turns black.
+  const g = c.getContext('2d', { willReadFrequently: true });
   if (!g) return null;
   draw(g);
   const t = new THREE.CanvasTexture(c);

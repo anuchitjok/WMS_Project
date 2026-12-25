@@ -1,19 +1,20 @@
 'use client';
 
-// Controls drawn on top of the 3D canvas: camera presets and buttons, minimap,
-// colour legend. UI only — they talk to the scene through SceneApi.
+// Controls drawn on top of the 3D canvas: camera presets, display menu, camera
+// buttons, minimap, colour legend. UI only — they talk to the scene through SceneApi.
 
-import { useRef, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   Box, ChevronUp, ChevronDown, ChevronLeft, ChevronRight, Plus, Minus, RotateCcw, Maximize, Minimize,
-  Maximize2, Minimize2, Crosshair, Expand, Columns3, Grid2x2, PanelTop, Loader2, Activity, BarChart3, Clock,
+  Maximize2, Minimize2, Crosshair, Expand, Columns3, Grid2x2, PanelTop, Loader2, Activity, BarChart3, Clock, Eye,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useT } from '@/i18n';
 import {
-  type Scene3D, type ViewMode, type Band, type SlotState3D,
+  type EnvMode, type Scene3D, type ViewMode, type Band, type SlotState3D,
   rackCorners, STATE_3D, STATE_ORDER, FILL_BANDS, AGE_BANDS, NO_AGE_COLOR, PALLET_COLOR,
 } from './scene-geometry';
+import { ENV_MODES } from './w3d-panels';
 import type { SceneApi, CameraInfo, CameraPreset } from './scene-3d';
 
 const card = 'rounded-xl border border-card bg-card/95 shadow-md ring-1 ring-border';
@@ -27,17 +28,18 @@ const PRESETS: { id: CameraPreset; icon: React.ElementType }[] = [
   { id: 'front', icon: PanelTop },
 ];
 
-export function CameraPresets({ active, onPick, top = 12, children }: {
+export function CameraPresets({ active, onPick, top = 12, right = 12, children }: {
   active: CameraPreset | null; onPick: (p: CameraPreset) => void;
   /** Distance from the top of the stage (px): below the floating filter bar when it is in the scene. */
   top?: number;
+  /** Kept free on the right (px): camera buttons and floating panel. */
+  right?: number;
   children?: ReactNode;
 }) {
   const { m } = useT();
   const C = m.layout3d.w3d.camera;
   return (
-    <div className="absolute left-3 z-40 flex flex-col items-start gap-2" style={{ top }}>
-      <div className="flex flex-wrap gap-1.5">
+    <div className="pointer-events-none absolute left-3 z-40 flex flex-wrap items-start gap-1.5 [&>*]:pointer-events-auto" style={{ top, right }}>
         {PRESETS.map((p) => (
           <button key={p.id} type="button" onClick={() => onPick(p.id)} aria-pressed={active === p.id} aria-label={C[p.id]} title={C[p.id]}
             className={cn('inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 text-sm font-medium shadow-md ring-1 transition-colors sm:px-3',
@@ -46,15 +48,68 @@ export function CameraPresets({ active, onPick, top = 12, children }: {
             <p.icon className="h-4 w-4" /> <span className="hidden sm:inline">{C[p.id]}</span>
           </button>
         ))}
-      </div>
       {children}
+    </div>
+  );
+}
+
+/** What is drawn: building, roof, names, goods. One button, so the stage stays clear. */
+export function DisplayMenu({ mode, onMode, roof, onRoof, labels, onLabels, goods, onGoods }: {
+  mode: EnvMode; onMode: (m: EnvMode) => void;
+  /** null = no roof to show here. */
+  roof: boolean; onRoof: ((v: boolean) => void) | null;
+  labels: boolean; onLabels: (v: boolean) => void;
+  /** null = goods carry the colours in this mode, so they stay on. */
+  goods: boolean; onGoods: ((v: boolean) => void) | null;
+}) {
+  const W = useT().m.layout3d.w3d, D = W.display;
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: PointerEvent) => { if (!box.current?.contains(e.target as Node)) setOpen(false); };
+    // Before the page's own Esc, which closes the details panel.
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); setOpen(false); } };
+    document.addEventListener('pointerdown', away, true);
+    document.addEventListener('keydown', esc, true);
+    return () => { document.removeEventListener('pointerdown', away, true); document.removeEventListener('keydown', esc, true); };
+  }, [open]);
+  const check = (label: string, on: boolean, set: ((v: boolean) => void) | null, hint?: string) => (
+    <label className={cn('flex min-h-8 items-center gap-2 text-sm', set ? 'cursor-pointer text-foreground-secondary' : 'text-muted-foreground')} title={set ? undefined : hint}>
+      <input type="checkbox" checked={on} disabled={!set} onChange={(e) => set?.(e.target.checked)} className="h-4 w-4 accent-primary" /> {label}
+    </label>
+  );
+  return (
+    <div ref={box} className="relative">
+      <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} aria-label={D.title} title={D.title}
+        className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-lg bg-card/95 px-2.5 text-sm font-medium text-foreground-secondary shadow-md ring-1 ring-border hover:bg-card sm:px-3">
+        <Eye className="h-4 w-4" /> <span className="hidden sm:inline">{D.title}</span>
+      </button>
+      {open && (
+        <div className="absolute left-0 top-full mt-1.5 w-56 rounded-xl border border-border bg-card p-3 shadow-lg">
+          <fieldset>
+            <legend className="text-xs text-muted-foreground">{D.building}</legend>
+            {ENV_MODES.map((x) => (
+              <label key={x.id} className="flex min-h-8 cursor-pointer items-center gap-2 text-sm text-foreground-secondary">
+                <input type="radio" name="w3d-building" checked={mode === x.id} onChange={() => onMode(x.id)} className="h-4 w-4 accent-primary" /> {W.viewMode[x.id]}
+              </label>
+            ))}
+          </fieldset>
+          <div className="mt-2 border-t border-border pt-2">
+            {onRoof && check(W.viewMode.roof, roof, onRoof)}
+            {check(D.labels, labels, onLabels)}
+            {check(D.boxes, goods, onGoods, D.boxesHint)}
+            {!onGoods && <p className="text-xs text-muted-foreground">{D.boxesHint}</p>}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
 
 // ─── Camera buttons (top-right) ───────────────────────────────────────────────
 
-export function ViewControls({ api, onReset, onFocusRack, hasSlot, fullscreen, onFullscreen, top = 12 }: {
+export function ViewControls({ api, onReset, onFocusRack, hasSlot, fullscreen, onFullscreen, top = 12, right = 12, touch = false }: {
   api: React.RefObject<SceneApi | null>;
   /** Start view; also leaves any rack / zone focus. */
   onReset: () => void;
@@ -64,8 +119,10 @@ export function ViewControls({ api, onReset, onFocusRack, hasSlot, fullscreen, o
   fullscreen: boolean;
   /** null = not available (while editing: its dialogs open outside the stage). */
   onFullscreen: (() => void) | null;
-  /** Distance from the top of the stage (px). */
-  top?: number;
+  /** Distance from the top and right of the stage (px). */
+  top?: number; right?: number;
+  /** Phones: fingers turn and zoom the view, so those buttons are left out. */
+  touch?: boolean;
 }) {
   const { m } = useT();
   const C = m.layout3d.controls, W = m.layout3d.w3d.camera;
@@ -74,7 +131,8 @@ export function ViewControls({ api, onReset, onFocusRack, hasSlot, fullscreen, o
     <button type="button" className={cn(iconBtn, 'h-9 w-9')} onClick={onClick} aria-label={label} title={label} disabled={disabled}>{icon}</button>
   );
   return (
-    <div className="absolute right-3 z-40 flex flex-col items-center gap-2" style={{ top }}>
+    <div className="absolute z-30 flex flex-col items-center gap-2 transition-[right] motion-reduce:transition-none" style={{ top, right }}>
+      {!touch && <>
       <div className={cn('relative h-[76px] w-[76px] !rounded-full', card)} role="group" aria-label={C.rotateView}>
         <button type="button" className={cn(iconBtn, 'absolute left-1/2 top-1 h-6 w-6 -translate-x-1/2 rounded-full')} onClick={() => api.current?.rotate(0, -STEP)} aria-label={C.tiltUp} title={C.tiltUp}><ChevronUp className="h-4 w-4" /></button>
         <button type="button" className={cn(iconBtn, 'absolute bottom-1 left-1/2 h-6 w-6 -translate-x-1/2 rounded-full')} onClick={() => api.current?.rotate(0, STEP)} aria-label={C.tiltDown} title={C.tiltDown}><ChevronDown className="h-4 w-4" /></button>
@@ -87,6 +145,7 @@ export function ViewControls({ api, onReset, onFocusRack, hasSlot, fullscreen, o
         <span className="h-px bg-border" />
         {b(C.zoomOut, () => api.current?.zoom(1.33), <Minus className="h-4 w-4" />)}
       </div>
+      </>}
       <div className={cn('flex flex-col overflow-hidden', card)}>
         {b(W.fit, () => api.current?.fit(), <Expand className="h-4 w-4" />)}
         <span className="h-px bg-border" />
@@ -146,7 +205,7 @@ export function Minimap({ scene, active, camera, selected, expanded, onToggle, o
   }
 
   return (
-    <div className={cn('absolute bottom-3 left-3 z-40 hidden p-1.5 sm:block', card)}>
+    <div className={cn('absolute bottom-3 left-3 z-30 p-1.5', card)}>
       <svg ref={svgRef} viewBox={`${vb.x} ${vb.y} ${vb.w} ${vb.h}`} preserveAspectRatio="xMidYMid meet"
         className={cn('block cursor-crosshair rounded-lg bg-background transition-[width,height]', expanded ? 'h-44 w-60 sm:h-56 sm:w-80' : 'h-24 w-32 sm:h-28 sm:w-40')}
         onClick={click} role="img" aria-label={C.minimapAria}>
@@ -197,7 +256,7 @@ function Swatch({ color, label, count }: { color: string; label: string; count?:
   );
 }
 
-export function Legend({ mode, onMode, counts, ageState, onRetryAge, reservedState, reservedPartial, onRetryReserved, hideBoxes, onHideBoxes }: {
+export function Legend({ mode, onMode, counts, ageState, onRetryAge, reservedState, reservedPartial, onRetryReserved, right = 12, left = 12 }: {
   mode: ViewMode; onMode: (m: ViewMode) => void;
   counts: Record<SlotState3D, number>;
   ageState: 'idle' | 'loading' | 'error' | 'ready';
@@ -206,9 +265,8 @@ export function Legend({ mode, onMode, counts, ageState, onRetryAge, reservedSta
   reservedState?: 'loading' | 'ready' | 'error' | 'denied';
   reservedPartial?: boolean;
   onRetryReserved?: () => void;
-  /** Status mode: hide pallets / cartons so the status colours read on their own. */
-  hideBoxes?: boolean;
-  onHideBoxes?: (v: boolean) => void;
+  /** Pixels taken by the floating panel on the right and the minimap on the left. */
+  right?: number; left?: number;
 }) {
   const { m } = useT();
   const L = m.layout3d.legend, W = m.layout3d.w3d;
@@ -227,12 +285,6 @@ export function Legend({ mode, onMode, counts, ageState, onRetryAge, reservedSta
         )}
         {reservedState === 'denied' && <span className="text-xs text-muted-foreground">{L.reservedDenied}</span>}
         {reservedState === 'ready' && reservedPartial && <span className="text-xs text-warning-foreground">{L.reservedPartial}</span>}
-        {onHideBoxes && (
-          <label className="flex cursor-pointer items-center gap-1.5 whitespace-nowrap text-xs text-foreground-secondary">
-            <input type="checkbox" checked={!!hideBoxes} onChange={(e) => onHideBoxes(e.target.checked)} className="h-3.5 w-3.5 accent-primary" />
-            {L.hideBoxes}
-          </label>
-        )}
       </>
     );
   } else if (mode === 'age' && ageState === 'loading') {
@@ -245,7 +297,7 @@ export function Legend({ mode, onMode, counts, ageState, onRetryAge, reservedSta
       .map((b) => <Swatch key={b.key} color={b.color} label={B[b.key] ?? b.label} />);
   }
   return (
-    <div className={cn('absolute bottom-3 right-3 z-40 max-w-[calc(100%-1.5rem)] px-3 py-2 sm:max-w-[calc(100%-13rem)]', card)}>
+    <div className={cn('absolute bottom-3 z-30 px-3 py-2 transition-[right] motion-reduce:transition-none', card)} style={{ right, maxWidth: `calc(100% - ${right + left}px)` }}>
       <div className="mb-1.5 flex items-center gap-2">
         <span className="text-xs text-muted-foreground">{W.colorBy}</span>
         <div className="inline-flex rounded-lg bg-muted p-0.5" role="radiogroup" aria-label={m.layout3d.modes.aria}>

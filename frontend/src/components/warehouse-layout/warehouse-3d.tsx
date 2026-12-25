@@ -2,8 +2,12 @@
 
 // Warehouse Operations — 3D view tab (control-tower layout).
 //
-//   header bar (warehouse · system status · last refresh · view mode) → search & filters
-//   → 3D scene | panel for what is picked → 6 KPI cards → tasks → bottom summary
+//   one line beside the tabs (warehouse · system status · last refresh) → the 3D stage,
+//   which fills the rest of the screen → below it: 6 KPI cards, zones, setup, tasks
+//
+// Everything else floats over the stage (search & filters, camera, display, minimap,
+// legend, and the panel for the picked rack / location or the editor), so nothing
+// ever changes the size of the canvas.
 //
 // Read-only, except the layout editor (use-w3d-editor.ts, admins and warehouse
 // managers). Every figure comes from real data through existing APIs:
@@ -17,11 +21,12 @@
 //     use the same whMetrics() as the page's KPI strip and the Racks & slots tab
 //
 // Split: w3d-editor.tsx (editor UI), w3d-panels.tsx (UI around the scene), w3d-overlays.tsx (UI on the scene),
-// use-w3d-data.ts (data), scene-geometry.ts (pure layout), scene-3d.tsx (WebGL).
+// w3d-float.tsx (floating panel), use-w3d-data.ts (data), scene-geometry.ts (pure layout), scene-3d.tsx (WebGL).
 
 import { Component, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ComponentProps, type ReactNode, type RefObject } from 'react';
 import dynamic from 'next/dynamic';
-import { Box, AlertTriangle, Loader2, Info, PencilRuler, Eye, Plus } from 'lucide-react';
+import { createPortal } from 'react-dom';
+import { Box, AlertTriangle, Loader2, Info, PencilRuler, Eye, Plus, Ruler } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { DiscardChangesDialog } from '@/components/ui/discard-changes-dialog';
 import { toast } from 'sonner';
@@ -41,7 +46,7 @@ import { AddRackDialog, AutoLayoutDialog, DeleteRackDialog, EditorBar, EditorPan
 import { useLayoutPlan, useStockAge, useSlotDetail, useStockHistory, useRelatedStock, useReservedStock, type LayoutPlan, type ReservedSlot } from './use-w3d-data';
 import {
   ALL, NO_FILTERS, PopupContainer, type Filters, type DetailTab,
-  FilterBar, LocationDetails, BottomSummary, WarehouseOverview, summarizeSlot,
+  FilterBar, LocationDetails, WarehouseOverview, summarizeSlot,
 } from './w3d-panels';
 import { TowerHeader, TowerKpis } from './w3d-tower';
 import { RackPanel } from './w3d-rack-panel';
@@ -51,7 +56,17 @@ import { pickRoute } from './pick-route';
 import { useTowerData } from './use-tower-data';
 import { SetupHealthCard } from './setup-health-card';
 import { setupHealth } from './setup-health';
-import { CameraPresets, ViewControls, Minimap, Legend } from './w3d-overlays';
+import { CameraPresets, DisplayMenu, ViewControls, Minimap, Legend } from './w3d-overlays';
+import { COMPACT_BELOW, SHEET_BELOW, SHEET_MAX, FloatingPanel, panelWidth } from './w3d-float';
+import { shortcutKey } from './layout-edit';
+
+/**
+ * The stage takes the screen below the tab line; a strip of the figures under it
+ * stays in sight, so it is clear there is more (the wheel zooms while over the stage).
+ */
+const STAGE_H = 'h-[max(26rem,calc(100dvh-13.5rem))] lg:h-[max(32rem,calc(100dvh-10rem))]';
+/** Height of a short bottom sheet (px), for the camera. */
+const SHEET_SHORT = 220;
 
 const WarehouseScene3D = dynamic(() => import('./scene-3d'), {
   ssr: false,
@@ -132,7 +147,7 @@ function withReserved(wh: WarehouseData | null, bySlot: Map<string, ReservedSlot
 
 // ─── Main ──────────────────────────────────────────────────────────────────────
 
-export function Warehouse3D({ warehouses, wh: whTree, onSelectWarehouse, loading, onReload, onViewStock, previewPlan, onExitPreview, dirtyRef }: {
+export function Warehouse3D({ warehouses, wh: whTree, onSelectWarehouse, loading, onReload, onViewStock, previewPlan, onExitPreview, dirtyRef, headEl }: {
   warehouses: WarehouseData[];
   wh: WarehouseData | null;
   onSelectWarehouse: (id: string) => void;
@@ -144,6 +159,8 @@ export function Warehouse3D({ warehouses, wh: whTree, onSelectWarehouse, loading
   onExitPreview?: () => void;
   /** Set while there are unsaved layout changes, so the page can ask before leaving this tab. */
   dirtyRef?: RefObject<boolean>;
+  /** Place beside the page's tabs for the warehouse line, so it takes no row of its own. */
+  headEl?: HTMLElement | null;
 }) {
   const { m, t } = useT();
   const V = m.layout3d.view, W = m.layout3d.w3d;
@@ -170,7 +187,10 @@ export function Warehouse3D({ warehouses, wh: whTree, onSelectWarehouse, loading
   const [miniOpen, setMiniOpen] = useState(false);
   const [gl, setGl] = useState<boolean | null>(null);
   const [fullscreen, setFullscreen] = useState(false);
-  const [hideBoxes, setHideBoxes] = useState(false);
+  const [showGoods, setShowGoods] = useState(true);
+  const [showLabels, setShowLabels] = useState(true);
+  // Short or full panel; until the user chooses, the room on the stage decides.
+  const [compactPick, setCompactPick] = useState<boolean | null>(null);
   const [taskTab, setTaskTab] = useState<TaskTab>('now');
   // PR8 Phase 4: the task whose lines are shown (its slots still to pick light up in 3D).
   const [pickTaskId, setPickTaskId] = useState<string | null>(null);
@@ -182,11 +202,9 @@ export function Warehouse3D({ warehouses, wh: whTree, onSelectWarehouse, loading
   const [resetting, setResetting] = useState(false);
   const api = useRef<SceneApi | null>(null);
   const stageRef = useRef<HTMLDivElement | null>(null);
-  const [stageW, setStageW] = useState(0);
+  const [stage, setStage] = useState({ w: 0, h: 0 });
+  const stageW = stage.w;
   const [barH, setBarH] = useState(0);
-  // Wide stage: the filter bar floats over the top of the 3D scene (one-screen layout).
-  const barInScene = stageW > 760;
-
 
   useEffect(() => { setGl(webglAvailable()); }, []);
   useEffect(() => {
@@ -237,7 +255,7 @@ export function Warehouse3D({ warehouses, wh: whTree, onSelectWarehouse, loading
     const onKey = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement | null;
       if (el?.closest('input, select, textarea, [contenteditable=true], [role=dialog]')) return;
-      const x = edRef.current, k = e.key.toLowerCase();
+      const x = edRef.current, k = shortcutKey(e);
       const act = (f: () => void) => { e.preventDefault(); f(); };
       if (e.ctrlKey || e.metaKey) {
         if (k === 'z') act(e.shiftKey ? x.redo : x.undo);
@@ -299,7 +317,7 @@ export function Warehouse3D({ warehouses, wh: whTree, onSelectWarehouse, loading
   } : null), [route, W.tasks.startShip, W.tasks.startEntrance]);
   const pickSet = useMemo(() => (pickSlots.length ? new Set(pickSlots.map((p) => p.slotId)) : null), [pickSlots]);
 
-  // Track the stage width whenever the stage mounts (it appears once loading is over and there are racks).
+  // Track the stage size whenever the stage mounts (it appears once loading is over and there are racks).
   const stageObs = useRef<ResizeObserver | null>(null);
   const [stageEl, setStageEl] = useState<HTMLDivElement | null>(null);
   const stageCallbackRef = useCallback((el: HTMLDivElement | null) => {
@@ -308,9 +326,10 @@ export function Warehouse3D({ warehouses, wh: whTree, onSelectWarehouse, loading
     stageObs.current?.disconnect();
     stageObs.current = null;
     if (!el) return;
-    setStageW(el.clientWidth);
+    const read = () => setStage((c) => (c.w === el.clientWidth && c.h === el.clientHeight ? c : { w: el.clientWidth, h: el.clientHeight }));
+    read();
     if (typeof ResizeObserver !== 'undefined') {
-      stageObs.current = new ResizeObserver(() => setStageW(el.clientWidth));
+      stageObs.current = new ResizeObserver(read);
       stageObs.current.observe(el);
     }
   }, []);
@@ -392,15 +411,9 @@ export function Warehouse3D({ warehouses, wh: whTree, onSelectWarehouse, loading
   }, [slotIndex, slotOn]);
 
   // A slot outside the filter (or deleted by a refresh) is no longer selectable.
-  // One rack in focus: clear it, so the rack panel shows (PR8 Phase 2).
-  // A zone in focus: move the selection to the first slot with stock inside it
-  // (none → clear), so the details panel follows the focus.
   useEffect(() => {
-    if (!selectedSlotId || isOn(selectedSlotId)) return;
-    const zoneFocus = filters.rackId === ALL && filters.zone !== ALL;
-    const next = zoneFocus && slotOn ? scene.slots.find((s, i) => slotOn[i] && isOccupied(s.slot)) : undefined;
-    setSelectedSlotId(next ? next.slot.id : null);
-  }, [selectedSlotId, isOn, filters.rackId, filters.zone, slotOn, scene]);
+    if (selectedSlotId && !isOn(selectedSlotId)) setSelectedSlotId(null);
+  }, [selectedSlotId, isOn]);
 
   // ── Selected slot data ──
   const stamp = selected ? `${slotItems(selected.slot)}|${selected.slot.updatedAt ?? ''}` : '';
@@ -420,6 +433,7 @@ export function Warehouse3D({ warehouses, wh: whTree, onSelectWarehouse, loading
   const openRack = useCallback((id: string) => {
     selectRack(id);
     setSelectedSlotId(null);
+    setTimeout(() => api.current?.focusRack(id), 80);
   }, [selectRack]);
   const focusedRack = filters.rackId !== ALL ? allRacks.find((r) => r.id === filters.rackId) ?? null : null;
   // Setup health: racks whose master data looks wrong get a red outline; a code in the card zooms to its rack.
@@ -429,11 +443,13 @@ export function Warehouse3D({ warehouses, wh: whTree, onSelectWarehouse, loading
     openRack(id);
     stageRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }, [openRack]);
-  // Clicking a slot in the scene selects it and focuses its rack: the other racks fade out.
+  // Clicking a slot in the scene selects it, glides to it and focuses its rack: the other racks fade out.
   const selectSlot = useCallback((slotId: string) => {
     setSelectedSlotId(slotId);
     const hit = slotIndex.get(slotId);
     if (hit && filters.rackId !== hit.rack.id) selectRack(hit.rack.id);
+    setPreset(null);
+    setTimeout(() => api.current?.flyTo(slotId), 80);
   }, [slotIndex, filters.rackId, selectRack]);
   // Zone name on the floor: focus every rack in the zone (same as picking it in the Zone filter).
   const selectZone = useCallback((zone: string) => {
@@ -471,12 +487,31 @@ export function Warehouse3D({ warehouses, wh: whTree, onSelectWarehouse, loading
   // ⟲ in the scene: back to the start view and out of any rack / zone focus (other filters stay).
   const resetView = () => {
     setPickTaskId(null);
+    setSelectedSlotId(null);
     setFilters((f) => ({ ...f, zone: ALL, rackId: ALL }));
     setPreset('iso');
     // After the focus change has re-framed the camera, so the start view wins.
     setTimeout(() => api.current?.reset(), 80);
   };
-  const resetAll = () => { setPickTaskId(null); setFilters(NO_FILTERS); setPreset('iso'); api.current?.reset(); };
+  const resetAll = () => { setPickTaskId(null); setSelectedSlotId(null); setFilters(NO_FILTERS); setPreset('iso'); setTimeout(() => api.current?.reset(), 80); };
+  // Closing the details panel: back to the whole warehouse (or to the pick task on show).
+  const closePanel = () => {
+    if (!pickTaskId) { resetView(); return; }
+    setSelectedSlotId(null);
+    setFilters((f) => ({ ...f, rackId: ALL }));
+  };
+  const closeRef = useRef(closePanel);
+  closeRef.current = closePanel;
+  const detailsOpen = !ed.on && (!!selected || !!focusedRack);
+  useEffect(() => {
+    if (!detailsOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || (e.target as HTMLElement | null)?.closest('input, select, textarea, [role=dialog], [role=listbox]')) return;
+      closeRef.current();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [detailsOpen]);
   const E = W.editor;
   const planPending = plan?.layout?.status === 'PENDING';
   const startEdit = () => {
@@ -485,6 +520,7 @@ export function Warehouse3D({ warehouses, wh: whTree, onSelectWarehouse, loading
     setPickTaskId(null);
     setFilters(NO_FILTERS);
     setSelectedSlotId(null);
+    setCompactPick(null);
     ed.start();
     setPreset('top');
     setTimeout(() => api.current?.preset('top'), 80);
@@ -529,46 +565,52 @@ export function Warehouse3D({ warehouses, wh: whTree, onSelectWarehouse, loading
 
   if (loading || (wh && objects === null)) {
     return (
-      <div className="space-y-3">
-        <Skeleton className="h-14 w-full rounded-2xl" />
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
-          {[...Array(6)].map((_, i) => <Skeleton key={i} className="h-16 rounded-2xl" />)}
-        </div>
-        <Skeleton className="h-12 w-full rounded-xl" />
-        <div className="grid grid-cols-1 gap-3 xl:grid-cols-[minmax(0,1fr)_22rem]">
-          <Skeleton className="h-[600px] rounded-2xl" />
-          <Skeleton className="h-96 rounded-2xl" />
-        </div>
-      </div>
+      <Skeleton className={`w-full rounded-2xl ${STAGE_H}`} />
     );
   }
 
   if (!wh) return null;
 
-  const header = (
-    <>
-      <TowerHeader wh={wh} system={tower.system} updatedAt={tower.updatedAt} refreshing={tower.refreshing} failed={tower.failed || reserved.stale}
-        onRefresh={refreshAll} mode={envMode} onMode={setEnvMode} />
-    </>
-  );
+  const header = headEl ? createPortal(
+    <TowerHeader wh={wh} system={tower.system} updatedAt={tower.updatedAt} refreshing={tower.refreshing} failed={tower.failed || reserved.stale} onRefresh={refreshAll} />,
+    headEl,
+  ) : null;
   // Under the stage: the 3D view is what this tab is for.
   const figures = (
     <>
       <TowerKpis metrics={metrics} stock={tower.stock} tasks={tower.tasks} />
+      {!ed.on && allRacks.length > 0 && <WarehouseOverview racks={allRacks} onZone={zoneFromCard} />}
       <SetupHealthCard wh={wh} placement={savedScene.placement} onRack={focusRackFromCard} />
     </>
   );
+  function zoneFromCard(zone: string) {
+    setSelectedSlotId(null);
+    selectZone(zone);
+    stageRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
   const addDialog = <AddRackDialog open={dialog === 'add'} wh={wh} zones={zones.filter((z) => z !== NO_ZONE)} onClose={() => setDialog(null)} onAdded={onReload} />;
 
   const filterBar = (
     <FilterBar warehouses={warehouses} wh={wh} onWarehouse={onSelectWarehouse}
       slots={slotIndex} zones={zones} zoneRacks={zoneRacks}
       filters={filters} onFilters={setFilters} onPickSlot={goToSlot} onReset={resetAll}
-      racks={allRacks} onPickRack={searchRack} />
+      racks={allRacks} onPickRack={searchRack} narrow={stageW < 800} />
   );
-  // Overlays at the top of the stage start below the floating bar; the camera keeps that band free too.
-  const overlayTop = ed.on || barInScene ? barH + 20 : 12;
+  // Overlays start below the bar at the top; the camera keeps that band free too.
+  const overlayTop = barH + 20;
   const topInset = overlayTop + 44; // the camera preset buttons always float at the top
+  // The floating panel: beside the scene's right edge, or a bottom sheet on phones.
+  const panelOpen = ed.on || detailsOpen;
+  const sheet = stageW > 0 && stageW < SHEET_BELOW;
+  const compact = compactPick ?? stageW < COMPACT_BELOW;
+  const toggleCompact = () => setCompactPick(!compact);
+  const panelW = panelWidth(stageW);
+  const right = panelOpen && !sheet ? panelW + 24 : 12; // other overlays move out of its way, the canvas does not
+  const panelInset = {
+    right: right > 12 ? right : 0,
+    bottom: panelOpen && sheet ? (compact ? SHEET_SHORT : stage.h * SHEET_MAX) : 0,
+  };
+  const showMinimap = !sheet && !(panelOpen && stageW < COMPACT_BELOW);
 
   if (!scene.racks.length) {
     return (
@@ -604,11 +646,8 @@ export function Warehouse3D({ warehouses, wh: whTree, onSelectWarehouse, loading
         </div>
       )}
 
-      {!barInScene && !ed.on && filterBar}
-
-      <div className="grid grid-cols-1 items-start gap-3 xl:grid-cols-[minmax(0,1fr)_22rem]">
-        <div ref={stageCallbackRef}
-          className="relative h-[460px] overflow-hidden rounded-2xl border border-border bg-muted shadow-sm sm:h-[600px] xl:h-[max(560px,calc(100vh-270px))] [&:fullscreen]:h-screen [&:fullscreen]:rounded-none">
+      <div ref={stageCallbackRef}
+        className={`relative overflow-hidden rounded-2xl border border-border bg-muted shadow-sm [&:fullscreen]:h-screen [&:fullscreen]:rounded-none ${STAGE_H}`}>
           {gl === false ? <NoWebGL /> : gl === null ? null : (
             <SceneBoundary>
               <WarehouseScene3D
@@ -619,9 +658,11 @@ export function Warehouse3D({ warehouses, wh: whTree, onSelectWarehouse, loading
                 colorMode={colorMode}
                 envMode={envMode}
                 roof={roof}
-                hideBoxes={colorMode === 'status' && hideBoxes}
+                showLabels={showLabels}
+                hideBoxes={colorMode === 'status' && !showGoods}
                 flagged={flagged}
                 topInset={topInset}
+                panelInset={panelInset}
                 selectedSlotId={selectedSlotId}
                 focusRackId={!pickSet && filters.rackId !== ALL ? filters.rackId : null}
                 pickSlots={pickSlots}
@@ -635,38 +676,29 @@ export function Warehouse3D({ warehouses, wh: whTree, onSelectWarehouse, loading
                 onUserCamera={() => setPreset(null)}
                 tooltip={selected ? <SlotTag slot={selected.slot} /> : null}
               />
-              {ed.on && <EditorBar ed={ed} barRef={barRef} onSave={() => setDialog('save')} onExit={exitEdit} />}
-              {barInScene && !ed.on && (
-                <div ref={barRef} className="absolute inset-x-3 top-3 z-50 rounded-2xl bg-card/70 p-1.5 shadow-md ring-1 ring-border backdrop-blur-sm">
-                  <PopupContainer.Provider value={fullscreen ? stageEl : null}>{filterBar}</PopupContainer.Provider>
-                </div>
-              )}
-              <CameraPresets active={preset} onPick={pickPreset} top={overlayTop}>
+              <CameraPresets active={preset} onPick={pickPreset} top={overlayTop} right={right + 88}>
+                {/* Shaped floors have no roof frame yet (D6); without a size there is no building at all */}
+                <DisplayMenu mode={envMode} onMode={setEnvMode} roof={roof}
+                  onRoof={envMode === 'full' && !ed.on && scene.floor.real && !scene.floor.outline ? setRoof : null}
+                  labels={showLabels} onLabels={setShowLabels} goods={colorMode !== 'status' || showGoods} onGoods={colorMode === 'status' ? setShowGoods : null} />
                 {canEdit && !ed.on && (
-                  <button type="button" onClick={startEdit} disabled={planPending} title={planPending ? E.pendingTitle : E.startTitle}
+                  <button type="button" onClick={startEdit} disabled={planPending} title={planPending ? E.pendingTitle : E.startTitle} aria-label={E.start}
                     className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-lg bg-card/95 px-2.5 text-sm font-medium text-foreground-secondary shadow-md ring-1 ring-border hover:bg-card disabled:text-muted-foreground sm:px-3">
-                    <PencilRuler className="h-4 w-4" /> {E.start}
+                    <PencilRuler className="h-4 w-4" /> <span className="hidden sm:inline">{E.start}</span>
                   </button>
-                )}
-                {/* Shaped floors have no roof frame yet (D6), so no roof switch either */}
-                {envMode === 'full' && !ed.on && !scene.floor.outline && (
-                  <label className="flex items-center gap-2 rounded-lg bg-card/95 px-3 py-1.5 text-xs text-foreground-secondary shadow-md ring-1 ring-border">
-                    <input type="checkbox" checked={roof} onChange={(e) => setRoof(e.target.checked)} className="h-3.5 w-3.5 accent-primary" />
-                    {W.viewMode.roof}
-                  </label>
                 )}
               </CameraPresets>
               <ViewControls api={api} onReset={resetView} hasSlot={!!selected}
                 onFocusRack={ed.on ? (ed.single ? () => goToEditRack(ed.single!.rack.id) : null)
                   : selected || focusedRack ? () => { setPreset(null); if (selected) api.current?.focusSelectedRack(); else if (focusedRack) api.current?.focusRack(focusedRack.id); } : null}
-                fullscreen={fullscreen} onFullscreen={ed.on ? null : toggleFullscreen} top={overlayTop} />
-              <LiveMinimap store={camStore} scene={scene} active={active} selected={selPos ? [selPos[0], selPos[2]] : null}
-                expanded={miniOpen} onToggle={() => setMiniOpen((v) => !v)} onPick={(x, z) => { setPreset(null); api.current?.focus(x, z); }} />
-              {!ed.on && <Legend mode={colorMode} onMode={setColorMode} counts={counts} ageState={age.state} onRetryAge={age.reload}
+                fullscreen={fullscreen} onFullscreen={ed.on ? null : toggleFullscreen} top={overlayTop} right={right} touch={sheet} />
+              {showMinimap && <LiveMinimap store={camStore} scene={scene} active={active} selected={selPos ? [selPos[0], selPos[2]] : null}
+                expanded={miniOpen} onToggle={() => setMiniOpen((v) => !v)} onPick={(x, z) => { setPreset(null); api.current?.focus(x, z); }} />}
+              {!ed.on && !(sheet && panelOpen) && <Legend mode={colorMode} onMode={setColorMode} counts={counts} ageState={age.state} onRetryAge={age.reload}
                 reservedState={reserved.state} reservedPartial={reserved.partial} onRetryReserved={() => void reserved.reload()}
-                hideBoxes={hideBoxes} onHideBoxes={setHideBoxes} />}
+                right={right} left={showMinimap ? (miniOpen ? 356 : 196) : 12} />}
               {pickTask && PICK_STAGE.has(pickTask.status) && (
-                <div style={{ top: overlayTop + 52 }} className="absolute z-30 flex left-3 right-24 w-auto sm:inset-x-0 sm:mx-auto sm:w-fit max-w-[calc(100%-1.5rem)] items-start gap-3 rounded-lg bg-card/95 px-4 py-2 text-sm text-foreground-secondary shadow-md ring-1 ring-info" role="status">
+                <div style={{ top: overlayTop + 52, right: right + 88 }} className="absolute left-3 z-30 mx-auto flex w-fit items-start gap-3 rounded-lg bg-card/95 px-4 py-2 text-sm text-foreground-secondary shadow-md ring-1 ring-info" role="status">
                   <span className="mt-1.5 h-2.5 w-2.5 flex-shrink-0 rounded-full bg-info" />
                   <span className="min-w-0">
                     <span className="block truncate">{t(W.tasks.showing, { ref: pickTask.refNumber, n: pickSlots.length })}</span>
@@ -683,52 +715,63 @@ export function Warehouse3D({ warehouses, wh: whTree, onSelectWarehouse, loading
                 </div>
               )}
               {!pickSet && filtered && inFilter === 0 && (
-                <div style={{ top: overlayTop + 52 }} className="pointer-events-none absolute z-30 left-3 right-24 w-auto sm:inset-x-0 sm:mx-auto sm:w-fit rounded-lg bg-card/95 px-4 py-2 text-sm text-foreground-secondary shadow-md ring-1 ring-border">
+                <div style={{ top: overlayTop + 52, right: right + 88 }} className="pointer-events-none absolute left-3 z-30 mx-auto w-fit rounded-lg bg-card/95 px-4 py-2 text-sm text-foreground-secondary shadow-md ring-1 ring-border">
                   {W.filters.noMatch}
                 </div>
               )}
+              {!scene.floor.real && !(sheet && panelOpen) && !pickTask && !(filtered && inFilter === 0) && (
+                <p style={{ top: overlayTop + 52, right: right + 88 }} className="absolute left-3 z-20 mx-auto flex w-fit flex-wrap items-center gap-x-2 rounded-lg bg-card/95 px-3 py-1.5 text-xs text-foreground-secondary shadow-md ring-1 ring-border">
+                  <Ruler className="h-3.5 w-3.5 flex-shrink-0 text-warning-foreground" /> {W.kpi.sizeNotSet}
+                </p>
+              )}
             </SceneBoundary>
           )}
-        </div>
 
-        <div className="xl:sticky xl:top-4">
-          {ed.on ? (
-            <EditorPanel ed={ed} canAutoLayout={madeBy3d} onGo={goToEditRack} onAdd={() => setDialog('add')}
-              onDelete={(p) => setToDelete(p.rack)} onAutoLayout={() => setDialog('auto')} />
-          ) : !selected && !focusedRack ? (
-            <WarehouseOverview racks={allRacks} onZone={selectZone} />
-          ) : !selected && focusedRack ? (
-            <RackPanel
-              rack={focusedRack}
-              onClose={() => setFilters((f) => ({ ...f, rackId: ALL }))}
-              onZoom={() => { setPreset(null); api.current?.focusRack(focusedRack.id); }}
-              onShowAll={resetView}
-              onPickSlot={goToSlot}
-            />
-          ) : (
-          <LocationDetails
-            wh={wh}
-            rack={selected?.rack ?? null}
-            slot={selected?.slot ?? null}
-            detail={slotDetail.detail}
-            detailState={slotDetail.state}
-            age={selected ? ageMap.get(selected.slot.id) ?? null : null}
-            ageState={age.state}
-            tab={tab}
-            onTab={setTab}
-            history={history}
-            related={related}
-            slotCode={(id) => slotIndex.get(id)?.slot.code ?? null}
-            onRetry={slotDetail.reload}
-            onClose={() => setSelectedSlotId(null)}
-            onFocusSlot={() => selected && goToSlot(selected.slot.id)}
-            onFocusRack={() => { setPreset(null); api.current?.focusSelectedRack(); }}
-            onViewStock={onViewStock}
-            onGoSlot={goToSlot}
-            onOpenRack={selected ? () => openRack(selected.rack.id) : undefined}
-          />
-          )}
-        </div>
+        {ed.on ? <EditorBar ed={ed} barRef={barRef} onSave={() => setDialog('save')} onExit={exitEdit} /> : (
+          <div ref={barRef} className="absolute inset-x-3 top-3 z-50 rounded-2xl bg-card/70 p-1.5 shadow-md ring-1 ring-border backdrop-blur-sm">
+            <PopupContainer.Provider value={fullscreen ? stageEl : null}>{filterBar}</PopupContainer.Provider>
+          </div>
+        )}
+
+        {panelOpen && (
+          <FloatingPanel sheet={sheet} top={overlayTop} width={panelW}
+            label={ed.on ? E.title : selected ? W.details.title : W.rackPanel.title}>
+            {ed.on ? (
+              <EditorPanel ed={ed} compact={compact} onCompact={toggleCompact} canAutoLayout={madeBy3d} onGo={goToEditRack} onAdd={() => setDialog('add')}
+                onDelete={(p) => setToDelete(p.rack)} onAutoLayout={() => setDialog('auto')} />
+            ) : selected ? (
+              <LocationDetails key={selected.slot.id}
+                wh={wh}
+                rack={selected.rack}
+                slot={selected.slot}
+                compact={compact} onCompact={toggleCompact}
+                detail={slotDetail.detail}
+                detailState={slotDetail.state}
+                age={ageMap.get(selected.slot.id) ?? null}
+                ageState={age.state}
+                tab={tab}
+                onTab={setTab}
+                history={history}
+                related={related}
+                slotCode={(id) => slotIndex.get(id)?.slot.code ?? null}
+                onRetry={slotDetail.reload}
+                onClose={closePanel}
+                onViewStock={onViewStock}
+                onGoSlot={goToSlot}
+                onOpenRack={() => openRack(selected.rack.id)}
+              />
+            ) : focusedRack && (
+              <RackPanel key={focusedRack.id}
+                rack={focusedRack}
+                compact={compact} onCompact={toggleCompact}
+                onClose={closePanel}
+                onZoom={() => { setPreset(null); api.current?.focusRack(focusedRack.id); }}
+                onShowAll={resetView}
+                onPickSlot={goToSlot}
+              />
+            )}
+          </FloatingPanel>
+        )}
       </div>
 
       {addDialog}
@@ -743,14 +786,11 @@ export function Warehouse3D({ warehouses, wh: whTree, onSelectWarehouse, loading
       <TaskPanel open={tower.open} flow={tower.flow} stock={tower.stock} tab={taskTab} onTab={setTaskTab}
         selectedTaskId={pickTaskId} onSelectTask={chooseTask} locate={locate} onGoSlot={goToSlot} stopOf={stopOf} />
 
-      <BottomSummary rack={selected?.rack ?? null} slot={selected?.slot ?? null} detail={slotDetail.detail}
-        detailLoading={slotDetail.state === 'loading' && !slotDetail.detail} />
-
       <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
         <Info className="h-3.5 w-3.5" />
         <span>{fromPlan === scene.racks.length ? V.posAllPlan : fromPlan > 0 ? t(V.posSome, { n: fromPlan, total: scene.racks.length }) : V.posNone}</span>
         {filtered && <span>· {t(W.filters.inFilter, { n: inFilter, total: scene.slots.length })}</span>}
-        {envMode === 'full' && <span>· {scene.building.real ? W.viewMode.heightReal : W.viewMode.estimated}</span>}
+        {envMode === 'full' && scene.floor.real && <span>· {scene.building.real ? W.viewMode.heightReal : W.viewMode.estimated}</span>}
       </p>
     </div>
   );

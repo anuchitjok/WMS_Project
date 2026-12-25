@@ -4,7 +4,7 @@ import type { RackData, WarehouseData } from './occupancy';
 import { buildScene, keepClearHits, moveFits, poseDeg, rackToWorld, type RackPose } from './scene-geometry';
 import {
   applyEdits, changesOf, editIssues, editRack, freeSpot, movePoses, originOf, pushDraft, rackPatch, readBackup, redo,
-  restorePoses, startHistory, undo, writeBackup, type EditDraft,
+  restorePoses, shortcutKey, startHistory, undo, writeBackup, type EditDraft,
 } from './layout-edit';
 import { buildPickIndex, pickRay } from './pick';
 
@@ -124,5 +124,14 @@ describe('pick', () => {
     const through = pickRay(index, [s.pos[0], s.pos[1], -5], [0, 0, 1], (id) => id === 'R1');
     expect(scene.slots[through!.slot!].rack.id).toBe('R2');
     expect(pickRay(index, [0, 50, 0], [0, 1, 0])).toBeNull();
+  });
+});
+
+describe('shortcut keys', () => {
+  it('reads letters by place on a Thai keyboard and by letter on a Latin one', () => {
+    expect(shortcutKey({ key: 'พ', code: 'KeyR' })).toBe('r');
+    expect(shortcutKey({ key: 'ผ', code: 'KeyZ' })).toBe('z');
+    expect(shortcutKey({ key: 'Z', code: 'KeyY' })).toBe('z'); // German layout
+    expect(shortcutKey({ key: 'ArrowLeft', code: 'ArrowLeft' })).toBe('arrowleft');
   });
 });

@@ -237,3 +237,13 @@ export function restorePoses(d: EditDraft, b: PositionBackup, [ox, oz]: [number,
   }
   return { ...d, poses };
 }
+
+/**
+ * The key a shortcut means, whatever the keyboard language: with a Thai layout the
+ * R key types "พ", so a key that is not a Latin letter is read by its place on the board.
+ */
+export function shortcutKey(e: { key: string; code: string }) {
+  const k = e.key.toLowerCase();
+  const at = /^Key([A-Z])$/.exec(e.code);
+  return at && !/^[a-z]$/.test(k) ? at[1].toLowerCase() : k;
+}
