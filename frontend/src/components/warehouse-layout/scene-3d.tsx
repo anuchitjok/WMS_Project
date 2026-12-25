@@ -27,7 +27,7 @@
 //   • pointer hits are worked out per rack, then per slot (pick.ts) — no mesh is raycast;
 //   • the canvas renders on demand.
 
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentRef, type ReactNode, type RefObject } from 'react';
+import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentRef, type ReactNode, type RefObject } from 'react';
 import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
 import { ContactShadows, Line, OrbitControls } from '@react-three/drei';
 import * as THREE from 'three';
@@ -271,6 +271,19 @@ function mainAisles(scene: Scene3D): { yellow: BoxItem[]; white: BoxItem[] } {
   return { yellow, white };
 }
 
+
+/**
+ * Soft shade under the racks. ContactShadows makes new render targets (and never frees
+ * the old ones) whenever its `scale` array is a new one, and draws the whole scene again
+ * on every render: so the array is kept and this renders only when the scene changes.
+ */
+const FloorShadow = memo(function FloorShadow({ scene }: { scene: Scene3D }) {
+  const { cx, cz, w, d } = scene.floor;
+  const scale = useMemo((): [number, number] => [w, d], [w, d]);
+  return (
+    <ContactShadows position={[cx, 0.003, cz]} scale={scale} opacity={0.3} blur={2.2} far={5} resolution={1024} frames={1} color="#1f2937" />
+  );
+});
 
 /** Zone name painted on the floor, inside the front edge of the zone outline. */
 function ZoneFloorText({ zones, names }: { zones: Scene3D['zones']; names: Record<string, string> }) {
@@ -1126,9 +1139,7 @@ function SceneContent({ scene, active, slotOn, colors, colorMode, envMode, roof,
       <BoxInstances items={rs.floorLines} ghost={rg.floorLines} color={COLORS.line} roughness={0.7} receiveShadow />
 
       {/* Soft shadows under racks and stock (rendered once per data change) */}
-      <ContactShadows key={`${scene.slots.length}:${scene.racks.length}`}
-        position={[f.cx, 0.003, f.cz]} scale={[f.w, f.d]} width={f.w} height={f.d}
-        opacity={0.3} blur={2.2} far={5} resolution={1024} frames={1} color="#1f2937" />
+      <FloorShadow scene={scene} />
 
       {/* Racks */}
       <BoxInstances items={rs.uprights} ghost={rg.uprights} geometry={far ? UNIT_BOX : UPRIGHT} map={tex.perforation} tile={[0, 6.6]} color={COLORS.upright} metalness={0.45} roughness={0.42} castShadow receiveShadow />

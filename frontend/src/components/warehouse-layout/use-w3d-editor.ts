@@ -153,6 +153,11 @@ export function useW3dEditor({ wh, plan, setPlan, savedScene, onReload }: {
     if (backup && ed) push((d) => restorePoses(d, backup, originOf(ed.pin.floor)));
   }, [backup, ed, push]);
 
+  /** Keep the saved positions as the backup (before the auto layout replaces them). */
+  const keepBackup = useCallback(() => {
+    if (ed) writeBackup(ed.whId, ed.start, originOf(ed.pin.floor));
+  }, [ed]);
+
   const sel = useMemo(() => (ed?.sel ?? []).filter((id) => alive.has(id)), [ed?.sel, alive]);
   const single = sel.length === 1 ? scene.racks.find((p) => p.rack.id === sel[0]) ?? null : null;
   const canResize = !!single && !single.rack.rackTypeId;
@@ -234,7 +239,7 @@ export function useW3dEditor({ wh, plan, setPlan, savedScene, onReload }: {
     zoneMode, setZoneMode, mode, setMode, snap, setSnap, saving, types, backup,
     changes, issues, dirty: !!changes?.total,
     canUndo: !!ed?.hist.past.length, canRedo: !!ed?.hist.future.length, undo: undoStep, redo: redoStep,
-    move, turn, place, change, resetDraft, restore, save,
+    move, turn, place, change, resetDraft, restore, keepBackup, save,
     /** Rack Type the rack has in Warehouse Master now (before any unsaved change). */
     storedType: (id: string) => wh?.racks.find((r) => r.id === id)?.rackTypeId ?? null,
     origin: ed ? originOf(ed.pin.floor) : ([0, 0] as [number, number]),

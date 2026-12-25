@@ -95,8 +95,8 @@ export function ViewControls({ api, onReset, onFocusRack, hasSlot, fullscreen, o
         {b(W.focusSlot, () => api.current?.focusSelectedSlot(), <Crosshair className="h-4 w-4" />, !hasSlot)}
         <span className="h-px bg-border" />
         {b(W.reset, onReset, <RotateCcw className="h-4 w-4" />)}
-        <span className="h-px bg-border" />
-        {b(fullscreen ? W.exitFullscreen : W.fullscreen, () => onFullscreen?.(), fullscreen ? <Minimize className="h-4 w-4" /> : <Maximize className="h-4 w-4" />, !onFullscreen)}
+        {onFullscreen && <span className="h-px bg-border" />}
+        {onFullscreen && b(fullscreen ? W.exitFullscreen : W.fullscreen, onFullscreen, fullscreen ? <Minimize className="h-4 w-4" /> : <Maximize className="h-4 w-4" />)}
       </div>
     </div>
   );

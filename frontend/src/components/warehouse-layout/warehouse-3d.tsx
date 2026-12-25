@@ -69,11 +69,16 @@ function SceneLoading() {
 
 // ─── WebGL guard ───────────────────────────────────────────────────────────────
 
+let webgl: boolean | null = null; // asked once per page: browsers allow only a few live contexts
 function webglAvailable() {
+  if (webgl != null) return webgl;
   try {
     const c = document.createElement('canvas');
-    return !!(c.getContext('webgl2') || c.getContext('webgl'));
-  } catch { return false; }
+    const gl = c.getContext('webgl2') || c.getContext('webgl');
+    webgl = !!gl;
+    gl?.getExtension('WEBGL_lose_context')?.loseContext();
+  } catch { webgl = false; }
+  return webgl;
 }
 
 class SceneBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
@@ -500,6 +505,7 @@ export function Warehouse3D({ warehouses, wh: whTree, onSelectWarehouse, loading
     setResetting(true);
     try {
       const res = await layoutApi.resetRackPositions(wh.id, plan.layout.version);
+      ed.keepBackup();
       setPlan({ layout: res.layout, objects: res.objects });
       ed.stop();
       setDialog(null);

@@ -312,7 +312,7 @@ export function AutoLayoutDialog({ open, busy, dirty, onCancel, onConfirm }: { o
   const E = useT().m.layout3d.w3d.editor;
   return (
     <ConfirmDialog open={open} busy={busy} onCancel={onCancel} onConfirm={onConfirm} title={E.resetTitle}
-      description={<>{E.resetBody}{dirty && <strong className="mt-2 block font-medium text-warning-foreground">{E.resetUnsaved}</strong>}</>}
+      description={<>{E.resetBody} {E.confirmBackup}{dirty && <strong className="mt-2 block font-medium text-warning-foreground">{E.resetUnsaved}</strong>}</>}
       confirmLabel={E.autoLayout} cancelLabel={E.cancel} />
   );
 }
@@ -384,7 +384,7 @@ export function AddRackDialog({ open, wh, zones, onClose, onAdded }: {
   );
 }
 
-interface RackImpact { slots: number; canDelete: boolean; blockers: { kind: string; count: number; message: string }[] }
+interface RackImpact { slots: number; layoutObjects: number; canDelete: boolean; blockers: { kind: string; count: number; message: string }[] }
 
 /** Delete one rack: the API says first what still depends on it (stock, history, open moves). */
 export function DeleteRackDialog({ rack, onClose, onDeleted }: { rack: PlacedRack['rack'] | null; onClose: () => void; onDeleted: () => void | Promise<void> }) {
@@ -420,7 +420,7 @@ export function DeleteRackDialog({ rack, onClose, onDeleted }: { rack: PlacedRac
       title={t(E.deleteTitle, { code: rack?.code ?? '' })} confirmLabel={E.remove} cancelLabel={E.cancel}>
       <div className="mt-3 text-sm text-foreground-secondary">
         {!impact && !error && <p className="flex items-center gap-2"><Loader2 className="h-4 w-4 animate-spin" /> {E.deleteChecking}</p>}
-        {impact?.canDelete && <p>{t(E.deleteBody, { slots: impact.slots })}</p>}
+        {impact?.canDelete && <p>{t(E.deleteBody, { slots: impact.slots })}{impact.layoutObjects > 0 && ` ${E.deleteDrawing}`}</p>}
         {impact && !impact.canDelete && (
           <><p className="font-medium text-danger-foreground">{E.deleteBlocked}</p><ul className="mt-1 list-disc pl-5">{impact.blockers.map((b) => <li key={b.kind}>{why(b)}</li>)}</ul></>
         )}
