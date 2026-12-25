@@ -290,7 +290,8 @@ function ZoneFloorText({ zones, names }: { zones: Scene3D['zones']; names: Recor
   const items = useMemo(() => zones.map((z) => {
     const c = document.createElement('canvas');
     c.width = 1024; c.height = 256;
-    const g = c.getContext('2d');
+    // Kept in ordinary memory: a canvas on the GPU comes back blank after a graphics reset, and the floor turns black.
+    const g = c.getContext('2d', { willReadFrequently: true });
     if (g) {
       g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = 'rgba(55,66,61,.55)';
       g.font = '700 120px ui-sans-serif, system-ui, sans-serif';
@@ -434,46 +435,61 @@ const FIT = 0.9; // fraction of the screen the framed box may use
 
 /**
  * Camera position that looks along `dir` at the centre of `b` from the closest
- * distance at which every corner of the box (floor to rack tops) is on screen.
+ * distance at which every corner of the box (floor to rack tops) is on screen,
+ * clear of the overlays in `inset`.
  */
-function viewFor(b: Bounds, dir: THREE.Vector3, aspect = 1.6, top = 0) {
-  const cx = (b.minX + b.maxX) / 2, cz = (b.minZ + b.maxZ) / 2;
-  const target = new THREE.Vector3(cx, 0, cz);
+function viewFor(b: Bounds, dir: THREE.Vector3, aspect = 1.6, inset: Inset = NO_INSET) {
+  const target = new THREE.Vector3((b.minX + b.maxX) / 2, 0, (b.minZ + b.maxZ) / 2);
   const d = dir.clone().normalize();
   const cam = new THREE.PerspectiveCamera(FOV, aspect, 0.1, 5000);
   const corners: THREE.Vector3[] = [];
   for (const x of [b.minX, b.maxX]) for (const y of [0, b.maxY]) for (const z of [b.minZ, b.maxZ]) corners.push(new THREE.Vector3(x, y, z));
   const v = new THREE.Vector3();
-  // `top` (0…0.6, clip-space units) is kept free for overlays floating over the
-  // top of the stage; the box is centred in the band that is left.
-  const hiY = FIT - top, loY = -FIT, mid = (hiY + loY) / 2;
-  const look = () => {
-    cam.up.set(0, 1, 0);
-    if (Math.abs(d.y) > 0.999) cam.up.set(0, 0, -1); // straight down
-    cam.lookAt(target);
+  const place = (dist: number) => {
+    const off = slideOf(cam, target, d, dist, inset);
+    cam.position.add(off);
     cam.updateMatrixWorld();
+    return off;
   };
   const fits = (dist: number) => {
-    cam.position.copy(target).addScaledVector(d, dist);
-    look();
+    place(dist);
     return corners.every((c) => {
       v.copy(c).project(cam);
-      const y = v.y - mid;
-      return v.z < 1 && Math.abs(v.x) <= FIT && y <= hiY - mid && y >= loY - mid;
+      return v.z < 1 && v.x >= -FIT && v.x <= FIT - inset.right && v.y >= -FIT + inset.bottom && v.y <= FIT - inset.top;
     });
   };
   let lo = 2, hi = 20;
   while (!fits(hi) && hi < 4000) hi *= 2;
   for (let i = 0; i < 24; i++) { const m = (lo + hi) / 2; if (fits(m)) hi = m; else lo = m; }
-  if (!mid) return { target, pos: target.clone().addScaledVector(d, hi) };
-  // Slide camera and target together so the box centre lands at screen y = mid
-  // (mid < 0: below the centre). Looking higher by |mid|/2 of the view height does that.
-  cam.position.copy(target).addScaledVector(d, hi);
-  look();
+  return slid(target, d, hi, place(hi));
+}
+
+/** Parts of the stage covered by floating UI, in clip-space units (2 = the whole side). */
+interface Inset { top: number; right: number; bottom: number }
+const NO_INSET: Inset = { top: 0, right: 0, bottom: 0 };
+
+/**
+ * How far to move camera and look-at point together, so that the look-at point lands
+ * in the middle of the part of the stage no overlay covers. Leaves `cam` looking at `target`.
+ */
+function slideOf(cam: THREE.PerspectiveCamera, target: THREE.Vector3, d: THREE.Vector3, dist: number, inset: Inset) {
+  cam.position.copy(target).addScaledVector(d, dist);
+  cam.up.set(0, 1, 0);
+  if (Math.abs(d.y) > 0.999) cam.up.set(0, 0, -1); // straight down
+  cam.lookAt(target);
+  cam.updateMatrixWorld();
+  const h = dist * Math.tan(THREE.MathUtils.degToRad(FOV / 2)); // half the view height at the target
+  const right = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 0);
   const up = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 1);
-  const h = 2 * hi * Math.tan(THREE.MathUtils.degToRad(FOV / 2));
-  const off = up.multiplyScalar((-mid / 2) * h);
-  return { target: target.clone().add(off), pos: target.clone().addScaledVector(d, hi).add(off) };
+  return right.multiplyScalar((inset.right / 2) * h * cam.aspect).addScaledVector(up, ((inset.top - inset.bottom) / 2) * h);
+}
+
+/** Camera and look-at point after a slide. A look-at point under the floor comes up along the line of sight (same picture). */
+function slid(target: THREE.Vector3, d: THREE.Vector3, dist: number, off: THREE.Vector3) {
+  const pos = target.clone().addScaledVector(d, dist).add(off);
+  const t = target.clone().add(off);
+  if (t.y < 0 && d.y > 0.1) t.addScaledVector(d, Math.min(-t.y / d.y, dist * 0.7));
+  return { target: t, pos };
 }
 
 /** A focus frames the racks plus this much floor round them (m), so the zone and the faded neighbours stay in view. */
@@ -496,20 +512,37 @@ const PRESET_DIR: Record<CameraPreset, THREE.Vector3> = {
 
 /** Keep the look-at point over the floor (plus a small margin) and between floor and rack tops. */
 function clampTarget(v: THREE.Vector3, floor: Scene3D['floor'], maxY: number) {
-  const m = 2;
+  const m = 8; // room for a rack at the edge to sit beside the floating panel
   v.x = THREE.MathUtils.clamp(v.x, floor.cx - floor.w / 2 - m, floor.cx + floor.w / 2 + m);
   v.z = THREE.MathUtils.clamp(v.z, floor.cz - floor.d / 2 - m, floor.cz + floor.d / 2 + m);
   v.y = THREE.MathUtils.clamp(v.y, 0, Math.max(1, maxY));
   return v;
 }
 
-function CameraRig({ apiRef, homeBounds, fitBounds, fitKey, focused, topInset, floor, maxY, slotPos, selectedSlotId, rackOfSlot, rackOf, onCamera, onUserCamera }: {
+const CLEAR = 0.4; // m kept between the camera and a rack
+/** Move a camera that got inside a rack back out, away from what it looks at. */
+function outOfRacks(pos: THREE.Vector3, target: THREE.Vector3, racks: PlacedRack[]) {
+  const inside = () => racks.some((p) => {
+    if (pos.y > p.height + CLEAR) return false;
+    const dx = pos.x - p.center[0], dz = pos.z - p.center[1], c = Math.cos(p.rotY), s = Math.sin(p.rotY);
+    return Math.abs(dx * c - dz * s) < p.length / 2 + CLEAR && Math.abs(dx * s + dz * c) < p.depth / 2 + CLEAR;
+  });
+  const away = pos.clone().sub(target).setLength(0.25);
+  let moved = false;
+  for (let i = 0; i < 200 && inside(); i++) { pos.add(away); moved = true; }
+  return moved;
+}
+
+function CameraRig({ apiRef, homeBounds, fitBounds, fitKey, focused, topInset, panelInset, floor, maxY, slotPos, selectedSlotId, rackOfSlot, rackOf, racks, onCamera, onUserCamera }: {
   apiRef: RefObject<SceneApi | null>;
   homeBounds: Bounds; fitBounds: Bounds; fitKey: string;
   /** A subset of racks is in focus (filter / rack or zone label). */
   focused: boolean;
   /** Pixels at the top of the stage covered by floating overlays. */
   topInset: number;
+  /** Pixels covered by the floating panel. Only the next camera move uses it: opening or closing the panel moves nothing. */
+  panelInset?: { right: number; bottom: number };
+  racks: PlacedRack[];
   floor: Scene3D['floor']; maxY: number;
   slotPos: (slotId: string) => [number, number, number] | null;
   selectedSlotId: string | null;
@@ -528,8 +561,14 @@ function CameraRig({ apiRef, homeBounds, fitBounds, fitKey, focused, topInset, f
   const sel = useRef(selectedSlotId);
   sel.current = selectedSlotId;
   const aspect = () => (size.height > 0 ? size.width / size.height : 1.6);
-  const top = () => (size.height > 0 ? Math.min(0.6, (topInset / size.height) * 2) : 0);
-  const frame = (b: Bounds, dir: THREE.Vector3) => viewFor(b, dir, aspect(), top());
+  const cover = useRef({ top: topInset, right: 0, bottom: 0 });
+  cover.current = { top: topInset, right: panelInset?.right ?? 0, bottom: panelInset?.bottom ?? 0 };
+  const inset = (): Inset => {
+    if (!(size.height > 0)) return NO_INSET;
+    const c = cover.current;
+    return { top: Math.min(0.6, (c.top / size.height) * 2), right: Math.min(1, (c.right / size.width) * 2), bottom: Math.min(1, (c.bottom / size.height) * 2) };
+  };
+  const frame = (b: Bounds, dir: THREE.Vector3) => viewFor(b, dir, aspect(), inset());
 
   const report = () => {
     if (!onCamera || !controls) return;
@@ -563,6 +602,7 @@ function CameraRig({ apiRef, homeBounds, fitBounds, fitKey, focused, topInset, f
       const t = controls.target;
       const c = clampTarget(t.clone(), floor, maxY);
       if (!c.equals(t)) { const d = c.sub(t); t.add(d); camera.position.add(d); }
+      if (!goal.current && outOfRacks(camera.position, t, racks)) invalidate();
       report();
     };
     controls.addEventListener('start', start);
@@ -618,15 +658,21 @@ function CameraRig({ apiRef, homeBounds, fitBounds, fitKey, focused, topInset, f
       sph.radius = 10;
       sph.phi = THREE.MathUtils.clamp(sph.phi, 0.6, 1.0);
       const t = new THREE.Vector3(p[0], p[1], p[2]);
-      go(t.clone().add(new THREE.Vector3().setFromSpherical(sph)), t);
+      const d = new THREE.Vector3().setFromSpherical(sph).normalize();
+      const v = slid(t, d, sph.radius, slideOf(new THREE.PerspectiveCamera(FOV, aspect()), t, d, sph.radius, inset()));
+      go(v.pos, v.target);
     };
     apiRef.current = {
       zoom: (f) => {
         if (!controls) return;
         const { pos, target } = current();
         const dir = pos.clone().sub(target);
-        const len = THREE.MathUtils.clamp(dir.length() * f, controls.minDistance, controls.maxDistance);
-        go(target.clone().add(dir.setLength(len)), target);
+        const was = dir.length();
+        const len = THREE.MathUtils.clamp(was * f, controls.minDistance, controls.maxDistance);
+        // Zoom on the middle of the free part of the stage, not on a point under the panel.
+        const off = slideOf(new THREE.PerspectiveCamera(FOV, aspect()), target, dir.clone().normalize(), was, inset());
+        const t = target.clone().addScaledVector(off, len / was - 1);
+        go(t.clone().add(dir.setLength(len)), t);
       },
       rotate: (dAz, dPol) => {
         const { pos, target } = current();
@@ -655,7 +701,7 @@ function CameraRig({ apiRef, homeBounds, fitBounds, fitKey, focused, topInset, f
       focusRack: (rackId: string) => focusPlaced(rackOf(rackId)),
     };
     return () => { apiRef.current = null; };
-  }, [apiRef, camera, controls, homeBounds, invalidate, size, slotPos, floor, maxY, rackOfSlot, rackOf, topInset]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [apiRef, camera, controls, homeBounds, invalidate, size, slotPos, floor, maxY, rackOfSlot, rackOf]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return null;
 }
@@ -966,7 +1012,7 @@ function Picker({ scene, active, slotOn, onSlot, onRack, onHover }: {
 
 // ─── Scene ─────────────────────────────────────────────────────────────────────
 
-function SceneContent({ scene, active, slotOn, colors, colorMode, envMode, roof, hideBoxes, flagged, topInset = 0, selectedSlotId, focusRackId, pickSlots, route, arrange, onSelectSlot, onSelectRack, apiRef, onCamera, onUserCamera, onHoverSlot, labels, labelEls, zoneNames }: Scene3DProps & {
+function SceneContent({ scene, active, slotOn, colors, colorMode, envMode, roof, hideBoxes, flagged, topInset = 0, panelInset, selectedSlotId, focusRackId, pickSlots, route, arrange, onSelectSlot, onSelectRack, apiRef, onCamera, onUserCamera, onHoverSlot, labels, labelEls, zoneNames }: Scene3DProps & {
   onHoverSlot?: (i: number | null) => void;
   labels: Label3D[]; labelEls: RefObject<Map<string, HTMLElement>>; zoneNames: Record<string, string>;
 }) {
@@ -985,11 +1031,19 @@ function SceneContent({ scene, active, slotOn, colors, colorMode, envMode, roof,
   useEffect(() => () => { for (const t of Object.values(tex)) t?.dispose(); }, [tex]);
   const gl = useThree((s) => s.gl);
   useLayoutEffect(() => { gl.shadowMap.autoUpdate = false; gl.shadowMap.needsUpdate = true; }, [gl]);
+  // After a graphics reset the browser gives the canvas back; what was rendered into textures has to be made again.
+  const [resets, setResets] = useState(0);
+  useEffect(() => {
+    const el = gl.domElement;
+    const on = () => { gl.shadowMap.needsUpdate = true; setResets((n) => n + 1); };
+    el.addEventListener('webglcontextrestored', on);
+    return () => el.removeEventListener('webglcontextrestored', on);
+  }, [gl]);
   const concrete = tex.concrete;
   useMemo(() => { concrete?.repeat.set(scene.floor.w / CONCRETE_M, scene.floor.d / CONCRETE_M); }, [concrete, scene.floor.w, scene.floor.d]);
   const zLines = useMemo(() => zoneLines(scene.zones), [scene]);
   const aisles = useMemo(() => mainAisles(scene), [scene]);
-  const edge = useMemo(() => edgeBand(scene.floor), [scene]);
+  const edge = useMemo(() => (scene.floor.real ? edgeBand(scene.floor) : []), [scene]);
   const floorShape = useMemo(() => shapeGeometry(scene.floor), [scene]);
   useEffect(() => () => floorShape?.dispose(), [floorShape]);
   const flags = useMemo(() => flagOutline(scene.racks, flagged), [scene, flagged]);
@@ -1020,14 +1074,20 @@ function SceneContent({ scene, active, slotOn, colors, colorMode, envMode, roof,
     strips: geo.strips.map((it) => STATE_3D[scene.slots[it.ref ?? 0].state].color),
   }), [geo, colors, colorMode, scene]);
 
-  // Home view frames the racks and the operational areas around them.
+  // Home view frames the whole floor when its size is known (dimension lines included), otherwise the racks and areas.
   const homeBounds = useMemo(() => {
     const b = boundsOf(scene.racks);
     for (const a of scene.areas) {
       b.minX = Math.min(b.minX, a.minX); b.maxX = Math.max(b.maxX, a.maxX);
       b.minZ = Math.min(b.minZ, a.minZ); b.maxZ = Math.max(b.maxZ, a.maxZ);
     }
-    return b;
+    const f = scene.floor;
+    if (f.real) {
+      b.minX = Math.min(b.minX, f.cx - f.w / 2 - DIM_GAP); b.maxX = Math.max(b.maxX, f.cx + f.w / 2);
+      b.minZ = Math.min(b.minZ, f.cz - f.d / 2); b.maxZ = Math.max(b.maxZ, f.cz + f.d / 2 + DIM_GAP);
+      return b;
+    }
+    return { ...padded(b), maxY: b.maxY + 1 }; // a few racks on their own: keep some floor and their signs in view
   }, [scene]);
   const activeRacks = useMemo(() => (active ? scene.racks.filter((p) => active.has(p.rack.id)) : scene.racks), [scene, active]);
   const fitBounds = useMemo(() => {
@@ -1052,7 +1112,7 @@ function SceneContent({ scene, active, slotOn, colors, colorMode, envMode, roof,
   }, [slotIdx, scene, rackById]);
 
   const f = scene.floor;
-  const maxDist = Math.max(f.w, f.d) * 2.2 + 20;
+  const maxDist = Math.max(f.w, f.d) * 3 + 20;
   const showFloor = envMode !== 'rack';
   const buildingH = scene.building.height;
   const bg = envMode === 'rack' ? '#f5f7f8' : '#e9edf0';
@@ -1081,7 +1141,7 @@ function SceneContent({ scene, active, slotOn, colors, colorMode, envMode, roof,
       <color attach="background" args={[bg]} />
       {/* Light fog: far parts of a big floor fade into the background. */}
       <fog attach="fog" args={[bg, span * 1.6 + 20, span * 4 + 60]} />
-      <Reflections />
+      <Reflections key={`env:${resets}`} />
       <hemisphereLight args={['#ffffff', '#c7ccd1', 0.6]} />
       <SunLight floor={f} maxY={scene.bounds.maxY} />
       {/* Soft fill from the camera side so rack faces in the sun's shade stay readable */}
@@ -1100,7 +1160,7 @@ function SceneContent({ scene, active, slotOn, colors, colorMode, envMode, roof,
               <meshStandardMaterial map={concrete} color={concrete ? '#ffffff' : COLORS.floor} roughness={0.55} metalness={0.05} />
             </mesh>
           )}
-          {/* Floor edge = the real warehouse boundary when it is measured */}
+          {/* Floor edge = the real warehouse boundary; not drawn until the size is recorded */}
           <BoxInstances items={edge} color="#46504c" roughness={0.9} receiveShadow />
           <Dimensions floor={f} />
 
@@ -1119,7 +1179,8 @@ function SceneContent({ scene, active, slotOn, colors, colorMode, envMode, roof,
           {/* Yellow aisle markings (floor paint stays solid, even outside a focus) */}
           <BoxInstances items={rs.aisleLines} color={COLORS.line} roughness={0.7} receiveShadow />
 
-          {envMode === 'full' && <Building floor={f} height={buildingH} roof={roof} cladding={tex.cladding} />}
+          {/* No walls round a floor whose size is unknown: they would claim a scale */}
+          {envMode === 'full' && f.real && <Building floor={f} height={buildingH} roof={roof} cladding={tex.cladding} />}
         </>
       ) : (
         <>
@@ -1139,7 +1200,7 @@ function SceneContent({ scene, active, slotOn, colors, colorMode, envMode, roof,
       <BoxInstances items={rs.floorLines} ghost={rg.floorLines} color={COLORS.line} roughness={0.7} receiveShadow />
 
       {/* Soft shadows under racks and stock (rendered once per data change) */}
-      <FloorShadow scene={scene} />
+      <FloorShadow key={`floor:${resets}`} scene={scene} />
 
       {/* Racks */}
       <BoxInstances items={rs.uprights} ghost={rg.uprights} geometry={far ? UNIT_BOX : UPRIGHT} map={tex.perforation} tile={[0, 6.6]} color={COLORS.upright} metalness={0.45} roughness={0.42} castShadow receiveShadow />
@@ -1177,11 +1238,11 @@ function SceneContent({ scene, active, slotOn, colors, colorMode, envMode, roof,
       {focusRack && <RackHighlight p={focusRack} />}
 
       {/* Arranging (F6): left drag on the floor pans instead of turning the view */}
-      <OrbitControls makeDefault enableDamping dampingFactor={0.12} screenSpacePanning={false}
+      <OrbitControls makeDefault enableDamping dampingFactor={0.12} screenSpacePanning={false} rotateSpeed={0.6} zoomSpeed={0.8} zoomToCursor
         maxPolarAngle={MAX_POLAR} minDistance={2} maxDistance={maxDist}
         mouseButtons={arrange ? ARRANGE_MOUSE : ORBIT_MOUSE} touches={arrange ? ARRANGE_TOUCH : ORBIT_TOUCH} />
       <CameraRig apiRef={apiRef} homeBounds={homeBounds} fitBounds={fitBounds} fitKey={fitKey}
-        focused={!!active && activeRacks.length > 0 && activeRacks.length < scene.racks.length} topInset={topInset}
+        focused={!!active && activeRacks.length > 0 && activeRacks.length < scene.racks.length} topInset={topInset} panelInset={panelInset} racks={scene.racks}
         floor={f} maxY={scene.bounds.maxY} slotPos={slotPos} selectedSlotId={selectedSlotId} rackOfSlot={rackOfSlot} rackOf={rackOf}
         onCamera={onCamera} onUserCamera={onUserCamera} />
     </>
@@ -1220,6 +1281,10 @@ export interface Scene3DProps {
   flagged?: Set<string>;
   /** Pixels at the top of the stage covered by floating overlays (filter bar, presets). */
   topInset?: number;
+  /** Pixels covered by the floating details panel; the camera frames what is left. */
+  panelInset?: { right: number; bottom: number };
+  /** Rack signs and zone names. */
+  showLabels?: boolean;
   selectedSlotId: string | null;
   /** Rack in focus (one rack picked): drawn with a cyan-blue outline. */
   focusRackId?: string | null;
@@ -1242,7 +1307,7 @@ export interface Scene3DProps {
 }
 
 export default function WarehouseScene3D(props: Scene3DProps) {
-  const { scene, active, envMode, selectedSlotId, pickSlots, route, onSelectRack, onSelectZone, tooltip } = props;
+  const { scene, active, envMode, selectedSlotId, pickSlots, route, onSelectRack, onSelectZone, tooltip, showLabels = true } = props;
   const { m, t, fmt } = useT();
   const L = m.layout3d.view, A = m.layout3d.w3d.area;
   const labelEls = useRef(new Map<string, HTMLElement>());
@@ -1274,8 +1339,8 @@ export default function WarehouseScene3D(props: Scene3DProps) {
     if (dims) for (const d of dims) out.push({ key: d.key, pos: d.pos });
     // Zone names: small tags just outside the zone outline, never over a rack, only when
     // zoomed out (rack signs take over when zoomed in).
-    for (const z of scene.zones) out.push({ key: `z:${z.zone}`, pos: [z.minX, 0, z.minZ], lod: 'far', around: z });
-    for (const p of scene.racks) {
+    if (showLabels) for (const z of scene.zones) out.push({ key: `z:${z.zone}`, pos: [z.minX, 0, z.minZ], lod: 'far', around: z });
+    if (showLabels) for (const p of scene.racks) {
       const sg = signSpot(p);
       const [x, z] = rackToWorld(p, sg.lx, 0);
       out.push({ key: `r:${p.rack.id}`, pos: [x, sg.y, z], lod: 'near', keep: !!active && active.has(p.rack.id) });
@@ -1285,7 +1350,7 @@ export default function WarehouseScene3D(props: Scene3DProps) {
     for (const { s } of pickTags) out.push({ key: `pk:${s.slot.id}`, pos: [s.pos[0], s.pos[1] + s.size[1] * 0.5, s.pos[2]], keep: true });
     if (route) out.push({ key: 'pk-start', pos: [route.start[0], 0.1, route.start[1]], keep: true });
     return out;
-  }, [scene, selected, hovered, pickTags, route, showFloor, active, dims?.map((d) => d.key + d.pos.join()).join()]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [scene, selected, hovered, pickTags, route, showFloor, showLabels, active, dims?.map((d) => d.key + d.pos.join()).join()]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const reg = (key: string) => (el: HTMLElement | null) => {
     if (el) labelEls.current.set(key, el); else labelEls.current.delete(key);
@@ -1300,7 +1365,7 @@ export default function WarehouseScene3D(props: Scene3DProps) {
       </Canvas>
 
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        {scene.zones.map((z) => {
+        {showLabels && scene.zones.map((z) => {
           const on = zoneOn(z.zone);
           const name = z.zone === NO_ZONE ? L.noZone : t(L.zoneN, { zone: z.zone });
           return (
@@ -1327,12 +1392,12 @@ export default function WarehouseScene3D(props: Scene3DProps) {
           </span>
         ))}
         {/* Overhead rack signs: the 3D board carries the code as readable DOM text. */}
-        {scene.racks.map((p) => {
+        {showLabels && scene.racks.map((p) => {
           const on = !active || active.has(p.rack.id);
           return (
             <button key={p.rack.id} ref={reg(`r:${p.rack.id}`)} type="button" onClick={() => onSelectRack(p.rack.id)}
               title={t(p.rack.zone ? L.rackSignTitleZone : L.rackSignTitle, { rack: p.rack.code, zone: p.rack.zone ?? '' })}
-              className={`${place} pointer-events-auto whitespace-nowrap rounded-[4px] border-2 px-2.5 py-0.5 text-sm font-bold tracking-wider shadow-sm ${
+              className={`${place} pointer-events-auto whitespace-nowrap rounded border px-1.5 py-0.5 text-xs font-semibold leading-none shadow-sm ${
                 on ? 'border-card bg-info text-white hover:bg-info/90' : 'border-border bg-card/60 text-muted-foreground opacity-70 hover:opacity-100'
               }`}>
               {p.rack.code}

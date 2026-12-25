@@ -1,24 +1,28 @@
 'use client';
 
-// PR8 Phase 2 — right panel when one rack is in focus (no slot picked).
+// PR8 Phase 2 — floating panel when one rack is in focus (no slot picked).
 //
 // Everything here comes from the warehouse tree the page already has (no new API):
 // rack master fields, its slots and their stock-row counts. A missing value says
 // "not set" instead of showing a default.
 
 import { Fragment, type ReactNode } from 'react';
-import { Columns3, LayoutGrid, X } from 'lucide-react';
+import { Columns3, LayoutGrid } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { labelOf, useT } from '@/i18n';
 import { type RackData, type SlotData, isBlocked, slotItems } from './occupancy';
 import { STATE_3D, STATE_ORDER, slotState3D, type SlotState3D } from './scene-geometry';
 import { sizeOf } from './setup-health';
+import { PanelHeader } from './w3d-float';
 
 const m2 = (cm: number) => cm / 100;
 
-export function RackPanel({ rack, onClose, onZoom, onShowAll, onPickSlot }: {
+export function RackPanel({ rack, compact, onCompact, onClose, onZoom, onShowAll, onPickSlot }: {
   rack: RackData;
+  /** Short form: use and free slots only. */
+  compact: boolean;
+  onCompact: () => void;
   onClose: () => void;
   onZoom: () => void;
   onShowAll: () => void;
@@ -50,27 +54,23 @@ export function RackPanel({ rack, onClose, onZoom, onShowAll, onPickSlot }: {
   const columns = Math.max(rack.columns || 0, ...slots.map((s) => s.column), 0);
 
   return (
-    <div className="flex flex-col rounded-2xl border border-border bg-card shadow-sm">
-      <div className="flex items-center justify-between gap-2 px-4 pb-1 pt-3">
-        <h2 className="flex items-center gap-2 text-base font-semibold text-foreground">
-          <span className="h-2.5 w-2.5 rounded-sm bg-info ring-1 ring-info" aria-hidden />
-          {R.title}
-        </h2>
-        <button type="button" onClick={onClose} className="rounded-md p-1 text-muted-foreground hover:bg-muted hover:text-foreground-secondary" aria-label={R.close}>
-          <X className="h-4 w-4" />
-        </button>
-      </div>
-      <p className="truncate px-4 font-mono text-lg font-semibold text-foreground" title={rack.code}>{rack.code}</p>
-      {rack.name && rack.name !== rack.code && <p className="truncate px-4 text-xs text-muted-foreground">{rack.name}</p>}
+    <>
+      <PanelHeader title={R.title} compact={compact} onCompact={onCompact} onClose={onClose} closeLabel={R.close}>
+        <p className="truncate font-mono text-lg font-semibold text-foreground" title={rack.code}>{rack.code}</p>
+        {rack.name && rack.name !== rack.code && <p className="truncate text-xs text-muted-foreground">{rack.name}</p>}
+      </PanelHeader>
 
-      <dl className="mt-2 space-y-1.5 border-t border-border px-4 py-3">
+      <div className="min-h-0 flex-1 overflow-y-auto border-t border-border">
+      <dl className="space-y-1.5 px-4 py-3">
         <Row k={D.zone} v={rack.zone || '—'} />
+        {!compact && <>
         <Row k={R.type} v={labelOf(m.layout3d.rackType, rack.rackType)} />
         <Row k={R.size} v={sizeText ?? <span className="font-normal text-muted-foreground">{R.sizeNotSet}</span>} />
         <Row k={R.layout} v={t(R.layoutValue, { levels: rack.levels, columns: rack.columns })} />
+        </>}
         <Row k={R.slots} v={t(R.slotsValue, { total: fmt.number(slots.length), used: fmt.number(used), empty: fmt.number(counts.empty) })} />
         <Row k={R.free} v={room ? t(R.freeValue, { free: fmt.number(free), total: fmt.number(room) }) : '—'} />
-        <Row k={R.stockRows} v={fmt.number(rows)} />
+        {!compact && <Row k={R.stockRows} v={fmt.number(rows)} />}
       </dl>
 
       <div className="mx-4 border-t border-border py-3">
@@ -81,17 +81,17 @@ export function RackPanel({ rack, onClose, onZoom, onShowAll, onPickSlot }: {
         <div className="mt-1.5 h-1.5 w-full rounded-full bg-border">
           <div className={cn('h-1.5 rounded-full', usedPct >= 90 ? 'bg-warning' : 'bg-primary')} style={{ width: `${usedPct}%` }} />
         </div>
-        <ul className="mt-3 grid grid-cols-2 gap-x-3 gap-y-1.5">
+        {!compact && <ul className="mt-3 grid grid-cols-2 gap-x-3 gap-y-1.5">
           {STATE_ORDER.map((st) => (
             <li key={st} className="flex items-center justify-between gap-2 text-xs">
               <span className="flex items-center gap-1.5 text-foreground-secondary"><span className={cn('h-2 w-2 rounded-full', STATE_3D[st].dot)} />{W.status[st]}</span>
               <span className={cn('tabular-nums font-medium', st === 'blocked' && counts.blocked ? 'text-danger-foreground' : 'text-foreground')}>{fmt.number(counts[st])}</span>
             </li>
           ))}
-        </ul>
+        </ul>}
       </div>
 
-      <div className="mx-4 border-t border-border py-3">
+      {!compact && <div className="mx-4 border-t border-border py-3">
         <p className="mb-2 text-xs text-muted-foreground">{R.faceHint}</p>
         {slots.length === 0 ? (
           <p className="text-sm text-muted-foreground">{R.noSlots}</p>
@@ -116,13 +116,14 @@ export function RackPanel({ rack, onClose, onZoom, onShowAll, onPickSlot }: {
             </div>
           </div>
         )}
+      </div>}
       </div>
 
-      <div className="grid grid-cols-2 gap-2 border-t border-border px-4 py-3">
+      {!compact && <div className="grid flex-shrink-0 grid-cols-2 gap-2 border-t border-border px-4 py-3">
         <Button variant="outline" className="h-9 gap-1.5 bg-card text-xs" onClick={onZoom}><Columns3 className="h-4 w-4" /> {R.zoom}</Button>
         <Button variant="outline" className="h-9 gap-1.5 bg-card text-xs" onClick={onShowAll}><LayoutGrid className="h-4 w-4" /> {R.showAll}</Button>
-      </div>
-    </div>
+      </div>}
+    </>
   );
 }
 

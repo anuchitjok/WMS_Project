@@ -22,6 +22,30 @@ Some things have no data in the system and are drawn for orientation only: walls
 and rack guards. They appear in **Full Warehouse** mode only. The line under the picture says when
 the building height is an estimate.
 
+If the warehouse has no length and width, the picture says **Warehouse size not set**. The floor
+edge, walls and dimension lines are left out, because they would claim a scale nobody measured.
+
+## The screen
+
+The 3D stage fills the screen below the tabs. Everything else floats over it, so nothing ever changes
+the size of the canvas. The figures, zones, setup checks and tasks are below the stage.
+
+| | Where the details panel goes |
+|---|---|
+| Stage 1000 px or wider | right side, full form |
+| 640 to 999 px | right side, opens in the short form |
+| Below 640 px | sheet at the bottom, opens in the short form |
+
+The panel is closed until something is picked. A click on a rack shows Rack Details, a click on a slot
+shows Location Details, and another click swaps the content. The arrow switches between short and full.
+**Close** or `Esc` returns to the whole warehouse; with a pick task on show, it returns to the task.
+
+The camera frames what is picked in the part of the stage the panel leaves free. Opening or closing the
+panel does not move the camera by itself; picking, closing, and the camera buttons do.
+
+**Display** holds the building mode, roof, rack and zone names, and goods. Goods can be hidden only
+while colouring by status, because the other modes use the colour of the goods.
+
 ## Editing the layout
 
 Press **Edit layout**. The button shows for `SYSTEM_ADMIN` and `WAREHOUSE_MANAGER`; the API checks
@@ -30,7 +54,7 @@ the role again and answers 403 to anyone else. It is disabled while the plan wai
 | Action | How | Saved |
 |---|---|---|
 | Move | drag the rack or an arrow, arrow keys, or type X and Z | on Save |
-| Rotate | click or drag the ring, `R`, or choose 0/90/180/270° | on Save |
+| Rotate | **Turn left / right 90°**, `R`, click or drag the ring, or choose 0/90/180/270° | on Save |
 | Resize | drag a side handle or type the size (racks without a Rack Type), or choose another Rack Type with the same levels and columns | on Save |
 | Zone | type or choose a zone | on Save |
 | Add racks | Rack Type, zone and number, then a preview of the codes | at once, after confirming |
@@ -38,7 +62,7 @@ the role again and answers 403 to anyone else. It is disabled while the plan wai
 
 Y is always 0: the database has no height above the floor for a rack.
 
-**Undo** is `Ctrl+Z` and **redo** is `Ctrl+Y`. Leaving with unsaved changes asks first.
+**Undo** is `Ctrl+Z` and **redo** is `Ctrl+Y`. The keys also work with a Thai keyboard. Leaving with unsaved changes asks first.
 
 ### Checks before saving
 
@@ -76,6 +100,9 @@ All in `frontend/src/components/warehouse-layout/`.
 | File | Holds |
 |---|---|
 | `warehouse-3d.tsx` | the tab: data, filters, panels, editor wiring |
+| `w3d-float.tsx` | the floating panel, its header and its size limits |
+| `w3d-panels.tsx`, `w3d-rack-panel.tsx` | search and filters, Location Details, Rack Details |
+| `w3d-overlays.tsx` | camera buttons, Display menu, minimap, legend |
 | `scene-geometry.ts` | placement and overlap rules; pure |
 | `scene-3d.tsx` | the canvas, camera, racks, stock, labels |
 | `scene-env.tsx`, `scene-parts.ts`, `scene-instances.tsx` | building, shared geometry and textures, instancing |
@@ -84,7 +111,7 @@ All in `frontend/src/components/warehouse-layout/`.
 | `use-w3d-editor.ts` | editor state and the save sequence |
 | `scene-edit.tsx`, `w3d-editor.tsx` | drag handles; toolbar, panel, dialogs |
 
-Tests: `layout-edit.test.ts` covers the draft, checks, backup, and slot picking on turned racks.
+Tests: `layout-edit.test.ts` covers the draft, checks, backup, shortcut keys, and slot picking on turned racks.
 
 ## Performance
 
@@ -103,5 +130,13 @@ Intel UHD Graphics, at 1440 × 900, on the development server:
 
 One frame of about 180 ms occurs when turning the view for the first time.
 
+With the floating panel, same warehouse and laptop: opening it and gliding to the slot averages 21 ms a
+frame (worst 101 ms), and turning the view with it open 20 ms. Opening it makes one API call, for the
+contents of the slot. After opening and closing it six times the page still has the same canvas, the
+same WebGL context and the same 23 textures.
+
 `ContactShadows` from drei creates new textures each time its `scale` array changes identity, and
 never frees them. Keep it inside `FloorShadow`, which holds the array still.
+
+Textures are drawn on canvases with `willReadFrequently`, which keeps them out of graphics memory.
+Without it, a graphics reset (driver restart, sleep, heavy load) blanks them and the floor turns black.

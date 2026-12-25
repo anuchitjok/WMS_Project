@@ -1,13 +1,13 @@
 'use client';
 
 // Panels around the 3D canvas: view modes + area (used by the header in
-// w3d-tower.tsx), search + filter bar, Location Details (Stock Info / History / Related) and the bottom summary.
+// w3d-tower.tsx), search + filter bar, Location Details (Stock Info / History / Related).
 // UI only: data arrives through props from warehouse-3d.tsx / use-w3d-data.ts.
 
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   Box, Warehouse as WarehouseIcon, Columns3, Search, X, MapPin, Package, Loader2,
-  RotateCcw, Clock, Gauge, Crosshair, ExternalLink, History, Link2, AlertTriangle, ArrowRightLeft,
+  RotateCcw, SlidersHorizontal, Clock, Gauge, ExternalLink, History, Link2, AlertTriangle, ArrowRightLeft,
 } from 'lucide-react';
 import Link from 'next/link';
 import { inventoryApi } from '@/lib/api';
@@ -20,6 +20,7 @@ import { type WarehouseData, type RackData, type SlotData, isOccupied, slotItems
 import { type SlotState3D, type EnvMode, STATE_3D, STATE_ORDER, slotState3D, NO_ZONE, zoneOf } from './scene-geometry';
 import { NOT_IN_LOCATION, type HistoryEntry, type RelatedSlot, type LoadState } from './use-w3d-data';
 import { floorAreaM2 } from './floor-geometry';
+import { PanelHeader } from './w3d-float';
 
 export const ALL = '__all';
 const pad2 = (n: number) => String(n).padStart(2, '0');
@@ -239,7 +240,7 @@ function FilterSelect({ label, value, onChange, options, render, width = 'flex-[
   );
 }
 
-export function FilterBar({ warehouses, wh, onWarehouse, slots, racks, zones, zoneRacks, filters, onFilters, onPickSlot, onPickRack, onReset }: {
+export function FilterBar({ warehouses, wh, onWarehouse, slots, racks, zones, zoneRacks, filters, onFilters, onPickSlot, onPickRack, onReset, narrow }: {
   warehouses: WarehouseData[]; wh: WarehouseData; onWarehouse: (id: string) => void;
   slots: Map<string, { slot: SlotData; rack: RackData }>;
   zones: string[]; zoneRacks: RackData[];
@@ -248,7 +249,10 @@ export function FilterBar({ warehouses, wh, onWarehouse, slots, racks, zones, zo
   /** Every rack of the warehouse, for rack-code search. */
   racks: RackData[];
   onPickRack: (rackId: string) => void;
+  /** Little room: search only, the lists open under it from a button. */
+  narrow?: boolean;
 }) {
+  const [open, setOpen] = useState(false);
   const { m, t } = useT();
   const F = m.layout3d.w3d.filters, V = m.layout3d.view, W = m.layout3d.w3d;
   const zoneLabel = (v: string) => (v === ALL ? V.allZones : v === NO_ZONE ? V.noZone : t(V.zoneN, { zone: v }));
@@ -256,20 +260,32 @@ export function FilterBar({ warehouses, wh, onWarehouse, slots, racks, zones, zo
   const statusLabel = (v: string) => (v === ALL ? F.allStatus : W.status[v as SlotState3D] ?? v);
   const whLabel = (v: string) => warehouses.find((w) => w.id === v)?.code ?? v;
 
-  return (
-    <div className="flex flex-wrap items-stretch gap-2">
-      <SlotSearch warehouseId={wh.id} slots={slots} racks={racks} onPick={onPickSlot} onPickRack={onPickRack} />
+  const on = filters.zone !== ALL || filters.rackId !== ALL || filters.status !== ALL;
+  const lists = (
+    <>
       <FilterSelect label={F.warehouse} value={wh.id} onChange={(v) => v !== ALL && onWarehouse(v)} render={whLabel} roomy
         options={warehouses.map((w) => ({ value: w.id, label: `${w.code} · ${w.name}` }))} width="flex-[1.2_1_8.5rem]" />
       <FilterSelect label={F.zone} value={filters.zone} render={zoneLabel}
         onChange={(v) => onFilters({ ...filters, zone: v, rackId: ALL })}
         options={[{ value: ALL, label: V.allZones }, ...zones.map((z) => ({ value: z, label: zoneLabel(z) }))]} />
       <FilterSelect label={F.rack} value={filters.rackId} render={rackLabel}
-        onChange={(v) => onFilters({ ...filters, rackId: v })}
+        onChange={(v) => { setOpen(false); onFilters({ ...filters, rackId: v }); }}
         options={[{ value: ALL, label: V.allRacks }, ...zoneRacks.map((r) => ({ value: r.id, label: r.code }))]} />
       <FilterSelect label={F.status} value={filters.status} render={statusLabel}
         onChange={(v) => onFilters({ ...filters, status: v })}
         options={[{ value: ALL, label: F.allStatus }, ...STATE_ORDER.map((s) => ({ value: s, label: W.status[s] }))]} />
+    </>
+  );
+  return (
+    <div className="relative flex items-stretch gap-2">
+      <SlotSearch warehouseId={wh.id} slots={slots} racks={racks} onPick={onPickSlot} onPickRack={onPickRack} />
+      {narrow ? (
+        <Button variant="outline" className="relative h-auto min-h-12 w-12 rounded-xl bg-card px-0" onClick={() => setOpen((v) => !v)} aria-expanded={open} aria-label={F.toggle} title={F.toggle}>
+          <SlidersHorizontal className="h-4 w-4" />
+          {on && <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-primary" aria-hidden />}
+        </Button>
+      ) : lists}
+      {narrow && open && <div className="absolute inset-x-0 top-full z-10 mt-3 flex flex-wrap gap-2 rounded-2xl border border-border bg-card p-2 shadow-lg">{lists}</div>}
       <Button variant="outline" className="h-auto min-h-12 w-12 rounded-xl bg-card px-0" onClick={onReset} aria-label={F.reset} title={F.reset}>
         <RotateCcw className="h-4 w-4" />
       </Button>
@@ -279,7 +295,7 @@ export function FilterBar({ warehouses, wh, onWarehouse, slots, racks, zones, zo
 
 // ─── Nothing selected: the warehouse at a glance ───────────────────────────────
 
-/** Zones with their slot use; a click focuses the zone. */
+/** Zones with their slot use, under the stage; a click focuses the zone. */
 export function WarehouseOverview({ racks, onZone }: { racks: RackData[]; onZone: (zone: string) => void }) {
   const { m, t, fmt } = useT();
   const O = m.layout3d.w3d.overview, V = m.layout3d.view;
@@ -299,7 +315,7 @@ export function WarehouseOverview({ racks, onZone }: { racks: RackData[]; onZone
         <p className="mt-0.5 text-xs text-muted-foreground">{O.hint}</p>
       </div>
       <h3 className="border-t border-border px-4 pt-3 text-xs font-medium text-muted-foreground">{O.zones}</h3>
-      <ul className="max-h-[26rem] overflow-y-auto px-2 pb-2 pt-1">
+      <ul className="grid max-h-64 grid-cols-1 gap-x-4 overflow-y-auto px-2 pb-2 pt-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {zones.map(([z, x]) => {
           const pct = x.total ? Math.round((x.used / x.total) * 100) : 0;
           return (
@@ -355,16 +371,18 @@ export function summarizeSlot(slot: SlotData, detail: any): SlotStock {
 /** Same legacy roles as the backend rule relocationRequest (operators). */
 const RELOCATE_ROLES: string[] = ['SYSTEM_ADMIN', 'WAREHOUSE_MANAGER', 'WAREHOUSE_SUPERVISOR', 'WAREHOUSE_STAFF'];
 
-export function LocationDetails({ wh, rack, slot, detail, detailState, age, ageState, tab, onTab, history, related, slotCode,
-  onRetry, onClose, onFocusSlot, onFocusRack, onViewStock, onGoSlot, onOpenRack }: {
+export function LocationDetails({ wh, rack, slot, compact, onCompact, detail, detailState, age, ageState, tab, onTab, history, related, slotCode,
+  onRetry, onClose, onViewStock, onGoSlot, onOpenRack }: {
   wh: WarehouseData; rack: RackData | null; slot: SlotData | null;
+  /** Short form: product, quantity and occupancy only. */
+  compact: boolean; onCompact: () => void;
   detail: any; detailState: 'idle' | 'loading' | 'error';
   age: { days: number; oldest: string } | null; ageState: LoadState;
   tab: DetailTab; onTab: (t: DetailTab) => void;
   history: { state: LoadState; rows: HistoryEntry[] };
   related: { state: LoadState; slots: RelatedSlot[]; partial?: boolean };
   slotCode: (slotId: string) => string | null;
-  onRetry: () => void; onClose: () => void; onFocusSlot: () => void; onFocusRack: () => void;
+  onRetry: () => void; onClose: () => void;
   onViewStock: (slotId: string) => void; onGoSlot: (slotId: string) => void;
   /** Back to the rack panel of this slot's rack. */
   onOpenRack?: () => void;
@@ -374,11 +392,19 @@ export function LocationDetails({ wh, rack, slot, detail, detailState, age, ageS
   const role = useAuthStore((x) => x.user?.role);
   const canRelocate = !!role && RELOCATE_ROLES.includes(role);
 
+  // The tab's content sits low in the panel: bring it up when a tab is picked.
+  const tabsRef = useRef<HTMLDivElement>(null);
+  const showTab = () => requestAnimationFrame(() => {
+    const el = tabsRef.current, body = el?.parentElement;
+    if (el && body) body.scrollTo({ top: el.offsetTop - body.offsetTop, behavior: 'smooth' });
+  });
+
   if (!slot) return null;
 
   const st = slotState3D(slot);
   const rows = slotItems(slot);
   const util = slotUtil(slot);
+  const canMove = rows > 0 && canRelocate;
   const loading = detailState === 'loading' && !detail;
   const s = summarizeSlot(slot, detail);
   const dash = loading ? '…' : '—';
@@ -469,19 +495,13 @@ export function LocationDetails({ wh, rack, slot, detail, detailState, age, ageS
   }
 
   return (
-    <div className="flex flex-col rounded-2xl border border-border bg-card shadow-sm">
-      <div className="flex items-center justify-between gap-2 px-4 pb-1 pt-3">
-        <h2 className="text-base font-semibold text-foreground">{D.title}</h2>
-        <div className="flex items-center gap-1">
-          <StatusPill state={st} />
-          <button type="button" onClick={onClose} className="rounded-md p-1 text-muted-foreground hover:bg-muted hover:text-foreground-secondary" aria-label={D.close}>
-            <X className="h-4 w-4" />
-          </button>
-        </div>
-      </div>
-      <p className="truncate border-b border-border px-4 pb-3 font-mono text-lg font-semibold text-foreground" title={slot.code}>{slot.code}</p>
+    <>
+      <PanelHeader title={D.title} badge={<StatusPill state={st} />} compact={compact} onCompact={onCompact} onClose={onClose} closeLabel={D.close}>
+        <p className="truncate font-mono text-lg font-semibold text-foreground" title={slot.code}>{slot.code}</p>
+      </PanelHeader>
 
-      <dl className="space-y-1.5 px-4 py-3">
+      <div className="min-h-0 flex-1 overflow-y-auto border-t border-border">
+      {!compact && <dl className="space-y-1.5 border-b border-border px-4 py-3">
         <DRow k={D.warehouse} v={wh.code} />
         <DRow k={D.zone} v={rack?.zone || '—'} />
         <DRow k={D.rack} v={rack && onOpenRack ? (
@@ -490,9 +510,9 @@ export function LocationDetails({ wh, rack, slot, detail, detailState, age, ageS
         ) : rack?.code ?? '—'} />
         <DRow k={D.level} v={pad2(slot.level)} />
         <DRow k={D.slot} v={pad2(slot.column)} />
-      </dl>
+      </dl>}
 
-      <dl className="mx-4 space-y-1.5 border-t border-border py-3">
+      <dl className="space-y-1.5 px-4 py-3">
         {detailState === 'error' ? (
           <div className="flex items-center justify-between gap-2 text-xs text-danger-foreground">
             {D.loadError}
@@ -508,101 +528,45 @@ export function LocationDetails({ wh, rack, slot, detail, detailState, age, ageS
             <DRow k={D.sku} v={s.skus.length ? <span className="font-mono">{s.skus[0]}{s.skus.length > 1 && <span className="ml-1 font-sans text-xs font-normal text-muted-foreground">{t(D.moreSkus, { n: s.skus.length - 1 })}</span>}</span> : dash} />
             <DRow k={D.product} v={s.first?.product?.name ?? dash} />
             <DRow k={D.stockQty} v={loading ? '…' : `${s.qty.toLocaleString()}${more ? '+' : ''} ${s.first?.product?.unit ?? D.pcs}`} />
-            <DRow k={D.capacity} v={t(D.capacityValue, { rows, capacity: slot.capacity })} />
+            {!compact && <DRow k={D.capacity} v={t(D.capacityValue, { rows, capacity: slot.capacity })} />}
             {(slot.reservedRows ?? 0) > 0 && (
               <DRow k={D.reserved} v={<span className="text-info-foreground">{t(D.reservedValue, { rows: slot.reservedRows ?? 0, qty: (slot.reservedQty ?? 0).toLocaleString() })}</span>} />
             )}
             <DRow k={D.occupancy} v={<span className="block"><span className="tabular-nums">{util}%</span><span className="mt-1 block"><Meter value={util} tone={util >= 90 ? 'orange' : 'green'} /></span></span>} />
+            {!compact && <>
             <DRow k={D.stockAge} v={age ? t(D.ageDays, { days: age.days }) : ageState === 'loading' ? D.ageLoading : '—'} />
             <DRow k={D.lastMove} v={s.lastMove ? formatDate(s.lastMove) : dash} />
+            </>}
           </>
         )}
       </dl>
 
-      <div className="mx-3 mt-1 flex rounded-lg bg-muted p-0.5" role="tablist">
+      {!compact && <>
+      <div ref={tabsRef} className="sticky top-0 z-10 scroll-mt-0 bg-card px-3 py-1"><div className="flex rounded-lg bg-muted p-0.5" role="tablist">
         {tabs.map((x) => (
-          <button key={x.id} type="button" role="tab" aria-selected={tab === x.id} onClick={() => onTab(x.id)}
+          <button key={x.id} type="button" role="tab" aria-selected={tab === x.id} onClick={() => { onTab(x.id); showTab(); }}
             className={cn('flex flex-1 items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs transition-colors',
               tab === x.id ? 'bg-card font-semibold text-primary shadow-sm' : 'text-muted-foreground hover:text-foreground-secondary')}>
             <x.icon className="h-3.5 w-3.5" /> {x.label}
           </button>
         ))}
+      </div></div>
+      <div className="px-4 pb-3 pt-2" role="tabpanel">{tabBody}</div>
+      </>}
       </div>
-      <div className="max-h-60 overflow-y-auto px-4 py-3" role="tabpanel">{tabBody}</div>
 
-      <div className="grid grid-cols-2 gap-2 border-t border-border px-4 py-3">
-        <Button variant="outline" className="h-9 gap-1.5 bg-card text-xs" onClick={onFocusSlot}><Crosshair className="h-4 w-4" /> {D.focusSlot}</Button>
-        <Button variant="outline" className="h-9 gap-1.5 bg-card text-xs" onClick={onFocusRack}><Columns3 className="h-4 w-4" /> {D.focusRack}</Button>
-        <Button className="col-span-2 h-10 gap-2 bg-primary text-white hover:bg-primary-hover" onClick={() => onViewStock(slot.id)}>
+      {!compact && <div className="grid flex-shrink-0 grid-cols-2 gap-2 border-t border-border px-4 py-3">
+        <Button className={cn('h-9 gap-1.5 bg-primary text-xs text-white hover:bg-primary-hover', !canMove && 'col-span-2')} onClick={() => onViewStock(slot.id)}>
           <ExternalLink className="h-4 w-4" /> {D.viewStock}
         </Button>
         {/* PR7: start a relocation request for stock in this slot (operators only; the API enforces the permission). */}
-        {rows > 0 && canRelocate && (
+        {canMove && (
           <Link href={`/relocation?new=1&warehouseId=${encodeURIComponent(wh.id)}&slotId=${encodeURIComponent(slot.id)}`}
-            className="col-span-2 inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-border bg-card text-xs font-medium text-foreground-secondary hover:bg-muted">
+            className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-border bg-card text-xs font-medium text-foreground-secondary hover:bg-muted">
             <ArrowRightLeft className="h-4 w-4" /> {m.relocation.requestMove}
           </Link>
         )}
-      </div>
-    </div>
-  );
-}
-
-// ─── Bottom summary ───────────────────────────────────────────────────────────
-
-export function BottomSummary({ rack, slot, detail, detailLoading }: {
-  rack: RackData | null; slot: SlotData | null; detail: any; detailLoading: boolean;
-}) {
-  const { m, t } = useT();
-  const B = m.layout3d.w3d.bottom;
-  const icon = (n: ReactNode) => <span className="grid h-10 w-10 flex-shrink-0 place-items-center rounded-xl bg-accent text-primary">{n}</span>;
-  const cell = 'flex min-w-0 items-center gap-3';
-  const sep = 'xl:border-l xl:border-border xl:pl-5';
-
-  if (!slot) return null;
-  const s = summarizeSlot(slot, detail);
-  const rows = slotItems(slot), util = slotUtil(slot);
-  const more = rows > s.items.length && !detailLoading;
-  const last = s.lastMove ? Date.parse(s.lastMove) : NaN;
-  const ago = Number.isFinite(last) ? Math.max(0, Math.floor((Date.now() - last) / DAY)) : null;
-
-  return (
-    <div className="grid grid-cols-1 gap-4 rounded-2xl border border-border bg-card px-5 py-4 shadow-sm sm:grid-cols-2 xl:grid-cols-[1.4fr_1fr_1fr_1fr]">
-      <div className={cell}>
-        {icon(<MapPin className="h-5 w-5" />)}
-        <div className="min-w-0">
-          <p className="text-xs text-muted-foreground">{B.selected}</p>
-          <p className="flex flex-wrap items-center gap-2"><span className="truncate font-mono text-base font-semibold text-foreground">{slot.code}</span><StatusPill state={slotState3D(slot)} /></p>
-          <p className="truncate text-xs text-muted-foreground">{t(B.path, { zone: rack?.zone || '—', rack: rack?.code ?? '—', level: pad2(slot.level), slot: pad2(slot.column) })}</p>
-        </div>
-      </div>
-      <div className={cn(cell, sep)}>
-        {icon(<Package className="h-5 w-5" />)}
-        <div className="min-w-0">
-          <p className="text-xs text-muted-foreground">{B.stockSummary}</p>
-          <p className="text-base font-semibold tabular-nums text-foreground">
-            {detailLoading ? '…' : `${t(m.layout3d.w3d.details.relatedQty, { qty: `${s.qty.toLocaleString()}${more ? '+' : ''}`, unit: s.first?.product?.unit ?? m.layout3d.w3d.details.pcs })}`}
-            {s.skus[0] && <span className="ml-2 font-mono text-xs font-normal text-muted-foreground">{s.skus[0]}</span>}
-          </p>
-          <p className="text-xs tabular-nums text-muted-foreground">{t(B.rowsOf, { rows, capacity: slot.capacity })}</p>
-        </div>
-      </div>
-      <div className={cn(cell, sep)}>
-        {icon(<Gauge className="h-5 w-5" />)}
-        <div className="min-w-0 flex-1">
-          <p className="text-xs text-muted-foreground">{B.utilization}</p>
-          <p className="text-base font-semibold tabular-nums text-foreground">{util}%</p>
-          <Meter value={util} tone={util >= 90 ? 'orange' : 'green'} />
-        </div>
-      </div>
-      <div className={cn(cell, sep)}>
-        {icon(<Clock className="h-5 w-5" />)}
-        <div className="min-w-0">
-          <p className="text-xs text-muted-foreground">{B.lastMovement}</p>
-          <p className="text-base font-semibold tabular-nums text-foreground">{s.lastMove ? formatDate(s.lastMove) : '—'}</p>
-          <p className="text-xs text-muted-foreground">{ago == null ? B.noMovement : ago === 0 ? B.today : t(B.daysAgo, { n: ago })}</p>
-        </div>
-      </div>
-    </div>
+      </div>}
+    </>
   );
 }
