@@ -63,7 +63,7 @@ export const STATE_3D: Record<SlotState3D, { label: string; color: string; swatc
   empty:   { label: 'Available', color: '#22c55e', swatch: 'bg-primary border-primary', pill: 'bg-accent text-primary ring-1 ring-ring',  dot: 'bg-primary' },
   inUse:   { label: 'In use',    color: '#2563eb', swatch: 'bg-info border-info-border',   pill: 'bg-info-subtle text-info-foreground ring-1 ring-info',     dot: 'bg-info' },
   full:    { label: 'Full',      color: '#f59e0b', swatch: 'bg-warning border-warning-border', pill: 'bg-warning-subtle text-warning-foreground ring-1 ring-warning',  dot: 'bg-warning' },
-  reserved: { label: 'Reserved', color: '#8b5cf6', swatch: 'bg-info border-info-border', pill: 'bg-info-subtle text-info-foreground ring-1 ring-info', dot: 'bg-info' },
+  reserved: { label: 'Reserved', color: '#8b5cf6', swatch: 'bg-chart-4 border-chart-4', pill: 'bg-chart-4/10 text-chart-4 ring-1 ring-chart-4/40', dot: 'bg-chart-4' },
   blocked: { label: 'Blocked',   color: '#ef4444', swatch: 'bg-destructive border-destructive',     pill: 'bg-danger-subtle text-danger-foreground ring-1 ring-danger',        dot: 'bg-destructive' },
 };
 export const STATE_ORDER: SlotState3D[] = ['empty', 'inUse', 'full', 'reserved', 'blocked'];
@@ -159,11 +159,28 @@ export interface AreaRect {
   minX: number; minZ: number; maxX: number; maxZ: number;
 }
 
+/**
+ * A part of the floor that must stay clear, from the 2D plan: an AISLE, a DOOR, or
+ * an area marked `{"walkway": true}` (same rule as the API's layout-geometry.ts).
+ */
+export type LaneKind = 'aisle' | 'door' | 'walkway';
+export interface LaneRect {
+  id: string; kind: LaneKind; name: string;
+  cx: number; cz: number; w: number; d: number; rotY: number;
+  minX: number; minZ: number; maxX: number; maxZ: number;
+}
+
+/** Building height (m): Warehouse Master's when recorded and tall enough, else estimated from the racks. */
+export interface BuildingHeight { height: number; real: boolean }
+
 export interface Scene3D {
   racks: PlacedRack[];
   slots: PlacedSlot[];
   zones: ZoneArea[];
   areas: AreaRect[];
+  /** Keep-clear floor from the plan (aisles, doors, walkways). */
+  lanes: LaneRect[];
+  building: BuildingHeight;
   bounds: { minX: number; minZ: number; maxX: number; maxZ: number; maxY: number };
   floor: FloorRect;
   /** F4/F5: rack positions that look wrong (rack ids). */
@@ -532,9 +549,22 @@ const rackBox = (racks: PlacedRack[]) => {
 /** F6: facing of a placed rack in whole degrees (0..359; rotY = -deg). */
 export const poseDeg = (p: Pick<PlacedRack, 'rotY'>) => ((Math.round((-p.rotY * 180) / Math.PI) % 360) + 360) % 360;
 
+/** Floor and plan scale held still while racks are being edited (adding, removing or resizing a rack must not move them). */
+export interface ScenePin { floor: FloorRect; scale: number }
+
+/** Keep-clear role of a plan object, or null. Mirrors PLAN_ROLE + isWalkway in the API. */
+export function laneKind(o: Pick<LayoutObject, 'objectType' | 'metadata'>): LaneKind | null {
+  if (o.objectType === 'AISLE') return 'aisle';
+  if (o.objectType === 'DOOR') return 'door';
+  if (o.objectType === 'ZONE' || AREA_TYPES.includes(o.objectType as AreaType)) {
+    try { return o.metadata && JSON.parse(o.metadata)?.walkway === true ? 'walkway' : null; } catch { return null; }
+  }
+  return null;
+}
+
 export function buildScene(
   wh: WarehouseData | null, layoutObjects: LayoutObject[] = [],
-  plan: PlanFrame | null = null, draft: Map<string, RackPose> | null = null,
+  plan: PlanFrame | null = null, draft: Map<string, RackPose> | null = null, pin: ScenePin | null = null,
 ): Scene3D {
   const racks = (wh?.racks ?? []).filter((r) => r.isActive !== false);
   const placed: PlacedRack[] = [];
@@ -557,6 +587,7 @@ export function buildScene(
       k = Math.max(k, need / have);
     }
   }
+  if (pin) k = pin.scale;
   let linkedMaxZ = -Infinity;
   for (const r of linked) {
     const o = drawn.get(r.id)!;
@@ -591,9 +622,11 @@ export function buildScene(
 
   // Operational areas from the same plan (same scale k as the linked racks).
   const areas: AreaRect[] = [];
+  const lanes: LaneRect[] = [];
   if (linked.length) {
     for (const o of layoutObjects) {
-      if (!AREA_TYPES.includes(o.objectType as AreaType) || o.status === 'INACTIVE') continue;
+      const lane = laneKind(o);
+      if ((!lane && !AREA_TYPES.includes(o.objectType as AreaType)) || o.status === 'INACTIVE') continue;
       if (!(o.width > 0 && o.height > 0)) continue;
       const w = o.width * k, d = o.height * k;
       const cx = (o.x + o.width / 2) * k, cz = (o.y + o.height / 2) * k;
@@ -601,14 +634,15 @@ export function buildScene(
       // Axis-aligned bounds of the (possibly rotated) rectangle.
       const c = Math.abs(Math.cos(rotY)), s = Math.abs(Math.sin(rotY));
       const hx = (w * c + d * s) / 2, hz = (w * s + d * c) / 2;
-      areas.push({ id: o.id, type: o.objectType as AreaType, name: o.name, code: o.code, cx, cz, w, d, rotY,
-        minX: cx - hx, maxX: cx + hx, minZ: cz - hz, maxZ: cz + hz });
+      const rect = { id: o.id, name: o.name, cx, cz, w, d, rotY, minX: cx - hx, maxX: cx + hx, minZ: cz - hz, maxZ: cz + hz };
+      if (lane) lanes.push({ ...rect, kind: lane });
+      else areas.push({ ...rect, type: o.objectType as AreaType, code: o.code });
     }
   }
 
   // Floor: fixed before any arranging, so it never follows racks being dragged.
   const all = rackBox(placed);
-  for (const a of areas) {
+  for (const a of [...areas, ...lanes]) {
     all.minX = Math.min(all.minX, a.minX); all.maxX = Math.max(all.maxX, a.maxX);
     all.minZ = Math.min(all.minZ, a.minZ); all.maxZ = Math.max(all.maxZ, a.maxZ);
   }
@@ -629,6 +663,8 @@ export function buildScene(
   } else {
     floor = floorRect(all, wh);
   }
+
+  if (pin) floor = pin.floor;
 
   // F6: racks being arranged take their draft position (every rack is then placed by hand).
   if (draft) {
@@ -669,7 +705,10 @@ export function buildScene(
   const issues = placementIssues(placed.filter((p) => !unplacedIds.has(p.rack.id)), floorPolygonOf(floor));
   const placement: Placement = { ...issues, unplaced: unplaced.map((r) => r.id) };
 
-  return { racks: placed, slots, zones, areas, bounds, floor, placement, frame: { scale: k, anchored: !!anchor, planRacks: linked.length } };
+  const realH = cmToM(wh?.heightCm);
+  const building: BuildingHeight = realH && realH >= maxY ? { height: realH, real: true } : { height: Math.max(6, maxY + 2.5), real: false };
+
+  return { racks: placed, slots, zones, areas, lanes, building, bounds, floor, placement, frame: { scale: k, anchored: !!anchor, planRacks: linked.length } };
 }
 
 /** The real warehouse floor in world X/Z (m); null when its size is not recorded. */
@@ -700,7 +739,7 @@ export function arrangeIssues(scene: Pick<Scene3D, 'racks' | 'floor'>): { outsid
  * F6, while dragging: would the racks in `ids`, shifted by (dx, dz), sit on the
  * floor without overlapping a rack that stays put? Same rules as arrangeIssues.
  */
-export function moveFits(scene: Pick<Scene3D, 'racks' | 'floor'>, ids: Set<string>, dx: number, dz: number): boolean {
+export function moveFits(scene: Pick<Scene3D, 'racks' | 'floor'> & { lanes?: LaneRect[] }, ids: Set<string>, dx: number, dz: number): boolean {
   const poly = floorPolygonOf(scene.floor);
   const bb = poly ? bbox(poly) : null;
   const box = (g: GeoRect) => {
@@ -716,6 +755,7 @@ export function moveFits(scene: Pick<Scene3D, 'racks' | 'floor'>, ids: Set<strin
     const g = geo([p.center[0] + dx, p.center[1] + dz], p.length, p.depth, p.rotY);
     const canFit = !bb || (p.length <= bb.length + 1e-9 && p.depth <= bb.width + 1e-9) || (p.length <= bb.width + 1e-9 && p.depth <= bb.length + 1e-9);
     if (poly && canFit && !rectInPolygon(g, poly)) return false;
+    if (scene.lanes?.some((l) => rectsOverlap(g, geo([l.cx, l.cz], l.w, l.d, l.rotY)))) return false;
     const b = box(g);
     for (const o of still) {
       if (b.maxX <= o.b.minX || o.b.maxX <= b.minX || b.maxZ <= o.b.minZ || o.b.maxZ <= b.minZ) continue;
@@ -723,6 +763,14 @@ export function moveFits(scene: Pick<Scene3D, 'racks' | 'floor'>, ids: Set<strin
     }
   }
   return true;
+}
+
+/** Racks standing on a keep-clear part of the floor (aisle, door, walkway). */
+export function keepClearHits(scene: Pick<Scene3D, 'racks' | 'lanes'>): string[] {
+  if (!scene.lanes.length) return [];
+  const lanes = scene.lanes.map((l) => geo([l.cx, l.cz], l.w, l.d, l.rotY));
+  return scene.racks.filter((p) => { const g = geo(p.center, p.length, p.depth, p.rotY); return lanes.some((l) => rectsOverlap(g, l)); })
+    .map((p) => p.rack.id);
 }
 
 /**

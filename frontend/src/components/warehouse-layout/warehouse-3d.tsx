@@ -2,10 +2,11 @@
 
 // Warehouse Operations — 3D view tab (control-tower layout).
 //
-//   header bar (warehouse · system status · last refresh · view mode) → 6 KPI cards
-//   → search & filters → 3D scene | Location Details → bottom summary
+//   header bar (warehouse · system status · last refresh · view mode) → search & filters
+//   → 3D scene | panel for what is picked → 6 KPI cards → tasks → bottom summary
 //
-// Read-only. Every figure comes from real data through existing APIs:
+// Read-only, except the layout editor (use-w3d-editor.ts, admins and warehouse
+// managers). Every figure comes from real data through existing APIs:
 //   • warehouse tree from the page (/warehouse: racks, slots, placement counts)
 //   • rack positions + operational areas from the 2D floor plan (/warehouse-layout/:id)
 //   • slot contents from /warehouse/slots/:id/detail (same call as Racks & slots)
@@ -15,13 +16,14 @@
 //   • header + KPI row (PR8 Phase 1): see use-tower-data.ts — Slots Used / Empty Slots
 //     use the same whMetrics() as the page's KPI strip and the Racks & slots tab
 //
-// Split: w3d-panels.tsx (UI around the scene), w3d-overlays.tsx (UI on the scene),
+// Split: w3d-editor.tsx (editor UI), w3d-panels.tsx (UI around the scene), w3d-overlays.tsx (UI on the scene),
 // use-w3d-data.ts (data), scene-geometry.ts (pure layout), scene-3d.tsx (WebGL).
 
-import { Component, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ComponentProps, type ReactNode } from 'react';
+import { Component, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ComponentProps, type ReactNode, type RefObject } from 'react';
 import dynamic from 'next/dynamic';
-import { Box, AlertTriangle, Loader2, Info, Move, Eye } from 'lucide-react';
+import { Box, AlertTriangle, Loader2, Info, PencilRuler, Eye, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { DiscardChangesDialog } from '@/components/ui/discard-changes-dialog';
 import { toast } from 'sonner';
 import { layoutApi, localizeError } from '@/lib/api';
 import { useAuthStore } from '@/store/auth.store';
@@ -31,17 +33,15 @@ import { useT } from '@/i18n';
 import { type WarehouseData, type RackData, type SlotData, slotItems, slotUtil, whMetrics, withRate, isOccupied } from './occupancy';
 import {
   type ViewMode, type EnvMode, type SlotState3D,
-  type RackPose,
   buildScene, slotState3D, slotColor, zoneOf, ageDays, fillBucket, NO_ZONE,
-  arrangeIssues, moveFits, rotatePoses, poseDeg, floorPolygonOf,
 } from './scene-geometry';
-import { bbox } from './floor-geometry';
-import type { SceneApi, CameraInfo, CameraPreset, ArrangeProps } from './scene-3d';
-import { ArrangeBar, ResetLayoutDialog } from './w3d-arrange';
+import type { SceneApi, CameraInfo, CameraPreset } from './scene-3d';
+import { useW3dEditor } from './use-w3d-editor';
+import { AddRackDialog, AutoLayoutDialog, DeleteRackDialog, EditorBar, EditorPanel, SaveLayoutDialog } from './w3d-editor';
 import { useLayoutPlan, useStockAge, useSlotDetail, useStockHistory, useRelatedStock, useReservedStock, type LayoutPlan, type ReservedSlot } from './use-w3d-data';
 import {
   ALL, NO_FILTERS, PopupContainer, type Filters, type DetailTab,
-  FilterBar, LocationDetails, BottomSummary, summarizeSlot,
+  FilterBar, LocationDetails, BottomSummary, WarehouseOverview, summarizeSlot,
 } from './w3d-panels';
 import { TowerHeader, TowerKpis } from './w3d-tower';
 import { RackPanel } from './w3d-rack-panel';
@@ -69,11 +69,16 @@ function SceneLoading() {
 
 // ─── WebGL guard ───────────────────────────────────────────────────────────────
 
+let webgl: boolean | null = null; // asked once per page: browsers allow only a few live contexts
 function webglAvailable() {
+  if (webgl != null) return webgl;
   try {
     const c = document.createElement('canvas');
-    return !!(c.getContext('webgl2') || c.getContext('webgl'));
-  } catch { return false; }
+    const gl = c.getContext('webgl2') || c.getContext('webgl');
+    webgl = !!gl;
+    gl?.getExtension('WEBGL_lose_context')?.loseContext();
+  } catch { webgl = false; }
+  return webgl;
 }
 
 class SceneBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
@@ -102,24 +107,13 @@ function SlotTag({ slot }: { slot: SlotData }) {
   return (
     <div className="whitespace-nowrap rounded-lg bg-info px-3 py-1.5 text-center text-white shadow-lg shadow-info/30">
       <p className="font-mono text-sm font-semibold leading-tight">{slot.code}</p>
-      <p className="text-xs leading-tight text-info-foreground">{m.layout3d.w3d.status[slotState3D(slot)]} · {slotUtil(slot)}%</p>
+      <p className="text-xs leading-tight text-white/85">{m.layout3d.w3d.status[slotState3D(slot)]} · {slotUtil(slot)}%</p>
     </div>
   );
 }
 
-/** F6: rack drag step on the floor (m). */
-const ARRANGE_SNAP = 0.5;
-/** F6: same roles as Floor Plan editing (backend WRITE_ROLES of warehouse-layout). */
-const ARRANGE_ROLES = ['SYSTEM_ADMIN', 'WAREHOUSE_MANAGER'];
-
-/** F6: racks being arranged (not saved yet). */
-interface ArrangeState {
-  draft: Map<string, RackPose>;
-  /** Racks that move together. */
-  sel: string[];
-  zoneMode: boolean;
-  saving: boolean;
-}
+/** Same roles as Floor Plan and rack editing (backend WRITE_ROLES); the API checks them again. */
+const EDIT_ROLES = ['SYSTEM_ADMIN', 'WAREHOUSE_MANAGER'];
 
 /** Copy of the warehouse with each slot's reserved stock (3D only; the tree itself is untouched). */
 function withReserved(wh: WarehouseData | null, bySlot: Map<string, ReservedSlot> | null): WarehouseData | null {
@@ -138,7 +132,7 @@ function withReserved(wh: WarehouseData | null, bySlot: Map<string, ReservedSlot
 
 // ─── Main ──────────────────────────────────────────────────────────────────────
 
-export function Warehouse3D({ warehouses, wh: whTree, onSelectWarehouse, loading, onReload, onViewStock, previewPlan, onExitPreview }: {
+export function Warehouse3D({ warehouses, wh: whTree, onSelectWarehouse, loading, onReload, onViewStock, previewPlan, onExitPreview, dirtyRef }: {
   warehouses: WarehouseData[];
   wh: WarehouseData | null;
   onSelectWarehouse: (id: string) => void;
@@ -148,6 +142,8 @@ export function Warehouse3D({ warehouses, wh: whTree, onSelectWarehouse, loading
   /** RQ13: a plan being drawn in the 2D editor, shown here before it is saved. */
   previewPlan?: LayoutPlan | null;
   onExitPreview?: () => void;
+  /** Set while there are unsaved layout changes, so the page can ask before leaving this tab. */
+  dirtyRef?: RefObject<boolean>;
 }) {
   const { m, t } = useT();
   const V = m.layout3d.view, W = m.layout3d.w3d;
@@ -164,7 +160,7 @@ export function Warehouse3D({ warehouses, wh: whTree, onSelectWarehouse, loading
 
   const [filters, setFilters] = useState<Filters>(NO_FILTERS);
   const [colorMode, setColorMode] = useState<ViewMode>('status');
-  const [envMode, setEnvMode] = useState<EnvMode>('open');
+  const [envMode, setEnvMode] = useState<EnvMode>('full');
   const [roof, setRoof] = useState(false);
   const [selectedSlotId, setSelectedSlotId] = useState<string | null>(null);
   const [tab, setTab] = useState<DetailTab>('stock');
@@ -178,13 +174,12 @@ export function Warehouse3D({ warehouses, wh: whTree, onSelectWarehouse, loading
   const [taskTab, setTaskTab] = useState<TaskTab>('now');
   // PR8 Phase 4: the task whose lines are shown (its slots still to pick light up in 3D).
   const [pickTaskId, setPickTaskId] = useState<string | null>(null);
-  // F6: arrange racks (drag in 3D, save to the Floor Plan).
+  // Layout editor
   const role = useAuthStore((x) => x.user?.role);
-  const canArrange = !!role && ARRANGE_ROLES.includes(role);
-  const [arr, setArr] = useState<ArrangeState | null>(null);
-  const [resetAsk, setResetAsk] = useState(false);
+  const canEdit = !!role && EDIT_ROLES.includes(role) && !previewPlan;
+  const [dialog, setDialog] = useState<'save' | 'add' | 'auto' | 'discard' | null>(null);
+  const [toDelete, setToDelete] = useState<RackData | null>(null);
   const [resetting, setResetting] = useState(false);
-  useEffect(() => { setArr(null); setResetAsk(false); }, [warehouseId]);
   const api = useRef<SceneApi | null>(null);
   const stageRef = useRef<HTMLDivElement | null>(null);
   const [stageW, setStageW] = useState(0);
@@ -216,55 +211,48 @@ export function Warehouse3D({ warehouses, wh: whTree, onSelectWarehouse, loading
   }, [onReload, reloadAge, reloadTower, reloadReserved]);
   useRealtime(['inventory:update', 'request:update'], refreshAll, { enabled: !!warehouseId });
 
-  // The saved arrangement; while arranging, `scene` shows the unsaved draft instead.
+  // The saved layout; while editing, `scene` shows the unsaved draft instead.
   const savedScene = useMemo(() => buildScene(wh, plan?.objects ?? [], plan?.layout ?? null), [wh, plan]);
-  const scene = useMemo(() => (arr ? buildScene(wh, plan?.objects ?? [], plan?.layout ?? null, arr.draft) : savedScene),
-    [wh, plan, arr?.draft, savedScene]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  // ── F6: arrange racks ──
-  const issues = useMemo(() => (arr ? arrangeIssues(scene) : null), [arr, scene]);
-  const arrange = useMemo<ArrangeProps | null>(() => {
-    if (!arr) return null;
-    const groupOf = (rackId: string) => {
-      if (!arr.zoneMode) return [rackId];
-      const zone = scene.racks.find((p) => p.rack.id === rackId)?.zone;
-      return scene.racks.filter((p) => p.zone === zone).map((p) => p.rack.id);
-    };
-    return {
-      selected: new Set(arr.sel),
-      bad: new Set([...(issues?.outside ?? []), ...(issues?.overlap ?? [])]),
-      snap: ARRANGE_SNAP,
-      check: (ids, dx, dz) => moveFits(scene, ids, dx, dz),
-      onPick: (rackId) => {
-        const ids = groupOf(rackId);
-        setArr((a) => a && { ...a, sel: ids });
-        return ids;
-      },
-      onMove: (ids, dx, dz) => setArr((a) => {
-        if (!a) return a;
-        const draft = new Map(a.draft);
-        for (const id of ids) {
-          const p = draft.get(id);
-          if (p) draft.set(id, { ...p, center: [p.center[0] + dx, p.center[1] + dz] });
-        }
-        return { ...a, draft };
-      }),
-    };
-  }, [arr, issues, scene]);
-  // F6: racks listed in the arrange bar, so a rack can be found by code instead of hunted for on the floor.
-  const arrangeRacks = useMemo(
-    () => scene.racks.map((p) => ({ id: p.rack.id, code: p.rack.code, zone: p.zone ?? null })),
-    [scene]);
-  const findArrangeRack = useCallback((rackId: string) => {
-    setArr((a) => {
-      if (!a) return a;
-      const zone = scene.racks.find((p) => p.rack.id === rackId)?.zone;
-      const ids = a.zoneMode ? scene.racks.filter((p) => p.zone === zone).map((p) => p.rack.id) : [rackId];
-      return { ...a, sel: ids };
-    });
+  const ed = useW3dEditor({ wh, plan, setPlan, savedScene, onReload });
+  const scene = ed.scene;
+  const goToEditRack = useCallback((rackId: string) => {
+    ed.pick(rackId);
     setPreset(null);
     api.current?.focusRack(rackId);
-  }, [scene]);
+  }, [ed]);
+  useEffect(() => {
+    if (dirtyRef) dirtyRef.current = ed.on && ed.dirty;
+    if (!ed.on || !ed.dirty) return;
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [ed.on, ed.dirty, dirtyRef]);
+  useEffect(() => () => { if (dirtyRef) dirtyRef.current = false; }, [dirtyRef]);
+  // Editor keys: undo / redo, arrows nudge by one step, R turns, Esc lets go of the rack.
+  const edRef = useRef(ed);
+  edRef.current = ed;
+  const editorKeys = ed.on && !ed.saving && !dialog && !toDelete;
+  useEffect(() => {
+    if (!editorKeys) return;
+    const onKey = (e: KeyboardEvent) => {
+      const el = e.target as HTMLElement | null;
+      if (el?.closest('input, select, textarea, [contenteditable=true], [role=dialog]')) return;
+      const x = edRef.current, k = e.key.toLowerCase();
+      const act = (f: () => void) => { e.preventDefault(); f(); };
+      if (e.ctrlKey || e.metaKey) {
+        if (k === 'z') act(e.shiftKey ? x.redo : x.undo);
+        else if (k === 'y') act(x.redo);
+        return;
+      }
+      if (e.altKey || !x.sel.length) return;
+      const step: Record<string, [number, number]> = { arrowleft: [-x.snap, 0], arrowright: [x.snap, 0], arrowup: [0, -x.snap], arrowdown: [0, x.snap] };
+      if (step[k]) act(() => x.move(x.sel, ...step[k]));
+      else if (k === 'r') act(() => x.turn(x.sel, 1));
+      else if (k === 'escape') act(() => x.select([]));
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [editorKeys]);
   const madeBy3d = useMemo(() => (plan?.objects ?? []).some((o) => {
     if (o.objectType !== 'RACK' || !o.rackId || !o.metadata) return false;
     try { return JSON.parse(o.metadata)?.source === '3d'; } catch { return false; }
@@ -435,8 +423,8 @@ export function Warehouse3D({ warehouses, wh: whTree, onSelectWarehouse, loading
   }, [selectRack]);
   const focusedRack = filters.rackId !== ALL ? allRacks.find((r) => r.id === filters.rackId) ?? null : null;
   // Setup health: racks whose master data looks wrong get a red outline; a code in the card zooms to its rack.
-  // Saved positions only: an unsaved drag must not change the setup card (arrange mode has its own checks).
-  const flagged = useMemo(() => (wh && !arr ? setupHealth(wh, savedScene.placement).flagged : undefined), [wh, savedScene.placement, arr]);
+  // Saved positions only: an unsaved drag must not change the setup card (the editor has its own checks).
+  const flagged = useMemo(() => (wh && !ed.on ? setupHealth(wh, savedScene.placement).flagged : undefined), [wh, savedScene.placement, ed.on]);
   const focusRackFromCard = useCallback((id: string) => {
     openRack(id);
     stageRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -489,63 +477,41 @@ export function Warehouse3D({ warehouses, wh: whTree, onSelectWarehouse, loading
     setTimeout(() => api.current?.reset(), 80);
   };
   const resetAll = () => { setPickTaskId(null); setFilters(NO_FILTERS); setPreset('iso'); api.current?.reset(); };
-  const startArrange = () => {
-    // Facing in 90° steps (the arrange tools turn racks by 90°).
-    const draft = new Map<string, RackPose>(scene.racks.map((p) => [p.rack.id, {
-      center: [p.center[0], p.center[1]] as [number, number],
-      deg: (Math.round(poseDeg(p) / 90) * 90) % 360,
-    }]));
+  const E = W.editor;
+  const planPending = plan?.layout?.status === 'PENDING';
+  const startEdit = () => {
+    // The editor's dialogs open outside the stage, where full screen would hide them.
+    if (document.fullscreenElement) void document.exitFullscreen().catch(() => {});
     setPickTaskId(null);
     setFilters(NO_FILTERS);
     setSelectedSlotId(null);
-    setArr({ draft, sel: [], zoneMode: false, saving: false });
+    ed.start();
     setPreset('top');
     setTimeout(() => api.current?.preset('top'), 80);
   };
-  const saveArrange = async () => {
-    if (!arr || !wh) return;
-    // A first save starts a fresh plan frame: the floor's top-left corner (or the
-    // racks', when the size is not set) becomes plan (0, 0). Otherwise the frame stays.
-    const poly = floorPolygonOf(scene.floor);
-    let origin: [number, number] | null = null;
-    if (poly) { const b = bbox(poly); origin = [b.minX, b.minZ]; }
-    let shift: [number, number] = [0, 0];
-    if (!scene.frame.planRacks) {
-      const base = origin ?? [scene.bounds.minX, scene.bounds.minZ];
-      shift = [-base[0], -base[1]];
-      if (origin) origin = [0, 0];
-    }
-    const racks = scene.racks.map((p) => ({
-      rackId: p.rack.id, cx: p.center[0] + shift[0], cz: p.center[1] + shift[1],
-      length: p.length, depth: p.depth, rotation: arr.draft.get(p.rack.id)?.deg ?? poseDeg(p),
-    }));
-    setArr((a) => a && { ...a, saving: true });
-    try {
-      const res = await layoutApi.saveRackPositions(wh.id, {
-        ...(plan?.layout ? { version: plan.layout.version } : {}),
-        metersPerUnit: scene.frame.scale,
-        ...(origin ? { floorOriginX: origin[0], floorOriginZ: origin[1] } : {}),
-        racks,
-      });
-      setPlan({ layout: res.layout, objects: res.objects });
-      setArr(null);
-      toast.success(m.layout3d.w3d.arrange.saved);
-    } catch (e) {
-      setArr((a) => a && { ...a, saving: false });
-      toast.error((e as { status?: number }).status === 409 ? m.layout3d.w3d.arrange.conflict : t(m.layout3d.w3d.arrange.failed, { msg: localizeError(e) }));
+  const exitEdit = () => { if (ed.dirty) setDialog('discard'); else ed.stop(); };
+  const saveEdit = async () => {
+    const res = await ed.save();
+    setDialog(null);
+    if (res.ok) { toast.success(E.saved); return; }
+    if (res.stage === 'positions') {
+      toast.error((res.error as { status?: number }).status === 409 ? E.conflict : t(E.failed, { msg: localizeError(res.error) }), { duration: 10_000 });
+    } else {
+      toast.error(t(E.partly, { list: res.failed.map((f) => `${f.code} (${localizeError(f.error)})`).join(', ') }), { duration: 15_000 });
     }
   };
-  const resetArrange = async () => {
+  const autoLayout = async () => {
     if (!wh || !plan?.layout) return;
     setResetting(true);
     try {
       const res = await layoutApi.resetRackPositions(wh.id, plan.layout.version);
+      ed.keepBackup();
       setPlan({ layout: res.layout, objects: res.objects });
-      setArr(null);
-      setResetAsk(false);
-      toast.success(m.layout3d.w3d.arrange.resetDone);
+      ed.stop();
+      setDialog(null);
+      toast.success(E.resetDone);
     } catch (e) {
-      toast.error((e as { status?: number }).status === 409 ? m.layout3d.w3d.arrange.conflict : t(m.layout3d.w3d.arrange.failed, { msg: localizeError(e) }));
+      toast.error((e as { status?: number }).status === 409 ? E.conflict : t(E.failed, { msg: localizeError(e) }), { duration: 10_000 });
     } finally {
       setResetting(false);
     }
@@ -583,10 +549,16 @@ export function Warehouse3D({ warehouses, wh: whTree, onSelectWarehouse, loading
     <>
       <TowerHeader wh={wh} system={tower.system} updatedAt={tower.updatedAt} refreshing={tower.refreshing} failed={tower.failed || reserved.stale}
         onRefresh={refreshAll} mode={envMode} onMode={setEnvMode} />
+    </>
+  );
+  // Under the stage: the 3D view is what this tab is for.
+  const figures = (
+    <>
       <TowerKpis metrics={metrics} stock={tower.stock} tasks={tower.tasks} />
       <SetupHealthCard wh={wh} placement={savedScene.placement} onRack={focusRackFromCard} />
     </>
   );
+  const addDialog = <AddRackDialog open={dialog === 'add'} wh={wh} zones={zones.filter((z) => z !== NO_ZONE)} onClose={() => setDialog(null)} onAdded={onReload} />;
 
   const filterBar = (
     <FilterBar warehouses={warehouses} wh={wh} onWarehouse={onSelectWarehouse}
@@ -595,7 +567,7 @@ export function Warehouse3D({ warehouses, wh: whTree, onSelectWarehouse, loading
       racks={allRacks} onPickRack={searchRack} />
   );
   // Overlays at the top of the stage start below the floating bar; the camera keeps that band free too.
-  const overlayTop = barInScene ? barH + 20 : 12;
+  const overlayTop = ed.on || barInScene ? barH + 20 : 12;
   const topInset = overlayTop + 44; // the camera preset buttons always float at the top
 
   if (!scene.racks.length) {
@@ -606,7 +578,10 @@ export function Warehouse3D({ warehouses, wh: whTree, onSelectWarehouse, loading
           <Box className="mx-auto h-10 w-10 text-muted-foreground" />
           <p className="mt-2 text-sm font-medium text-foreground-secondary">{t(V.noRacks, { name: wh.name })}</p>
           <p className="mt-1 text-xs text-muted-foreground">{V.noRacksHint}</p>
+          {canEdit && <Button className="mt-4 bg-primary text-white hover:bg-primary-hover" onClick={() => setDialog('add')}><Plus className="h-4 w-4" /> {E.add}</Button>}
         </div>
+        {figures}
+        {addDialog}
       </div>
     );
   }
@@ -629,11 +604,11 @@ export function Warehouse3D({ warehouses, wh: whTree, onSelectWarehouse, loading
         </div>
       )}
 
-      {!barInScene && filterBar}
+      {!barInScene && !ed.on && filterBar}
 
       <div className="grid grid-cols-1 items-start gap-3 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <div ref={stageCallbackRef}
-          className="relative h-[460px] overflow-hidden rounded-2xl border border-border bg-muted shadow-sm sm:h-[600px] xl:h-[max(540px,calc(100vh-400px))] [&:fullscreen]:h-screen [&:fullscreen]:rounded-none">
+          className="relative h-[460px] overflow-hidden rounded-2xl border border-border bg-muted shadow-sm sm:h-[600px] xl:h-[max(560px,calc(100vh-270px))] [&:fullscreen]:h-screen [&:fullscreen]:rounded-none">
           {gl === false ? <NoWebGL /> : gl === null ? null : (
             <SceneBoundary>
               <WarehouseScene3D
@@ -652,49 +627,44 @@ export function Warehouse3D({ warehouses, wh: whTree, onSelectWarehouse, loading
                 pickSlots={pickSlots}
                 route={routeDraw}
                 onSelectSlot={selectSlot}
-                onSelectRack={arrange ? (id) => { arrange.onPick(id); } : openRack}
-                onSelectZone={arrange ? undefined : selectZone}
-                arrange={arrange}
+                onSelectRack={ed.on ? ed.pick : openRack}
+                onSelectZone={ed.on ? undefined : selectZone}
+                arrange={ed.arrange}
                 apiRef={api}
                 onCamera={camStore.set}
                 onUserCamera={() => setPreset(null)}
                 tooltip={selected ? <SlotTag slot={selected.slot} /> : null}
               />
-              {barInScene && (
+              {ed.on && <EditorBar ed={ed} barRef={barRef} onSave={() => setDialog('save')} onExit={exitEdit} />}
+              {barInScene && !ed.on && (
                 <div ref={barRef} className="absolute inset-x-3 top-3 z-50 rounded-2xl bg-card/70 p-1.5 shadow-md ring-1 ring-border backdrop-blur-sm">
                   <PopupContainer.Provider value={fullscreen ? stageEl : null}>{filterBar}</PopupContainer.Provider>
                 </div>
               )}
               <CameraPresets active={preset} onPick={pickPreset} top={overlayTop}>
-                {canArrange && !arr && (
-                  <button type="button" onClick={startArrange} title={W.arrange.startTitle}
-                    className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-lg bg-card/95 px-2.5 text-sm font-medium text-foreground-secondary shadow-md ring-1 ring-border hover:bg-card sm:px-3" aria-label={W.arrange.startTitle}>
-                    <Move className="h-4 w-4" /> {W.arrange.start}
+                {canEdit && !ed.on && (
+                  <button type="button" onClick={startEdit} disabled={planPending} title={planPending ? E.pendingTitle : E.startTitle}
+                    className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-lg bg-card/95 px-2.5 text-sm font-medium text-foreground-secondary shadow-md ring-1 ring-border hover:bg-card disabled:text-muted-foreground sm:px-3">
+                    <PencilRuler className="h-4 w-4" /> {E.start}
                   </button>
                 )}
                 {/* Shaped floors have no roof frame yet (D6), so no roof switch either */}
-                {envMode === 'full' && !scene.floor.outline && (
+                {envMode === 'full' && !ed.on && !scene.floor.outline && (
                   <label className="flex items-center gap-2 rounded-lg bg-card/95 px-3 py-1.5 text-xs text-foreground-secondary shadow-md ring-1 ring-border">
                     <input type="checkbox" checked={roof} onChange={(e) => setRoof(e.target.checked)} className="h-3.5 w-3.5 accent-primary" />
                     {W.viewMode.roof}
                   </label>
                 )}
               </CameraPresets>
-              <ViewControls api={api} onReset={resetView} hasSelection={!!selected} fullscreen={fullscreen} onFullscreen={toggleFullscreen} top={overlayTop} />
+              <ViewControls api={api} onReset={resetView} hasSlot={!!selected}
+                onFocusRack={ed.on ? (ed.single ? () => goToEditRack(ed.single!.rack.id) : null)
+                  : selected || focusedRack ? () => { setPreset(null); if (selected) api.current?.focusSelectedRack(); else if (focusedRack) api.current?.focusRack(focusedRack.id); } : null}
+                fullscreen={fullscreen} onFullscreen={ed.on ? null : toggleFullscreen} top={overlayTop} />
               <LiveMinimap store={camStore} scene={scene} active={active} selected={selPos ? [selPos[0], selPos[2]] : null}
                 expanded={miniOpen} onToggle={() => setMiniOpen((v) => !v)} onPick={(x, z) => { setPreset(null); api.current?.focus(x, z); }} />
-              <Legend mode={colorMode} onMode={setColorMode} counts={counts} ageState={age.state} onRetryAge={age.reload}
+              {!ed.on && <Legend mode={colorMode} onMode={setColorMode} counts={counts} ageState={age.state} onRetryAge={age.reload}
                 reservedState={reserved.state} reservedPartial={reserved.partial} onRetryReserved={() => void reserved.reload()}
-                hideBoxes={hideBoxes} onHideBoxes={setHideBoxes} />
-              {arr && issues && (
-                <ArrangeBar top={overlayTop + 52} snap={ARRANGE_SNAP} selected={arr.sel.length}
-                  racks={arrangeRacks} pickedRack={arr.sel.length === 1 ? arr.sel[0] : ''} onFindRack={findArrangeRack}
-                  zoneMode={arr.zoneMode} onZoneMode={(zoneMode) => setArr((a) => a && { ...a, zoneMode, sel: [] })}
-                  onRotate={() => setArr((a) => a && { ...a, draft: rotatePoses(a.draft, a.sel) })}
-                  outside={issues.outside.length} overlap={issues.overlap.length} hasFloor={!!floorPolygonOf(scene.floor)}
-                  saving={arr.saving} canReset={madeBy3d} onSave={() => void saveArrange()} onCancel={() => setArr(null)}
-                  onReset={() => setResetAsk(true)} />
-              )}
+                hideBoxes={hideBoxes} onHideBoxes={setHideBoxes} />}
               {pickTask && PICK_STAGE.has(pickTask.status) && (
                 <div style={{ top: overlayTop + 52 }} className="absolute z-30 flex left-3 right-24 w-auto sm:inset-x-0 sm:mx-auto sm:w-fit max-w-[calc(100%-1.5rem)] items-start gap-3 rounded-lg bg-card/95 px-4 py-2 text-sm text-foreground-secondary shadow-md ring-1 ring-info" role="status">
                   <span className="mt-1.5 h-2.5 w-2.5 flex-shrink-0 rounded-full bg-info" />
@@ -722,7 +692,12 @@ export function Warehouse3D({ warehouses, wh: whTree, onSelectWarehouse, loading
         </div>
 
         <div className="xl:sticky xl:top-4">
-          {!selected && focusedRack ? (
+          {ed.on ? (
+            <EditorPanel ed={ed} canAutoLayout={madeBy3d} onGo={goToEditRack} onAdd={() => setDialog('add')}
+              onDelete={(p) => setToDelete(p.rack)} onAutoLayout={() => setDialog('auto')} />
+          ) : !selected && !focusedRack ? (
+            <WarehouseOverview racks={allRacks} onZone={selectZone} />
+          ) : !selected && focusedRack ? (
             <RackPanel
               rack={focusedRack}
               onClose={() => setFilters((f) => ({ ...f, rackId: ALL }))}
@@ -756,7 +731,14 @@ export function Warehouse3D({ warehouses, wh: whTree, onSelectWarehouse, loading
         </div>
       </div>
 
-      <ResetLayoutDialog open={resetAsk} busy={resetting} onCancel={() => setResetAsk(false)} onConfirm={() => void resetArrange()} />
+      {addDialog}
+      <DeleteRackDialog rack={toDelete} onClose={() => setToDelete(null)} onDeleted={onReload} />
+      <SaveLayoutDialog open={dialog === 'save'} code={wh.code} ed={ed} published={plan?.layout?.status === 'PUBLISHED'}
+        onCancel={() => setDialog(null)} onConfirm={() => void saveEdit()} />
+      <AutoLayoutDialog open={dialog === 'auto'} busy={resetting} dirty={ed.dirty} onCancel={() => setDialog(null)} onConfirm={() => void autoLayout()} />
+      <DiscardChangesDialog open={dialog === 'discard'} onKeepEditing={() => setDialog(null)} onDiscard={() => { setDialog(null); ed.stop(); }} />
+
+      {figures}
 
       <TaskPanel open={tower.open} flow={tower.flow} stock={tower.stock} tab={taskTab} onTab={setTaskTab}
         selectedTaskId={pickTaskId} onSelectTask={chooseTask} locate={locate} onGoSlot={goToSlot} stopOf={stopOf} />
@@ -768,7 +750,7 @@ export function Warehouse3D({ warehouses, wh: whTree, onSelectWarehouse, loading
         <Info className="h-3.5 w-3.5" />
         <span>{fromPlan === scene.racks.length ? V.posAllPlan : fromPlan > 0 ? t(V.posSome, { n: fromPlan, total: scene.racks.length }) : V.posNone}</span>
         {filtered && <span>· {t(W.filters.inFilter, { n: inFilter, total: scene.slots.length })}</span>}
-        {envMode === 'full' && <span>· {W.viewMode.estimated}</span>}
+        {envMode === 'full' && <span>· {scene.building.real ? W.viewMode.heightReal : W.viewMode.estimated}</span>}
       </p>
     </div>
   );

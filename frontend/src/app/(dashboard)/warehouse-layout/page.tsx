@@ -8,7 +8,7 @@
 // and racks already drawn on it keep their positions in the 3D view.
 // Occupancy is derived from actual stock placement.
 
-import { useEffect, useState, useCallback, useMemo } from 'react';
+import { useEffect, useState, useCallback, useMemo, useRef } from 'react';
 import { Warehouse, RefreshCw, Grid3x3, Map, AlertTriangle, Box } from 'lucide-react';
 import { warehouseApi, type LayoutObject, type WarehouseLayout } from '@/lib/api';
 import { Button } from '@/components/ui/button';
@@ -23,6 +23,7 @@ import {
 import { ControlCenter } from '@/components/warehouse-layout/control-center';
 import { FloorPlan } from '@/components/warehouse-layout/floor-plan';
 import { Warehouse3D } from '@/components/warehouse-layout/warehouse-3d';
+import { DiscardChangesDialog } from '@/components/ui/discard-changes-dialog';
 
 // ─── Warehouse selector (chips) ─────────────────────────────────────────────────
 
@@ -104,6 +105,9 @@ export default function WarehouseOperationsPage() {
   const [tabState, setTab] = useState('control');
   // Never leave a hidden tab selected.
   const tab = !showFloor && tabState === 'floor' ? 'control' : tabState;
+  // Unsaved changes in the 3D layout editor: ask before a tab switch throws them away.
+  const dirty3d = useRef(false);
+  const [leaveTo, setLeaveTo] = useState<string | null>(null);
   // RQ13: "Preview in 3D" hands the plan being drawn — unsaved edits included —
   // to the 3D tab. It is never saved; leaving the preview goes back to the
   // stored plan.
@@ -173,7 +177,7 @@ export default function WarehouseOperationsPage() {
       {tab !== '3d' && <KpiStrip wh={selectedWh} loading={loading && warehouses.length === 0} />}
 
       {/* Working area, per tab */}
-      <Tabs value={tab} onValueChange={(v) => setTab(v as string)}>
+      <Tabs value={tab} onValueChange={(v) => { if (dirty3d.current) setLeaveTo(v as string); else setTab(v as string); }}>
         <TabsList>
           <TabsTrigger value="control"><Grid3x3 className="h-4 w-4" /> {T.control}</TabsTrigger>
           {showFloor && <TabsTrigger value="floor"><Map className="h-4 w-4" /> {T.floor}</TabsTrigger>}
@@ -202,10 +206,12 @@ export default function WarehouseOperationsPage() {
             <Warehouse3D key={selectedWhId} warehouses={warehouses} wh={selectedWh}
               onSelectWarehouse={(id) => { setSelectedWhId(id); setFocus(null); setPreview(null); }}
               loading={loading && warehouses.length === 0} onReload={load} onViewStock={viewStock}
-              previewPlan={preview} onExitPreview={() => { setPreview(null); setTab('floor'); }} />
+              previewPlan={preview} onExitPreview={() => { setPreview(null); setTab('floor'); }} dirtyRef={dirty3d} />
           )}
         </TabsContent>
       </Tabs>
+      <DiscardChangesDialog open={leaveTo !== null} onKeepEditing={() => setLeaveTo(null)}
+        onDiscard={() => { dirty3d.current = false; if (leaveTo) setTab(leaveTo); setLeaveTo(null); }} />
     </div>
   );
 }

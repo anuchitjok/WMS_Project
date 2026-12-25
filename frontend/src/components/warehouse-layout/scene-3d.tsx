@@ -3,25 +3,31 @@
 // The WebGL part of the 3D view. Loaded only on the client, and only when the
 // 3D tab opens (next/dynamic with ssr: false in warehouse-3d.tsx).
 //
-// Looks like a selective pallet-rack warehouse: blue upright frames with
-// diagonal bracing, orange load beams, wooden pallets and kraft cartons (count
-// follows real slot fill; an empty slot is an empty shelf). In the Status colour
-// mode the strong status colour (deck, front strip, carton tint) is used only
+// Looks like a selective pallet-rack warehouse: blue slotted uprights with diagonal
+// bracing, orange step beams, wire-mesh decks, wooden pallets and kraft cartons
+// (count follows real slot fill; an empty slot is an empty shelf). In the Status
+// colour mode the strong status colour (deck, front strip, carton tint) is used only
 // where stock sits or the slot is blocked; free slots stay pale. Racks and stock
 // outside a focus / filter turn see-through. Pallet-on-floor areas are marked in
-// yellow. No walls or dock doors are drawn in any view mode:
-//   • open — floor (real warehouse size + dimension lines when measured), aisle
-//            and zone markings, operational areas from the 2D plan
-//   • full — open + slim columns (corners, middle of the long sides), optional roof
+// yellow. View modes:
+//   • open — floor (real warehouse size + dimension lines when measured), aisle and
+//            zone markings, operational areas, aisles and doors from the 2D plan
+//   • full — open + walls, columns, roof and lamps (scene-env.tsx) and post guards.
+//            Walls between the camera and the racks are cut away.
 //   • rack — racks and stock only, on a plain grid
 //
-// Performance: every repeated part is one InstancedMesh — a fixed number of draw
-// calls whatever the slot count. Geometry (instance matrices) is built from the
-// scene only; filters, colour mode and status changes rewrite instance colours
-// and nothing else. Clicks resolve through instanceId on invisible hit boxes.
-// The canvas renders on demand.
+// Performance:
+//   • every repeated part is one InstancedMesh — a fixed number of draw calls
+//     whatever the slot count; filters, colour mode and status changes rewrite
+//     instance colours / matrices and nothing else;
+//   • shapes and textures are shared (scene-parts.ts) and simpler ones are swapped
+//     in when zoomed out (useFarDetail);
+//   • the shadow map is drawn again only when something that casts a shadow changed,
+//     not while the camera moves;
+//   • pointer hits are worked out per rack, then per slot (pick.ts) — no mesh is raycast;
+//   • the canvas renders on demand.
 
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentRef, type ReactNode, type RefObject } from 'react';
+import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentRef, type ReactNode, type RefObject } from 'react';
 import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
 import { ContactShadows, Line, OrbitControls } from '@react-three/drei';
 import * as THREE from 'three';
@@ -32,8 +38,17 @@ import {
   cartonGrid, cartonCount, cartonLayout, rackCorners, slotState3D,
 } from './scene-geometry';
 import { isOccupied, isBlocked, slotUtil } from './occupancy';
-import { intersectSpans, pointInPolygon, spansAt } from './floor-geometry';
+import { intersectSpans, spansAt } from './floor-geometry';
+import { BoxInstances, footprintBand, outlineSides, type BoxItem } from './scene-instances';
+import { Building, Lanes, Reflections } from './scene-env';
+import {
+  BEAM, CONCRETE_M, PALLET, PALLET_FAR, UNIT_BOX, UPRIGHT,
+  cartonTexture, claddingTexture, concreteTexture, hazardTexture, meshTexture, perforationTexture,
+} from './scene-parts';
+import { buildPickIndex, pickRay } from './pick';
+import { EditLayer, type ArrangeProps } from './scene-edit';
 
+export type { ArrangeProps, GizmoMode } from './scene-edit';
 export type CameraPreset = 'iso' | 'top' | 'front';
 
 export interface SceneApi {
@@ -42,6 +57,8 @@ export interface SceneApi {
   /** Isometric view of the whole warehouse. */
   reset: () => void;
   preset: (p: CameraPreset) => void;
+  /** Whole warehouse floor, keeping the current viewing direction. */
+  fit: () => void;
   focus: (x: number, z: number) => void;
   flyTo: (slotId: string) => void;
   focusSelectedSlot: () => void;
@@ -58,121 +75,6 @@ const MAX_POLAR = Math.PI / 2 - 0.08; // never look from below the floor
 const DRAG_PX = 5;                     // moved further than this = a drag, not a click
 const DECK_TOP = 0.06;                 // deck surface above the beam's base line
 const SIGN_W = 1.1, SIGN_H = 0.42;     // overhead rack sign board
-
-// ─── Instanced boxes ───────────────────────────────────────────────────────────
-
-interface BoxItem {
-  pos: [number, number, number];
-  scale: [number, number, number];
-  rotY: number;
-  /** Tilt around the rack's own X axis (diagonal braces). */
-  rotX?: number;
-  /** Index of the owning rack (structure) or slot (contents) — drives the colour. */
-  ref?: number;
-  /** Brightness multiplier, so cartons in a stack don't look identical. */
-  shade?: number;
-}
-
-const UNIT_BOX = new THREE.BoxGeometry(1, 1, 1);
-const TINY = 1e-4;
-const noRaycast = () => null;
-
-/**
- * One InstancedMesh (plus a see-through copy when some instances are ghosted).
- * `items` sets the matrices; `colors` sets per-instance colours in a separate
- * pass. `ghost` moves an instance into the transparent copy: racks and stock
- * outside the focus / filter turn see-through instead of grey, so they never
- * hide what is in focus. Each instance lives in exactly one of the two meshes
- * (a near-zero scale hides it in the other).
- */
-function BoxInstances({ items, color, colors, ghost, onClick, onHover, roughness = 0.85, metalness = 0, opacity, hit, castShadow = false, receiveShadow = false }: {
-  items: BoxItem[]; color: string;
-  /** Per-instance colour (same length as items). */
-  colors?: string[];
-  /** Per-instance: draw see-through (outside the focus / filter). */
-  ghost?: boolean[] | null;
-  onClick?: (i: number, e: ThreeEvent<MouseEvent>) => void;
-  onHover?: (i: number | null) => void;
-  roughness?: number; metalness?: number; opacity?: number;
-  /** Invisible pick target: raycastable, draws nothing. */
-  hit?: boolean;
-  /** Drop a sun shadow (racks, pallets, cartons) / show shadows falling on it. */
-  castShadow?: boolean;
-  receiveShadow?: boolean;
-}) {
-  const ref = useRef<THREE.InstancedMesh>(null);
-  const ghostRef = useRef<THREE.InstancedMesh>(null);
-  const invalidate = useThree((s) => s.invalidate);
-  const perInstance = !hit && !!colors;
-  const anyGhost = !hit && !!ghost && ghost.some(Boolean);
-
-  useLayoutEffect(() => {
-    const o = new THREE.Object3D();
-    o.rotation.order = 'YXZ'; // rack heading first, then the brace tilt in rack space
-    const write = (m: THREE.InstancedMesh | null, show: (i: number) => boolean) => {
-      if (!m) return;
-      items.forEach((it, i) => {
-        o.position.set(...it.pos);
-        o.rotation.set(it.rotX ?? 0, it.rotY, 0);
-        // A zero scale makes the matrix non-invertible for raycasting; use a tiny one.
-        const k = show(i) ? 1 : 0;
-        o.scale.set(Math.max(it.scale[0] * k, TINY), Math.max(it.scale[1] * k, TINY), Math.max(it.scale[2] * k, TINY));
-        o.updateMatrix();
-        m.setMatrixAt(i, o.matrix);
-      });
-      m.instanceMatrix.needsUpdate = true;
-      m.computeBoundingBox();
-      m.computeBoundingSphere();
-    };
-    const g = anyGhost ? ghost : null;
-    write(ref.current, (i) => !g?.[i]);
-    write(ghostRef.current, (i) => !!g?.[i]);
-    invalidate();
-  }, [items, ghost, anyGhost, invalidate]);
-
-  useLayoutEffect(() => {
-    const m = ref.current;
-    if (!m || !perInstance || !colors) return;
-    const c = new THREE.Color();
-    for (let i = 0; i < items.length; i++) {
-      c.set(colors[i] ?? color);
-      const sh = items[i].shade;
-      if (sh != null) c.multiplyScalar(sh);
-      m.setColorAt(i, c);
-    }
-    if (m.instanceColor) m.instanceColor.needsUpdate = true;
-    invalidate();
-  }, [colors, items, color, perInstance, invalidate]);
-
-  if (!items.length) return null;
-  return (
-    <>
-      <instancedMesh
-        key={items.length}
-        ref={ref}
-        args={[UNIT_BOX, undefined, items.length]}
-        castShadow={castShadow && !hit && opacity == null}
-        receiveShadow={receiveShadow && !hit}
-        onClick={onClick ? (e) => { e.stopPropagation(); if (e.instanceId != null) onClick(e.instanceId, e); } : undefined}
-        onPointerMove={onHover ? (e) => { e.stopPropagation(); onHover(e.instanceId ?? null); } : undefined}
-        onPointerOut={onHover ? () => onHover(null) : undefined}
-      >
-        {hit
-          ? <meshBasicMaterial transparent opacity={0} depthWrite={false} colorWrite={false} />
-          : <meshStandardMaterial color={perInstance ? '#ffffff' : color} roughness={roughness} metalness={metalness}
-              transparent={opacity != null} opacity={opacity ?? 1} />}
-      </instancedMesh>
-      {anyGhost && (
-        <instancedMesh key={`g${items.length}`} ref={ghostRef} args={[UNIT_BOX, undefined, items.length]} renderOrder={2} raycast={noRaycast}>
-          <meshBasicMaterial color={GHOST_TINT} transparent opacity={GHOST_OPACITY} depthWrite={false} />
-        </instancedMesh>
-      )}
-    </>
-  );
-}
-
-const GHOST_TINT = '#8f9ba3';
-const GHOST_OPACITY = 0.3; // faded but still readable: the racks around the focus stay in view
 
 // ─── Rack structure: uprights, braces, beams, signs, floor markings ───────────
 
@@ -201,6 +103,7 @@ export function signSpot(p: PlacedRack) {
 function useRackStructure(racks: PlacedRack[]) {
   return useMemo(() => {
     const uprights: BoxItem[] = [], braces: BoxItem[] = [], beams: BoxItem[] = [];
+    const connectors: BoxItem[] = [], feet: BoxItem[] = [], guards: BoxItem[] = [];
     const floorLines: BoxItem[] = [], aisleLines: BoxItem[] = [], signs: BoxItem[] = [], hangers: BoxItem[] = [];
     racks.forEach((p, ref) => {
       const hz = p.depth / 2, hx = p.length / 2;
@@ -227,7 +130,13 @@ function useRackStructure(racks: PlacedRack[]) {
       // Upright frames: two posts, zig-zag diagonal bracing, horizontals top and bottom.
       for (const c of frames) {
         const lx = c * p.slotW - hx;
-        for (const lz of [-hz, hz]) uprights.push({ pos: at(p, lx, top / 2, lz), scale: [0.08, top, 0.07], rotY: p.rotY, ref });
+        for (const lz of [-hz, hz]) {
+          // The slotted face looks out to the aisle on both sides.
+          const face = p.rotY + (lz < 0 ? Math.PI : 0), out = lz < 0 ? -1 : 1;
+          uprights.push({ pos: at(p, lx, top / 2, lz), scale: [0.09, top, 0.075], rotY: face, ref });
+          feet.push({ pos: at(p, lx, 0.008, lz), scale: [0.17, 0.016, 0.15], rotY: p.rotY, ref });
+          guards.push({ pos: at(p, lx, 0.2, lz + out * 0.075), scale: [0.16, 0.4, 0.05], rotY: p.rotY, ref });
+        }
         bracingPanels(top).forEach(([y0, y1], i) => {
           const dy = y1 - y0;
           const len = Math.hypot(p.depth, dy);
@@ -243,7 +152,10 @@ function useRackStructure(racks: PlacedRack[]) {
         const span = x1 - x0, mid = (x0 + x1) / 2;
         for (let l = 0; l < p.levels; l++) {
           const y = BASE_Y + l * p.levelH;
-          for (const lz of [-hz, hz]) beams.push({ pos: at(p, mid, y, lz), scale: [span - 0.08, 0.1, 0.05], rotY: p.rotY, ref });
+          for (const lz of [-hz, hz]) {
+            beams.push({ pos: at(p, mid, y, lz), scale: [span - 0.09, 0.11, 0.055], rotY: p.rotY + (lz < 0 ? 0 : Math.PI), ref });
+            for (const x of [x0 + 0.05, x1 - 0.05]) connectors.push({ pos: at(p, x, y, lz + (lz < 0 ? -0.034 : 0.034)), scale: [0.05, 0.2, 0.012], rotY: p.rotY, ref });
+          }
         }
       }
 
@@ -251,7 +163,7 @@ function useRackStructure(racks: PlacedRack[]) {
       const off = hz + 0.35;
       aisleLines.push(strip(p, ref, -hx - 0.3, -off, hx + 0.3, -off, 0.08), strip(p, ref, -hx - 0.3, off, hx + 0.3, off, 0.08));
     });
-    return { uprights, braces, beams, floorLines, aisleLines, signs, hangers };
+    return { uprights, braces, beams, connectors, feet, guards, floorLines, aisleLines, signs, hangers };
   }, [racks]);
 }
 
@@ -268,8 +180,8 @@ const shadeOf = (i: number, j: number) => 0.9 + (((i * 73 + j * 151) % 17) / 16)
 /** Geometry only — depends on the scene, never on filters or colours. */
 function useSlotGeometry(scene: Scene3D, rackById: Map<string, PlacedRack>) {
   return useMemo(() => {
-    const decks: BoxItem[] = [], boards: BoxItem[] = [], runners: BoxItem[] = [], cartons: BoxItem[] = [];
-    const tapes: BoxItem[] = [], marks: BoxItem[] = [], hits: BoxItem[] = [], strips: BoxItem[] = [];
+    const decks: BoxItem[] = [], pallets: BoxItem[] = [], cartons: BoxItem[] = [];
+    const marks: BoxItem[] = [], strips: BoxItem[] = [];
     scene.slots.forEach((s, i) => {
       const p = rackById.get(s.rack.id)!;
       const [w, h, d] = s.size;
@@ -278,7 +190,6 @@ function useSlotGeometry(scene: Scene3D, rackById: Map<string, PlacedRack>) {
         const c = Math.cos(p.rotY), sn = Math.sin(p.rotY);
         return [s.pos[0] + lx * c + lz * sn, y, s.pos[2] - lx * sn + lz * c];
       };
-      hits.push({ pos: s.pos, scale: [w * 0.96, h * 0.94, d * 0.96], rotY: p.rotY, ref: i });
 
       // Status deck: a shelf board per slot (racks) or a floor plate (pallet on floor).
       if (s.kind === 'floor') decks.push({ pos: [s.pos[0], 0.008, s.pos[2]], scale: [w * 0.9, 0.01, d * 0.9], rotY: p.rotY, ref: i });
@@ -295,12 +206,8 @@ function useSlotGeometry(scene: Scene3D, rackById: Map<string, PlacedRack>) {
         return;
       }
 
-      // Wooden pallet: deck boards on three runners.
       const pw = Math.min(w * 0.86, 1.2), pd = Math.min(d * 0.86, 1.0);
-      boards.push({ pos: [s.pos[0], surface + PALLET_H - 0.015, s.pos[2]], scale: [pw, 0.03, pd], rotY: p.rotY, ref: i });
-      for (const lz of [-pd / 2 + 0.05, 0, pd / 2 - 0.05]) {
-        runners.push({ pos: place(0, surface + (PALLET_H - 0.03) / 2, lz), scale: [pw, PALLET_H - 0.03, 0.1], rotY: p.rotY, ref: i });
-      }
+      pallets.push({ pos: [s.pos[0], surface + PALLET_H / 2, s.pos[2]], scale: [pw, PALLET_H, pd], rotY: p.rotY, ref: i });
 
       // Cartons, as many as the slot's fill — up to what fits.
       const room = s.kind === 'floor' ? h - PALLET_H : h - DECK_TOP - PALLET_H - 0.08;
@@ -310,10 +217,9 @@ function useSlotGeometry(scene: Scene3D, rackById: Map<string, PlacedRack>) {
       const y0 = surface + PALLET_H;
       boxes.forEach((b, j) => {
         cartons.push({ pos: place(b.x, y0 + b.y, b.z), scale: [b.sx, b.sy, b.sz], rotY: p.rotY, ref: i, shade: shadeOf(i, j) });
-        tapes.push({ pos: place(b.x, y0 + b.y + b.sy / 2 + 0.003, b.z), scale: [Math.min(0.07, b.sx * 0.2), 0.006, b.sz * 1.01], rotY: p.rotY, ref: i });
       });
     });
-    return { decks, boards, runners, cartons, tapes, marks, hits, strips };
+    return { decks, pallets, cartons, marks, strips };
   }, [scene, rackById]);
 }
 
@@ -339,7 +245,8 @@ function zoneLines(zones: Scene3D['zones']): BoxItem[] {
 function mainAisles(scene: Scene3D): { yellow: BoxItem[]; white: BoxItem[] } {
   const yellow: BoxItem[] = [], white: BoxItem[] = [];
   const f = scene.floor, b = scene.bounds;
-  if (!scene.racks.length) return { yellow, white };
+  // The plan has its own aisles: draw those (Lanes) and guess nothing.
+  if (!scene.racks.length || scene.lanes.some((l) => l.kind !== 'door')) return { yellow, white };
   const fz0 = f.cz - f.d / 2, fz1 = f.cz + f.d / 2;
   const ZONE_PAD = 1.2, HALF = 1.3, MIN_FREE = 2 * HALF + 1;
   const front = Math.min(fz1, ...scene.areas.filter((a) => a.minZ >= b.maxZ).map((a) => a.minZ));
@@ -365,35 +272,18 @@ function mainAisles(scene: Scene3D): { yellow: BoxItem[]; white: BoxItem[] } {
 }
 
 
-/** Polished concrete: light grey with fine grain, soft patches and a slab joint every 6 m. */
-function concreteTexture(w: number, d: number) {
-  const c = document.createElement('canvas');
-  c.width = c.height = 512;
-  const g = c.getContext('2d');
-  if (!g) return null;
-  g.fillStyle = '#d6dad6'; g.fillRect(0, 0, 512, 512);
-  for (let i = 0; i < 14000; i++) {
-    const v = 188 + Math.floor(Math.random() * 46);
-    g.fillStyle = `rgba(${v},${v + 3},${v},.35)`; g.fillRect(Math.random() * 512, Math.random() * 512, 2, 2);
-  }
-  for (let i = 0; i < 18; i++) {
-    const x = Math.random() * 512, y = Math.random() * 512, r = 30 + Math.random() * 80;
-    const gr = g.createRadialGradient(x, y, 0, x, y, r);
-    gr.addColorStop(0, 'rgba(160,168,163,.10)'); gr.addColorStop(1, 'rgba(160,168,163,0)');
-    g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2);
-  }
-  g.strokeStyle = 'rgba(110,120,115,.45)'; g.lineWidth = 2;
-  for (let k = 0; k <= 512; k += 256) {
-    g.beginPath(); g.moveTo(k, 0); g.lineTo(k, 512); g.stroke();
-    g.beginPath(); g.moveTo(0, k); g.lineTo(512, k); g.stroke();
-  }
-  const t = new THREE.CanvasTexture(c);
-  t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  t.repeat.set(w / 12, d / 12);
-  t.anisotropy = 8;
-  t.colorSpace = THREE.SRGBColorSpace;
-  return t;
-}
+/**
+ * Soft shade under the racks. ContactShadows makes new render targets (and never frees
+ * the old ones) whenever its `scale` array is a new one, and draws the whole scene again
+ * on every render: so the array is kept and this renders only when the scene changes.
+ */
+const FloorShadow = memo(function FloorShadow({ scene }: { scene: Scene3D }) {
+  const { cx, cz, w, d } = scene.floor;
+  const scale = useMemo((): [number, number] => [w, d], [w, d]);
+  return (
+    <ContactShadows position={[cx, 0.003, cz]} scale={scale} opacity={0.3} blur={2.2} far={5} resolution={1024} frames={1} color="#1f2937" />
+  );
+});
 
 /** Zone name painted on the floor, inside the front edge of the zone outline. */
 function ZoneFloorText({ zones, names }: { zones: Scene3D['zones']; names: Record<string, string> }) {
@@ -424,8 +314,6 @@ function ZoneFloorText({ zones, names }: { zones: Scene3D['zones']; names: Recor
   );
 }
 
-type XZ = [number, number];
-
 /**
  * Flat floor in the shape of the outline. Built in X / -Z (the mesh is turned flat
  * with -90 deg about X), with UVs over the outer box so the concrete texture matches
@@ -440,20 +328,6 @@ function shapeGeometry(f: Scene3D['floor']): THREE.ShapeGeometry | null {
   for (let i = 0; i < pos.count; i++) uv.setXY(i, (pos.getX(i) - x0) / f.w, (-pos.getY(i) - z0) / f.d);
   uv.needsUpdate = true;
   return g;
-}
-
-/** Sides of a shaped floor: ends, length, unit direction and the normal pointing OUT of the floor. */
-function outlineSides(pts: XZ[]) {
-  return pts.map((a, i) => {
-    const b = pts[(i + 1) % pts.length];
-    const len = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
-    const ux = (b[0] - a[0]) / len, uz = (b[1] - a[1]) / len;
-    const mid: XZ = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
-    // left-hand normal; flip it when a small step that way lands inside the floor
-    let nx = -uz, nz = ux;
-    if (pointInPolygon([mid[0] + nx * 0.05, mid[1] + nz * 0.05], pts)) { nx = -nx; nz = -nz; }
-    return { a, b, len, ux, uz, nx, nz, mid };
-  });
 }
 
 /** Dark band round the floor edge (the warehouse boundary). */
@@ -549,44 +423,6 @@ function Areas({ areas }: { areas: AreaRect[] }) {
           </group>
         );
       })}
-    </>
-  );
-}
-
-/**
- * Light building structure for Full Warehouse (no walls, no dock doors): slim
- * columns only at the corners and the middle of the long sides, optional roof frame.
- */
-function Building({ floor, height, roof }: { floor: Scene3D['floor']; height: number; roof: boolean }) {
-  const items = useMemo(() => {
-    const cols: BoxItem[] = [], truss: BoxItem[] = [];
-    if (floor.outline) {
-      // Shaped floor (D6): a column at every corner, no roof frame for now.
-      for (const [x, z] of floor.outline) cols.push({ pos: [x, height / 2, z], scale: [0.2, height, 0.2], rotY: 0 });
-      return { cols, truss };
-    }
-    const x0 = floor.cx - floor.w / 2, x1 = floor.cx + floor.w / 2, z0 = floor.cz - floor.d / 2, z1 = floor.cz + floor.d / 2;
-    const alongX = floor.w >= floor.d;
-    const col = (x: number, z: number) => cols.push({ pos: [x, height / 2, z], scale: [0.2, height, 0.2], rotY: 0 });
-    if (alongX) {
-      for (const x of [x0, floor.cx, x1]) { col(x, z0); col(x, z1); truss.push({ pos: [x, height, floor.cz], scale: [0.12, 0.24, floor.d], rotY: 0 }); }
-    } else {
-      for (const z of [z0, floor.cz, z1]) { col(x0, z); col(x1, z); truss.push({ pos: [floor.cx, height, z], scale: [floor.w, 0.24, 0.12], rotY: 0 }); }
-    }
-    return { cols, truss };
-  }, [floor, height]);
-  return (
-    <>
-      <BoxInstances items={items.cols} color="#b8c2ca" metalness={0.2} roughness={0.6} />
-      {roof && !floor.outline && (
-        <>
-          <BoxInstances items={items.truss} color="#b8c2ca" metalness={0.2} roughness={0.6} />
-          <mesh position={[floor.cx, height + 0.2, floor.cz]}>
-            <boxGeometry args={[floor.w + 0.4, 0.1, floor.d + 0.4]} />
-            <meshStandardMaterial color="#9aa7a1" transparent opacity={0.28} depthWrite={false} />
-          </mesh>
-        </>
-      )}
     </>
   );
 }
@@ -738,10 +574,21 @@ function CameraRig({ apiRef, homeBounds, fitBounds, fitKey, focused, topInset, f
     const g = goal.current;
     if (!g || !controls) return;
     const a = 1 - Math.pow(0.0008, Math.min(dt, 0.05));
-    camera.position.lerp(g.pos, a);
+    // Glide round the look-at point, not in a straight line: the view never dips into
+    // the racks on the way, and a top view arrives square to the floor.
+    const from = new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target));
+    const to = new THREE.Spherical().setFromVector3(g.pos.clone().sub(g.target));
+    const turn = Math.atan2(Math.sin(to.theta - from.theta), Math.cos(to.theta - from.theta)); // the short way round
+    from.radius += (to.radius - from.radius) * a;
+    from.phi += (to.phi - from.phi) * a;
+    from.theta += turn * a;
     controls.target.lerp(g.target, a);
+    camera.position.copy(controls.target).add(new THREE.Vector3().setFromSpherical(from.makeSafe()));
+    const there = Math.abs(to.radius - from.radius) < 0.02 && Math.abs(turn) < 0.002 && Math.abs(to.phi - from.phi) < 0.002
+      && controls.target.distanceTo(g.target) < 0.02;
+    if (there) { camera.position.copy(g.pos); controls.target.copy(g.target); goal.current = null; }
     controls.update();
-    if (camera.position.distanceTo(g.pos) < 0.02 && controls.target.distanceTo(g.target) < 0.02) goal.current = null;
+    if (there) report();
     else invalidate();
   });
 
@@ -790,6 +637,13 @@ function CameraRig({ apiRef, homeBounds, fitBounds, fitKey, focused, topInset, f
       },
       reset: () => { const v = frame(homeBounds, PRESET_DIR.iso); go(v.pos, v.target); },
       preset: (p) => { const v = frame(homeBounds, PRESET_DIR[p]); go(v.pos, v.target); },
+      fit: () => {
+        const { pos, target } = current();
+        const dir = pos.clone().sub(target);
+        const f = floor;
+        const v = frame({ minX: f.cx - f.w / 2, maxX: f.cx + f.w / 2, minZ: f.cz - f.d / 2, maxZ: f.cz + f.d / 2, maxY: 0 }, dir.lengthSq() > 0 ? dir : PRESET_DIR.iso);
+        go(v.pos, v.target);
+      },
       focus: (x, z) => {
         const { pos, target } = current();
         const shift = new THREE.Vector3(x - target.x, 0, z - target.z);
@@ -1012,18 +866,6 @@ function flagOutline(racks: PlacedRack[], flagged: Set<string> | undefined): Box
   return racks.filter((p) => flagged.has(p.rack.id)).flatMap((p) => footprintBand(p, FLAG_MARGIN, FLAG_W));
 }
 
-/** Four flat bars on the floor round a rack footprint, `margin` m out, `w` m wide. */
-function footprintBand(p: PlacedRack, margin: number, w: number): BoxItem[] {
-  const c = rackCorners({ ...p, length: p.length + margin * 2, depth: p.depth + margin * 2 });
-  const out: BoxItem[] = [];
-  for (let i = 0; i < 4; i++) {
-    const [x0, z0] = c[i], [x1, z1] = c[(i + 1) % 4];
-    const len = Math.hypot(x1 - x0, z1 - z0) + w;
-    out.push({ pos: [(x0 + x1) / 2, 0.012, (z0 + z1) / 2], scale: [len, 0.012, w], rotY: -Math.atan2(z1 - z0, x1 - x0) });
-  }
-  return out;
-}
-
 // ─── Sun shadows ───────────────────────────────────────────────────────────────
 
 // Same sun as the mock-up: high and opposite the default camera, so shadows fall
@@ -1038,6 +880,7 @@ const SUN_DIR = new THREE.Vector3(18, 30, 14).normalize();
  */
 function SunLight({ floor, maxY }: { floor: { cx: number; cz: number; w: number; d: number }; maxY: number }) {
   const ref = useRef<THREE.DirectionalLight>(null);
+  const gl = useThree((s) => s.gl);
   const r = Math.hypot(floor.w, floor.d) / 2 + 2;
   const dist = r + Math.max(maxY, 6) + 20;
   const mapSize = r > 60 ? 4096 : 2048;
@@ -1050,8 +893,9 @@ function SunLight({ floor, maxY }: { floor: { cx: number; cz: number; w: number;
     cam.left = -r; cam.right = r; cam.top = r; cam.bottom = -r;
     cam.near = 1; cam.far = dist + r + Math.max(maxY, 6);
     cam.updateProjectionMatrix();
-    l.shadow.needsUpdate = true;
-  }, [floor.cx, floor.cz, r, dist, maxY]);
+    // The shadow map is not redrawn every frame (see SceneContent): ask for it once.
+    gl.shadowMap.needsUpdate = true;
+  }, [gl, floor.cx, floor.cz, r, dist, maxY]);
   return (
     <directionalLight ref={ref} castShadow intensity={1.7}
       position={[floor.cx + SUN_DIR.x * dist, SUN_DIR.y * dist, floor.cz + SUN_DIR.z * dist]}
@@ -1061,157 +905,88 @@ function SunLight({ floor, maxY }: { floor: { cx: number; cz: number; w: number;
   );
 }
 
-// ─── F6: arrange racks (drag on the floor) ─────────────────────────────────────
-
-/** What the 3D view needs to let racks be dragged (Warehouse3D owns the draft). */
-export interface ArrangeProps {
-  /** Racks that move together (the picked rack, or its whole zone). */
-  selected: Set<string>;
-  /** Racks off the floor or overlapping (drawn red). */
-  bad: Set<string>;
-  /** Drag step (m). */
-  snap: number;
-  /** Would the racks fit if shifted by (dx, dz)? Colours the ghost while dragging. */
-  check: (ids: Set<string>, dx: number, dz: number) => boolean;
-  /** A rack was pressed: returns the ids that move with it. */
-  onPick: (rackId: string) => string[];
-  /** Dropped: shift these racks by (dx, dz) metres. */
-  onMove: (ids: string[], dx: number, dz: number) => void;
-}
-
-const ARR_MARGIN = 0.3; // m round the rack footprint
-const ARR_BAND = 0.22;  // outline width on the floor (m)
+// Editing: left drag on the floor pans, right drag turns the view.
 const ORBIT_MOUSE = { LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.PAN };
 const ARRANGE_MOUSE = { LEFT: THREE.MOUSE.PAN, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.ROTATE };
 const ORBIT_TOUCH = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
 const ARRANGE_TOUCH = { ONE: THREE.TOUCH.PAN, TWO: THREE.TOUCH.DOLLY_PAN };
-const FLOOR_PLANE = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
-const ARR_BLUE = '#2563eb', ARR_RED = '#dc2626', ARR_IDLE = '#94a3b8';
-
-interface ArrangeDrag { ids: Set<string>; x0: number; z0: number; dx: number; dz: number; px: number; py: number }
+// ─── Level of detail, pointer ─────────────────────────────────────────────────
 
 /**
- * An outline round every rack (blue = picked, red = off the floor or overlapping).
- * Press a rack and drag: a ghost of the rack (or
- * zone) follows in `snap` steps, blue where it fits, red where it does not; it is
- * dropped on release. The camera is switched off for the drag so it does not move.
+ * True while zoomed out so far that slots in posts, pallet boards and beam lips are
+ * smaller than a pixel. Two thresholds, so it does not flip back and forth at the edge.
  */
-function ArrangeLayer({ racks, a, floor }: { racks: PlacedRack[]; a: ArrangeProps; floor: Scene3D['floor'] }) {
-  const controls = useThree((s) => s.controls) as Controls | null;
-  const invalidate = useThree((s) => s.invalidate);
-  const drag = useRef<ArrangeDrag | null>(null);
-  const [live, setLive] = useState<{ ids: Set<string>; dx: number; dz: number; ok: boolean } | null>(null);
-  const hit = useMemo(() => new THREE.Vector3(), []);
-  const snapTo = (v: number) => Math.round(v / a.snap) * a.snap;
-  const ground = (ray: THREE.Ray): [number, number] | null => (ray.intersectPlane(FLOOR_PLANE, hit) ? [hit.x, hit.z] : null);
+function useFarDetail() {
+  const [far, setFar] = useState(false);
+  useFrame(({ camera, size, controls }) => {
+    const target = (controls as Controls | null)?.target;
+    if (!target) return;
+    const pxPerM = size.height / (2 * camera.position.distanceTo(target) * Math.tan(THREE.MathUtils.degToRad(FOV / 2)));
+    if (!far && pxPerM < 11) setFar(true);
+    else if (far && pxPerM > 14) setFar(false);
+  });
+  return far;
+}
 
-  // Release anywhere (even outside the canvas) ends the drag.
-  const aRef = useRef(a);
-  aRef.current = a;
-  useEffect(() => {
-    const up = (e: PointerEvent) => {
-      const d = drag.current;
-      if (!d) return;
-      drag.current = null;
-      setLive(null);
-      if (controls) controls.enabled = true;
-      document.body.style.cursor = '';
-      const far = Math.hypot(e.clientX - d.px, e.clientY - d.py) > DRAG_PX;
-      if (far && (d.dx || d.dz)) aRef.current.onMove([...d.ids], d.dx, d.dz);
-      invalidate();
-    };
-    window.addEventListener('pointerup', up);
-    window.addEventListener('pointercancel', up);
-    return () => { window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); };
-  }, [controls, invalidate]);
-  // Leaving arrange mode mid-drag must not leave the camera switched off.
-  useEffect(() => () => { if (controls) controls.enabled = true; }, [controls]);
-
-  const down = (p: PlacedRack) => (e: ThreeEvent<PointerEvent>) => {
-    if (e.button !== 0) return;
-    e.stopPropagation();
-    const g = ground(e.ray);
-    if (!g) return;
-    if (controls) controls.enabled = false;
-    const ids = new Set(a.onPick(p.rack.id));
-    drag.current = { ids, x0: g[0], z0: g[1], dx: 0, dz: 0, px: e.clientX, py: e.clientY };
-    setLive({ ids, dx: 0, dz: 0, ok: true });
-    document.body.style.cursor = 'grabbing';
-    invalidate();
-  };
-  const move = (e: ThreeEvent<PointerEvent>) => {
-    const d = drag.current;
-    if (!d) return;
-    const g = ground(e.ray);
-    if (!g) return;
-    const dx = snapTo(g[0] - d.x0), dz = snapTo(g[1] - d.z0);
-    if (dx === d.dx && dz === d.dz) return;
-    d.dx = dx; d.dz = dz;
-    setLive({ ids: d.ids, dx, dz, ok: a.check(d.ids, dx, dz) });
-    invalidate();
-  };
-
-  // Outlines on the floor round the footprint (a pad under the rack would be hidden by it).
-  const bands = useMemo(() => ({
-    sel: racks.filter((p) => a.selected.has(p.rack.id) && !a.bad.has(p.rack.id)).flatMap((p) => footprintBand(p, ARR_MARGIN, ARR_BAND)),
-    bad: racks.filter((p) => a.bad.has(p.rack.id)).flatMap((p) => footprintBand(p, ARR_MARGIN, ARR_BAND)),
-    idle: racks.filter((p) => !a.selected.has(p.rack.id) && !a.bad.has(p.rack.id)).flatMap((p) => footprintBand(p, ARR_MARGIN, ARR_BAND / 2)),
-  }), [racks, a.selected, a.bad]);
-  const span = Math.max(floor.w, floor.d) * 4 + 200;
+/**
+ * Click and hover for the whole warehouse: one object with its own hit test (pick.ts).
+ * A slot selects the slot; a post, beam or sign selects the rack. Racks and slots
+ * outside the filter let the pointer through to what is behind them.
+ */
+function Picker({ scene, active, slotOn, onSlot, onRack, onHover }: {
+  scene: Scene3D; active: Set<string> | null; slotOn: boolean[] | null;
+  onSlot: (slotId: string) => void; onRack: (rackId: string) => void; onHover: (slot: number | null) => void;
+}) {
+  const index = useMemo(() => buildPickIndex(scene), [scene]);
+  const ref = useRef<THREE.Object3D>(null);
+  const raycast = useMemo(() => (rc: THREE.Raycaster, out: THREE.Intersection[]) => {
+    const { origin: o, direction: d } = rc.ray;
+    const hit = pickRay(index, [o.x, o.y, o.z], [d.x, d.y, d.z], active ? (id) => !active.has(id) : undefined);
+    if (!hit || !ref.current) return;
+    out.push({ distance: hit.distance, point: rc.ray.at(hit.distance, new THREE.Vector3()), object: ref.current, instanceId: hit.slot ?? undefined, index: hit.rack });
+  }, [index, active]);
+  const on = (i: number) => !slotOn || !!slotOn[i];
   return (
-    <group>
-      <BoxInstances items={bands.idle} color={ARR_IDLE} opacity={0.5} />
-      <BoxInstances items={bands.sel} color={ARR_BLUE} />
-      <BoxInstances items={bands.bad} color={ARR_RED} />
-      {/* Catches the pointer anywhere on the floor while dragging */}
-      {live && (
-        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[floor.cx, 0, floor.cz]} onPointerMove={move}>
-          <planeGeometry args={[span, span]} />
-          <meshBasicMaterial transparent opacity={0} depthWrite={false} />
-        </mesh>
-      )}
-      {racks.map((p) => {
-        const id = p.rack.id;
-        const moving = !!live && live.ids.has(id);
-        return (
-          <group key={id}>
-            {/* Grab box: the whole rack volume, invisible */}
-            <mesh position={[p.center[0], p.height / 2, p.center[1]]} rotation={[0, p.rotY, 0]}
-              onPointerDown={down(p)}
-              onPointerOver={() => { if (!drag.current) document.body.style.cursor = 'grab'; }}
-              onPointerOut={() => { if (!drag.current) document.body.style.cursor = ''; }}>
-              <boxGeometry args={[p.length, p.height, p.depth]} />
-              <meshBasicMaterial transparent opacity={0} depthWrite={false} />
-            </mesh>
-            {/* Ghost at the drop spot */}
-            {live && moving && (live.dx !== 0 || live.dz !== 0) && (
-              <mesh position={[p.center[0] + live.dx, p.height / 2, p.center[1] + live.dz]} rotation={[0, p.rotY, 0]} raycast={noRaycast}>
-                <boxGeometry args={[p.length, p.height, p.depth]} />
-                <meshBasicMaterial color={live.ok ? ARR_BLUE : ARR_RED} transparent opacity={0.35} depthWrite={false} />
-              </mesh>
-            )}
-          </group>
-        );
-      })}
-    </group>
+    <object3D ref={ref} raycast={raycast}
+      onClick={(e: ThreeEvent<MouseEvent>) => {
+        e.stopPropagation();
+        if (e.delta > DRAG_PX) return;
+        if (e.instanceId != null) { if (on(e.instanceId)) onSlot(scene.slots[e.instanceId].slot.id); return; }
+        if (e.index != null) onRack(scene.racks[e.index].rack.id);
+      }}
+      onPointerMove={(e: ThreeEvent<PointerEvent>) => {
+        e.stopPropagation();
+        const slot = e.instanceId != null && on(e.instanceId) ? e.instanceId : null;
+        document.body.style.cursor = slot != null || e.instanceId == null ? 'pointer' : '';
+        onHover(slot);
+      }}
+      onPointerOut={() => { document.body.style.cursor = ''; onHover(null); }} />
   );
 }
 
 // ─── Scene ─────────────────────────────────────────────────────────────────────
 
-function SceneContent({ scene, active, slotOn, colors, colorMode, envMode, roof, hideBoxes, flagged, topInset = 0, selectedSlotId, focusRackId, pickSlots, route, arrange, onSelectSlot, apiRef, onCamera, onUserCamera, onHoverSlot, labels, labelEls, zoneNames }: Scene3DProps & {
+function SceneContent({ scene, active, slotOn, colors, colorMode, envMode, roof, hideBoxes, flagged, topInset = 0, selectedSlotId, focusRackId, pickSlots, route, arrange, onSelectSlot, onSelectRack, apiRef, onCamera, onUserCamera, onHoverSlot, labels, labelEls, zoneNames }: Scene3DProps & {
   onHoverSlot?: (i: number | null) => void;
   labels: Label3D[]; labelEls: RefObject<Map<string, HTMLElement>>; zoneNames: Record<string, string>;
 }) {
   const [hover, setHover] = useState<number | null>(null);
   const rackById = useMemo(() => new Map(scene.racks.map((p) => [p.rack.id, p])), [scene]);
-  const slotIsOn = (i: number) => !slotOn || !!slotOn[i];
 
   // Geometry: rebuilt only when the scene (warehouse data / layout) changes.
   const geo = useSlotGeometry(scene, rackById);
   const rs = useRackStructure(scene.racks);
-  const concrete = useMemo(() => concreteTexture(scene.floor.w, scene.floor.d), [scene]);
-  useEffect(() => () => concrete?.dispose(), [concrete]);
+  const far = useFarDetail();
+  // Surfaces are drawn once per visit to the tab and freed with it.
+  const tex = useMemo(() => ({
+    concrete: concreteTexture(), carton: cartonTexture(), mesh: meshTexture(),
+    perforation: perforationTexture(), cladding: claddingTexture(), hazard: hazardTexture(),
+  }), []);
+  useEffect(() => () => { for (const t of Object.values(tex)) t?.dispose(); }, [tex]);
+  const gl = useThree((s) => s.gl);
+  useLayoutEffect(() => { gl.shadowMap.autoUpdate = false; gl.shadowMap.needsUpdate = true; }, [gl]);
+  const concrete = tex.concrete;
+  useMemo(() => { concrete?.repeat.set(scene.floor.w / CONCRETE_M, scene.floor.d / CONCRETE_M); }, [concrete, scene.floor.w, scene.floor.d]);
   const zLines = useMemo(() => zoneLines(scene.zones), [scene]);
   const aisles = useMemo(() => mainAisles(scene), [scene]);
   const edge = useMemo(() => edgeBand(scene.floor), [scene]);
@@ -1226,13 +1001,16 @@ function SceneContent({ scene, active, slotOn, colors, colorMode, envMode, roof,
     beams: rackGhost(rs.beams, scene.racks, active),
     signs: rackGhost(rs.signs, scene.racks, active),
     hangers: rackGhost(rs.hangers, scene.racks, active),
+    connectors: rackGhost(rs.connectors, scene.racks, active),
+    feet: rackGhost(rs.feet, scene.racks, active),
+    guards: rackGhost(rs.guards, scene.racks, active),
     floorLines: rackGhost(rs.floorLines, scene.racks, active),
   }), [rs, scene, active]);
   const sg = useMemo(() => {
     const off = (items: BoxItem[]) => (slotOn ? items.map((it) => !slotOn[it.ref ?? 0]) : null);
     return {
-      decks: off(geo.decks), boards: off(geo.boards), runners: off(geo.runners), cartons: off(geo.cartons),
-      tapes: off(geo.tapes), marks: off(geo.marks), strips: off(geo.strips),
+      decks: off(geo.decks), pallets: off(geo.pallets), cartons: off(geo.cartons),
+      marks: off(geo.marks), strips: off(geo.strips),
     };
   }, [geo, slotOn]);
   // Colours: strong status colour only where stock sits; free slots stay pale.
@@ -1276,7 +1054,7 @@ function SceneContent({ scene, active, slotOn, colors, colorMode, envMode, roof,
   const f = scene.floor;
   const maxDist = Math.max(f.w, f.d) * 2.2 + 20;
   const showFloor = envMode !== 'rack';
-  const buildingH = Math.max(6, scene.bounds.maxY + 2.5);
+  const buildingH = scene.building.height;
   const bg = envMode === 'rack' ? '#f5f7f8' : '#e9edf0';
   const span = Math.max(f.w, f.d);
 
@@ -1284,17 +1062,10 @@ function SceneContent({ scene, active, slotOn, colors, colorMode, envMode, roof,
   const selected = selIdx != null ? scene.slots[selIdx] : undefined;
   const hovered = hover != null ? scene.slots[hover] : undefined;
 
-  const pickSlot = (i: number, e: ThreeEvent<MouseEvent>) => {
-    if (e.delta > DRAG_PX) return;
-    const s = scene.slots[i];
-    if (s && slotIsOn(i)) onSelectSlot(s.slot.id);
-  };
   const hoverSlot = (i: number | null) => {
-    const ok = i != null && !!scene.slots[i] && slotIsOn(i);
-    const next = ok ? i : null;
-    if (next !== hover) onHoverSlot?.(next);
-    setHover(next);
-    document.body.style.cursor = ok ? 'pointer' : '';
+    if (i === hover) return;
+    onHoverSlot?.(i);
+    setHover(i);
   };
   const rackOf = useMemo(() => (id: string) => rackById.get(id) ?? null, [rackById]);
   const focusRack = focusRackId ? rackById.get(focusRackId) : undefined;
@@ -1310,7 +1081,8 @@ function SceneContent({ scene, active, slotOn, colors, colorMode, envMode, roof,
       <color attach="background" args={[bg]} />
       {/* Light fog: far parts of a big floor fade into the background. */}
       <fog attach="fog" args={[bg, span * 1.6 + 20, span * 4 + 60]} />
-      <hemisphereLight args={['#ffffff', '#c7ccd1', 0.85]} />
+      <Reflections />
+      <hemisphereLight args={['#ffffff', '#c7ccd1', 0.6]} />
       <SunLight floor={f} maxY={scene.bounds.maxY} />
       {/* Soft fill from the camera side so rack faces in the sun's shade stay readable */}
       <directionalLight position={[f.cx - 30, 25, f.cz + 30]} intensity={0.4} />
@@ -1334,6 +1106,8 @@ function SceneContent({ scene, active, slotOn, colors, colorMode, envMode, roof,
 
           {/* Operational areas from the 2D plan */}
           <Areas areas={scene.areas} />
+          {/* Aisles, walkways and doors drawn on the 2D plan: keep-clear floor */}
+          <Lanes lanes={scene.lanes} height={buildingH} hazard={tex.hazard} portals={envMode === 'full'} />
 
           {/* Zones: solid yellow line round each zone, zone name painted in front */}
           <BoxInstances items={zLines} color={COLORS.line} roughness={0.5} receiveShadow />
@@ -1345,7 +1119,7 @@ function SceneContent({ scene, active, slotOn, colors, colorMode, envMode, roof,
           {/* Yellow aisle markings (floor paint stays solid, even outside a focus) */}
           <BoxInstances items={rs.aisleLines} color={COLORS.line} roughness={0.7} receiveShadow />
 
-          {envMode === 'full' && <Building floor={f} height={buildingH} roof={roof} />}
+          {envMode === 'full' && <Building floor={f} height={buildingH} roof={roof} cladding={tex.cladding} />}
         </>
       ) : (
         <>
@@ -1365,32 +1139,34 @@ function SceneContent({ scene, active, slotOn, colors, colorMode, envMode, roof,
       <BoxInstances items={rs.floorLines} ghost={rg.floorLines} color={COLORS.line} roughness={0.7} receiveShadow />
 
       {/* Soft shadows under racks and stock (rendered once per data change) */}
-      <ContactShadows key={`${scene.slots.length}:${scene.racks.length}`}
-        position={[f.cx, 0.003, f.cz]} scale={[f.w, f.d]} width={f.w} height={f.d}
-        opacity={0.3} blur={2.2} far={5} resolution={1024} frames={1} color="#1f2937" />
+      <FloorShadow scene={scene} />
 
       {/* Racks */}
-      <BoxInstances items={rs.uprights} ghost={rg.uprights} color={COLORS.upright} metalness={0.3} roughness={0.5} castShadow receiveShadow />
-      <BoxInstances items={rs.braces} ghost={rg.braces} color={COLORS.upright} metalness={0.3} roughness={0.5} castShadow receiveShadow />
-      <BoxInstances items={rs.beams} ghost={rg.beams} color={COLORS.beam} metalness={0.2} roughness={0.5} castShadow receiveShadow />
+      <BoxInstances items={rs.uprights} ghost={rg.uprights} geometry={far ? UNIT_BOX : UPRIGHT} map={tex.perforation} tile={[0, 6.6]} color={COLORS.upright} metalness={0.45} roughness={0.42} castShadow receiveShadow />
+      <BoxInstances items={rs.braces} ghost={rg.braces} color={COLORS.upright} metalness={0.45} roughness={0.45} castShadow receiveShadow />
+      <BoxInstances items={rs.beams} ghost={rg.beams} geometry={far ? UNIT_BOX : BEAM} color={COLORS.beam} metalness={0.3} roughness={0.42} castShadow receiveShadow />
       <BoxInstances items={rs.signs} ghost={rg.signs} color={COLORS.sign} roughness={0.6} castShadow receiveShadow />
-      <BoxInstances items={rs.hangers} ghost={rg.hangers} color="#64748b" metalness={0.4} roughness={0.5} castShadow receiveShadow />
+      <BoxInstances items={rs.hangers} ghost={rg.hangers} color="#64748b" metalness={0.4} roughness={0.5} />
+      <BoxInstances items={rs.feet} ghost={rg.feet} color="#475569" metalness={0.5} roughness={0.5} />
+      {/* Small parts: not worth drawing once they are under a pixel */}
+      <group visible={!far}>
+        <BoxInstances items={rs.connectors} ghost={rg.connectors} color="#c2410c" metalness={0.4} roughness={0.45} />
+      </group>
+      {envMode === 'full' && <BoxInstances items={rs.guards} ghost={rg.guards} color="#ffffff" map={tex.hazard} tile={[2.5, 2.5]} roughness={0.55} castShadow receiveShadow />}
 
       {/* Slot contents */}
-      <BoxInstances items={geo.decks} ghost={sg.decks} colors={sc.decks} color={COLORS.deck} metalness={0.15} roughness={0.6} castShadow receiveShadow />
+      <BoxInstances items={geo.decks} ghost={sg.decks} colors={sc.decks} color={COLORS.deck} map={tex.mesh} tile={[5, 5]} metalness={0.2} roughness={0.55} castShadow receiveShadow />
       {colorMode === 'status' && <BoxInstances items={geo.strips} ghost={sg.strips} colors={sc.strips} color={STATE_3D.inUse.color} roughness={0.5} />}
       {!hideBoxes && (
         <>
-          <BoxInstances items={geo.runners} ghost={sg.runners} color={COLORS.pallet} roughness={0.95} castShadow receiveShadow />
-          <BoxInstances items={geo.boards} ghost={sg.boards} color={COLORS.pallet} roughness={0.95} castShadow receiveShadow />
-          <BoxInstances items={geo.cartons} ghost={sg.cartons} colors={sc.cartons} color={COLORS.carton} roughness={0.9} castShadow receiveShadow />
-          <BoxInstances items={geo.tapes} ghost={sg.tapes} color="#ffffff" opacity={0.4} />
+          <BoxInstances items={geo.pallets} ghost={sg.pallets} geometry={far ? PALLET_FAR : PALLET} color={COLORS.pallet} roughness={0.95} castShadow receiveShadow />
+          <BoxInstances items={geo.cartons} ghost={sg.cartons} colors={sc.cartons} color={COLORS.carton} map={tex.carton} roughness={0.88} castShadow receiveShadow />
         </>
       )}
       <BoxInstances items={geo.marks} ghost={sg.marks} color={STATE_3D.blocked.color} opacity={0.85} />
       {/* Slots are not clickable while racks are being arranged (F6) */}
-      {!arrange && <BoxInstances items={geo.hits} color="#000000" hit onClick={pickSlot} onHover={hoverSlot} />}
-      {arrange && <ArrangeLayer racks={scene.racks} a={arrange} floor={f} />}
+      {!arrange && <Picker scene={scene} active={active} slotOn={slotOn} onSlot={onSelectSlot} onRack={onSelectRack} onHover={hoverSlot} />}
+      {arrange && <EditLayer scene={scene} a={arrange} />}
 
       <LabelProjector labels={labels} els={labelEls} racks={scene.racks} />
 
@@ -1419,7 +1195,7 @@ function HoverTag({ slot, rack }: { slot: PlacedSlot['slot']; rack: PlacedSlot['
   return (
     <div className="whitespace-nowrap rounded-lg bg-foreground-secondary/90 px-2.5 py-1 text-center text-white shadow-lg">
       <p className="font-mono text-xs font-semibold leading-tight">{slot.code}</p>
-      <p className="flex items-center justify-center gap-1.5 text-xs leading-tight text-muted-foreground">
+      <p className="flex items-center justify-center gap-1.5 text-xs leading-tight text-white/85">
         <span className={`h-1.5 w-1.5 rounded-full ${STATE_3D[st].dot}`} />
         {m.layout3d.w3d.status[st]} · {slotUtil(slot)}% · {t(m.layout3d.view.rackN, { rack: rack.code })}
       </p>

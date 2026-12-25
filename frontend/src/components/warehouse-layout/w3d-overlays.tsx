@@ -6,7 +6,7 @@
 import { useRef, type ReactNode } from 'react';
 import {
   Box, ChevronUp, ChevronDown, ChevronLeft, ChevronRight, Plus, Minus, RotateCcw, Maximize, Minimize,
-  Maximize2, Minimize2, Crosshair, Columns3, Grid2x2, PanelTop, Loader2, Activity, BarChart3, Clock,
+  Maximize2, Minimize2, Crosshair, Expand, Columns3, Grid2x2, PanelTop, Loader2, Activity, BarChart3, Clock,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useT } from '@/i18n';
@@ -54,13 +54,16 @@ export function CameraPresets({ active, onPick, top = 12, children }: {
 
 // ─── Camera buttons (top-right) ───────────────────────────────────────────────
 
-export function ViewControls({ api, onReset, hasSelection, fullscreen, onFullscreen, top = 12 }: {
+export function ViewControls({ api, onReset, onFocusRack, hasSlot, fullscreen, onFullscreen, top = 12 }: {
   api: React.RefObject<SceneApi | null>;
   /** Start view; also leaves any rack / zone focus. */
   onReset: () => void;
-  hasSelection: boolean;
+  /** Glide to the rack in focus (or the rack of the picked slot); null = none picked. */
+  onFocusRack: (() => void) | null;
+  hasSlot: boolean;
   fullscreen: boolean;
-  onFullscreen: () => void;
+  /** null = not available (while editing: its dialogs open outside the stage). */
+  onFullscreen: (() => void) | null;
   /** Distance from the top of the stage (px). */
   top?: number;
 }) {
@@ -85,13 +88,15 @@ export function ViewControls({ api, onReset, hasSelection, fullscreen, onFullscr
         {b(C.zoomOut, () => api.current?.zoom(1.33), <Minus className="h-4 w-4" />)}
       </div>
       <div className={cn('flex flex-col overflow-hidden', card)}>
-        {b(W.focusRack, () => api.current?.focusSelectedRack(), <Columns3 className="h-4 w-4" />, !hasSelection)}
+        {b(W.fit, () => api.current?.fit(), <Expand className="h-4 w-4" />)}
         <span className="h-px bg-border" />
-        {b(W.focusSlot, () => api.current?.focusSelectedSlot(), <Crosshair className="h-4 w-4" />, !hasSelection)}
+        {b(W.focusRack, () => onFocusRack?.(), <Columns3 className="h-4 w-4" />, !onFocusRack)}
+        <span className="h-px bg-border" />
+        {b(W.focusSlot, () => api.current?.focusSelectedSlot(), <Crosshair className="h-4 w-4" />, !hasSlot)}
         <span className="h-px bg-border" />
         {b(W.reset, onReset, <RotateCcw className="h-4 w-4" />)}
-        <span className="h-px bg-border" />
-        {b(fullscreen ? W.exitFullscreen : W.fullscreen, onFullscreen, fullscreen ? <Minimize className="h-4 w-4" /> : <Maximize className="h-4 w-4" />)}
+        {onFullscreen && <span className="h-px bg-border" />}
+        {onFullscreen && b(fullscreen ? W.exitFullscreen : W.fullscreen, onFullscreen, fullscreen ? <Minimize className="h-4 w-4" /> : <Maximize className="h-4 w-4" />)}
       </div>
     </div>
   );
@@ -109,8 +114,10 @@ export function Minimap({ scene, active, camera, selected, expanded, onToggle, o
   const svgRef = useRef<SVGSVGElement>(null);
   const b = scene.bounds;
   const mg = 2.5;
-  const minX = Math.min(b.minX, ...scene.areas.map((a) => a.minX)), maxX = Math.max(b.maxX, ...scene.areas.map((a) => a.maxX));
-  const minZ = Math.min(b.minZ, ...scene.areas.map((a) => a.minZ)), maxZ = Math.max(b.maxZ, ...scene.areas.map((a) => a.maxZ));
+  // The whole floor when its size is known, otherwise whatever is on it.
+  const f = scene.floor, on = [b, ...scene.areas, ...scene.lanes, ...(f.real ? [{ minX: f.cx - f.w / 2, maxX: f.cx + f.w / 2, minZ: f.cz - f.d / 2, maxZ: f.cz + f.d / 2 }] : [])];
+  const minX = Math.min(...on.map((a) => a.minX)), maxX = Math.max(...on.map((a) => a.maxX));
+  const minZ = Math.min(...on.map((a) => a.minZ)), maxZ = Math.max(...on.map((a) => a.maxZ));
   const vb = { x: minX - mg, y: minZ - mg, w: maxX - minX + mg * 2, h: maxZ - minZ + mg * 2 };
   const unit = Math.max(vb.w, vb.h) / 60;
 
@@ -143,6 +150,10 @@ export function Minimap({ scene, active, camera, selected, expanded, onToggle, o
       <svg ref={svgRef} viewBox={`${vb.x} ${vb.y} ${vb.w} ${vb.h}`} preserveAspectRatio="xMidYMid meet"
         className={cn('block cursor-crosshair rounded-lg bg-background transition-[width,height]', expanded ? 'h-44 w-60 sm:h-56 sm:w-80' : 'h-24 w-32 sm:h-28 sm:w-40')}
         onClick={click} role="img" aria-label={C.minimapAria}>
+        {f.real && (f.outline
+          ? <polygon points={f.outline.map(([x, z]) => `${x},${z}`).join(' ')} fill="#fff" stroke="#64748b" strokeWidth={unit * 0.4} />
+          : <rect x={f.cx - f.w / 2} y={f.cz - f.d / 2} width={f.w} height={f.d} fill="#fff" stroke="#64748b" strokeWidth={unit * 0.4} />)}
+        {scene.lanes.map((l) => <rect key={l.id} x={l.minX} y={l.minZ} width={l.maxX - l.minX} height={l.maxZ - l.minZ} fill={l.kind === 'door' ? '#facc15' : '#e2e8f0'} />)}
         {scene.areas.map((a) => (
           <rect key={a.id} x={a.minX} y={a.minZ} width={a.maxX - a.minX} height={a.maxZ - a.minZ}
             fill="#fefce8" stroke="#eab308" strokeWidth={unit * 0.25} strokeDasharray={`${unit} ${unit * 0.7}`} />

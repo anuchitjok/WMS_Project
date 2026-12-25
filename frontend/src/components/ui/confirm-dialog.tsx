@@ -34,6 +34,8 @@ export interface ConfirmDialogProps {
   cancelLabel?: string;
   tone?: 'danger' | 'warning' | 'info';
   busy?: boolean;
+  /** Not ready to confirm yet (form incomplete, action refused); cancelling still works. */
+  confirmDisabled?: boolean;
   /** Ask for one value, replacing `window.prompt`. */
   prompt?: { label: string; placeholder?: string; required?: boolean; defaultValue?: string };
   children?: React.ReactNode;
@@ -56,6 +58,7 @@ export function ConfirmDialog({
   cancelLabel,
   tone = 'warning',
   busy = false,
+  confirmDisabled = false,
   prompt,
   children,
 }: ConfirmDialogProps) {
@@ -66,7 +69,7 @@ export function ConfirmDialog({
   }, [open, prompt?.defaultValue]);
 
   const Icon = ICON[tone];
-  const blocked = busy || (prompt?.required && !value.trim());
+  const blocked = busy || confirmDisabled || (prompt?.required && !value.trim());
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
